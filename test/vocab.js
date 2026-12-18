@@ -1,6 +1,6 @@
 // Тесты данных словаря (js/data/{verbs,nouns,adjectives}.js: по 500 слов в каждом списке).
 // Подключается из test/run.js одной строкой.
-import { formsOf } from '../js/words.js';
+import { formsOf, makeExercise, getWord } from '../js/words.js';
 
 const NAMES = ['verbs', 'nouns', 'adjectives'];
 const COUNT = 500;
@@ -50,4 +50,8 @@ export default async function ({ check, fail, ok }) {
     }
     if (!bad) ok(`${file}: поля, примеры с формами слова, дубли`);
   }
+  // подвох (note) доходит до карточки разбора ответа
+  const it = getWord('w:sympathetic');
+  check(!!it?.note && makeExercise('w:sympathetic', 'en-ru').reveal.note === it.note, 'note попадает в reveal (разбор ответа)');
+  check(makeExercise('w:allocate', 'en-ru').reveal.note === null, 'у слова без note в reveal null');
 }

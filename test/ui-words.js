@@ -56,7 +56,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.goto(URL0);
     check(await visible(p, '#today-box'), 'блок «На сегодня» есть на главном экране');
     check((await p.textContent('#today-box')).includes('Пока нечего повторять') && await visible(p, '#today-go'), 'без карточек — приглашение начать со слов');
-    check((await p.locator('#modules a.row[data-module="words"] .end').textContent()).trim() === '0 / 120', 'у модуля «Слова» счётчик 0 / 120');
+    check((await p.locator('#modules a.row[data-module="words"] .end').textContent()).trim() === '0 / 1500', 'у модуля «Слова» счётчик 0 / 1500');
     // карточки: две просрочены, одна на завтра
     const t = today();
     await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: {
@@ -82,7 +82,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.click('#modules a.row[data-module="words"]');
     await p.waitForSelector('#wscreen:not([hidden])');
     check((await p.locator('.wlist-title').count()) === 3, 'три списка: глаголы, существительные, прилагательные');
-    check((await p.locator('[data-deck]').count()) === 6, 'шесть колод (по две в каждом списке)');
+    check((await p.locator('[data-deck]').count()) === 75, '75 колод (по 25 в каждом списке)');
     check((await p.locator('[data-list="verbs"] [data-deck]').first().textContent()).includes('allocate'), 'у колоды видны первое и последнее слова');
     check(await noOverflow(p), 'список колод помещается в 375px');
     await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-module.png') });

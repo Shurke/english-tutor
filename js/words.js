@@ -124,7 +124,7 @@ export function makeExercise(id, kind, rng = Math.random) {
     return { options: opts.map((x) => x[key]), answer: opts.indexOf(right) };
   };
   const f0 = findInExample(it.ex, it.w);
-  const reveal = { title: it.w, ru: it.ru, ex: it.ex, parts: f0, exRu: it.exRu };
+  const reveal = { title: it.w, ru: it.ru, ex: it.ex, parts: f0, exRu: it.exRu, note: it.note ?? null };
   const base = { id, kind, item: it, reveal };
   if (kind === 'cloze') {
     const f = findInExample(it.ex, it.w);

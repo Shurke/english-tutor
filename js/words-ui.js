@@ -60,6 +60,7 @@ function introCard(item, listPos) {
     h('div', { class: 'wc-exbox' }, exampleEl(item), speakButton(item.ex, 'Прослушать пример'), h('p', { class: 'wc-exru' }, item.exRu)),
     h('p', { class: 'wc-colhead' }, 'Словосочетания'),
     h('ul', { class: 'chips', lang: 'en' }, ...item.col.map((c) => h('li', {}, c))));
+  if (item.note) card.append(h('p', { class: 'note' }, h('b', {}, 'Подвох: '), item.note));
   return card;
 }
 
