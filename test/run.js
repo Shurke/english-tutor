@@ -6,9 +6,12 @@
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MODULES, LESSONS } from '../js/lessons.js';
+import { MODULES, LESSONS as ALL_LESSONS } from '../js/lessons.js';
 import * as K from '../js/check.js';
 import * as P from '../js/progress.js';
+
+// эти проверки — про модуль «Порядок слов»; другие модули проверяют свои тесты (test/letters.js и т. д.)
+const LESSONS = ALL_LESSONS.filter((l) => l.module === 'order');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -65,7 +68,7 @@ const hasRu = (t) => /[а-яё]/i.test(t);
 const hasLatin = (t) => /[a-z]/i.test(t);
 const ids = new Set();
 let steps = 0, exercises = 0;
-check(MODULES.length === 3 && MODULES.filter((m) => m.soon).length === 1 && MODULES.find((m) => m.soon).id === 'idioms', 'три модуля, «Идиомы» помечены как «скоро»');
+check(MODULES.some((m) => m.id === 'order') && MODULES.filter((m) => m.soon).map((m) => m.id).join() === 'idioms', 'в модуле «Идиомы» пометка «скоро», «Слова» и «Письма» открыты');
 check(LESSONS.length === 8, `в модуле «Порядок слов» ${LESSONS.length} уроков`);
 for (const l of LESSONS) {
   const where = `урок ${l.id}`;
@@ -189,6 +192,8 @@ console.log('\nПовторения и слова (test/srs.js)');
 failures += (await import('./srs.js')).run();
 
 (await import('./idioms.js')).default({ check, fail, ok }); // данные модуля «Идиомы»
+
+failures += await (await import('./letters.js')).run(); // модуль «Письма»
 
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

@@ -8,11 +8,14 @@
 //           У всех answers тот же набор слов и тот же конечный знак.
 //  choose — выбрать один правильный вариант из 2–4. text — задание, options — варианты, answer — индекс верного.
 //  fix    — найти и исправить ошибку: bad — предложение с ошибкой, options — исправленные варианты, answer — индекс верного.
+//  write  — (модуль «Письма») написать текст самому: ru — ситуация, checklist — самопроверка, model — образец. На звёзды не влияет;
+//           отрисовка — js/letters-ui.js, проверка текста — js/writecheck.js. Подробнее: js/data/letters.js.
 // После ответа показываем explain (по-русски, почему так); при ошибке — ещё и правильный ответ.
 // Ошибочные упражнения урока повторяются в конце (см. check.js).
 // Помощники ниже собирают шаги и сами перемешивают слова и варианты (детерминированно: один и тот же порядок при каждом запуске).
 
 import { tokensOf, checkOrder } from './check.js';
+import { buildLetters } from './data/letters.js';
 
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
@@ -338,8 +341,11 @@ L.push({
   ],
 });
 
+const LETTERS = buildLetters({ read, order, choose, fix }); // модуль «Письма»
+
 export const MODULES = [
   { id: 'order', title: 'Порядок слов', icon: '⇄', summary: 'Правильное построение предложений в письме', lessons: L },
+  { id: 'letters', title: 'Письма', icon: '✉️', summary: 'Рабочие письма и чаты: 12 ситуаций, проверка своего текста', lessons: LETTERS },
   { id: 'words', title: 'Слова', icon: 'Aa', summary: 'Глаголы, существительные, прилагательные B2–C1 с повторением', lessons: [] /* колоды — js/words.js, экраны — js/words-ui.js */ },
   { id: 'idioms', title: 'Идиомы', icon: '“”', summary: 'Идиомы и фразовые глаголы деловой переписки', soon: true, lessons: [] },
 ];

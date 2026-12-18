@@ -6,6 +6,7 @@ const ASSETS = [
   'js/data/idioms.js',
   'css/words.css', 'js/srs.js', 'js/srs-store.js', 'js/words.js', 'js/speak.js', 'js/dom.js', 'js/exercise-ui.js', 'js/words-ui.js', 'js/review-ui.js',
   'js/data/verbs.js', 'js/data/nouns.js', 'js/data/adjectives.js',
+  'css/letters.css', 'js/letters-ui.js', 'js/writecheck.js', 'js/ai.js', 'js/store.js', 'js/data/letters.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

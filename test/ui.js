@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LESSONS } from '../js/lessons.js';
+import { MODULES, LESSONS as ALL_LESSONS } from '../js/lessons.js';
 import { tokensOf, capFirst } from '../js/check.js';
 
 let chromium, devices;
@@ -16,6 +16,9 @@ try {
   console.log('Playwright не найден — UI-проверки пропущены (npm i --no-save playwright && npx playwright install chromium).');
   process.exit(0);
 }
+
+// эти проверки — про модуль «Порядок слов»; «Письма» проверяет test/letters-ui.js
+const LESSONS = ALL_LESSONS.filter((l) => l.module === 'order');
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -46,7 +49,7 @@ async function newPage(opts = {}) {
   return p;
 }
 const visible = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.closest('[hidden]'); }, sel);
-const stored = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-progress') || 'null'));
+const stored = (p, key = 'english-tutor-progress') => p.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), key);
 const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 /** Пройти один шаг урока, опираясь на данные; wrong — ответить неверно (для упражнений). */
@@ -75,10 +78,10 @@ const phone = devices['iPhone 13'];
   const p = await newPage(phone);
   await p.goto(URL0);
   check(await visible(p, '#home'), 'открывается главный экран');
-  check((await p.locator('#modules .row').count()) === 3, 'три модуля');
+  check((await p.locator('#modules .row').count()) === MODULES.length, `модулей на экране: ${MODULES.length}`);
   check((await p.locator('#modules .row.soon').count()) === 1 && (await p.locator('#modules .row.soon').getAttribute('data-module')) === 'idioms', '«Идиомы» помечены как «скоро»');
   check((await p.locator('#modules .row.soon .badge').allTextContents()).every((t) => t === 'скоро'), 'на них бейдж «скоро»');
-  check((await p.locator('#modules a.row').count()) === 2, 'открыть можно «Порядок слов» и «Слова»');
+  check((await p.locator('#modules a.row').count()) === MODULES.filter((m) => !m.soon).length, 'открываются все модули, кроме «скоро»');
   check(await noOverflow(p), 'нет горизонтальной прокрутки на iPhone');
   await p.setViewportSize({ width: 375, height: 667 });
   check(await noOverflow(p), 'нет горизонтальной прокрутки при 375px');
@@ -90,7 +93,7 @@ console.log('Модуль и первый урок');
 {
   const p = await newPage({ ...phone, viewport: { width: 375, height: 667 } });
   await p.goto(URL0);
-  await p.click('#modules a.row');
+  await p.click('#modules a.row[data-module="order"]');
   await p.waitForSelector('#module:not([hidden])');
   check(await visible(p, '#module'), 'модуль открывается');
   check((await p.locator('#lessons .row').count()) === LESSONS.length, `в списке ${LESSONS.length} уроков`);
@@ -148,7 +151,7 @@ console.log('Модуль и первый урок');
   check((await p.textContent('#module-stats')).includes('Пройдено 1 из 8') && (await p.textContent('#module-stats')).includes('звёзды 2 из 24'), 'после перезагрузки: пройдено 1 из 8, звёзды 2 из 24');
   check((await p.locator(`#lessons [data-lesson="${lesson.id}"].done .mini-stars .off`).count()) === 1, 'у пройденного урока видны две звезды из трёх');
   await p.goto(URL0);
-  check((await p.textContent('#modules a.row .end')).trim() === '1 / 8', 'на главном экране 1 / 8');
+  check((await p.textContent('#modules a.row[data-module="order"] .end')).trim() === '1 / 8', 'на главном экране 1 / 8');
 
   // Повторное прохождение без ошибок даёт три звезды, лучший результат сохраняется
   await p.goto(URL0 + '#/l/' + lesson.id);
@@ -186,6 +189,8 @@ console.log('Прочие экраны');
 
 console.log('Слова и повторения (test/ui-words.js)');
 failures += await (await import('./ui-words.js')).default({ browser, URL0, newPage, phone });
+
+await (await import('./letters-ui.js')).run({ newPage, URL0, phone, check, visible, noOverflow, stored });
 
 await browser.close();
 server.close();

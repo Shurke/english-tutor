@@ -1,0 +1,79 @@
+/* Модуль «Письма»: шаг write, экран проверки текста, настройки. Использует переменные из style.css. */
+:root { --warn: #8a5a00; --warn-soft: rgba(224, 161, 0, .2); }
+@media (prefers-color-scheme: dark) { :root { --warn: #f2b705; --warn-soft: rgba(242, 183, 5, .2); } }
+
+.tools { margin-top: 12px; }
+.small { font-size: 14px; }
+.sec { margin: 22px 0 10px; font-size: 18px; }
+.sec.first { margin-top: 0; }
+.sub-sec { margin: 16px 0 8px; font-size: 15px; color: var(--muted); }
+.lbl { display: block; margin: 16px 0 6px; font-weight: 600; font-size: 15px; }
+.note { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+.lnk { color: var(--accent); text-decoration: underline; }
+
+/* Поля ввода: 17px, чтобы Safari на iPhone не увеличивал страницу при фокусе */
+.text-input {
+  display: block; width: 100%; min-height: 54px; padding: 14px; border: 0; border-radius: 14px;
+  background: var(--card); color: var(--ink); box-shadow: var(--e1); font: inherit; font-size: 17px; line-height: 1.45;
+}
+textarea.text-input { min-height: 220px; resize: vertical; white-space: pre-wrap; }
+.text-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.actions .btn { text-decoration: none; }
+
+/* Подсветка найденного */
+.analysis { margin-top: 14px; }
+.a-sum { margin: 0 0 10px; font-weight: 600; }
+.hl-text { padding: 14px; border-radius: 14px; background: var(--card); box-shadow: var(--e1); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; }
+mark.hl { color: inherit; border-radius: 4px; padding: 1px 0; cursor: pointer; }
+mark.hl-error { background: var(--bad-soft); box-shadow: 0 2px 0 var(--bad); }
+mark.hl-style { background: var(--warn-soft); box-shadow: 0 2px 0 var(--warn); }
+mark.hl-tip { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent); }
+.issues { display: grid; gap: 10px; margin-top: 12px; }
+.issue { padding: 12px 14px; border-radius: 14px; background: var(--card); box-shadow: var(--e1); }
+.issue.focus { box-shadow: 0 0 0 2px var(--accent); }
+.issue p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.issue p:last-child { margin-bottom: 0; }
+.issue-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.issue-found { font-weight: 600; }
+.issue-fix { color: var(--good); }
+.issue-msg { color: var(--ink); }
+.lvl { font-size: 12px; padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+.lvl-error { background: var(--bad-soft); color: var(--bad); }
+.lvl-style { background: var(--warn-soft); color: var(--warn); }
+.lvl-tip { background: var(--accent-soft); color: var(--accent); }
+.issue.lvl-error, .issue.lvl-style, .issue.lvl-tip { background: var(--card); color: var(--ink); }
+
+/* Самопроверка и образец */
+.checklist .check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; cursor: pointer; }
+.checklist input { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--accent); }
+.model pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 16px; }
+#btn-recheck, #btn-copy { margin-top: 14px; }
+
+/* Разбор ИИ */
+.diff { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
+.diff-del { background: var(--bad-soft); text-decoration: line-through; border-radius: 4px; padding: 0 2px; }
+.diff-add { background: var(--good-soft); border-radius: 4px; padding: 0 2px; }
+.tips { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.ai-error, .notice { margin-top: 14px; box-shadow: 0 0 0 2px var(--bad); }
+.notice { box-shadow: 0 0 0 2px var(--accent); }
+.ai-error .btn { margin-top: 8px; }
+.ai-error p, .notice p { margin: 6px 0 0; }
+
+/* Частые ошибки и история */
+.sec-box { margin-top: 8px; }
+.freq { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.freq li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px 14px; border-radius: 14px; background: var(--card); box-shadow: var(--e1); }
+.freq small { flex-basis: 100%; color: var(--muted); }
+.row.hist { min-height: 64px; font: inherit; }
+.row.hist .txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Настройки */
+.facts { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; color: var(--ink); }
+.screen .card + .card { margin-top: 14px; }
+select.text-input { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 22px) 24px, calc(100% - 16px) 24px; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+
+/* Длинный текст в строке истории не должен растягивать сетку за край экрана */
+.sec-box .list { grid-template-columns: minmax(0, 1fr); }
+.row.hist { min-width: 0; max-width: 100%; overflow: hidden; }
+.row.hist .txt { overflow: hidden; }
+.theory + .text-input { margin-top: 12px; }

@@ -14,6 +14,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/words.css">
+  <link rel="stylesheet" href="css/letters.css">
 </head>
 <body>
   <main id="main">
@@ -26,6 +27,16 @@
       </header>
       <div id="today"></div>
       <div id="modules" class="list"></div>
+      <div id="tools" class="list tools">
+        <a class="row" href="#/check" data-tool="check">
+          <span class="ico" aria-hidden="true">✎</span>
+          <span class="txt"><b>Проверить мой текст</b><small>Своё письмо или сообщение: ошибки, стиль, тон</small></span>
+        </a>
+        <a class="row" href="#/settings" data-tool="settings">
+          <span class="ico" aria-hidden="true">⚙</span>
+          <span class="txt"><b>Настройки</b><small>Ключ для разбора с ИИ, данные на устройстве</small></span>
+        </a>
+      </div>
     </section>
 
     <!-- Экран модуля: список уроков -->
@@ -54,6 +65,10 @@
       <h2 id="lesson-title" class="lesson-title"></h2>
       <div id="step"></div>
     </section>
+
+    <!-- Проверка своего текста и настройки (js/letters-ui.js) -->
+    <section id="check" class="screen" hidden></section>
+    <section id="settings" class="screen" hidden></section>
 
     <!-- Итог урока -->
     <section id="result" class="screen" hidden>

@@ -5,6 +5,7 @@ import { checkOrder, checkChoice, correctText, capFirst, newSession, currentStep
 import * as P from './progress.js';
 import { renderWordsModule, startDeck, wordsBadge } from './words-ui.js';
 import { renderToday, startReview } from './review-ui.js';
+import { renderWriteStep, renderCheck, renderSettings } from './letters-ui.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -38,7 +39,7 @@ const plural = (n, one, few, many) => {
 };
 
 // ---------- экраны ----------
-const SCREENS = ['home', 'module', 'lesson', 'result', 'wscreen'];
+const SCREENS = ['home', 'module', 'lesson', 'result', 'wscreen', 'check', 'settings'];
 function show(name) {
   for (const s of SCREENS) $('#' + s).hidden = s !== name;
   window.scrollTo(0, 0);
@@ -127,6 +128,8 @@ function renderStep() {
     renderChoice(host, step);
   } else if (step.goal === 'order') {
     renderOrder(host, step);
+  } else if (step.goal === 'write') {
+    renderWriteStep(host, { lesson: s.lesson, step, onNext: next });
   }
 }
 
@@ -233,6 +236,12 @@ function route() {
   } else if (kind === 'l') {
     const l = lessonById(id);
     if (l) return startLesson(l);
+  } else if (kind === 'check') {
+    renderCheck($('#check'));
+    return show('check');
+  } else if (kind === 'settings') {
+    renderSettings($('#settings'));
+    return show('settings');
   }
   renderHome();
 }
