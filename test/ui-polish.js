@@ -221,7 +221,6 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const d = await newPage({ viewport: { width: 1200, height: 800 } });
     await d.goto(URL0);
     check(!(await d.locator('#a2hs-hint').count()) && await noOverflow(d), 'на десктопе подсказки нет, вёрстка без прокрутки вбок');
-    await d.screenshot({ path: '/private/tmp/polish-test-desktop.png' });
     await d.context().close();
   }
   return failures;
