@@ -80,9 +80,9 @@ export function buildLetters({ read, order, choose, fix }) {
         'Версия с «проверить, дошло ли письмо» оставляет собеседнику возможность не терять лицо. Остальные звучат как обвинение и содержат ошибки.'),
       choose('После встречи вы отправляете краткое резюме. Что лучше?', 'Thank you for your time today. As discussed, I am sending the summary below.',
         ['After our meeting, I send you summary.', 'Thanks, after the meeting I am sending summary under.'],
-        'Thank you for your time + As discussed — стандартное начало письма после встречи. В остальных вариантах нет артикля (the summary) и нарушена лексика.'),
+        'Thank you for your time + As discussed — стандартное начало письма после встречи. В остальных вариантах нет артикля (the summary), вместо below стоит under, а фразы звучат не по-английски.'),
       write('Вы десять дней назад отправили клиенту коммерческое предложение, ответа нет. Напишите клиенту (Mr. Lee, вы с ним уже общались) второе напоминание: напомните о предложении, спросите, всё ли дошло и есть ли вопросы, предложите созвониться на этой неделе. Не давите и не упрекайте.',
-        ['Есть приветствие (Dear Mr Lee / Hello Mr. Lee) и подпись', 'Названо, о чём письмо (proposal, дата отправки)', 'Нет упрёка (as per my last email, why did you not…)', 'Предложен простой следующий шаг (call, дата)', 'Нет kindly revert и ALL CAPS'],
+        ['Есть приветствие (Dear Mr. Lee / Hello Mr. Lee) и подпись', 'Названо, о чём письмо (proposal, дата отправки)', 'Нет упрёка (as per my last email, why did you not…)', 'Предложен простой следующий шаг (call, дата)', 'Нет kindly revert и ALL CAPS'],
         'Dear Mr. Lee,\n\nI wanted to follow up on the proposal I sent you on the 5th. I haven’t heard back yet, so I wanted to check that it reached you.\n\nIf you have any questions, I would be happy to go through them on a short call this week. Would Thursday afternoon work for you?\n\nBest regards,\nIvan'),
     ],
   });
@@ -110,7 +110,7 @@ export function buildLetters({ read, order, choose, fix }) {
         'Встречу не «делают» и не «создают» глаголом make: её назначают — schedule, set up, arrange. А перед next week предлог не нужен.'),
       fix('Could we move the meeting on Friday?', 'Could we move the meeting to Friday?',
         ['Could we move the meeting at Friday?', 'Could we move the meeting in Friday?'],
-        'Перенести на другой день — move to. Направление «на» передаётся предлогом to.'),
+        'Перенести на другой день — move to. Направление «на» передаётся предлогом to; move the meeting on Friday читается как «встречу, которая стоит на пятницу».'),
       choose('Вас не устраивает предложенное время. Как ответить вежливо?', 'Unfortunately, I can’t make it on Wednesday. Would Thursday morning work instead?',
         ['Wednesday is bad for me. Choose another day.', 'I don’t can on Wednesday.'],
         'Unfortunately + I can’t make it + встречное предложение: коротко, ясно, не обидно. В остальных вариантах грубость и ошибка (don’t can).'),
@@ -132,17 +132,17 @@ export function buildLetters({ read, order, choose, fix }) {
       read(`<p>Хорошее извинение за задержку: <b>одно короткое «sorry» → (при желании) краткая причина → что вы делаете и к какому сроку → благодарность за терпение</b>. Лучше не извиняться пять раз и не оправдываться.</p>
 <ul class="ex"><li class="good">Apologies for the delay in getting back to you.</li><li class="good">I was traveling last week and am catching up on my emails.</li><li class="good">I will send you the report by Wednesday morning.</li><li class="good">Thank you for your patience.</li></ul>
 <p>Ориентир по уровню: <i>Sorry for the late reply.</i> (чат, коллеги) → <i>Apologies for the delay.</i> (стандарт) → <i>I apologize for the delay and for any inconvenience.</i> (формально, клиенту).</p>`),
-      read(`<ul class="ex"><li class="bad">Sorry for the waiting.</li><li class="good">Thank you for your patience. / Thank you for waiting.</li><li class="bad">I am extremely sorry!!! It is all my fault!!!</li><li class="good">Apologies for the delay.</li><li class="bad">I will do it as soon as possible.</li><li class="good">I will send it by Wednesday.</li><li class="bad">I was very busy and had no possibility to answer.</li><li class="good">I have been very busy and could not reply sooner.</li><li class="bad">Sorry for my late of answer.</li><li class="good">Sorry for the late reply.</li></ul>
-<p>Русское «извините за ожидание» по-английски — не «sorry for the waiting», а <b>благодарность</b> за терпение. Вместо расплывчатого «как можно скорее» назовите дату: это и вежливее, и надёжнее. Калька «no possibility» — просто could not.</p>`),
+      read(`<ul class="ex"><li class="bad">Sorry for the waiting. (калька; носитель скажет Sorry for the wait)</li><li class="good">Thank you for your patience. / Thank you for waiting.</li><li class="bad">I am extremely sorry!!! It is all my fault!!!</li><li class="good">Apologies for the delay.</li><li class="bad">I will do it as soon as possible.</li><li class="good">I will send it by Wednesday.</li><li class="bad">I was very busy and had no possibility to answer.</li><li class="good">I have been very busy and could not reply sooner.</li><li class="bad">Sorry for my late of answer.</li><li class="good">Sorry for the late reply.</li></ul>
+<p>Русское «извините за ожидание» дословно не переводится: «sorry for the waiting» — калька (носитель скажет <i>sorry for the wait</i>). Естественнее вместо извинения поблагодарить за <b>терпение</b>. Вместо расплывчатого «как можно скорее» назовите дату: это и вежливее, и надёжнее. Калька «no possibility» — просто could not.</p>`),
       choose('Вы задержали ответ на неделю. Какой вариант лучше всего?', 'Apologies for the delay in getting back to you. I will send the report by Friday.',
         ['I am extremely sorry!!! I am a terrible employee!!!', 'Sorry for the waiting. I will do ASAP.'],
         'Короткое извинение и конкретный срок. Слишком эмоциональные извинения и ASAP вместо даты производят худшее впечатление.'),
       fix('Sorry for the waiting.', 'Thank you for your patience.',
         ['Thanks for waiting you.', 'Sorry for the waited time.'],
-        'Sorry for the waiting — калька. Принято благодарить: Thank you for your patience или Thank you for waiting.'),
+        'Sorry for the waiting — калька (у носителей Sorry for the wait). Естественнее поблагодарить: Thank you for your patience или Thank you for waiting.'),
       order('Приношу извинения за поздний ответ.', ['I apologize for the late reply.'],
         'I apologize for + the late reply. Предлог for, артикль the и reply (не answer).'),
-      choose('Нужна короткая нейтральная причина задержки. Что подойдёт?', 'I was traveling last week and am now catching up with emails.',
+      choose('Нужна короткая нейтральная причина задержки. Что подойдёт?', 'I was traveling last week and am now catching up on emails.',
         ['I had a lot of problems in my life and no time at all.', 'I was very busy and had no possibility to answer.'],
         'Причина должна быть краткой и нейтральной, без личных подробностей. No possibility — калька с русского.'),
       choose('Что убедительнее для клиента?', 'I will send you the numbers by Wednesday.',
@@ -315,7 +315,7 @@ export function buildLetters({ read, order, choose, fix }) {
     id: 'clarify', icon: '❓', title: 'Попросить уточнение', summary: 'Спросить, а не угадывать',
     steps: [
       read(`<p>Уточнять — это нормально, а гадать опаснее. Хороший вопрос: <b>показывает, что вы поняли, и называет, чего именно не хватает</b>.</p>
-<ul class="ex"><li class="good">Just to make sure I understand: you need the figures by Friday, not Monday?</li><li class="good">Could you clarify what you mean by “final version”?</li><li class="good">Do you mean the 2023 report or the updated one?</li><li class="good">Could you give me a bit more detail on the budget?</li><li class="good">Could you confirm whether the deadline has changed?</li></ul>
+<ul class="ex"><li class="good">Just to make sure I understand: you need the figures by Friday, not Monday?</li><li class="good">Could you clarify what you mean by “final version”?</li><li class="good">Do you mean the Q1 report or the updated one?</li><li class="good">Could you give me a bit more detail on the budget?</li><li class="good">Could you confirm whether the deadline has changed?</li></ul>
 <p>Вопрос «Что вы имеете в виду?» по-английски лучше смягчить: <i>Sorry, I’m not sure I follow.</i></p>`),
       read(`<p>Порядок слов в вопросах — главная ловушка:</p>
 <ul class="ex"><li class="bad">What means this abbreviation?</li><li class="good">What does this abbreviation mean?</li><li class="bad">How it works?</li><li class="good">How does it work?</li><li class="bad">Could you tell me when is the report due?</li><li class="good">Could you tell me when the report is due?</li><li class="bad">Can you explain me what you mean?</li><li class="good">Could you explain what you mean?</li><li class="bad">Please let me know, the deadline changed or not?</li><li class="good">Please let me know whether the deadline has changed.</li></ul>
@@ -329,14 +329,14 @@ export function buildLetters({ read, order, choose, fix }) {
       order('Не могли бы вы подсказать, где хранятся файлы?', ['Could you tell me where the files are stored?'],
         'Косвенный вопрос: where + подлежащее + глагол (the files are stored).'),
       choose('Руководитель написал размыто. Как уточнить?', 'Just to make sure I understand: you need the figures by Friday, not Monday?',
-        ['I understood you wrong?', 'You mean Friday, yes?'],
+        ['I understood you wrong?', 'What exactly do you want from me?'],
         'Just to make sure I understand + ваше понимание: так видно, что вы вникли, и вопрос оформлен вежливо.'),
       fix('Can you explain me what do you mean?', 'Could you explain what you mean?',
         ['Could you explain me what do you mean?', 'Could you explain what do you mean?'],
         'Explain me — калька (explain to me). В косвенном вопросе порядок прямой: what you mean, а не what do you mean.'),
-      choose('Как выбрать между if и whether?', 'Please let me know whether the deadline has changed.',
+      choose('Вы не знаете, изменился ли срок, и просите это уточнить. Какая фраза верна?', 'Please let me know whether the deadline has changed.',
         ['Please let me know that the deadline has changed.', 'Please let me know, the deadline changed or not?'],
-        'Whether (или if) вводит вопрос «да или нет». That вводит утверждение, а третий вариант нарушает порядок слов.'),
+        'Whether (или if) вводит вопрос «да или нет». That вводит готовое утверждение («сообщите, что срок изменился»), а третий вариант нарушает порядок слов.'),
       choose('Как сказать, что вы не поняли, и не обидеть автора?', 'Sorry, I’m not sure I follow. Could you give me a bit more detail on the budget?',
         ['I don’t understand you. Explain again.', 'Your email is unclear.'],
         'Не вина автора, а ваша неуверенность: I’m not sure I follow. Плюс конкретная просьба.'),
@@ -357,7 +357,7 @@ export function buildLetters({ read, order, choose, fix }) {
 <p>Представить коллегу: <i>I’d like to introduce you to Maria, who leads our design team. Maria, this is Tom from Acme.</i> И добавить: <i>I’m copying her in so you can connect directly.</i></p>
 <p>Обращение по степени формальности: <i>Dear Ms. Smith,</i> (формально) → <i>Hello Anna,</i> (нейтрально) → <i>Hi Anna,</i> (свои) → <i>Hi all,</i> (группа).</p>`),
       read(`<ul class="ex"><li class="bad">Let me present myself.</li><li class="good">Let me introduce myself.</li><li class="bad">I present you my colleague Maria.</li><li class="good">I’d like to introduce you to my colleague Maria.</li><li class="bad">I am working as manager in this company.</li><li class="good">I’m a manager at this company.</li><li class="bad">Hope you are fine.</li><li class="good">I hope you are doing well.</li><li class="bad">Dear Sirs,</li><li class="good">Dear Sir or Madam, / Dear Sales Team,</li></ul>
-<p><b>Present</b> — «вручать, показывать»; людей знакомят словом <b>introduce</b>. <b>Hope you are fine</b> звучит как вопрос о здоровье; принято <i>I hope you are doing well</i>. <b>Dear Sirs</b> устарело и обращено только к мужчинам; если имени нет, пишите на команду: <i>Dear Sales Team</i>.</p>`),
+<p><b>Present</b> — «вручать, показывать»; людей знакомят словом <b>introduce</b>. <b>Hope you are fine</b> — калька с русского «надеюсь, у вас всё хорошо»: fine звучит как ответ о самочувствии; принято <i>I hope you are doing well</i>. <b>Dear Sirs</b> устарело и обращено только к мужчинам; если имени нет, пишите на команду: <i>Dear Sales Team</i>.</p>`),
       fix('Let me present myself.', 'Let me introduce myself.',
         ['Let me present me.', 'Let me to introduce myself.'],
         'Знакомят словом introduce. Present — «представлять на рассмотрение». После let глагол без to.'),
@@ -374,12 +374,12 @@ export function buildLetters({ read, order, choose, fix }) {
         'Introduce you to + имя; дальше — пояснение с who. Present you — калька, а «head of design team» без артикля.'),
       fix('Hope you are fine.', 'I hope you are doing well.',
         ['I hope you are in well.', 'I hope you have well.'],
-        'Принятая вежливая фраза — I hope you are doing well (или I hope you are well). Fine про здоровье, и без I звучит небрежно.'),
+        'Принятая вежливая фраза — I hope you are doing well (или I hope you are well). Fine здесь не работает: это скорее ответ на «как дела?», а не пожелание.'),
       order('Я добавляю в копию коллегу, который вам поможет.', ['I am copying in my colleague, who will help you.'],
         'Copy in — добавить в копию. Придаточное who will help you через запятую.'),
       choose('Как объяснить, почему вы пишете незнакомому человеку?', 'I am writing because Anna from your team suggested I contact you.',
         ['I write you because your colleague told me.', 'I am writing to you because of your colleague Anna gave me your address.'],
-        'Назвать, кто посоветовал, и использовать полное предложение. В остальных вариантах ошибки: I write you без смысловой связки и because of перед целым предложением (нужно because).'),
+        'Назвать, кто посоветовал, и использовать полное предложение. В остальных вариантах ошибки: I write you (нужно I’m writing to you) и because of перед целым предложением (нужно просто because).'),
       write('Вы руководите проектом в российской компании и пишете новому контакту в немецкой фирме (Ms. Weber). Вам дала её адрес Анна из той же фирмы. Представьтесь, объясните, почему пишете (ищете партнёра по логистике для запуска в Германии), попросите о 20-минутном созвоне на следующей неделе.',
         ['Приветствие по фамилии и подпись', 'Вы представились (должность, компания), без present myself', 'Названо, кто дал контакт', 'Понятно, чего вы хотите, и просьба конкретная (20 minutes, next week)', 'Нет Dear Sirs и Hope you are fine'],
         'Dear Ms. Weber,\n\nMy name is Ivan Petrov, and I am a project manager at Northwind. I am writing because Anna Keller from your team suggested I contact you.\n\nWe are preparing a product launch in Germany and are looking for a logistics partner. Would you have 20 minutes for a short call next week to discuss whether we could work together?\n\nI look forward to hearing from you.\n\nBest regards,\nIvan Petrov'),
@@ -410,8 +410,8 @@ export function buildLetters({ read, order, choose, fix }) {
         ['I would like to thank to you for your support.', 'I would like to say thanks you for your support.'],
         'Thank — глагол с прямым дополнением: thank you. Say you thanks — калька.'),
       choose('Как закончить первую просьбу к малознакомому человеку?', 'I would be grateful for your help with this.',
-        ['Thank you in advance for doing it.', 'Thanks in advance, I know you will do it.'],
-        'Thank you in advance может звучать как давление: вы заранее предполагаете согласие. I would be grateful… оставляет свободу выбора.'),
+        ['Do it, thanks.', 'Thanks in advance, I know you will do it.'],
+        'I would be grateful… оставляет свободу выбора. Do it, thanks — приказ, а «I know you will do it» заранее считает согласие решённым (Thanks in advance вообще лучше приберечь для коллег).'),
       order('Благодарю всех за напряжённую работу над этим проектом.', ['Thank you all for your hard work on this project.'],
         'Thank you all for + существительное. Hard work — не hardworking.'),
       choose('Как выразить надежду на новое сотрудничество?', 'I look forward to working with you again.',
@@ -428,9 +428,9 @@ export function buildLetters({ read, order, choose, fix }) {
     id: 'chat', icon: '⚡', title: 'Сообщения в Slack и Teams', summary: 'Короче и проще письма',
     steps: [
       read(`<p>В рабочем чате принято писать <b>короче и проще</b>, чем в письме: без «Dear…», без «Kind regards», по одной мысли в сообщении. Главное правило: <b>вопрос или суть — в первом сообщении</b>. Одно «Hi» с ожиданием ответа раздражает: человек не знает, что вам нужно.</p>
-<ul class="ex"><li class="good">Hi Anna, quick question: do you know where the Q3 report is saved?</li><li class="good">Can you take a look at this when you have a minute?</li><li class="good">FYI, the meeting is moved to 3 p.m.</li><li class="good">Sounds good, thanks for the update.</li><li class="good">On it, I’ll send it by noon.</li></ul>`),
+<ul class="ex"><li class="good">Hi Anna, quick question: do you know where the Q3 report is saved?</li><li class="good">Can you take a look at this when you have a minute?</li><li class="good">FYI, the meeting has been moved to 3 p.m.</li><li class="good">Sounds good, thanks for the update.</li><li class="good">On it, I’ll send it by noon.</li></ul>`),
       read(`<p>Полезные короткие формулы: <i>Quick question —, Heads-up:, FYI, No worries, Got it, Will do, Sounds good, On it, Thanks!</i></p>
-<ul class="ex"><li class="bad">Kindly be informed that the meeting is cancelled.</li><li class="good">FYI, the meeting is cancelled.</li><li class="bad">I would be most grateful if you would kindly review this at your earliest convenience.</li><li class="good">Can you take a look at this when you have a minute?</li><li class="bad">I will do the needful by noon.</li><li class="good">On it, I’ll send it by noon.</li><li class="bad">Hello. (и ждёте ответа)</li><li class="good">Hi! Quick question: …</li></ul>
+<ul class="ex"><li class="bad">Kindly be informed that the meeting is canceled.</li><li class="good">FYI, the meeting is canceled.</li><li class="bad">I would be most grateful if you would kindly review this at your earliest convenience.</li><li class="good">Can you take a look at this when you have a minute?</li><li class="bad">I will do the needful by noon.</li><li class="good">On it, I’ll send it by noon.</li><li class="bad">Hello. (и ждёте ответа)</li><li class="good">Hi! Quick question: …</li></ul>
 <p>Но короткое не значит грубое: <i>Send the file</i> без смягчения звучит как приказ даже в чате. Добавьте <i>can you</i> или <i>could you</i>. И по-прежнему: после could/can — глагол без to, <i>explain me</i> — ошибка и в чате.</p>`),
       choose('Какое первое сообщение лучше всего?', 'Hi Anna, quick question: do you know where the Q3 report is saved?',
         ['Hello.', 'Dear Anna, I hope this message finds you well. I would like to ask you a question.'],
@@ -440,16 +440,16 @@ export function buildLetters({ read, order, choose, fix }) {
         'Короткая вежливая просьба. Слишком формальный вариант выглядит нелепо в чате, а Look at this — приказ.'),
       order('Звучит хорошо, спасибо за обновление.', ['Sounds good, thanks for the update.'],
         'Короткая реакция в чате: Sounds good, thanks for the update.'),
-      fix('Kindly be informed that the meeting is cancelled.', 'FYI, the meeting is cancelled.',
-        ['FYI, the meeting are cancelled.', 'FYI, the meeting is canceling.'],
-        'В чате вместо «будьте проинформированы» пишут FYI или Heads-up. Meeting — единственное число: is cancelled.'),
+      fix('Kindly be informed that the meeting is canceled.', 'FYI, the meeting is canceled.',
+        ['FYI, the meeting are canceled.', 'FYI, the meeting is cancel.'],
+        'В чате вместо «будьте проинформированы» пишут FYI или Heads-up. Meeting — единственное число: is canceled.'),
       choose('Коллега попросил прислать файл. Как ответить?', 'On it, I’ll send it by noon.',
         ['I will do the needful by noon.', 'Dear colleague, I confirm that I will send it.'],
         'On it — типичный ответ в чате. Do the needful и официальный тон не нужны.'),
       fix('Can you explain me how it works?', 'Can you explain how it works?',
         ['Can you explain me how does it work?', 'Can you explain to me how does it work?'],
         'Explain me — калька (explain to me или без адресата). Косвенный вопрос: how it works, без does.'),
-      choose('Какое сообщение легче прочитать в чате?', 'Two things: the file is ready, and could you review it by 3 p.m.?',
+      choose('Какое сообщение легче прочитать в чате?', 'The file is ready. Could you review it by 3 p.m.?',
         ['Hello, I hope that you are doing well and that your week is going nicely. I wanted to let you know that the file is ready and, additionally, I would like to ask whether it is possible that you might review it by 3 p.m.', 'Hi. File. Review. 3 p.m.'],
         'Коротко, но с полным смыслом и вежливой формой. Слишком длинный текст трудно читать, а телеграфный стиль звучит грубо.'),
       order('Не волнуйтесь, я этим займусь.', ['No worries, I will take care of it.'],
