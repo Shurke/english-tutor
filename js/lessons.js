@@ -2,17 +2,21 @@
 //  read   — теория по-русски с примерами на английском, кнопка «Дальше». text — HTML:
 //           <p>, <b>, <i>, <ul class="ex"> с <li class="good"> (верно) и <li class="bad"> (ошибка).
 //  order  — собрать предложение из перемешанных слов нажатием; нажатие по собранному слову возвращает его.
-//           ru — русский смысл, words — слова (с пунктуацией и заглавной буквой, как в ответе),
-//           answers — все допустимые порядки (одни и те же слова, у каждого ответа тот же набор слов, что и в words).
+//           ru — русский смысл, answers — все допустимые порядки (обычные предложения). Слова в банке (words) строятся
+//           из answers[0] автоматически: со строчной буквы (кроме I и имён собственных), без конечного знака — он
+//           показывается рядом с ответом (end). Первое слово собранного предложения становится заглавным само.
+//           У всех answers тот же набор слов и тот же конечный знак.
 //  choose — выбрать один правильный вариант из 2–4. text — задание, options — варианты, answer — индекс верного.
 //  fix    — найти и исправить ошибку: bad — предложение с ошибкой, options — исправленные варианты, answer — индекс верного.
 // После ответа показываем explain (по-русски, почему так); при ошибке — ещё и правильный ответ.
 // Ошибочные упражнения урока повторяются в конце (см. check.js).
 // Помощники ниже собирают шаги и сами перемешивают слова и варианты (детерминированно: один и тот же порядок при каждом запуске).
 
+import { tokensOf, checkOrder } from './check.js';
+
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
-function shuffled(words, seed, answers) {
+function shuffled(words, seed, isAnswer) {
   const a = words.slice();
   let h = hash(seed);
   for (let i = a.length - 1; i > 0; i--) {
@@ -21,12 +25,15 @@ function shuffled(words, seed, answers) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   // не оставляем ни одного допустимого ответа «готовым»
-  for (let t = 0; t < a.length && answers.includes(a.join(' ')); t++) a.push(a.shift());
+  for (let t = 0; t < a.length && isAnswer(a); t++) a.push(a.shift());
   return a;
 }
 
 const read = (text) => ({ goal: 'read', text });
-const order = (ru, answers, explain) => ({ goal: 'order', ru, answers, words: shuffled(answers[0].split(' '), ru, answers), explain });
+const order = (ru, answers, explain) => {
+  const end = answers[0].match(/[.?!]$/)[0];
+  return { goal: 'order', ru, answers, end, words: shuffled(tokensOf(answers[0]), ru, (w) => checkOrder({ answers }, w)), explain };
+};
 function withAnswer(goal, extra, right, wrong, explain) {
   const at = hash(right) % (wrong.length + 1);
   const options = wrong.slice();
@@ -65,8 +72,9 @@ L.push({
     choose('Как сказать: «В письме есть две ошибки»?', 'There are two mistakes in the email.',
       ['There is two mistakes in the email.', 'Are two mistakes in the email.', 'It has two mistakes in the email.'],
       'Две ошибки — множественное число, значит there are. Начинать предложение с Are нельзя: нужно there.'),
-    order('В вашем отчёте есть несколько ошибок.', ['There are several mistakes in your report.'],
-      'There are + то, что существует + где. Обстоятельство места можно вынести вперёд (In your report there are…), но there остаётся перед глаголом.'),
+    order('В вашем отчёте есть несколько ошибок.',
+      ['There are several mistakes in your report.', 'In your report there are several mistakes.'],
+      'There are + то, что существует + где. Обстоятельство места можно вынести вперёд, но there остаётся перед глаголом.'),
     fix('Was a mistake in the report.', 'There was a mistake in the report.',
       ['Was there a mistake in the report.', 'There were a mistake in the report.'],
       'Нужны there и согласование с mistake (единственное число): there was. Вариант с Was there — это вопрос.'),
@@ -92,9 +100,9 @@ L.push({
     choose('Как сказать: «Объясните мне, пожалуйста, проблему»?', 'Please explain the problem to me.',
       ['Please explain me the problem.', 'Please explain to me about the problem.', 'Please explain me about the problem.'],
       'Explain — «кому» только с to, а предмет объяснения идёт сразу после глагола, без about.'),
-    fix('He suggested me to change the deadline.', 'He told me to change the deadline.',
+    fix('He suggested me to change the deadline.', 'He suggested that I change the deadline.',
       ['He suggested me that I change the deadline.', 'He suggested to me to change the deadline.'],
-      'После suggest нет конструкции «кому + to-инфинитив». Если нужно «велел/посоветовал мне изменить», берём tell: He told me to change. (Либо: He suggested changing the deadline.)'),
+      'Suggest не берёт «кого» + инфинитив (suggested me to change — ошибка). Правильно: suggested that I (should) change или suggested changing the deadline. Если нужно «велел мне», это уже другой глагол: told me to change.'),
     read(`<p>Во фразовых глаголах (send back, fill in, write down, point out, look up) наречие — часть глагола. Если дополнение — <b>местоимение</b>, оно встаёт <b>между</b> глаголом и частицей. Если существительное — возможны оба порядка.</p>
 <ul class="ex"><li class="good">Please send it back.</li><li class="good">Please send the file back. / Please send back the file.</li><li class="bad">Please send back it.</li></ul>
 <p>Есть и неразделяемые глаголы: <i>look into the issue</i>, <i>deal with it</i>, <i>follow up on the request</i> — дополнение всегда после частицы.</p>`),
@@ -140,8 +148,9 @@ L.push({
     read(`<p>Несколько обстоятельств в конце предложения обычно идут в порядке <b>образ действия → место → время</b>. Время можно вынести и в начало.</p>
 <ul class="ex"><li class="good">She presented the results clearly at the meeting yesterday.</li><li class="good">We will meet in Berlin on Monday.</li><li class="good">On Monday we will meet in Berlin.</li></ul>
 <p><b>Very much</b> не стоит между глаголом и дополнением: <i>I enjoyed the call very much</i> или <i>I very much enjoyed the call</i>, но не <i class="en">I enjoyed very much the call</i>.</p>`),
-    order('Мы встретимся в Берлине в понедельник.', ['We will meet in Berlin on Monday.'],
-      'Место (in Berlin) идёт перед временем (on Monday). Время можно поставить и в начало предложения (On Monday we will meet in Berlin).'),
+    order('Мы встретимся в Берлине в понедельник.',
+      ['We will meet in Berlin on Monday.', 'On Monday we will meet in Berlin.'],
+      'Место (in Berlin) идёт перед временем (on Monday). Время можно поставить и в начало предложения.'),
     choose('Какое предложение составлено верно?', 'She presented the results clearly at the meeting yesterday.',
       ['She presented clearly the results at the meeting yesterday.', 'She presented the results at the meeting clearly yesterday.', 'She presented at the meeting yesterday clearly the results.'],
       'Дополнение стоит сразу после глагола, дальше — образ действия (clearly), место (at the meeting), время (yesterday).'),
@@ -160,9 +169,9 @@ L.push({
 <ul class="ex"><li class="good">Could you tell me where the file is?</li><li class="good">Do you know when she sent it?</li><li class="bad">Could you tell me where is the file?</li><li class="bad">Do you know when did she send it?</li></ul>`),
     order('Не могли бы вы сказать, где находится файл?', ['Could you tell me where the file is?'],
       'После where — порядок утверждения: the file is, а не is the file.'),
-    choose('Как вежливо спросить: «Вы знаете, когда вы отправили счёт?»', 'Do you know when you sent the invoice?',
-      ['Do you know when did you send the invoice?', 'Do you know when sent you the invoice?', 'Do you know did you send the invoice when?'],
-      'Внутри косвенного вопроса нет did: when you sent. Время выражает сам глагол sent.'),
+    choose('Как вежливо спросить: «Вы знаете, когда они отправили счёт?»', 'Do you know when they sent the invoice?',
+      ['Do you know when did they send the invoice?', 'Do you know when sent they the invoice?', 'Do you know did they send the invoice when?'],
+      'Внутри косвенного вопроса нет did: when they sent. Время выражает сам глагол sent.'),
     fix('Could you tell me what is the deadline?', 'Could you tell me what the deadline is?',
       ['Could you tell me what the is deadline?', 'Could you tell me what does the deadline is?'],
       'В косвенном вопросе подлежащее (the deadline) стоит перед глаголом: what the deadline is.'),
@@ -231,9 +240,9 @@ L.push({
       'Размер (large) → происхождение (German) → назначение (pharmaceutical).'),
     order('Это интересный новый проект.', ['It is an interesting new project.'],
       'Мнение (interesting) идёт раньше возраста (new).'),
-    fix('We offer a German excellent service.', 'We offer an excellent German service.',
-      ['We offer a service excellent German.', 'We offer an excellent service German.'],
-      'Мнение (excellent) стоит перед происхождением (German). Артикль an — из-за гласного звука в excellent.'),
+    fix('She drives a German beautiful old car.', 'She drives a beautiful old German car.',
+      ['She drives a beautiful German old car.', 'She drives an old beautiful German car.'],
+      'Порядок: мнение (beautiful) → возраст (old) → происхождение (German) → существительное.'),
     order('Мы купили большой старый круглый деревянный стол.', ['We bought a large old round wooden table.'],
       'Размер → возраст → форма → материал: large old round wooden.'),
     read(`<p><b>Enough</b> («достаточно») ведёт себя по-разному: после прилагательного или наречия, но <b>перед существительным</b>.</p>
@@ -325,7 +334,7 @@ L.push({
       'Фраза of particular importance выносится вперёд, глагол is идёт перед подлежащим the deadline.'),
     fix('It was yesterday when I received the complaint.', 'It was yesterday that I received the complaint.',
       ['It was yesterday what I received the complaint.', 'It yesterday was that I received the complaint.'],
-      'В cleft-конструкции с обстоятельством времени остальная часть вводится словом that, а не when или what.'),
+      'В письменной норме остальная часть cleft-предложения вводится словом that. Конструкция It was yesterday when… в разговорной речи встречается, но в письме её лучше не использовать; what здесь не подходит совсем.'),
   ],
 });
 

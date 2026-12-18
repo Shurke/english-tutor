@@ -90,12 +90,19 @@ for (const l of LESSONS) {
       if (!Array.isArray(st.answers) || !st.answers.length) return fail(`${w}: нужен непустой answers`);
       if (new Set(st.answers).size !== st.answers.length) fail(`${w}: повторы в answers`);
       if (!Array.isArray(st.words) || st.words.length < 3 || st.words.length > 14) return fail(`${w}: слов должно быть 3–14`);
+      if (!/^[.?!]$/.test(st.end ?? '')) fail(`${w}: нужен конечный знак end`);
       for (const a of st.answers) {
-        if (ms(a.split(' ')) !== ms(st.words)) fail(`${w}: слова из words не совпадают с ответом «${a}»`);
-        if (!/^[A-Z]/.test(a) || !/[.?!]$/.test(a)) fail(`${w}: ответ «${a}» без заглавной буквы или конечного знака`);
+        if (ms(K.tokensOf(a)) !== ms(st.words)) fail(`${w}: слова из words не совпадают с ответом «${a}»`);
+        if (!/^[A-Z]/.test(a) || a.slice(-1) !== st.end || /[.?!]/.test(a.slice(0, -1))) fail(`${w}: ответ «${a}» без заглавной буквы или с другим конечным знаком`);
         if (/  |^ | $/.test(a)) fail(`${w}: лишние пробелы в «${a}»`);
+        // сборка из слов банка в порядке ответа должна давать ровно этот ответ (ловит имена собственные вне K.PROPER)
+        if (K.assemble(K.tokensOf(a), st.end) !== a) fail(`${w}: ответ «${a}» не собирается из слов банка — добавьте имя собственное в PROPER`);
       }
-      if (st.answers.includes(st.words.join(' '))) fail(`${w}: слова уже стоят в правильном порядке`);
+      // в банке заглавная буква не подсказывает начало предложения: заглавные только I и имена собственные
+      const caps = st.words.filter((x) => /^[A-Z]/.test(x) && !K.PROPER.has(x));
+      if (caps.length) fail(`${w}: в банке слова с заглавной буквы: ${caps.join(', ')}`);
+      if (st.words.some((x) => /[.?!]$/.test(x))) fail(`${w}: в банке не должно быть конечного знака`);
+      if (K.checkOrder(st, st.words)) fail(`${w}: слова уже стоят в правильном порядке`);
     } else {
       if (st.goal === 'choose' && (!st.text || !hasRu(st.text))) fail(`${w}: нужен text`);
       if (st.goal === 'fix' && (!st.bad || !hasLatin(st.bad))) fail(`${w}: нужен bad с ошибочным предложением`);
@@ -115,11 +122,16 @@ check(posCount.filter((n) => n > 0).length >= 3, `верный вариант с
 // ---------------- логика проверки ----------------
 console.log('логика');
 const ord = LESSONS[0].steps.find((s) => s.goal === 'order');
-check(K.checkOrder(ord, ord.answers[0].split(' ')), 'checkOrder принимает правильный порядок');
 check(!K.checkOrder(ord, ord.words), 'checkOrder отвергает перемешанный порядок');
-check(!K.checkOrder(ord, ord.answers[0].split(' ').slice(1)), 'checkOrder отвергает неполный ответ');
-const multi = { goal: 'order', answers: ['We will meet in Berlin on Monday.', 'We will meet on Monday in Berlin.'] };
-check(multi.answers.every((a) => K.checkOrder(multi, a.split(' '))) && !K.checkOrder(multi, 'We will meet Berlin in on Monday.'.split(' ')), 'checkOrder принимает все допустимые варианты и только их');
+check(!K.checkOrder(ord, K.tokensOf(ord.answers[0]).slice(1)), 'checkOrder отвергает неполный ответ');
+check(K.checkOrder(ord, K.tokensOf(ord.answers[0])), 'checkOrder принимает слова банка в правильном порядке (первое — со строчной)');
+check(K.assemble(['we', 'will', 'meet', 'in', 'Berlin'], '.') === 'We will meet in Berlin.' && K.assemble(['i', 'agree'], '.') === 'I agree.', 'assemble делает первое слово заглавным');
+check(K.tokensOf('I think Berlin is ready.').join(' ') === 'I think Berlin is ready' && K.tokensOf('Never have we won.')[0] === 'never', 'tokensOf: I и имена собственные остаются, остальное — строчными');
+const multi = LESSONS.flatMap((l) => l.steps).filter((s) => s.goal === 'order' && s.answers.length > 1);
+check(multi.length >= 2, `есть упражнения с несколькими допустимыми порядками: ${multi.length}`);
+check(multi.every((st) => st.answers.every((a) => K.checkOrder(st, K.tokensOf(a)))), 'checkOrder принимает все допустимые порядки');
+const berlin = multi.find((st) => st.answers.includes('We will meet in Berlin on Monday.'));
+check(berlin && !K.checkOrder(berlin, ['we', 'will', 'meet', 'Berlin', 'in', 'on', 'Monday']) && !K.checkOrder(berlin, 'on Monday we will meet in Berlin'.split(' ').map((x) => x.toLowerCase())), 'неверный порядок отвергается; Berlin и Monday требуют заглавной в банке');
 const ch = LESSONS[0].steps.find((s) => s.goal === 'choose');
 check(K.checkChoice(ch, ch.answer) && !K.checkChoice(ch, (ch.answer + 1) % ch.options.length), 'checkChoice различает верный и неверный вариант');
 check(K.correctText(ch) === ch.options[ch.answer] && K.correctText(ord) === ord.answers[0], 'correctText возвращает правильный ответ');

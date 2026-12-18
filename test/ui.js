@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LESSONS } from '../js/lessons.js';
+import { tokensOf, capFirst } from '../js/check.js';
 
 let chromium, devices;
 try {
@@ -55,7 +56,7 @@ async function playStep(p, step, wrong = false) {
     return;
   }
   if (step.goal === 'order') {
-    const words = wrong ? step.words : step.answers[0].split(' ');
+    const words = wrong ? step.words : tokensOf(step.answers[0]);
     for (const w of words) await p.locator('#bank button.tok', { hasText: new RegExp(`^${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().click();
     await p.click('#btn-check');
   } else {
@@ -112,6 +113,16 @@ console.log('Модуль и первый урок');
   await p.locator('#answer .tok').first().click();
   check((await p.locator('#answer .tok').count()) === 0 && (await p.locator('#bank button.tok').count()) === lesson.steps[firstOrder].words.length, `нажатие по собранному слову (${w0}) возвращает его`);
   check(await noOverflow(p), 'упражнение помещается в 375px');
+  // Заглавная буква не подсказывает начало: в банке всё со строчной, кроме I и имён собственных
+  const bankWords = await p.locator('#bank button.tok').allTextContents();
+  check(bankWords.every((x) => !/^[A-Z]/.test(x) || x === 'I'), `слова в банке со строчной буквы: ${bankWords.join(' ')}`);
+  // Первое собранное слово становится заглавным, а при возврате — снова строчным
+  const first = await p.locator('#bank button.tok').first().textContent();
+  await p.locator('#bank button.tok').first().click();
+  check((await p.locator('#answer .tok').first().textContent()) === capFirst(first), 'первое слово собранного предложения становится заглавным');
+  check((await p.locator('#answer .end-mark').textContent()) === lesson.steps[firstOrder].end, 'в конце ответа показан знак препинания');
+  await p.locator('#answer .tok').first().click();
+  check((await p.locator('#bank button.tok').allTextContents()).includes(first), 'вернувшееся слово снова строчное');
 
   // Первое упражнение — с ошибкой, остальные верно
   let wrongDone = false;

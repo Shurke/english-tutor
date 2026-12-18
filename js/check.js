@@ -3,8 +3,19 @@
 export const EXERCISES = ['order', 'choose', 'fix'];
 export const isExercise = (step) => EXERCISES.includes(step.goal);
 
+// Имена собственные в упражнениях order: в банке слов они остаются с заглавной, остальные слова — со строчной,
+// чтобы заглавная первая буква не подсказывала начало предложения. Новое имя собственное сначала добавьте сюда.
+export const PROPER = new Set(['I', 'Berlin', 'Monday', 'Friday', 'March', 'Munich', 'Prague', 'German', 'Italian']);
+const baseOf = (w) => w.replace(/[^A-Za-z].*$/, '');
+export const lowerWord = (w) => (PROPER.has(baseOf(w)) ? w : w.charAt(0).toLowerCase() + w.slice(1));
+export const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Слова ответа так, как они лежат в банке: без конечного знака, со строчной (кроме I и имён собственных). */
+export const tokensOf = (answer) => answer.replace(/[.?!]$/, '').split(' ').map(lowerWord);
+/** Собранное предложение: первая буква заглавная, в конце знак end. */
+export const assemble = (words, end = '') => capFirst(words.join(' ')) + end;
+
 /** order: собранное предложение (массив слов в порядке ученика) совпадает с одним из допустимых ответов. */
-export const checkOrder = (step, picked) => step.answers.includes(picked.join(' '));
+export const checkOrder = (step, picked) => step.answers.includes(assemble(picked, step.end ?? step.answers[0].match(/[.?!]$/)?.[0] ?? ''));
 /** choose / fix: выбран индекс правильного варианта. */
 export const checkChoice = (step, index) => index === step.answer;
 

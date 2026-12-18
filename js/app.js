@@ -1,7 +1,7 @@
 // Интерфейс и навигация: главный экран (модули), экран модуля (уроки), экран урока и итог.
 // Данные уроков — js/lessons.js, проверка ответов и ход урока — js/check.js, прогресс — js/progress.js.
 import { MODULES, moduleById, lessonById } from './lessons.js';
-import { checkOrder, checkChoice, correctText, newSession, currentStep, submit, advance } from './check.js';
+import { checkOrder, checkChoice, correctText, capFirst, newSession, currentStep, submit, advance } from './check.js';
 import * as P from './progress.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -169,10 +169,12 @@ function renderOrder(host, step) {
   const dockEl = h('div', { class: 'dock' }, check);
 
   function draw() {
-    answer.replaceChildren(...picked.map((wi) => h('button', {
+    // Первое слово собранного предложения показываем с заглавной, в конце — знак препинания
+    answer.replaceChildren(...picked.map((wi, pos) => h('button', {
       type: 'button', class: 'tok', 'data-w': wi, disabled: locked,
       onclick: () => { picked.splice(picked.indexOf(wi), 1); draw(); },
-    }, step.words[wi])));
+    }, pos === 0 ? capFirst(step.words[wi]) : step.words[wi])));
+    if (picked.length) answer.append(h('span', { class: 'end-mark', 'aria-hidden': 'true' }, step.end));
     bank.replaceChildren(...step.words.map((w, wi) => (picked.includes(wi)
       ? h('span', { class: 'tok ghost', 'aria-hidden': 'true' }, w)
       : h('button', { type: 'button', class: 'tok', 'data-w': wi, disabled: locked, onclick: () => { picked.push(wi); draw(); } }, w))));
