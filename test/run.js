@@ -185,5 +185,7 @@ check(JSON.stringify(P.load(JSON.stringify(p))) === JSON.stringify(p), 'сохр
 // сервис-воркер знает про все модули приложения
 for (const f of ['js/lessons.js', 'js/check.js', 'js/progress.js']) check(assets.includes(f), `${f} есть в ASSETS`);
 
+(await import('./idioms.js')).default({ check, fail, ok }); // данные модуля «Идиомы»
+
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

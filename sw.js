@@ -3,6 +3,7 @@
 const VERSION = 'english-tutor-v4';
 const ASSETS = [
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
+  'js/data/idioms.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
