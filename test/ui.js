@@ -1,0 +1,179 @@
+// Сквозные проверки интерфейса в настоящем браузере: `node test/ui.js`.
+// Нужен только Playwright с Chromium (в CI ставится отдельным шагом, в репозиторий не добавляется).
+// Сервер — встроенный node:http, без зависимостей.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { LESSONS } from '../js/lessons.js';
+
+let chromium, devices;
+try {
+  ({ chromium, devices } = createRequire(import.meta.url)('playwright'));
+} catch {
+  console.log('Playwright не найден — UI-проверки пропущены (npm i --no-save playwright && npx playwright install chromium).');
+  process.exit(0);
+}
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const server = createServer(async (req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+  try {
+    const file = path.endsWith('/') ? path + 'index.html' : path;
+    const body = await readFile(join(ROOT, file));
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  } catch { res.writeHead(404); res.end(); }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const URL0 = `http://127.0.0.1:${server.address().port}/`;
+
+let failures = 0;
+const ok = (m) => console.log(`  ✓ ${m}`);
+const fail = (m) => { failures++; console.log(`  ✗ ${m}`); };
+const check = (cond, m) => (cond ? ok(m) : fail(m));
+
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+async function newPage(opts = {}) {
+  const ctx = await browser.newContext({ serviceWorkers: 'block', ...opts });
+  const p = await ctx.newPage();
+  p.errors = [];
+  p.on('pageerror', (e) => p.errors.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') p.errors.push(m.text()); });
+  return p;
+}
+const visible = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.closest('[hidden]'); }, sel);
+const stored = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-progress') || 'null'));
+const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+/** Пройти один шаг урока, опираясь на данные; wrong — ответить неверно (для упражнений). */
+async function playStep(p, step, wrong = false) {
+  if (step.goal === 'read') {
+    await p.click('#btn-next');
+    return;
+  }
+  if (step.goal === 'order') {
+    const words = wrong ? step.words : step.answers[0].split(' ');
+    for (const w of words) await p.locator('#bank button.tok', { hasText: new RegExp(`^${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().click();
+    await p.click('#btn-check');
+  } else {
+    const i = wrong ? (step.answer + 1) % step.options.length : step.answer;
+    await p.click(`.opt[data-i="${i}"]`);
+  }
+  await p.waitForSelector('#feedback');
+  const verdict = await p.textContent('#feedback .verdict');
+  if (wrong) check(verdict === 'Не совсем.' && (await p.textContent('#feedback .correct')).startsWith('Правильно: '), `шаг ${step.goal}: неверный ответ — показан правильный`);
+  await p.click('#btn-next');
+}
+
+console.log('Главный экран');
+const phone = devices['iPhone 13'];
+{
+  const p = await newPage(phone);
+  await p.goto(URL0);
+  check(await visible(p, '#home'), 'открывается главный экран');
+  check((await p.locator('#modules .row').count()) === 3, 'три модуля');
+  check((await p.locator('#modules .row.soon').count()) === 2, '«Слова» и «Идиомы» помечены как «скоро»');
+  check((await p.locator('#modules .row.soon .badge').allTextContents()).every((t) => t === 'скоро'), 'на них бейдж «скоро»');
+  check((await p.locator('#modules a.row').count()) === 1, 'открыть можно только «Порядок слов»');
+  check(await noOverflow(p), 'нет горизонтальной прокрутки на iPhone');
+  await p.setViewportSize({ width: 375, height: 667 });
+  check(await noOverflow(p), 'нет горизонтальной прокрутки при 375px');
+  check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
+  await p.context().close();
+}
+
+console.log('Модуль и первый урок');
+{
+  const p = await newPage({ ...phone, viewport: { width: 375, height: 667 } });
+  await p.goto(URL0);
+  await p.click('#modules a.row');
+  await p.waitForSelector('#module:not([hidden])');
+  check(await visible(p, '#module'), 'модуль открывается');
+  check((await p.locator('#lessons .row').count()) === LESSONS.length, `в списке ${LESSONS.length} уроков`);
+  check((await p.textContent('#module-stats')).includes('Пройдено 0 из 8'), 'прогресс 0 из 8');
+  check(await noOverflow(p), 'список уроков помещается в 375px');
+
+  const lesson = LESSONS[0];
+  await p.click(`#lessons [data-lesson="${lesson.id}"]`);
+  await p.waitForSelector('#lesson:not([hidden])');
+  check(await visible(p, '#lesson') && (await p.textContent('#lesson-title')) === lesson.title, 'урок открывается');
+  check((await p.textContent('#lesson-count')).trim() === `1 / ${lesson.steps.length}`, 'счётчик шагов');
+
+  // Слово можно вернуть из ответа обратно
+  const firstOrder = lesson.steps.findIndex((s) => s.goal === 'order');
+  for (let k = 0; k < firstOrder; k++) await playStep(p, lesson.steps[k]);
+  const w0 = lesson.steps[firstOrder].words[0];
+  await p.locator('#bank button.tok').first().click();
+  check((await p.locator('#answer .tok').count()) === 1 && (await p.locator('#bank button.tok').count()) === lesson.steps[firstOrder].words.length - 1, 'нажатие переносит слово в ответ');
+  check(await p.isDisabled('#btn-check'), '«Проверить» ждёт всех слов');
+  await p.locator('#answer .tok').first().click();
+  check((await p.locator('#answer .tok').count()) === 0 && (await p.locator('#bank button.tok').count()) === lesson.steps[firstOrder].words.length, `нажатие по собранному слову (${w0}) возвращает его`);
+  check(await noOverflow(p), 'упражнение помещается в 375px');
+
+  // Первое упражнение — с ошибкой, остальные верно
+  let wrongDone = false;
+  for (let k = firstOrder; k < lesson.steps.length; k++) {
+    const st = lesson.steps[k];
+    const wrong = !wrongDone && k === firstOrder;
+    if (wrong) wrongDone = true;
+    await playStep(p, st, wrong);
+  }
+  // повтор ошибки
+  check(await visible(p, '#lesson-phase'), 'после основного круга показан повтор ошибок');
+  check((await p.textContent('#lesson-count')).trim() === '1 / 1', 'в повторе одно упражнение');
+  await playStep(p, lesson.steps[firstOrder]);
+  await p.waitForSelector('#result:not([hidden])');
+  check((await p.locator('#result-stars span:not(.off)').count()) === 2, 'итог: одна ошибка — две звезды');
+  const saved = await stored(p);
+  check(saved?.lessons?.[lesson.id]?.stars === 2, 'прогресс записан в localStorage (english-tutor-progress)');
+
+  // После перезагрузки прогресс на месте
+  await p.goto(URL0 + '#/m/order');
+  await p.reload();
+  check(await visible(p, '#module'), 'после перезагрузки открывается тот же экран');
+  check((await p.textContent('#module-stats')).includes('Пройдено 1 из 8') && (await p.textContent('#module-stats')).includes('звёзды 2 из 24'), 'после перезагрузки: пройдено 1 из 8, звёзды 2 из 24');
+  check((await p.locator(`#lessons [data-lesson="${lesson.id}"].done .mini-stars .off`).count()) === 1, 'у пройденного урока видны две звезды из трёх');
+  await p.goto(URL0);
+  check((await p.textContent('#modules a.row .end')).trim() === '1 / 8', 'на главном экране 1 / 8');
+
+  // Повторное прохождение без ошибок даёт три звезды, лучший результат сохраняется
+  await p.goto(URL0 + '#/l/' + lesson.id);
+  for (const st of lesson.steps) await playStep(p, st);
+  await p.waitForSelector('#result:not([hidden])');
+  check((await p.locator('#result-stars span:not(.off)').count()) === 3 && (await p.textContent('#result-title')) === 'Без ошибок!', 'без ошибок — три звезды');
+  check((await stored(p)).lessons[lesson.id].stars === 3, 'сохранены три звезды');
+  check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
+  await p.context().close();
+}
+
+console.log('Прочие экраны');
+{
+  const p = await newPage({ ...phone, viewport: { width: 375, height: 667 } });
+  await p.goto(URL0 + '#/m/words');
+  check(await visible(p, '#home'), 'модуль «скоро» не открывается');
+  await p.goto(URL0 + '#/l/no-such-lesson');
+  check(await visible(p, '#home'), 'неизвестный урок ведёт на главный экран');
+  // Каждый урок открывается, и каждый шаг помещается по ширине
+  let overflow = 0;
+  for (const l of LESSONS) {
+    await p.goto(URL0 + '#/l/' + l.id);
+    for (const st of l.steps) {
+      if (!(await noOverflow(p))) overflow++;
+      await playStep(p, st);
+    }
+    await p.waitForSelector('#result:not([hidden])');
+  }
+  check(overflow === 0, `ни один из шагов всех уроков не выходит за 375px (нарушений: ${overflow})`);
+  check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
+  const all = await stored(p);
+  check(Object.keys(all.lessons).length === LESSONS.length && Object.values(all.lessons).every((v) => v.stars === 3), 'все уроки проходятся и дают три звезды');
+  await p.context().close();
+}
+
+await browser.close();
+server.close();
+console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
+process.exit(failures ? 1 : 0);

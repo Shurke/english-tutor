@@ -1,9 +1,14 @@
 // Автопроверки без зависимостей: `node test/run.js` (или `npm test`).
 //  1. офлайн-кэш — каждый файл из ASSETS в sw.js существует, VERSION задан.
 //  2. манифест — валидный JSON с нужными полями, иконки на месте и нужного размера.
+//  3. данные уроков — уникальные id, нужные поля у каждого шага, слова в order, единственный верный вариант в choose/fix.
+//  4. логика — проверка ответов, ход урока с повтором ошибок, звёзды и прогресс.
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MODULES, LESSONS } from '../js/lessons.js';
+import * as K from '../js/check.js';
+import * as P from '../js/progress.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -52,6 +57,121 @@ if (man) {
 // apple-touch-icon из index.html тоже должна существовать и кэшироваться
 const touch = read('index.html').match(/rel="apple-touch-icon" href="([^"]+)"/)?.[1];
 check(touch && existsSync(join(ROOT, touch)) && assets.includes(touch), `apple-touch-icon: ${touch}`);
+
+// ---------------- данные уроков ----------------
+console.log('уроки');
+const ms = (words) => [...words].sort().join('\u0000');
+const hasRu = (t) => /[а-яё]/i.test(t);
+const hasLatin = (t) => /[a-z]/i.test(t);
+const ids = new Set();
+let steps = 0, exercises = 0;
+check(MODULES.length === 3 && MODULES.filter((m) => m.soon).length === 2, 'три модуля, «Слова» и «Идиомы» помечены как «скоро»');
+check(LESSONS.length === 8, `в модуле «Порядок слов» ${LESSONS.length} уроков`);
+for (const l of LESSONS) {
+  const where = `урок ${l.id}`;
+  if (ids.has(l.id) || !/^[a-z-]+$/.test(l.id)) fail(`${where}: id не уникален или с неверными символами`);
+  ids.add(l.id);
+  if (!l.title || !hasRu(l.title) || !l.summary || !l.icon) fail(`${where}: нужны title (по-русски), summary и icon`);
+  if (l.steps.length < 8 || l.steps.length > 12) fail(`${where}: шагов ${l.steps.length}, нужно 8–12`);
+  if (l.steps[0].goal !== 'read') fail(`${where}: урок должен начинаться с теории (read)`);
+  if (!l.steps.some(K.isExercise)) fail(`${where}: нет упражнений`);
+  l.steps.forEach((st, k) => {
+    const w = `${where}, шаг ${k + 1} (${st.goal})`;
+    steps++;
+    if (!['read', 'order', 'choose', 'fix'].includes(st.goal)) return fail(`${w}: неизвестный тип`);
+    if (st.goal === 'read') {
+      if (typeof st.text !== 'string' || !hasRu(st.text) || !hasLatin(st.text)) fail(`${w}: теория — по-русски с примерами на английском`);
+      return;
+    }
+    exercises++;
+    if (typeof st.explain !== 'string' || !hasRu(st.explain)) fail(`${w}: нужно пояснение explain по-русски`);
+    if (st.goal === 'order') {
+      if (!st.ru || !hasRu(st.ru)) fail(`${w}: нужен русский смысл ru`);
+      if (!Array.isArray(st.answers) || !st.answers.length) return fail(`${w}: нужен непустой answers`);
+      if (new Set(st.answers).size !== st.answers.length) fail(`${w}: повторы в answers`);
+      if (!Array.isArray(st.words) || st.words.length < 3 || st.words.length > 14) return fail(`${w}: слов должно быть 3–14`);
+      for (const a of st.answers) {
+        if (ms(a.split(' ')) !== ms(st.words)) fail(`${w}: слова из words не совпадают с ответом «${a}»`);
+        if (!/^[A-Z]/.test(a) || !/[.?!]$/.test(a)) fail(`${w}: ответ «${a}» без заглавной буквы или конечного знака`);
+        if (/  |^ | $/.test(a)) fail(`${w}: лишние пробелы в «${a}»`);
+      }
+      if (st.answers.includes(st.words.join(' '))) fail(`${w}: слова уже стоят в правильном порядке`);
+    } else {
+      if (st.goal === 'choose' && (!st.text || !hasRu(st.text))) fail(`${w}: нужен text`);
+      if (st.goal === 'fix' && (!st.bad || !hasLatin(st.bad))) fail(`${w}: нужен bad с ошибочным предложением`);
+      if (!Array.isArray(st.options) || st.options.length < 2 || st.options.length > 4) return fail(`${w}: вариантов должно быть 2–4`);
+      if (new Set(st.options).size !== st.options.length) fail(`${w}: одинаковые варианты`);
+      if (!Number.isInteger(st.answer) || st.answer < 0 || st.answer >= st.options.length) return fail(`${w}: answer вне диапазона`);
+      if (st.goal === 'fix' && st.options.includes(st.bad)) fail(`${w}: ошибочное предложение не должно быть среди вариантов`);
+      const right = st.options.filter((_, i) => K.checkChoice(st, i));
+      if (right.length !== 1) fail(`${w}: верных вариантов ${right.length}, нужен ровно один`);
+    }
+  });
+}
+ok(`${steps} шагов, из них упражнений ${exercises}`);
+const posCount = [0, 1, 2, 3].map((p) => LESSONS.flatMap((l) => l.steps).filter((s) => s.options && s.answer === p).length);
+check(posCount.filter((n) => n > 0).length >= 3, `верный вариант стоит на разных местах: ${posCount.join('/')}`);
+
+// ---------------- логика проверки ----------------
+console.log('логика');
+const ord = LESSONS[0].steps.find((s) => s.goal === 'order');
+check(K.checkOrder(ord, ord.answers[0].split(' ')), 'checkOrder принимает правильный порядок');
+check(!K.checkOrder(ord, ord.words), 'checkOrder отвергает перемешанный порядок');
+check(!K.checkOrder(ord, ord.answers[0].split(' ').slice(1)), 'checkOrder отвергает неполный ответ');
+const multi = { goal: 'order', answers: ['We will meet in Berlin on Monday.', 'We will meet on Monday in Berlin.'] };
+check(multi.answers.every((a) => K.checkOrder(multi, a.split(' '))) && !K.checkOrder(multi, 'We will meet Berlin in on Monday.'.split(' ')), 'checkOrder принимает все допустимые варианты и только их');
+const ch = LESSONS[0].steps.find((s) => s.goal === 'choose');
+check(K.checkChoice(ch, ch.answer) && !K.checkChoice(ch, (ch.answer + 1) % ch.options.length), 'checkChoice различает верный и неверный вариант');
+check(K.correctText(ch) === ch.options[ch.answer] && K.correctText(ord) === ord.answers[0], 'correctText возвращает правильный ответ');
+check([0, 1, 2, 3, 6].map(K.starsFor).join() === '3,2,2,1,1', 'звёзды: 0 ошибок — 3, 1–2 — 2, больше — 1');
+
+// Урок без ошибок
+const les = LESSONS[0];
+const total = les.steps.length;
+let s = K.newSession(les), n = 0;
+while (!s.finished) { if (K.isExercise(K.currentStep(s))) K.submit(s, true); K.advance(s); n++; }
+check(n === total && s.mistakes === 0 && s.phase === 'main', 'без ошибок: урок проходится за все шаги, повтора нет');
+
+// Две ошибки: повтор содержит только ошибочные упражнения, звёзды считаются по первому кругу
+s = K.newSession(les); n = 0;
+const wrongAt = [];
+while (!s.finished) {
+  const st = K.currentStep(s);
+  if (K.isExercise(st)) {
+    const bad = s.phase === 'main' && wrongAt.length < 2;
+    if (bad) wrongAt.push(K.currentIndex(s));
+    K.submit(s, !bad);
+  }
+  K.advance(s); n++;
+}
+check(s.mistakes === 2 && s.failed.join() === wrongAt.join(), 'ошибки запоминаются по номерам шагов');
+check(n === total + 2, `повтор: ${n - total} ошибочных упражнения после основного круга`);
+check(s.phase === 'retry' && K.starsFor(s.mistakes) === 2, 'после повтора звёзды остаются по первому кругу');
+
+// Ошибка в повторе не считается и не зацикливает урок
+s = K.newSession(les);
+let guard = 0;
+while (!s.finished && guard++ < 200) { if (K.isExercise(K.currentStep(s))) K.submit(s, s.phase !== 'main' ? false : K.currentIndex(s) !== 1); K.advance(s); }
+check(s.finished && s.mistakes === 1, 'ошибка в повторе не добавляет ошибок и не зацикливает');
+
+// ---------------- прогресс ----------------
+console.log('прогресс');
+check(P.KEY.startsWith('english-tutor-'), `ключ хранения: ${P.KEY}`);
+check(JSON.stringify(P.load(null)) === JSON.stringify(P.fresh()) && JSON.stringify(P.load('{мусор')) === JSON.stringify(P.fresh()), 'пустые и битые данные дают чистый прогресс');
+check(Object.keys(P.load('{"lessons":{"a":{"stars":9},"b":{"stars":2,"runs":3,"at":5},"c":null}}').lessons).join() === 'b', 'load отбрасывает неверные записи');
+let p = P.fresh();
+check(P.finishLesson(p, 'basics', 4, 1000) === 1 && P.starsOf(p, 'basics') === 1, 'finishLesson: 4 ошибки — одна звезда');
+check(P.finishLesson(p, 'basics', 0, 2000) === 3 && P.starsOf(p, 'basics') === 3 && p.lessons.basics.runs === 2, 'лучший результат заменяет худший');
+P.finishLesson(p, 'basics', 2, 3000);
+check(P.starsOf(p, 'basics') === 3, 'худшая повторная попытка звёзды не снижает');
+P.finishLesson(p, 'objects', 1, 4000);
+const stats = P.moduleStats(p, LESSONS.map((l) => l.id));
+check(stats.done === 2 && stats.total === 8 && stats.stars === 5 && stats.maxStars === 24, `сводка модуля: ${JSON.stringify(stats)}`);
+check(P.nextLessonId(p, LESSONS.map((l) => l.id)) === 'adverbs', 'nextLessonId: первый непройденный урок');
+check(JSON.stringify(P.load(JSON.stringify(p))) === JSON.stringify(p), 'сохранение и загрузка возвращают то же самое');
+
+// сервис-воркер знает про все модули приложения
+for (const f of ['js/lessons.js', 'js/check.js', 'js/progress.js']) check(assets.includes(f), `${f} есть в ASSETS`);
 
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

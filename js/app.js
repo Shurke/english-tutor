@@ -1,7 +1,240 @@
-// Интерфейс и навигация. Пока один стартовый экран; уроки появятся отдельными модулями с данными.
+// Интерфейс и навигация: главный экран (модули), экран модуля (уроки), экран урока и итог.
+// Данные уроков — js/lessons.js, проверка ответов и ход урока — js/check.js, прогресс — js/progress.js.
+import { MODULES, moduleById, lessonById } from './lessons.js';
+import { checkOrder, checkChoice, correctText, newSession, currentStep, submit, advance } from './check.js';
+import * as P from './progress.js';
 
-// Прогресс ученика хранится в localStorage с этим префиксом.
-export const STORAGE_PREFIX = 'english-tutor-';
+const $ = (sel) => document.querySelector(sel);
+
+/** Создать элемент: h('button', { class: 'tok', onclick }, 'текст', ...). Текст вставляется как текст, не как HTML. */
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v; // только для собственных данных уроков
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids) if (kid != null) el.append(kid);
+  return el;
+}
+
+// ---------- прогресс ----------
+let progress = P.fresh();
+try { progress = P.load(localStorage.getItem(P.KEY)); } catch { /* localStorage недоступен — работаем без сохранения */ }
+const save = () => { try { localStorage.setItem(P.KEY, JSON.stringify(progress)); } catch { /* ignore */ } };
+
+const starsEl = (n) => {
+  const el = h('span', { class: 'mini-stars', 'aria-label': `Звёзд: ${n} из 3` });
+  for (let i = 0; i < 3; i++) el.append(h('span', { class: i < n ? '' : 'off', 'aria-hidden': 'true' }, '★'));
+  return el;
+};
+const plural = (n, one, few, many) => {
+  const m = n % 100, d = n % 10;
+  return m > 10 && m < 15 ? many : d === 1 ? one : d >= 2 && d <= 4 ? few : many;
+};
+
+// ---------- экраны ----------
+const SCREENS = ['home', 'module', 'lesson', 'result'];
+function show(name) {
+  for (const s of SCREENS) $('#' + s).hidden = s !== name;
+  window.scrollTo(0, 0);
+}
+
+function renderHome() {
+  const box = $('#modules');
+  box.replaceChildren();
+  for (const m of MODULES) {
+    if (m.soon) {
+      box.append(h('div', { class: 'row soon', 'data-module': m.id },
+        h('span', { class: 'ico', 'aria-hidden': 'true' }, m.icon),
+        h('span', { class: 'txt' }, h('b', {}, m.title), h('small', {}, m.summary)),
+        h('span', { class: 'badge' }, 'скоро')));
+      continue;
+    }
+    const st = P.moduleStats(progress, m.lessons.map((l) => l.id));
+    box.append(h('a', { class: 'row', href: `#/m/${m.id}`, 'data-module': m.id },
+      h('span', { class: 'ico', 'aria-hidden': 'true' }, m.icon),
+      h('span', { class: 'txt' }, h('b', {}, m.title), h('small', {}, m.summary)),
+      h('span', { class: 'end' }, `${st.done} / ${st.total}`)));
+  }
+  show('home');
+}
+
+function renderModule(m) {
+  $('#module-title').textContent = m.title;
+  $('#module-sub').textContent = m.summary;
+  const st = P.moduleStats(progress, m.lessons.map((l) => l.id));
+  $('#module-meter').style.width = `${(st.done / st.total) * 100}%`;
+  $('#module-stats').textContent = `Пройдено ${st.done} из ${st.total} ${plural(st.total, 'урока', 'уроков', 'уроков')} · звёзды ${st.stars} из ${st.maxStars}`;
+  const box = $('#lessons');
+  box.replaceChildren();
+  for (const l of m.lessons) {
+    const done = P.isDone(progress, l.id);
+    box.append(h('a', { class: `row${done ? ' done' : ''}`, href: `#/l/${l.id}`, 'data-lesson': l.id },
+      h('span', { class: 'ico', 'aria-hidden': 'true' }, done ? '✓' : l.icon),
+      h('span', { class: 'txt' }, h('b', {}, l.title), h('small', {}, l.summary)),
+      h('span', { class: 'end' }, done ? starsEl(P.starsOf(progress, l.id)) : `${l.steps.length} шагов`)));
+  }
+  show('module');
+}
+
+// ---------- урок ----------
+let session = null;
+
+function startLesson(lesson) {
+  session = newSession(lesson);
+  $('#lesson-title').textContent = lesson.title;
+  $('#lesson-exit').setAttribute('href', `#/m/${lesson.module}`);
+  show('lesson');
+  renderStep();
+}
+
+function dock(label, onclick, props = {}) {
+  return h('div', { class: 'dock' }, h('button', { type: 'button', class: 'btn primary', onclick, ...props }, label));
+}
+
+function next() {
+  advance(session);
+  if (session.finished) finishSession();
+  else renderStep();
+}
+
+function feedback(step, ok) {
+  const box = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status' },
+    h('p', { class: 'verdict' }, ok ? 'Верно!' : 'Не совсем.'));
+  if (!ok) box.append(h('p', { class: 'correct' }, `Правильно: ${correctText(step)}`));
+  box.append(h('p', {}, step.explain));
+  if (!ok && session.phase === 'main') box.append(h('p', { class: 'sub' }, 'Это упражнение повторим в конце урока.'));
+  return box;
+}
+
+function renderStep() {
+  const s = session, step = currentStep(s), host = $('#step');
+  $('#lesson-meter').style.width = `${(s.i / s.queue.length) * 100}%`;
+  $('#lesson-count').textContent = `${s.i + 1} / ${s.queue.length}`;
+  $('#lesson-phase').hidden = s.phase === 'main';
+  host.replaceChildren();
+  window.scrollTo(0, 0);
+
+  if (step.goal === 'read') {
+    host.append(h('div', { class: 'theory', html: step.text }), dock('Дальше', next, { id: 'btn-next' }));
+  } else if (step.goal === 'choose' || step.goal === 'fix') {
+    renderChoice(host, step);
+  } else if (step.goal === 'order') {
+    renderOrder(host, step);
+  }
+}
+
+function answered(host, step, ok) {
+  submit(session, ok);
+  host.append(feedback(step, ok), dock('Дальше', next, { id: 'btn-next' }));
+  $('#btn-next').focus({ preventScroll: true });
+  $('#feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function renderChoice(host, step) {
+  if (step.goal === 'fix') {
+    host.append(h('p', { class: 'task' }, 'Найдите ошибку и выберите исправленное предложение'),
+      h('p', { class: 'wrong-sentence', lang: 'en' }, step.bad));
+  } else {
+    host.append(h('p', { class: 'task' }, step.text));
+  }
+  const opts = h('div', { class: 'opts' });
+  step.options.forEach((text, i) => {
+    opts.append(h('button', {
+      type: 'button', class: 'opt', 'data-i': i, lang: 'en',
+      onclick: () => {
+        const ok = checkChoice(step, i);
+        for (const b of opts.children) {
+          b.disabled = true;
+          const bi = Number(b.dataset.i);
+          if (bi === step.answer) b.classList.add('right');
+          else if (bi === i) b.classList.add('wrong');
+        }
+        answered(host, step, ok);
+      },
+    }, text));
+  });
+  host.append(opts);
+}
+
+function renderOrder(host, step) {
+  const picked = []; // индексы слов из step.words в порядке ученика
+  let locked = false;
+  const answer = h('div', { class: 'answer', id: 'answer', lang: 'en', 'aria-label': 'Ваше предложение' });
+  const bank = h('div', { class: 'bank', id: 'bank', lang: 'en', 'aria-label': 'Слова' });
+  const check = h('button', { type: 'button', class: 'btn primary', id: 'btn-check', disabled: true, onclick: onCheck }, 'Проверить');
+  const dockEl = h('div', { class: 'dock' }, check);
+
+  function draw() {
+    answer.replaceChildren(...picked.map((wi) => h('button', {
+      type: 'button', class: 'tok', 'data-w': wi, disabled: locked,
+      onclick: () => { picked.splice(picked.indexOf(wi), 1); draw(); },
+    }, step.words[wi])));
+    bank.replaceChildren(...step.words.map((w, wi) => (picked.includes(wi)
+      ? h('span', { class: 'tok ghost', 'aria-hidden': 'true' }, w)
+      : h('button', { type: 'button', class: 'tok', 'data-w': wi, disabled: locked, onclick: () => { picked.push(wi); draw(); } }, w))));
+    check.disabled = picked.length !== step.words.length;
+  }
+  function onCheck() {
+    locked = true;
+    const ok = checkOrder(step, picked.map((wi) => step.words[wi]));
+    answer.classList.add(ok ? 'right' : 'wrong');
+    draw();
+    dockEl.remove();
+    answered(host, step, ok);
+  }
+
+  host.append(
+    h('p', { class: 'task' }, 'Составьте предложение', h('span', { class: 'ru' }, step.ru)),
+    answer, bank, dockEl);
+  draw();
+}
+
+function finishSession() {
+  const lesson = session.lesson, m = moduleById(lesson.module);
+  const stars = P.finishLesson(progress, lesson.id, session.mistakes);
+  save();
+  const n = session.mistakes;
+  const box = $('#result-stars');
+  box.replaceChildren(...[0, 1, 2].map((i) => h('span', { class: i < stars ? '' : 'off', 'aria-hidden': 'true' }, '★')));
+  box.setAttribute('aria-label', `Звёзд: ${stars} из 3`);
+  $('#result-title').textContent = n === 0 ? 'Без ошибок!' : 'Урок пройден';
+  $('#result-text').textContent = n === 0
+    ? `«${lesson.title}»: всё с первого раза.`
+    : `«${lesson.title}»: ${n} ${plural(n, 'ошибка', 'ошибки', 'ошибок')} с первого раза. Можно пройти ещё раз и получить больше звёзд.`;
+  const i = m.lessons.findIndex((l) => l.id === lesson.id);
+  const nxt = m.lessons[i + 1];
+  const nextBtn = $('#result-next');
+  nextBtn.hidden = !nxt;
+  if (nxt) { nextBtn.setAttribute('href', `#/l/${nxt.id}`); nextBtn.textContent = `Дальше: ${nxt.title}`; }
+  $('#result-again').setAttribute('href', `#/l/${lesson.id}`);
+  $('#result-list').setAttribute('href', `#/m/${m.id}`);
+  $('#lesson-meter').style.width = '100%';
+  show('result');
+}
+
+// ---------- маршруты ----------
+function route() {
+  const [, kind, id] = location.hash.split('/');
+  if (kind === 'm') {
+    const m = moduleById(id);
+    if (m && !m.soon) return renderModule(m);
+  } else if (kind === 'l') {
+    const l = lessonById(id);
+    if (l) return startLesson(l);
+  }
+  renderHome();
+}
+window.addEventListener('hashchange', route);
+// «Пройти заново»: адрес тот же, hashchange не сработает — запускаем вручную
+$('#result').addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
+});
+route();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

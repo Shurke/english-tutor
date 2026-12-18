@@ -1,13 +1,22 @@
 /* ================= Дизайн-система =================
-   Светлый фон, белые карточки с тонкой рамкой и мягкой тенью; тёмная тема по системной настройке. */
+   Светлый фон, белые карточки с тонкой рамкой и мягкой тенью; тёмная тема по системной настройке.
+   В первую очередь iPhone в Safari: крупные кнопки (≥ 52px), safe-area, без наведения как единственной подсказки. */
 :root {
   --bg: #f1f3f8;
   --card: #ffffff;
+  --card-2: #f6f7fb;
   --ink: #1b2236;
   --muted: #5b6377; /* 4.5:1 и выше на светлом фоне (WCAG AA) */
   --accent: #3355cc;
   --accent-ink: #ffffff;
+  --accent-soft: rgba(51, 85, 204, .1);
+  --good: #1f7a4d;
+  --good-soft: rgba(31, 122, 77, .13);
+  --bad: #b3372b;
+  --bad-soft: rgba(179, 55, 43, .12);
+  --star: #e0a100;
   --hair: rgba(27, 34, 54, .09);
+  --hair-2: rgba(27, 34, 54, .16);
   --radius: 16px;
   --e1: 0 0 0 1px var(--hair), 0 1px 2px rgba(27, 34, 54, .05), 0 6px 14px -6px rgba(27, 34, 54, .12);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
@@ -16,34 +25,161 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #10131b; --card: #1a1f2b; --ink: #eef0f6; --muted: #9aa2b5;
-    --accent: #5b7cf0; --hair: rgba(255, 255, 255, .08);
+    --bg: #10131b; --card: #1a1f2b; --card-2: #212736; --ink: #eef0f6; --muted: #9aa2b5;
+    --accent: #5b7cf0; --accent-soft: rgba(91, 124, 240, .18);
+    --good: #4cc489; --good-soft: rgba(76, 196, 137, .16); --bad: #ff7b6e; --bad-soft: rgba(255, 123, 110, .16); --star: #f2b705;
+    --hair: rgba(255, 255, 255, .08); --hair-2: rgba(255, 255, 255, .16);
     --e1: 0 0 0 1px var(--hair), 0 1px 2px rgba(0, 0, 0, .3);
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); overscroll-behavior: none; }
 body {
   min-height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
+  line-height: 1.45;
 }
+button { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
 
-main { max-width: 640px; margin: 0 auto; padding: 24px 16px 32px; }
+main { max-width: 640px; margin: 0 auto; padding: 16px 16px 32px; }
+h1 { margin: 0; font-size: 30px; letter-spacing: -.02em; }
+h2 { margin: 8px 0; font-size: 24px; letter-spacing: -.01em; }
+.sub { margin: 4px 0 0; color: var(--muted); }
 
-.hero { text-align: center; padding: 32px 0 24px; }
+.hero { text-align: center; padding: 24px 0 20px; }
 .logo {
-  width: 72px; height: 72px; margin: 0 auto 16px;
+  width: 72px; height: 72px; margin: 0 auto 14px;
   display: grid; place-items: center;
   border-radius: 20px; background: var(--accent); color: var(--accent-ink);
   font-size: 32px; font-weight: 700; letter-spacing: -.02em;
 }
-h1 { margin: 0; font-size: 30px; letter-spacing: -.02em; }
-.sub { margin: 6px 0 0; color: var(--muted); }
 
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--e1); padding: 20px; }
-.card h2 { margin: 0 0 8px; font-size: 19px; }
-.card p { margin: 0 0 8px; line-height: 1.45; }
-.card p:last-child { margin-bottom: 0; }
-.hello { color: var(--accent); font-weight: 600; }
+.list { display: grid; gap: 12px; }
+
+/* Карточка модуля и строка урока */
+.row {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 14px 16px;
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--e1); text-align: left; border: 0; cursor: pointer;
+}
+.row:active { background: var(--card-2); }
+.row .ico {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 18px;
+}
+.row .txt { flex: 1; min-width: 0; }
+.row .txt b { display: block; font-size: 17px; }
+.row .txt small { display: block; color: var(--muted); font-size: 14px; }
+.row .end { flex: none; color: var(--muted); font-size: 14px; white-space: nowrap; text-align: right; }
+.row.soon { opacity: .6; cursor: default; }
+.row.done .ico { background: var(--good-soft); color: var(--good); }
+.badge { font-size: 12px; padding: 3px 8px; border-radius: 99px; background: var(--card-2); color: var(--muted); box-shadow: 0 0 0 1px var(--hair); }
+.mini-stars { color: var(--star); letter-spacing: 2px; font-size: 16px; }
+.mini-stars .off { color: var(--hair-2); }
+
+/* Верхняя панель и прогресс */
+.bar { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent); font-size: 17px; }
+.grow { flex: 1; }
+.count { color: var(--muted); font-size: 14px; min-width: 52px; text-align: right; }
+.meter { height: 8px; border-radius: 99px; background: var(--hair); overflow: hidden; margin: 6px 0; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width .25s; }
+.stats { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+.phase { margin: 6px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 14px; }
+.lesson-title { font-size: 20px; margin-top: 12px; }
+
+/* Шаг урока */
+#step { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.theory { background: var(--card); border-radius: var(--radius); box-shadow: var(--e1); padding: 18px; font-size: 17px; }
+.theory p { margin: 0 0 12px; }
+.theory p:last-child { margin-bottom: 0; }
+.ex { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.ex li { padding: 10px 12px 10px 38px; border-radius: 12px; background: var(--card-2); position: relative; overflow-wrap: anywhere; }
+.ex li::before { position: absolute; left: 12px; top: 10px; font-weight: 700; }
+.ex li.good { background: var(--good-soft); }
+.ex li.good::before { content: "✓"; color: var(--good); }
+.ex li.bad { background: var(--bad-soft); }
+.ex li.bad::before { content: "✗"; color: var(--bad); }
+.ex li.bad { text-decoration: none; }
+
+.task { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.task .ru { display: block; font-size: 20px; margin-top: 4px; }
+.task .hint { display: block; font-size: 14px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.wrong-sentence {
+  margin: 0 0 14px; padding: 14px 14px 14px 40px; border-radius: 14px; background: var(--bad-soft);
+  font-size: 18px; position: relative; overflow-wrap: anywhere;
+}
+.wrong-sentence::before { content: "✗"; position: absolute; left: 14px; color: var(--bad); font-weight: 700; }
+
+.opts { display: grid; gap: 10px; }
+.opt {
+  min-height: 56px; padding: 12px 16px; text-align: left; font-size: 17px; border: 0; cursor: pointer;
+  background: var(--card); border-radius: 14px; box-shadow: var(--e1); overflow-wrap: anywhere;
+}
+.opt:active:not(:disabled) { background: var(--card-2); }
+.opt:disabled { cursor: default; }
+.opt.right { background: var(--good-soft); box-shadow: 0 0 0 2px var(--good); }
+.opt.wrong { background: var(--bad-soft); box-shadow: 0 0 0 2px var(--bad); }
+
+/* order: поле ответа и банк слов */
+.answer {
+  display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; min-height: 112px; padding: 12px;
+  border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 2px var(--hair-2);
+}
+.answer.right { box-shadow: inset 0 0 0 2px var(--good); background: var(--good-soft); }
+.answer.wrong { box-shadow: inset 0 0 0 2px var(--bad); background: var(--bad-soft); }
+.bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; min-height: 56px; }
+.tok {
+  min-height: 48px; padding: 8px 14px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--card); box-shadow: var(--e1); font-size: 18px;
+}
+.tok:active:not(:disabled) { background: var(--accent-soft); }
+.tok:disabled { cursor: default; }
+.tok.ghost { visibility: hidden; }
+
+/* Пояснение после ответа */
+.feedback { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom)); margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--card); box-shadow: var(--e1); }
+.feedback.right { box-shadow: 0 0 0 2px var(--good); }
+.feedback.wrong { box-shadow: 0 0 0 2px var(--bad); }
+.feedback .verdict { margin: 0 0 6px; font-weight: 700; font-size: 17px; }
+.feedback.right .verdict { color: var(--good); }
+.feedback.wrong .verdict { color: var(--bad); }
+.feedback p { margin: 0 0 6px; }
+.feedback p:last-child { margin-bottom: 0; }
+.feedback .correct { font-weight: 600; overflow-wrap: anywhere; }
+
+/* Нижняя панель с главной кнопкой: всегда в зоне большого пальца */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+}
+.dock .btn { max-width: 608px; margin: 0 auto; }
+
+.btn {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 12px 20px;
+  border: 0; border-radius: 14px; font-size: 17px; font-weight: 600; cursor: pointer;
+  background: var(--card); box-shadow: var(--e1); text-align: center;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.btn.ghost { background: transparent; box-shadow: none; color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:active:not(:disabled) { filter: brightness(.94); }
+
+/* Итог */
+.result { text-align: center; margin-top: 24px; }
+.stars { font-size: 44px; letter-spacing: 6px; color: var(--star); }
+.stars .off { color: var(--hair-2); }
+.result p { color: var(--muted); }
+.actions { display: grid; gap: 10px; margin-top: 18px; }
+
+@media (min-width: 700px) {
+  main { padding-top: 32px; }
+  .row, .opt, .tok, .btn { transition: background .12s; }
+  .row:hover:not(.soon), .opt:hover:not(:disabled), .tok:hover:not(:disabled) { background: var(--card-2); }
+}
+@media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
