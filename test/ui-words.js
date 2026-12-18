@@ -1,5 +1,11 @@
 // UI-проверки модуля «Слова» и повторений: подключается из test/ui.js, получает браузер и помощники.
+import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { LISTS, decks, getWord } from '../js/words.js';
+
+const SHOTS = join(tmpdir(), 'english-tutor-shots');
+mkdirSync(SHOTS, { recursive: true });
 
 export default async function run({ browser, URL0, newPage, phone }) {
   let failures = 0;
@@ -59,7 +65,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.reload();
     check((await p.textContent('#today-num')).trim() === '2 карточки' && await visible(p, '#today-go'), 'две карточки к повторению и кнопка «Повторить»');
     check(await noOverflow(p), 'блок помещается в 375px');
-    await p.waitForTimeout(350); await p.screenshot({ path: '/private/tmp/words-home.png' });
+    await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-home.png') });
     // всё повторено
     await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: {
       'w:allocate': { box: 2, due: t + 3, seen: 1, lapses: 0, last: t }, 'w:clarify': { box: 4, due: t + 1, seen: 3, lapses: 0, last: t }, 'w:delegate': { box: 2, due: t + 1, seen: 1, lapses: 0, last: t } }, newDay: 0, newCount: 0 })), t);
@@ -80,7 +86,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     check((await p.locator('[data-deck]').count()) === 6, 'шесть колод (по две в каждом списке)');
     check((await p.locator('[data-list="verbs"] [data-deck]').first().textContent()).includes('allocate'), 'у колоды видны первое и последнее слова');
     check(await noOverflow(p), 'список колод помещается в 375px');
-    await p.waitForTimeout(350); await p.screenshot({ path: '/private/tmp/words-module.png' });
+    await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-module.png') });
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
   }
@@ -99,7 +105,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
       const word = (await p.locator('.stem-text').textContent()).trim();
       if (word !== it.w) { check(false, `знакомство: ожидалось «${it.w}», показано «${word}»`); break; }
       if (it.unc && k < 6) check(await visible(p, '.unc'), `${it.w}: для неисчисляемого есть пометка`);
-      if (!shot) { shot = true; check((await p.locator('.wc-ex mark').textContent()).length > 0 && (await p.locator('.chips li').count()) >= 2, 'пример с выделенным словом и коллокации'); check(await noOverflow(p), 'знакомство помещается в 375px'); await p.waitForTimeout(350); await p.screenshot({ path: '/private/tmp/words-intro.png' }); }
+      if (!shot) { shot = true; check((await p.locator('.wc-ex mark').textContent()).length > 0 && (await p.locator('.chips li').count()) >= 2, 'пример с выделенным словом и коллокации'); check(await noOverflow(p), 'знакомство помещается в 375px'); await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-intro.png') }); }
       await p.click('#btn-next');
     }
     check((await p.textContent('#w-count')).trim() === `21 / ${total * 4}`, `после знакомства счётчик «21 / ${total * 4}»`);
@@ -108,7 +114,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     let verdicts = [], first = true, typedSeen = 0, choiceSeen = 0, clozeSeen = 0;
     for (let k = 0; k < total * 3; k++) {
       if (await p.locator('#typed').count()) typedSeen++; else if (await p.locator('.cloze').count()) { clozeSeen++; choiceSeen++; } else choiceSeen++;
-      if (first) { check(!(await p.textContent('#w-step')).includes('null'), 'в упражнении нет лишнего текста «null»'); check(await noOverflow(p), 'упражнение помещается в 375px'); await p.waitForTimeout(350); await p.screenshot({ path: '/private/tmp/words-ex.png' }); }
+      if (first) { check(!(await p.textContent('#w-step')).includes('null'), 'в упражнении нет лишнего текста «null»'); check(await noOverflow(p), 'упражнение помещается в 375px'); await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-ex.png') }); }
       verdicts.push(await answer(p, first));
       first = false;
     }
@@ -123,7 +129,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     const ids = Object.keys(st.cards);
     check(ids.length === total && ids.every((id) => st.cards[id].box === 1 && st.cards[id].due === t + 1), `все ${total} слов в повторениях: коробка 1, срок — завтра`);
     check(st.newCount === total && st.newDay === t, 'учтены новые слова за день');
-    await p.waitForTimeout(350); await p.screenshot({ path: '/private/tmp/words-done.png' });
+    await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-done.png') });
     // лимит: вторая и третья колоды тоже вводятся, четвёртая — нет (40 в день)
     await p.goto(URL0 + '#/m/words');
     check((await p.locator('[data-deck="nouns-1"].done').count()) === 1, 'колода отмечена пройденной');
@@ -185,7 +191,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     check(st.cards['i:touch-base'].due === t - 9, 'карточка неизвестного источника не тронута');
     const nxt = await p.textContent('#review-next');
     check(/завтра: \d/.test(nxt), `итог говорит о следующем повторении: «${nxt}»`);
-    await p.waitForTimeout(350); await p.screenshot({ path: '/private/tmp/words-review-done.png' });
+    await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-review-done.png') });
     await p.click('#wscreen a:has-text("На главный экран")');
     await p.waitForSelector('#home:not([hidden])');
     console.log(await p.textContent('#today-box'));
@@ -226,7 +232,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.waitForSelector('.wcard');
     check(await p.evaluate(() => getComputedStyle(document.querySelector('.enter')).animationName === 'none'), 'при reduce-motion анимации карточек отключены');
     check(await noOverflow(p), 'тёмная тема: без горизонтальной прокрутки');
-    await p.waitForTimeout(350); await p.screenshot({ path: '/private/tmp/words-dark.png' });
+    await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-dark.png') });
     await p.context().close();
   }
 
