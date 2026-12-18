@@ -161,7 +161,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     const mk = (box, due) => ({ box, due, seen: 2, lapses: 0, last: t - 5 });
     const cards = {
       'w:allocate': mk(1, t - 3), 'w:clarify': mk(2, t - 1), 'w:deadline': mk(4, t), 'w:advice': mk(6, t),
-      'w:vague': mk(3, t), 'w:minor': mk(1, t + 1), 'i:touch-base': mk(1, t - 9),
+      'w:vague': mk(3, t), 'w:minor': mk(1, t + 1), 'z:touch-base': mk(1, t - 9),
     };
     await p.evaluate(([cards]) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards, newDay: 0, newCount: 0 })), [cards]);
     await p.reload();
@@ -187,7 +187,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     check(byDue.length === 5 && byDue.every(([, c]) => c.last === t && c.seen === 3), 'прогресс записан для всех пяти');
     const w1 = st.cards['w:allocate'] ?? st.cards[Object.keys(st.cards).find((k) => st.cards[k].lapses)];
     check(Object.values(st.cards).filter((c) => c.lapses === 1).length === 1 && w1.box === 1 && w1.due === t + 1, 'ошибка: коробка 1, срок завтра');
-    check(st.cards['i:touch-base'].due === t - 9, 'карточка неизвестного источника не тронута');
+    check(st.cards['z:touch-base'].due === t - 9, 'карточка неизвестного источника не тронута');
     const nxt = await p.textContent('#review-next');
     check(/завтра: \d/.test(nxt), `итог говорит о следующем повторении: «${nxt}»`);
     await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-review-done.png') });

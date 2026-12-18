@@ -67,14 +67,15 @@ export function findInExample(ex, w) {
 }
 
 // ---------- упражнения ----------
-// Упражнение: { id, kind, type: 'choice'|'type', prompt, stem, stemLang, speak?, sentence?: {before, after}, options?, answer, hint?, item }
-//   choice — answer = индекс верного варианта; type — answer = слово, которое надо написать.
+// Упражнение: { id, kind, type: 'choice'|'type', prompt, stem, stemLang, stemSub?, speak?, sentence?: {before, after}, options?, optLang, answer, hint?, correct?, reveal }
+//   choice — answer = индекс верного варианта; type — answer = то, что надо написать.
+//   reveal — данные карточки, которую exercise-ui показывает после ответа: { title, ru, ex, parts?, exRu, badge?, why?, alt?, note? } (так же устроены идиомы).
 export const KINDS = ['en-ru', 'ru-en', 'cloze', 'type'];
 
 const words = (s) => new Set((s.toLowerCase().match(/[а-яё]{4,}/g) || []).map((x) => x.slice(0, 5)));
-const overlaps = (a, b) => { const wa = words(a); for (const x of words(b)) if (wa.has(x)) return true; return false; };
+export const overlaps = (a, b) => { const wa = words(a); for (const x of words(b)) if (wa.has(x)) return true; return false; };
 
-function shuffle(arr, rng) {
+export function shuffle(arr, rng = Math.random) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
@@ -99,7 +100,9 @@ export function makeExercise(id, kind, rng = Math.random) {
     const opts = shuffle([right, ...wrong], rng);
     return { options: opts.map((x) => x[key]), answer: opts.indexOf(right) };
   };
-  const base = { id, kind, item: it };
+  const f0 = findInExample(it.ex, it.w);
+  const reveal = { title: it.w, ru: it.ru, ex: it.ex, parts: f0, exRu: it.exRu };
+  const base = { id, kind, item: it, reveal };
   if (kind === 'cloze') {
     const f = findInExample(it.ex, it.w);
     if (f) {

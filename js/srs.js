@@ -90,7 +90,7 @@ export function grade(state, id, ok, today) {
 
 // ---------- выборки ----------
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-const liveEntries = (state) => Object.entries(state.cards).filter(([id]) => isLive(id));
+const liveEntries = (state, prefix = '') => Object.entries(state.cards).filter(([id]) => id.startsWith(prefix) && isLive(id));
 
 /** Сколько карточек пора повторить (всего, без лимита сессии). */
 export const dueCount = (state, today) => liveEntries(state).filter(([, c]) => c.due <= today).length;
@@ -104,10 +104,11 @@ export function dueIds(state, today, limit = SESSION_MAX) {
     .map(([id]) => id);
 }
 
-/** Сводка: всего карточек, выучено (коробка ≥ LEARNED_BOX), в процессе, на сегодня (с просроченными), на завтра. */
-export function stats(state, today) {
+/** Сводка: всего карточек, выучено (коробка ≥ LEARNED_BOX), в процессе, на сегодня (с просроченными), на завтра.
+ *  prefix — только карточки одного источника («w:», «i:»); без него — все. */
+export function stats(state, today, prefix = '') {
   const r = { total: 0, learned: 0, learning: 0, dueToday: 0, dueTomorrow: 0 };
-  for (const [, c] of liveEntries(state)) {
+  for (const [, c] of liveEntries(state, prefix)) {
     r.total++;
     if (c.box >= LEARNED_BOX) r.learned++; else r.learning++;
     if (c.due <= today) r.dueToday++;

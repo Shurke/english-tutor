@@ -79,9 +79,8 @@ const phone = devices['iPhone 13'];
   await p.goto(URL0);
   check(await visible(p, '#home'), 'открывается главный экран');
   check((await p.locator('#modules .row').count()) === MODULES.length, `модулей на экране: ${MODULES.length}`);
-  check((await p.locator('#modules .row.soon').count()) === 1 && (await p.locator('#modules .row.soon').getAttribute('data-module')) === 'idioms', '«Идиомы» помечены как «скоро»');
-  check((await p.locator('#modules .row.soon .badge').allTextContents()).every((t) => t === 'скоро'), 'на них бейдж «скоро»');
-  check((await p.locator('#modules a.row').count()) === MODULES.filter((m) => !m.soon).length, 'открываются все модули, кроме «скоро»');
+  check((await p.locator('#modules .row.soon').count()) === 0, 'модулей «скоро» больше нет');
+  check((await p.locator('#modules a.row').count()) === MODULES.length, 'открываются все модули');
   check(await noOverflow(p), 'нет горизонтальной прокрутки на iPhone');
   await p.setViewportSize({ width: 375, height: 667 });
   check(await noOverflow(p), 'нет горизонтальной прокрутки при 375px');
@@ -166,8 +165,8 @@ console.log('Модуль и первый урок');
 console.log('Прочие экраны');
 {
   const p = await newPage({ ...phone, viewport: { width: 375, height: 667 } });
-  await p.goto(URL0 + '#/m/idioms');
-  check(await visible(p, '#home'), 'модуль «скоро» не открывается');
+  await p.goto(URL0 + '#/m/no-such-module');
+  check(await visible(p, '#home'), 'неизвестный модуль ведёт на главный экран');
   await p.goto(URL0 + '#/l/no-such-lesson');
   check(await visible(p, '#home'), 'неизвестный урок ведёт на главный экран');
   // Каждый урок открывается, и каждый шаг помещается по ширине
@@ -189,6 +188,8 @@ console.log('Прочие экраны');
 
 console.log('Слова и повторения (test/ui-words.js)');
 failures += await (await import('./ui-words.js')).default({ browser, URL0, newPage, phone });
+console.log('Идиомы (test/ui-idioms.js)');
+failures += await (await import('./ui-idioms.js')).default({ newPage, URL0, phone });
 
 await (await import('./letters-ui.js')).run({ newPage, URL0, phone, check, visible, noOverflow, stored });
 

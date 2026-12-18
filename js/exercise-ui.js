@@ -9,17 +9,24 @@ export function speakButton(text, label = 'Произнести') {
   return h('button', { type: 'button', class: 'speak', 'aria-label': label, onclick: () => speak(text) }, '🔊');
 }
 
-/** Пример с выделенным словом: безопасно, без innerHTML. */
-export function exampleEl(item, cls = 'wc-ex') {
-  const f = findInExample(item.ex, item.w);
-  return h('p', { class: cls, lang: 'en' }, ...(f ? [f.before, h('mark', {}, f.hit), f.after] : [item.ex]));
+/** Пример с выделенным словом/выражением: parts = { before, hit, after }. Безопасно, без innerHTML. */
+export function exampleEl(item, cls = 'wc-ex', parts = findInExample(item.ex, item.w)) {
+  return h('p', { class: cls, lang: 'en' }, ...(parts ? [parts.before, h('mark', {}, parts.hit), parts.after] : [item.ex]));
 }
 
-/** Карточка слова: слово, перевод, пример, перевод примера. Показывается после ответа. */
-function wordCard(item) {
-  return h('div', { class: 'wordcard' },
-    h('p', { class: 'wc-line' }, h('b', { lang: 'en' }, item.w), ' — ', item.ru, speakButton(item.w, 'Произнести слово')),
-    exampleEl(item), h('p', { class: 'wc-exru' }, item.exRu));
+/** Заметная пометка стиля: badge = { style: 'email'|'spoken'|'formal', text }. */
+export const badgeEl = (badge) => h('p', { class: `style-badge ${badge.style}` }, badge.text);
+
+/** Карточка после ответа: слово или выражение, значение, (стиль,) пример, замена для письма, подвох. */
+function revealCard(r) {
+  const card = h('div', { class: 'wordcard' },
+    h('p', { class: 'wc-line' }, h('b', { lang: 'en' }, r.title), ' — ', r.ru, speakButton(r.speak ?? r.title, 'Произнести')));
+  if (r.badge) card.append(badgeEl(r.badge));
+  if (r.why) card.append(h('p', { class: 'wc-why' }, r.why));
+  card.append(exampleEl(r, 'wc-ex', r.parts ?? null), h('p', { class: 'wc-exru' }, r.exRu));
+  if (r.alt) card.append(h('p', { class: 'wc-alt' }, 'В письме лучше: ', h('span', { lang: 'en' }, r.alt)));
+  if (r.note) card.append(h('p', { class: 'note' }, r.note));
+  return card;
 }
 
 /**
@@ -34,6 +41,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   if (ex.stem) {
     card.append(h('div', { class: 'stem', lang: ex.stemLang }, h('span', { class: 'stem-text' }, ex.stem), ex.speak ? speakButton(ex.speak, 'Произнести слово') : null));
   }
+  if (ex.stemSub) card.append(h('p', { class: 'stem-sub' }, ex.stemSub));
   if (ex.sentence) {
     card.append(h('p', { class: 'cloze', lang: 'en' }, ex.sentence.before, h('span', { class: 'gap', 'aria-label': 'пропуск' }, '\u2003\u2003\u2003'), ex.sentence.after));
   }
@@ -42,9 +50,9 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
     onAnswer(ok, info);
     const fb = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
       h('p', { class: 'verdict' }, ok ? 'Верно!' : info.hinted ? 'Верно, но с подсказкой.' : 'Не совсем.'));
-    if (!ok && !info.hinted) fb.append(h('p', { class: 'correct', lang: 'en' }, `Правильно: ${ex.type === 'type' ? ex.answer : ex.item.w}`));
+    if (!ok && !info.hinted) fb.append(h('p', { class: 'correct', lang: 'en' }, `Правильно: ${ex.correct ?? (ex.type === 'type' ? ex.answer : ex.item.w)}`));
     if (info.hinted) fb.append(h('p', { class: 'sub' }, 'Это слово вернётся в повторение уже завтра.'));
-    fb.append(wordCard(ex.item));
+    fb.append(revealCard(ex.reveal));
     const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: onNext }, last ? 'Готово' : 'Дальше');
     card.append(fb);
     host.append(h('div', { class: 'dock' }, nextBtn));

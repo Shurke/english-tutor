@@ -4,6 +4,7 @@ import { MODULES, moduleById, lessonById } from './lessons.js';
 import { checkOrder, checkChoice, correctText, capFirst, newSession, currentStep, submit, advance } from './check.js';
 import * as P from './progress.js';
 import { renderWordsModule, startDeck, wordsBadge } from './words-ui.js';
+import { renderIdiomsModule, startIdiomDeck, idiomsBadge } from './idioms-ui.js';
 import { renderToday, startReview } from './review-ui.js';
 import { renderWriteStep, renderCheck, renderSettings } from './letters-ui.js';
 
@@ -60,7 +61,7 @@ function renderHome() {
     box.append(h('a', { class: 'row', href: `#/m/${m.id}`, 'data-module': m.id },
       h('span', { class: 'ico', 'aria-hidden': 'true' }, m.icon),
       h('span', { class: 'txt' }, h('b', {}, m.title), h('small', {}, m.summary)),
-      h('span', { class: 'end' }, m.id === 'words' ? wordsBadge() : `${st.done} / ${st.total}`)));
+      h('span', { class: 'end' }, m.id === 'words' ? wordsBadge() : m.id === 'idioms' ? idiomsBadge() : `${st.done} / ${st.total}`)));
   }
   renderToday($('#today'));
   show('home');
@@ -229,6 +230,8 @@ function route() {
   const [, kind, id] = location.hash.split('/');
   if (kind === 'review') { show('wscreen'); return startReview($('#wscreen')); }
   if (kind === 'w') { show('wscreen'); return startDeck($('#wscreen'), id); }
+  if (kind === 'i') { show('wscreen'); return startIdiomDeck($('#wscreen'), id); }
+  if (kind === 'm' && id === 'idioms') { show('wscreen'); return renderIdiomsModule($('#wscreen')); }
   if (kind === 'm' && id === 'words') { show('wscreen'); return renderWordsModule($('#wscreen')); }
   if (kind === 'm') {
     const m = moduleById(id);

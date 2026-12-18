@@ -3,6 +3,7 @@ import { h, plural } from './dom.js';
 import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import './words.js'; // регистрирует источник карточек «w:»
+import './idioms.js'; // и «i:»
 import { renderExercise } from './exercise-ui.js';
 
 const cards = (n) => `${n} ${plural(n, 'карточка', 'карточки', 'карточек')}`;

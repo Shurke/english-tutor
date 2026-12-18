@@ -68,7 +68,7 @@ const hasRu = (t) => /[а-яё]/i.test(t);
 const hasLatin = (t) => /[a-z]/i.test(t);
 const ids = new Set();
 let steps = 0, exercises = 0;
-check(MODULES.some((m) => m.id === 'order') && MODULES.filter((m) => m.soon).map((m) => m.id).join() === 'idioms', 'в модуле «Идиомы» пометка «скоро», «Слова» и «Письма» открыты');
+check(MODULES.some((m) => m.id === 'order') && MODULES.filter((m) => m.soon).length === 0, 'все модули открыты, пометок «скоро» нет');
 check(LESSONS.length === 8, `в модуле «Порядок слов» ${LESSONS.length} уроков`);
 for (const l of LESSONS) {
   const where = `урок ${l.id}`;
@@ -186,10 +186,12 @@ check(P.nextLessonId(p, LESSONS.map((l) => l.id)) === 'adverbs', 'nextLessonId: 
 check(JSON.stringify(P.load(JSON.stringify(p))) === JSON.stringify(p), 'сохранение и загрузка возвращают то же самое');
 
 // сервис-воркер знает про все модули приложения
-for (const f of ['js/lessons.js', 'js/check.js', 'js/progress.js', 'js/srs.js', 'js/words.js', 'js/words-ui.js', 'js/review-ui.js', 'css/words.css']) check(assets.includes(f), `${f} есть в ASSETS`);
+for (const f of ['js/lessons.js', 'js/check.js', 'js/progress.js', 'js/srs.js', 'js/words.js', 'js/words-ui.js', 'js/review-ui.js', 'css/words.css', 'js/idioms.js', 'js/idioms-ui.js', 'js/deck-ui.js', 'css/idioms.css']) check(assets.includes(f), `${f} есть в ASSETS`);
 
 console.log('\nПовторения и слова (test/srs.js)');
 failures += (await import('./srs.js')).run();
+console.log('\nИдиомы: логика (test/idioms-ui.js)');
+failures += (await import('./idioms-ui.js')).run();
 
 (await import('./idioms.js')).default({ check, fail, ok }); // данные модуля «Идиомы»
 
