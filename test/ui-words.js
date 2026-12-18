@@ -38,9 +38,8 @@ export default async function run({ browser, URL0, newPage, phone }) {
       if (stem && all.find((x) => x.w === stem)) right = all.find((x) => x.w === stem).ru; // en→ru
       else if (stem) right = all.find((x) => x.ru === stem).w; // ru→en
       else { // cloze: верно то слово, которое встречается в примере в какой-то форме
-        const cz = await p.locator('.cloze').textContent();
-        const { formsOf } = await import('../js/words.js');
-        right = opts.find((o) => all.find((x) => x.w === o && x.ex.startsWith(cz.split('\u2003')[0])) && formsOf(o).length);
+        const [before, after] = (await p.locator('.cloze').textContent()).split(/\u2003+/);
+        right = opts.find((o) => all.find((x) => x.w === o && x.ex.startsWith(before) && x.ex.endsWith(after)));
       }
       const idx = wrong ? opts.findIndex((o) => o !== right) : opts.indexOf(right);
       await p.locator('.opt').nth(idx).click();
