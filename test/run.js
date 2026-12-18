@@ -194,6 +194,7 @@ console.log('\nИдиомы: логика (test/idioms-ui.js)');
 failures += (await import('./idioms-ui.js')).run();
 
 (await import('./idioms.js')).default({ check, fail, ok }); // данные модуля «Идиомы»
+await (await import('./vocab.js')).default({ check, fail, ok }); // словарь: слова 41–500
 
 failures += await (await import('./letters.js')).run(); // модуль «Письма»
 
