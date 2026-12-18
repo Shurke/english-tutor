@@ -1,0 +1,49 @@
+/* ================= Дизайн-система =================
+   Светлый фон, белые карточки с тонкой рамкой и мягкой тенью; тёмная тема по системной настройке. */
+:root {
+  --bg: #f1f3f8;
+  --card: #ffffff;
+  --ink: #1b2236;
+  --muted: #5b6377; /* 4.5:1 и выше на светлом фоне (WCAG AA) */
+  --accent: #3355cc;
+  --accent-ink: #ffffff;
+  --hair: rgba(27, 34, 54, .09);
+  --radius: 16px;
+  --e1: 0 0 0 1px var(--hair), 0 1px 2px rgba(27, 34, 54, .05), 0 6px 14px -6px rgba(27, 34, 54, .12);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  color-scheme: light dark;
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10131b; --card: #1a1f2b; --ink: #eef0f6; --muted: #9aa2b5;
+    --accent: #5b7cf0; --hair: rgba(255, 255, 255, .08);
+    --e1: 0 0 0 1px var(--hair), 0 1px 2px rgba(0, 0, 0, .3);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); overscroll-behavior: none; }
+body {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+main { max-width: 640px; margin: 0 auto; padding: 24px 16px 32px; }
+
+.hero { text-align: center; padding: 32px 0 24px; }
+.logo {
+  width: 72px; height: 72px; margin: 0 auto 16px;
+  display: grid; place-items: center;
+  border-radius: 20px; background: var(--accent); color: var(--accent-ink);
+  font-size: 32px; font-weight: 700; letter-spacing: -.02em;
+}
+h1 { margin: 0; font-size: 30px; letter-spacing: -.02em; }
+.sub { margin: 6px 0 0; color: var(--muted); }
+
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--e1); padding: 20px; }
+.card h2 { margin: 0 0 8px; font-size: 19px; }
+.card p { margin: 0 0 8px; line-height: 1.45; }
+.card p:last-child { margin-bottom: 0; }
+.hello { color: var(--accent); font-weight: 600; }
