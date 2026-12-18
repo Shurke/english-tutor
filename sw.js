@@ -4,6 +4,8 @@ const VERSION = 'english-tutor-v5';
 const ASSETS = [
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
   'js/data/idioms.js',
+  'css/words.css', 'js/srs.js', 'js/srs-store.js', 'js/words.js', 'js/speak.js', 'js/dom.js', 'js/exercise-ui.js', 'js/words-ui.js', 'js/review-ui.js',
+  'js/data/verbs.js', 'js/data/nouns.js', 'js/data/adjectives.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

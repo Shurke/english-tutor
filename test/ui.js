@@ -76,9 +76,9 @@ const phone = devices['iPhone 13'];
   await p.goto(URL0);
   check(await visible(p, '#home'), 'открывается главный экран');
   check((await p.locator('#modules .row').count()) === 3, 'три модуля');
-  check((await p.locator('#modules .row.soon').count()) === 2, '«Слова» и «Идиомы» помечены как «скоро»');
+  check((await p.locator('#modules .row.soon').count()) === 1 && (await p.locator('#modules .row.soon').getAttribute('data-module')) === 'idioms', '«Идиомы» помечены как «скоро»');
   check((await p.locator('#modules .row.soon .badge').allTextContents()).every((t) => t === 'скоро'), 'на них бейдж «скоро»');
-  check((await p.locator('#modules a.row').count()) === 1, 'открыть можно только «Порядок слов»');
+  check((await p.locator('#modules a.row').count()) === 2, 'открыть можно «Порядок слов» и «Слова»');
   check(await noOverflow(p), 'нет горизонтальной прокрутки на iPhone');
   await p.setViewportSize({ width: 375, height: 667 });
   check(await noOverflow(p), 'нет горизонтальной прокрутки при 375px');
@@ -163,7 +163,7 @@ console.log('Модуль и первый урок');
 console.log('Прочие экраны');
 {
   const p = await newPage({ ...phone, viewport: { width: 375, height: 667 } });
-  await p.goto(URL0 + '#/m/words');
+  await p.goto(URL0 + '#/m/idioms');
   check(await visible(p, '#home'), 'модуль «скоро» не открывается');
   await p.goto(URL0 + '#/l/no-such-lesson');
   check(await visible(p, '#home'), 'неизвестный урок ведёт на главный экран');
@@ -183,6 +183,9 @@ console.log('Прочие экраны');
   check(Object.keys(all.lessons).length === LESSONS.length && Object.values(all.lessons).every((v) => v.stars === 3), 'все уроки проходятся и дают три звезды');
   await p.context().close();
 }
+
+console.log('Слова и повторения (test/ui-words.js)');
+failures += await (await import('./ui-words.js')).default({ browser, URL0, newPage, phone });
 
 await browser.close();
 server.close();

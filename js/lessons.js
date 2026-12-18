@@ -340,7 +340,7 @@ L.push({
 
 export const MODULES = [
   { id: 'order', title: 'Порядок слов', icon: '⇄', summary: 'Правильное построение предложений в письме', lessons: L },
-  { id: 'words', title: 'Слова', icon: 'Aa', summary: '1500 слов уровня B2–C1 с повторением', soon: true, lessons: [] },
+  { id: 'words', title: 'Слова', icon: 'Aa', summary: 'Глаголы, существительные, прилагательные B2–C1 с повторением', lessons: [] /* колоды — js/words.js, экраны — js/words-ui.js */ },
   { id: 'idioms', title: 'Идиомы', icon: '“”', summary: 'Идиомы и фразовые глаголы деловой переписки', soon: true, lessons: [] },
 ];
 

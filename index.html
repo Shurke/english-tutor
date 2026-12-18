@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/words.css">
 </head>
 <body>
   <main id="main">
@@ -23,6 +24,7 @@
         <h1>Английский</h1>
         <p class="sub">Учебник для письменной деловой речи</p>
       </header>
+      <div id="today"></div>
       <div id="modules" class="list"></div>
     </section>
 
@@ -37,6 +39,9 @@
       <p id="module-stats" class="stats"></p>
       <div id="lessons" class="list"></div>
     </section>
+
+    <!-- Модуль «Слова», новая колода и повторение: рисуются js/words-ui.js и js/review-ui.js -->
+    <section id="wscreen" class="screen" hidden></section>
 
     <!-- Экран урока -->
     <section id="lesson" class="screen" hidden>
