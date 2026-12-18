@@ -9,6 +9,15 @@ import { fileURLToPath } from 'node:url';
 import { MODULES, LESSONS as ALL_LESSONS } from '../js/lessons.js';
 import { tokensOf, capFirst } from '../js/check.js';
 
+// В CI каждая проваленная проверка (и падение теста) дублируется как аннотация ::error:: — она видна в публичном API check-runs.
+if (process.env.GITHUB_ACTIONS) {
+  const log = console.log.bind(console);
+  const esc = (t) => String(t).replace(/\r?\n/g, ' | ').slice(0, 500);
+  console.log = (...a) => { log(...a); const t = a.join(' '); if (/^\s*✗ /.test(t)) log(`::error::${esc(t.trim())}`); };
+  process.on('uncaughtException', (e) => { log(`::error::${esc(e?.stack || e)}`); process.exit(1); });
+  process.on('unhandledRejection', (e) => { log(`::error::${esc(e?.stack || e)}`); process.exit(1); });
+}
+
 let chromium, devices;
 try {
   ({ chromium, devices } = createRequire(import.meta.url)('playwright'));
