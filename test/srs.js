@@ -116,8 +116,8 @@ export function run() {
 
   console.log('words.js: колоды');
   const ds = W.allDecks();
-  check(ds.length === 6 && ds.every((d) => d.ids.length === 20), 'шесть колод по 20 слов');
-  check(new Set(ds.flatMap((d) => d.ids)).size === 120 && W.totalWords() === 120, 'в колодах 120 разных слов');
+  check(ds.length === 75 && ds.every((d) => d.ids.length === 20), '75 колод по 20 слов (три списка по 500)');
+  check(new Set(ds.flatMap((d) => d.ids)).size === 1500 && W.totalWords() === 1500, 'в колодах 1500 разных слов');
   check(W.deckById('verbs-2').ids[0] === 'w:accommodate', 'вторая колода начинается с 21-го слова');
   const dp = W.deckProgress({ cards: { 'w:allocate': { box: 5 }, 'w:clarify': { box: 1 } } }, W.deckById('verbs-1'));
   check(dp.introduced === 2 && dp.learned === 1 && dp.total === 20, 'deckProgress: введено и выучено');
