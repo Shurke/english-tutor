@@ -44,6 +44,13 @@ async function newPage(opts = {}) {
   const ctx = await browser.newContext({ serviceWorkers: 'block', ...opts });
   const p = await ctx.newPage();
   p.errors = [];
+  // главный экран и экраны слов дорисовываются после ленивой загрузки данных: после перехода ждём, пока всё готово
+  const settled = () => p.waitForFunction(() => {
+    const home = document.querySelector('#home'), ws = document.querySelector('#wscreen');
+    if (!home) return true;
+    return home.hidden ? ws.hidden || !ws.textContent.includes('Загрузка…') : !!home.dataset.ready;
+  });
+  for (const m of ['goto', 'reload']) { const orig = p[m].bind(p); p[m] = async (...a) => { const r = await orig(...a); await settled(); return r; }; }
   p.on('pageerror', (e) => p.errors.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') p.errors.push(m.text()); });
   return p;
@@ -158,6 +165,9 @@ console.log('Модуль и первый урок');
   await p.waitForSelector('#result:not([hidden])');
   check((await p.locator('#result-stars span:not(.off)').count()) === 3 && (await p.textContent('#result-title')) === 'Без ошибок!', 'без ошибок — три звезды');
   check((await stored(p)).lessons[lesson.id].stars === 3, 'сохранены три звезды');
+  check((await p.locator('canvas.confetti').count()) === 1, 'урок без ошибок — салют из конфетти');
+  const act = await stored(p, 'english-tutor-activity');
+  check(act && Object.values(act.days).some((d) => d.l >= 1), 'пройденный урок записан в активность (серия дней)');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
 }
@@ -186,8 +196,16 @@ console.log('Прочие экраны');
   await p.context().close();
 }
 
+if (process.env.ONLY === 'polish') { // быстрый запуск одной части: ONLY=polish node test/ui.js
+  failures += await (await import('./ui-polish.js')).default({ browser, URL0, newPage, phone });
+  await browser.close(); server.close();
+  console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
+  process.exit(failures ? 1 : 0);
+}
 console.log('Слова и повторения (test/ui-words.js)');
 failures += await (await import('./ui-words.js')).default({ browser, URL0, newPage, phone });
+console.log('Полировка (test/ui-polish.js)');
+failures += await (await import('./ui-polish.js')).default({ browser, URL0, newPage, phone });
 console.log('Идиомы (test/ui-idioms.js)');
 failures += await (await import('./ui-idioms.js')).default({ newPage, URL0, phone });
 

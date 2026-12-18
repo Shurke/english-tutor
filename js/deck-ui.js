@@ -7,6 +7,8 @@ import { h, plural } from './dom.js';
 import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import { renderExercise } from './exercise-ui.js';
+import { logActivity } from './activity-store.js';
+import { confetti } from './fx.js';
 
 export const bar = (exitHref, withMeter = false, back = '‹ Модули') => h('header', { class: 'bar' },
   h('a', { class: 'back', href: exitHref, 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, withMeter ? '✕' : back),
@@ -66,6 +68,7 @@ export function runDeck(host, spec) {
     let added = 0;
     for (const id of spec.ids) if (S.introduce(state, id, t)) added++;
     saveState();
+    logActivity({ cards: spec.ids.length });
     document.getElementById('w-meter').style.width = '100%';
     host.replaceChildren(bar(spec.backHref), h('div', { class: 'card result' },
       h('div', { class: 'big-ico', 'aria-hidden': 'true' }, mistakes === 0 ? '🎉' : '✓'),
@@ -77,6 +80,7 @@ export function runDeck(host, spec) {
         h('a', { class: spec.next ? 'btn' : 'btn primary', href: spec.backHref }, 'К спискам'),
         h('a', { class: 'btn ghost', href: '#/' }, 'На главный экран'))));
     window.scrollTo(0, 0);
+    if (mistakes === 0) confetti();
   }
 
   host.replaceChildren(bar(spec.backHref, true), h('h2', { class: 'lesson-title' }, spec.title), body);

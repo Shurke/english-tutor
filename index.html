@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Английский: учебник</title>
-  <meta name="theme-color" content="#1f2a44">
+  <meta name="theme-color" content="#f1f3f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10131b" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,6 +17,7 @@
   <link rel="stylesheet" href="css/words.css">
   <link rel="stylesheet" href="css/letters.css">
   <link rel="stylesheet" href="css/idioms.css">
+  <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
   <main id="main">
@@ -23,9 +25,13 @@
     <section id="home" class="screen">
       <header class="hero">
         <div class="logo" aria-hidden="true">Aa</div>
-        <h1>Английский</h1>
-        <p class="sub">Учебник для письменной деловой речи</p>
+        <div class="hero-txt">
+          <h1>Английский</h1>
+          <p class="sub">Письменная деловая речь</p>
+        </div>
+        <div id="streak-slot"></div>
       </header>
+      <div id="goal-slot"></div>
       <div id="today"></div>
       <div id="modules" class="list"></div>
       <div id="tools" class="list tools">
@@ -74,7 +80,7 @@
     <!-- Итог урока -->
     <section id="result" class="screen" hidden>
       <div class="card result">
-        <div id="result-stars" class="stars" aria-label="Звёзды"></div>
+        <div id="result-stars" class="stars" role="img" aria-label="Звёзды"></div>
         <h2 id="result-title"></h2>
         <p id="result-text"></p>
         <div class="actions">

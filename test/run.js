@@ -197,5 +197,8 @@ failures += (await import('./idioms-ui.js')).run();
 
 failures += await (await import('./letters.js')).run(); // модуль «Письма»
 
+console.log('\nПолировка: привычка, PWA, цвета (test/polish.js)');
+failures += (await import('./polish.js')).run();
+
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

@@ -2,6 +2,7 @@
 // Логика — в writecheck.js (правила), ai.js (разбор с ИИ), store.js (черновики и история); здесь только DOM и localStorage.
 import { analyze, segments, countByLevel, LEVELS } from './writecheck.js';
 import * as A from './ai.js';
+import { goalSettingsCard } from './activity-ui.js';
 import * as S from './store.js';
 
 function h(tag, props = {}, ...kids) {
@@ -244,7 +245,8 @@ export function renderSettings(root) {
     h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Назад' }, '‹ Главная')),
     h('h2', {}, 'Настройки'),
     reason === 'ai' ? h('div', { class: 'card notice', id: 'settings-reason', role: 'status' }, h('b', {}, 'Разбору с ИИ нужен ключ.'),
-      h('p', {}, 'Введите свой ключ Anthropic API ниже и сохраните — потом вернитесь к проверке текста.')) : null,
+      h('p', {}, 'Введите свой ключ Anthropic API ниже и сохраните — потом вернитесь к проверке текста.')) : '',
+    goalSettingsCard(),
     h('div', { class: 'card' },
       h('h3', { class: 'sec first' }, 'Разбор текста с ИИ'),
       h('p', {}, 'По желанию можно подключить ИИ: он исправит текст, объяснит правки по-русски и оценит тон. Для этого нужен ваш собственный ключ Anthropic API (создаётся в консоли Anthropic).'),

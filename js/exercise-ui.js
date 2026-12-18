@@ -3,6 +3,7 @@
 import { h } from './dom.js';
 import { findInExample, isTypedCorrect } from './words.js';
 import { canSpeak, speak } from './speak.js';
+import { buzz } from './fx.js';
 
 export function speakButton(text, label = 'Произнести') {
   if (!canSpeak()) return null;
@@ -48,6 +49,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
 
   const done = (ok, info = {}) => {
     onAnswer(ok, info);
+    buzz(ok ? 10 : [30, 40, 30]);
     const fb = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
       h('p', { class: 'verdict' }, ok ? 'Верно!' : info.hinted ? 'Верно, но с подсказкой.' : 'Не совсем.'));
     if (!ok && !info.hinted) fb.append(h('p', { class: 'correct', lang: 'en' }, `Правильно: ${ex.correct ?? (ex.type === 'type' ? ex.answer : ex.item.w)}`));

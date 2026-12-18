@@ -1,7 +1,4 @@
 /* Модуль «Письма»: шаг write, экран проверки текста, настройки. Использует переменные из style.css. */
-:root { --warn: #8a5a00; --warn-soft: rgba(224, 161, 0, .2); }
-@media (prefers-color-scheme: dark) { :root { --warn: #f2b705; --warn-soft: rgba(242, 183, 5, .2); } }
-
 .tools { margin-top: 12px; }
 .small { font-size: 14px; }
 .sec { margin: 22px 0 10px; font-size: 18px; }
@@ -13,7 +10,7 @@
 
 /* Поля ввода: 17px, чтобы Safari на iPhone не увеличивал страницу при фокусе */
 .text-input {
-  display: block; width: 100%; min-height: 54px; padding: 14px; border: 0; border-radius: 14px;
+  display: block; width: 100%; min-height: 54px; padding: 14px; border: 0; border-radius: var(--r-md);
   background: var(--card); color: var(--ink); box-shadow: var(--e1); font: inherit; font-size: 17px; line-height: 1.45;
 }
 textarea.text-input { min-height: 220px; resize: vertical; white-space: pre-wrap; }
@@ -23,13 +20,13 @@ textarea.text-input { min-height: 220px; resize: vertical; white-space: pre-wrap
 /* Подсветка найденного */
 .analysis { margin-top: 14px; }
 .a-sum { margin: 0 0 10px; font-weight: 600; }
-.hl-text { padding: 14px; border-radius: 14px; background: var(--card); box-shadow: var(--e1); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; }
+.hl-text { padding: 14px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--e1); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; }
 mark.hl { color: inherit; border-radius: 4px; padding: 1px 0; cursor: pointer; }
 mark.hl-error { background: var(--bad-soft); box-shadow: 0 2px 0 var(--bad); }
 mark.hl-style { background: var(--warn-soft); box-shadow: 0 2px 0 var(--warn); }
 mark.hl-tip { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent); }
 .issues { display: grid; gap: 10px; margin-top: 12px; }
-.issue { padding: 12px 14px; border-radius: 14px; background: var(--card); box-shadow: var(--e1); }
+.issue { padding: 12px 14px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--e1); }
 .issue.focus { box-shadow: 0 0 0 2px var(--accent); }
 .issue p { margin: 0 0 6px; overflow-wrap: anywhere; }
 .issue p:last-child { margin-bottom: 0; }
@@ -37,7 +34,7 @@ mark.hl-tip { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent);
 .issue-found { font-weight: 600; }
 .issue-fix { color: var(--good); }
 .issue-msg { color: var(--ink); }
-.lvl { font-size: 12px; padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+.lvl { font-size: 12px; padding: 3px 8px; border-radius: var(--r-pill); font-weight: 600; }
 .lvl-error { background: var(--bad-soft); color: var(--bad); }
 .lvl-style { background: var(--warn-soft); color: var(--warn); }
 .lvl-tip { background: var(--accent-soft); color: var(--accent); }
@@ -62,7 +59,7 @@ mark.hl-tip { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent);
 /* Частые ошибки и история */
 .sec-box { margin-top: 8px; }
 .freq { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.freq li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px 14px; border-radius: 14px; background: var(--card); box-shadow: var(--e1); }
+.freq li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px 14px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--e1); }
 .freq small { flex-basis: 100%; color: var(--muted); }
 .row.hist { min-height: 64px; font: inherit; }
 .row.hist .txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

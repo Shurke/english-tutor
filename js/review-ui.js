@@ -5,6 +5,8 @@ import { getState, saveState, today } from './srs-store.js';
 import './words.js'; // регистрирует источник карточек «w:»
 import './idioms.js'; // и «i:»
 import { renderExercise } from './exercise-ui.js';
+import { logActivity } from './activity-store.js';
+import { confetti } from './fx.js';
 
 const cards = (n) => `${n} ${plural(n, 'карточка', 'карточки', 'карточек')}`;
 
@@ -18,9 +20,10 @@ function nextText(state, t) {
 }
 
 /**
- * Блок «На сегодня» на главном экране. Вынесен отдельно: сюда потом добавятся серия дней и план на день.
+ * Блок «На сегодня» на главном экране: повторения и, ниже, остальные пункты плана на день.
+ * plan — пункты из activity.planToday, planEl — функция их отрисовки (activity-ui.js).
  */
-export function renderToday(host) {
+export function renderToday(host, plan = [], planEl = null) {
   const state = getState(), t = today();
   const st = S.stats(state, t);
   host.replaceChildren();
@@ -38,9 +41,12 @@ export function renderToday(host) {
       h('p', { class: 'sub', id: 'today-next' }, nt ? `Следующие повторения — ${nt}` : 'Новых повторений пока нет.'),
       S.newLeft(state, t) > 0 ? h('a', { class: 'btn', href: '#/m/words' }, 'Выучить новые слова') : null);
   } else {
-    box.append(h('p', { class: 'sub', id: 'today-num' }, 'Пока нечего повторять. Пройдите первую колоду слов — и завтра здесь появится повторение.'),
+    box.append(h('p', { class: 'sub', id: 'today-num' }, 'Пока нечего повторять. Пройдите первую колоду слов — завтра здесь появится повторение.'),
       h('a', { class: 'btn primary', href: '#/m/words', id: 'today-go' }, 'Начать со слов'));
   }
+  const rest = plan.filter((it) => it.id !== 'review');
+  const list = planEl && rest.length ? planEl(rest, plan.length - rest.length + 1) : null;
+  if (list) box.append(h('p', { class: 'plan-head' }, st.dueToday > 0 ? 'Потом по плану' : 'По плану'), list);
   host.append(box);
 }
 
@@ -83,6 +89,7 @@ export function startReview(host) {
         firstTry.set(s.id, ok);
         S.grade(state, s.id, ok, t);
         saveState();
+        logActivity({ cards: 1 });
         if (!ok) steps.push({ id: s.id, retry: true });
       },
       onNext: () => { i++; render(); },
@@ -108,6 +115,7 @@ export function startReview(host) {
       h('a', { class: left > 0 ? 'btn' : 'btn primary', href: '#/' }, 'На главный экран')));
     host.replaceChildren(bar(false), res);
     window.scrollTo(0, 0);
+    if (right === total) confetti();
   }
   render();
 }

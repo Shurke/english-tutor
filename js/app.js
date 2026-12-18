@@ -3,10 +3,15 @@
 import { MODULES, moduleById, lessonById } from './lessons.js';
 import { checkOrder, checkChoice, correctText, capFirst, newSession, currentStep, submit, advance } from './check.js';
 import * as P from './progress.js';
-import { renderWordsModule, startDeck, wordsBadge } from './words-ui.js';
-import { renderIdiomsModule, startIdiomDeck, idiomsBadge } from './idioms-ui.js';
-import { renderToday, startReview } from './review-ui.js';
 import { renderWriteStep, renderCheck, renderSettings } from './letters-ui.js';
+import { renderActivity, planEl } from './activity-ui.js';
+import { logActivity } from './activity-store.js';
+import { confetti, buzz } from './fx.js';
+import { initPwa } from './pwa.js';
+// Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
+const wordsUi = () => import('./words-ui.js');
+const idiomsUi = () => import('./idioms-ui.js');
+const reviewUi = () => import('./review-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -44,9 +49,25 @@ const SCREENS = ['home', 'module', 'lesson', 'result', 'wscreen', 'check', 'sett
 function show(name) {
   for (const s of SCREENS) $('#' + s).hidden = s !== name;
   window.scrollTo(0, 0);
+  focusHeading(name);
 }
 
+/** Порядок фокуса и VoiceOver: на новом экране фокус переходит к заголовку, если его никто не занял (поле ввода, кнопка). */
+function focusHeading(name) {
+  const a = document.activeElement;
+  if (a && a !== document.body && !a.closest('[hidden]')) return;
+  const hd = $('#' + name).querySelector('h1, h2');
+  if (!hd) return;
+  hd.setAttribute('tabindex', '-1');
+  hd.focus({ preventScroll: true });
+}
+
+let homeToken = 0;
 function renderHome() {
+  const token = ++homeToken;
+  const home = $('#home');
+  delete home.dataset.ready;
+  renderActivity($('#streak-slot'), $('#goal-slot'));
   const box = $('#modules');
   box.replaceChildren();
   for (const m of MODULES) {
@@ -61,10 +82,23 @@ function renderHome() {
     box.append(h('a', { class: 'row', href: `#/m/${m.id}`, 'data-module': m.id },
       h('span', { class: 'ico', 'aria-hidden': 'true' }, m.icon),
       h('span', { class: 'txt' }, h('b', {}, m.title), h('small', {}, m.summary)),
-      h('span', { class: 'end' }, m.id === 'words' ? wordsBadge() : m.id === 'idioms' ? idiomsBadge() : `${st.done} / ${st.total}`)));
+      h('span', { class: 'end', 'data-badge': m.id }, m.id === 'words' || m.id === 'idioms' ? '…' : `${st.done} / ${st.total}`)));
   }
-  renderToday($('#today'));
+  $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true' }));
   show('home');
+  fillHome(token);
+}
+
+/** Вторая фаза главного экрана: подгружаем данные слов и идиом, рисуем «На сегодня», план и подписи модулей. */
+async function fillHome(token) {
+  try {
+    const [R, W, I, plan] = await Promise.all([reviewUi(), wordsUi(), idiomsUi(), import('./plan.js')]);
+    if (token !== homeToken) return;
+    const set = (id, text) => { const e = document.querySelector(`[data-badge="${id}"]`); if (e) e.textContent = text; };
+    set('words', W.wordsBadge()); set('idioms', I.idiomsBadge());
+    R.renderToday($('#today'), plan.homePlan(progress), planEl);
+  } catch { $('#today').replaceChildren(); }
+  if (token === homeToken) $('#home').dataset.ready = '1';
 }
 
 function renderModule(m) {
@@ -107,7 +141,8 @@ function next() {
 }
 
 function feedback(step, ok) {
-  const box = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status' },
+  buzz(ok ? 10 : [30, 40, 30]);
+  const box = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
     h('p', { class: 'verdict' }, ok ? 'Верно!' : 'Не совсем.'));
   if (!ok) box.append(h('p', { class: 'correct' }, `Правильно: ${correctText(step)}`));
   box.append(h('p', {}, step.explain));
@@ -121,10 +156,13 @@ function renderStep() {
   $('#lesson-count').textContent = `${s.i + 1} / ${s.queue.length}`;
   $('#lesson-phase').hidden = s.phase === 'main';
   host.replaceChildren();
+  host.classList.remove('enter'); void host.offsetWidth; host.classList.add('enter'); // мягкое появление шага
   window.scrollTo(0, 0);
 
   if (step.goal === 'read') {
-    host.append(h('div', { class: 'theory', html: step.text }), dock('Дальше', next, { id: 'btn-next' }));
+    const theory = h('div', { class: 'theory', html: step.text });
+    for (const el of theory.querySelectorAll('.ex li, i')) el.setAttribute('lang', 'en'); // примеры в теории — английский текст
+    host.append(theory, dock('Дальше', next, { id: 'btn-next' }));
   } else if (step.goal === 'choose' || step.goal === 'fix') {
     renderChoice(host, step);
   } else if (step.goal === 'order') {
@@ -206,6 +244,7 @@ function finishSession() {
   const lesson = session.lesson, m = moduleById(lesson.module);
   const stars = P.finishLesson(progress, lesson.id, session.mistakes);
   save();
+  logActivity({ lessons: 1 });
   const n = session.mistakes;
   const box = $('#result-stars');
   box.replaceChildren(...[0, 1, 2].map((i) => h('span', { class: i < stars ? '' : 'off', 'aria-hidden': 'true' }, '★')));
@@ -223,16 +262,28 @@ function finishSession() {
   $('#result-list').setAttribute('href', `#/m/${m.id}`);
   $('#lesson-meter').style.width = '100%';
   show('result');
+  if (n === 0) { confetti(); buzz([15, 30, 15]); }
 }
 
 // ---------- маршруты ----------
+/** Экраны слов и идиом: показать заглушку сразу, данные подгрузить, потом нарисовать (если ученик за это время не ушёл). */
+async function lazyScreen(load, draw) {
+  const hash = location.hash, host = $('#wscreen');
+  host.replaceChildren(h('p', { class: 'sub', role: 'status' }, 'Загрузка…'));
+  show('wscreen');
+  const mod = await load();
+  if (location.hash !== hash) return;
+  draw(mod, host, hash.split('/')[2]);
+  focusHeading('wscreen');
+}
+
 function route() {
   const [, kind, id] = location.hash.split('/');
-  if (kind === 'review') { show('wscreen'); return startReview($('#wscreen')); }
-  if (kind === 'w') { show('wscreen'); return startDeck($('#wscreen'), id); }
-  if (kind === 'i') { show('wscreen'); return startIdiomDeck($('#wscreen'), id); }
-  if (kind === 'm' && id === 'idioms') { show('wscreen'); return renderIdiomsModule($('#wscreen')); }
-  if (kind === 'm' && id === 'words') { show('wscreen'); return renderWordsModule($('#wscreen')); }
+  if (kind === 'review') return lazyScreen(reviewUi, (m, host) => m.startReview(host));
+  if (kind === 'w') return lazyScreen(wordsUi, (m, host, deck) => m.startDeck(host, deck));
+  if (kind === 'i') return lazyScreen(idiomsUi, (m, host, deck) => m.startIdiomDeck(host, deck));
+  if (kind === 'm' && id === 'idioms') return lazyScreen(idiomsUi, (m, host) => m.renderIdiomsModule(host));
+  if (kind === 'm' && id === 'words') return lazyScreen(wordsUi, (m, host) => m.renderWordsModule(host));
   if (kind === 'm') {
     const m = moduleById(id);
     if (m && !m.soon) return renderModule(m);
@@ -259,7 +310,4 @@ $('#wscreen').addEventListener('click', (e) => {
   if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
 });
 route();
-
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+initPwa();
