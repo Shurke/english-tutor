@@ -13,7 +13,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
   {
     const p = await newPage(small);
     await p.goto(URL0);
-    check((await p.locator('#tools .row').count()) === 3, 'на главном экране три пункта: прогресс, проверка текста и настройки');
+    check((await p.locator('#tools .row').count()) === 2 && (await p.locator('#check-row .row').count()) === 1, 'на главном: проверка текста, прогресс и настройки');
     check((await p.locator('#modules a.row[data-module="letters"]').count()) === 1, 'модуль «Письма» открывается с главного экрана');
     check(await noOverflow(p), 'главный экран помещается в 375px');
     await p.click('#modules a.row[data-module="letters"]');
@@ -124,7 +124,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
   {
     const p = await newPage(small);
     await p.goto(URL0);
-    await p.click('#tools a[data-tool="check"]');
+    await p.click('#home a[data-tool="check"]');
     await p.waitForSelector('#check:not([hidden])');
     check(await p.isDisabled('#btn-analyze'), '«Проверить» ждёт текста');
     check((await p.locator('#btn-ai, #check-ai, #check-audience').count()) === 0 && !AI_WORDS.test(await p.textContent('#check')), 'разбор с ИИ выключен: нет кнопки, поля адресата и упоминаний');

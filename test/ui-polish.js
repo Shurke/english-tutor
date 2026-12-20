@@ -55,7 +55,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     await seed(p, 'english-tutor-srs', { cards: { 'w:allocate': { box: 1, due: t - 1, seen: 1, lapses: 0, last: t - 2 }, 'w:clarify': { box: 1, due: t, seen: 1, lapses: 0, last: t - 2 } }, newDay: 0, newCount: 0 });
     await p.goto(URL0);
     check((await p.textContent('#today-go')) === 'Повторить 2 карточки', 'при повторениях: кнопка «Повторить 2 карточки»');
-    check((await p.locator('#plan a').count()) === 3, 'повторение вверху, ниже быстрое занятие, урок и колода');
+    check((await p.locator('#plan a').count()) === 2, 'повторение вверху, ниже два второстепенных');
     check((await p.locator('#streak-text').count()) === 0, 'без занятий серии нет');
     await p.context().close();
   }
@@ -70,7 +70,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     check((await p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-activity')).goal)) === 30, 'выбор цели сохраняется');
     check((await p.locator('[data-goal="30"]').getAttribute('aria-checked')) === 'true' && (await p.textContent('#goal-status')).includes('30'), 'выбранная цель отмечена, статус озвучивается');
     await p.goto(URL0);
-    check((await p.textContent('#goal-text')).includes('Цель на день: 30'), 'на главном новая цель: 30');
+    check((await p.textContent('#goal-text')).includes('из 30 карточек'), 'на главном новая цель: 30');
     // выполнение цели: салют (canvas) и сообщение; на 29 карточках ещё рано
     const r1 = await p.evaluate(async () => (await import('./js/activity-store.js')).logActivity({ cards: 29 }).reachedGoal);
     check(r1 === false && !(await p.locator('canvas.confetti').count()), '29 из 30 — салюта ещё нет');
@@ -147,7 +147,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     check(!(await p.evaluate(() => !!document.querySelector('#home').dataset.ready)) && (await p.locator('#modules .row').count()) > 0, 'главный экран (шапка, цель, модули) рисуется до загрузки данных');
     check((await p.locator('#today .skeleton').count()) === 1, 'пока данные грузятся, на месте «На сегодня» — заглушка');
     await p.waitForSelector('#home[data-ready]');
-    check(await visible(p, '#today-box') && (await p.textContent('[data-badge="words"]')) === 'Не начато', 'после загрузки — «На сегодня» и счётчики модулей');
+    check(await visible(p, '#today-box') && (await p.textContent('[data-badge="words"]')) === '1500 слов', 'после загрузки — «На сегодня» и счётчики модулей');
     check(first < 800, `первый рендер быстрее загрузки данных (${first} мс)`);
     check(!(await p.locator('#today .skeleton').count()), 'заглушка убрана');
     await p.context().close();

@@ -61,7 +61,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.goto(URL0);
     check(await visible(p, '#today-box'), 'блок «На сегодня» есть на главном экране');
     check((await p.textContent('#today-go')) === 'Изучить первые 20 слов', 'без карточек — кнопка первой колоды');
-    check((await p.locator('#modules a.row[data-module="words"] .status').textContent()) === 'Не начато', 'модуль «Слова» не начат');
+    check((await p.locator('#modules a.row[data-module="words"] .status').textContent()) === '1500 слов', 'модуль «Слова» не начат: объём');
     // карточки: две просрочены, одна на завтра
     const t = today();
     await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: {

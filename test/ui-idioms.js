@@ -56,7 +56,7 @@ export default async function run({ newPage, URL0, phone }) {
   {
     const p = await newPage(view);
     await p.goto(URL0);
-    check((await p.locator('#modules a.row[data-module="idioms"] .status').textContent()) === 'Не начато', 'на главном «Идиомы» не начаты');
+    check((await p.locator('#modules a.row[data-module="idioms"] .status').textContent()) === '190 выражений', 'на главном «Идиомы» не начаты: объём');
     await p.click('#modules a.row[data-module="idioms"]');
     await p.waitForSelector('#wscreen:not([hidden])');
     await p.waitForSelector('[data-deck]'); // экран «Идиомы» грузится по требованию

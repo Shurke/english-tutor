@@ -17,15 +17,17 @@ export function calendarEl(s, today, count = 8) {
   return grid;
 }
 
-/** Цель дня одной строкой; полоска и серия — только когда уже есть что показывать. Календарь — на экране «Прогресс». */
+/** Цель дня: строка и полоска (и у нового ученика), серия — от двух дней подряд. Календарь — на экране «Прогресс». */
 export function renderActivity(slot) {
-  const { goal: g, history, streak } = A.homeHabit(getActivity(), todayDay());
-  const text = g.reached ? 'Цель на сегодня выполнена'
-    : history ? `Сегодня: ${g.done} из ${g.goal} ${cardsWord(g.goal)}` : `Цель на день: ${g.goal} ${cardsWord(g.goal)}`;
-  slot.replaceChildren(h('section', { class: 'goal', 'aria-label': 'Дневная цель', id: 'goal-card' },
+  const { goal: g, streak } = A.homeHabit(getActivity(), todayDay());
+  const series = `${streak} ${daysWord(streak)}`;
+  const text = g.reached ? `Цель на сегодня выполнена${streak ? ` · серия ${series}` : ''}`
+    : `Сегодня ${g.done} из ${g.goal} ${cardsWord(g.goal)}`;
+  slot.replaceChildren(h('section', { class: `goal${g.reached ? ' reached' : ''}`, 'aria-label': 'Дневная цель', id: 'goal-card' },
     h('p', { id: 'goal-text' }, text),
-    streak ? h('p', { class: 'goal-streak', id: 'streak-text' }, `Серия: ${streak} ${daysWord(streak)}`) : null,
-    history ? h('div', { class: 'meter', 'aria-hidden': 'true' }, h('i', { class: g.reached ? 'done' : '', style: `width:${g.ratio * 100}%` })) : null));
+    streak && !g.reached ? h('p', { class: 'goal-streak', id: 'streak-text' }, `Серия: ${series}`) : null,
+    h('div', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${g.ratio * 100}%` })),
+    h('p', { class: 'goal-unit' }, 'Карточки — слова, фразы и упражнения на повторение.')));
 }
 
 /** Карточка «Дневная цель» для экрана настроек. */

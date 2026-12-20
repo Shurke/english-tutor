@@ -11,21 +11,23 @@ import { plural } from './dom.js';
 import { quickSize } from './quick-settings.js';
 import { isBlank } from './quick.js'; // здесь же подключаются «x:» — ошибки уроков
 import * as R from './lesson-resume.js';
+import * as G from './phrases.js';
+import { cardSection, lessonSection } from './section-status.js';
 
 const words = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}`;
 const phrases = (n) => `${n} ${plural(n, 'выражение', 'выражения', 'выражений')}`;
 const POS = { verbs: 'глаголы', nouns: 'существительные', adjectives: 'прилагательные' };
 
-/** Подписи действия: button — главная кнопка, title и sub — строка в списке быстрых действий. */
+/** Подписи действия: button — главная кнопка, title и sub — второстепенная строка (у урока sub есть и на кнопке). */
 export function actionText(a) {
   if (a.id === 'review') {
     const t = `Повторить ${a.count} ${plural(a.count, 'карточку', 'карточки', 'карточек')}`;
     return { button: t, title: t, sub: '' };
   }
-  if (a.id === 'quick') return { button: 'Быстрое занятие', title: 'Быстрое занятие', sub: `До ${a.count} заданий вперемешку` };
+  if (a.id === 'quick') return { button: 'Быстрое занятие', title: 'Быстрое занятие', sub: `До ${a.count} ${plural(a.count, 'карточки', 'карточек', 'карточек')} вперемешку` };
   if (a.id === 'lesson') {
-    const verb = a.started ? 'Продолжить урок' : 'Начать урок';
-    return { button: `${verb} «${a.name}»`, title: verb, sub: `Урок ${a.n} из ${a.total}: ${a.name}` };
+    const t = `${a.started ? 'Продолжить' : 'Начать'}: ${a.section}`;
+    return { button: t, title: t, sub: `Урок ${a.n} из ${a.total} · ${a.name}` };
   }
   if (a.kind === 'idioms') {
     const t = `Новые выражения: ${a.name} (${a.size})`;
@@ -36,9 +38,15 @@ export function actionText(a) {
 }
 
 /**
- * Главное действие и быстрые действия под ним.
- * Порядок важности: повторить → продолжить начатый урок → новая колода → начать урок → быстрое занятие.
- * ctx: { due, lesson | null, deck | null, newLeft, quick (сколько заданий) | 0 }
+ * Один рекомендуемый шаг (главная кнопка) и не больше двух второстепенных под ней.
+ * Правило главного шага, по порядку:
+ *   1. повторение по сроку;
+ *   2. продолжить начатый урок (открыт на середине или в его разделе уже есть пройденные);
+ *   3. новые слова (или идиомы), пока не исчерпан дневной лимит;
+ *   4. начать следующий урок;
+ *   если ничего из этого нет — быстрое занятие.
+ * Второстепенные — следующий по этому же правилу и быстрое занятие (если есть что тренировать); главный шаг они не повторяют.
+ * ctx: { due, lesson | null, deck | null, newLeft, quick (сколько карточек) | 0 }
  */
 export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, quick = 0 }) {
   const list = [];
@@ -48,19 +56,28 @@ export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, qu
   if (lesson && !lesson.started) list.push({ id: 'lesson', ...lesson });
   const q = quick ? { id: 'quick', href: '#/quick', count: quick } : null;
   const [main = q, ...rest] = list;
-  const items = (q && main !== q ? [q, ...rest] : rest).slice(0, 3);
+  const items = (q && main !== q ? [rest[0], q] : rest).filter(Boolean).slice(0, 2);
   return { main: main && { ...main, ...actionText(main) }, items: items.map((a) => ({ ...a, ...actionText(a) })) };
 }
 
-/** Начатый урок, а если такого нет — первый непройденный по порядку программы. */
+/**
+ * Следующий урок: открытый на середине; иначе следующий в разделе, где уже есть пройденные (из нескольких — где занимались
+ * последним); иначе первый непройденный по порядку программы. В первых двух случаях урок считается начатым.
+ */
 function nextLesson(progress) {
+  const undone = (m) => m.lessons.find((l) => !P.isDone(progress, l.id));
   const saved = R.read();
-  let l = saved && lessonById(saved.id);
-  const started = !!l && !P.isDone(progress, l.id) && !!R.restore(l, saved);
-  if (!started) l = MODULES.flatMap((m) => m.lessons.map((x) => ({ ...x, module: m.id }))).find((x) => !P.isDone(progress, x.id));
-  if (!l) return null;
+  let l = saved && lessonById(saved.id), started = !!l && !P.isDone(progress, l.id) && !!R.restore(l, saved);
+  if (!started) {
+    const lastAt = (m) => Math.max(-1, ...m.lessons.map((x) => progress.lessons[x.id]?.at ?? -1));
+    const [current] = MODULES.filter((m) => undone(m) && lastAt(m) >= 0).sort((a, b) => lastAt(b) - lastAt(a));
+    const m = current ?? MODULES.find(undone);
+    if (!m) return null;
+    l = { ...undone(m), module: m.id };
+    started = !!current;
+  }
   const m = MODULES.find((x) => x.id === l.module);
-  return { href: `#/l/${l.id}`, module: m.id, name: l.title, n: m.lessons.findIndex((x) => x.id === l.id) + 1, total: m.lessons.length, started };
+  return { href: `#/l/${l.id}`, module: m.id, section: m.title, name: l.title, n: m.lessons.findIndex((x) => x.id === l.id) + 1, total: m.lessons.length, started };
 }
 
 function nextDeck(state) {
@@ -87,12 +104,6 @@ function note(state, t, main) {
   return `Всё повторено. Следующие повторения — ${k === 1 ? 'завтра' : `через ${k} ${plural(k, 'день', 'дня', 'дней')}`}: ${n}.`;
 }
 
-const cardSection = (state, t, prefix, total, unit) => {
-  const { total: seen, learned } = S.stats(state, t, prefix);
-  const status = !seen ? 'Не начато' : learned >= total ? 'Завершено' : `Выучено ${learned} из ${unit(total)}`;
-  return { status, learned: learned / total, seen: seen / total };
-};
-
 export function homePlan(progress) {
   const state = getState(), t = today();
   const lesson = nextLesson(progress), deck = nextDeck(state);
@@ -101,15 +112,14 @@ export function homePlan(progress) {
     due: S.dueCount(state, t), lesson, deck, newLeft: S.newLeft(state, t),
     quick: isBlank(state, done) ? 0 : quickSize(),
   });
-  const { main } = plan;
+  const general = MODULES.find((m) => m.id === 'general');
   return {
     ...plan,
-    note: note(state, t, main),
-    // «Дальше» в программе: раздел главного действия, а при повторении — раздел следующего урока или колоды
-    next: main?.module ?? lesson?.module ?? deck?.module ?? null,
+    note: note(state, t, plan.main),
     sections: {
-      words: cardSection(state, t, 'w:', W.totalWords(), (n) => `${n} ${plural(n, 'слова', 'слов', 'слов')}`),
-      idioms: cardSection(state, t, 'i:', I.totalIdioms(), (n) => `${n} ${plural(n, 'выражения', 'выражений', 'выражений')}`),
+      words: cardSection(S.stats(state, t, 'w:'), W.totalWords(), ['слово', 'слова', 'слов']),
+      idioms: cardSection(S.stats(state, t, 'i:'), I.totalIdioms(), ['выражение', 'выражения', 'выражений']),
+      general: lessonSection(progress, general, R.read()?.id, { seen: S.stats(state, t, 'p:').total, total: G.totalPhrases(), unit: ['фраза', 'фразы', 'фраз'] }),
     },
   };
 }

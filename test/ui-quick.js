@@ -66,7 +66,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   }, [lesson.id, t]);
   await p.goto(URL0);
   await p.reload();
-  check((await p.locator('#plan a').first().getAttribute('data-plan')) === 'quick', 'первая строка плана — быстрое занятие');
+  check((await p.locator('#plan a').last().getAttribute('data-plan')) === 'quick', 'быстрое занятие — среди второстепенных');
   await p.click('#plan a[data-plan="quick"]');
   await p.waitForSelector('#q-step .task');
   check((await p.textContent('#q-count')).trim() === '1 / 10', 'в занятии 10 заданий');

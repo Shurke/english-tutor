@@ -92,10 +92,10 @@ export function calendar(s, today, weeks = 8) {
   return out;
 }
 
-/** Что из привычки показывать на главном: пока истории нет — только цель дня; серия — от двух дней подряд. */
+/** Что из привычки показывать на главном: цель дня всегда, серия — от двух дней подряд. */
 export function homeHabit(s, today) {
   const st = streak(s, today);
-  return { goal: goalProgress(s, today), history: Object.keys(s.days).length > 0, streak: st.current >= 2 ? st.current : 0 };
+  return { goal: goalProgress(s, today), streak: st.current >= 2 ? st.current : 0 };
 }
 
 /** Сколько дней за последние n было занятий. */

@@ -14,9 +14,31 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   }));
   check(fold.today < 844 && fold.rows >= 3, `новый ученик: «Сегодня» целиком и разделов выше сгиба: ${fold.rows}`);
   check((await p.locator('#home h2').allTextContents()).join() === 'Сегодня,Программа обучения,Инструменты', 'три уровня с заголовками');
-  check((await text('#goal-text')) === 'Цель на день: 20 карточек' && !(await p.locator('#home .cal, #home .meter, #streak-text').count()), 'без истории — одна строка цели');
-  check((await p.locator('#modules .sec-bar').count()) === 6 && (await p.locator('#modules .status').allTextContents()).every((s) => s === 'Не начато'), 'у всех разделов полоска и «Не начато»');
-  check((await p.locator('#modules .next').count()) === 1 && (await p.locator('[data-module="words"] .next').count()) === 1, '«Дальше» — один, у слов');
+  check((await text('#goal-text')) === 'Сегодня 0 из 20 карточек' && (await p.locator('#goal-card .meter').count()) === 1, 'у нового ученика: 0 из 20 и полоска');
+  check((await p.locator('#home', { hasText: 'Карточки — слова' }).count()) === 1 && (await p.locator('.goal-unit').count()) === 1, 'что такое карточки — сказано один раз');
+  check((await p.locator('#modules .sec-bar').count()) === 0 && (await p.locator('#modules .status').allTextContents()).every((s) => /^\d+ (урок|слов|выражени)[а-я]*( · 120 фраз)?$/.test(s))
+    && (await text('[data-module="general"] .status')) === '12 уроков · 120 фраз', 'неначатые разделы: объём без полоски и без «Не начато»');
+  check(await p.evaluate(() => document.querySelector('#today').nextElementSibling.querySelector('[data-tool="check"]') !== null
+    && !document.querySelector('#tools [data-tool="check"]')), '«Проверить мой текст» — сразу после «Сегодня», выше программы');
+
+  /** Главный шаг один, метки «Дальше» нет, второстепенных не больше двух и они не дублируют главный. */
+  const oneStep = async (label) => {
+    const r = await p.evaluate(() => ({
+      primary: document.querySelectorAll('#home .btn.primary').length, main: document.querySelector('#today-go').getAttribute('href'),
+      items: [...document.querySelectorAll('#plan a')].map((a) => a.getAttribute('href')), next: document.querySelectorAll('#home .next').length,
+    }));
+    check(r.primary === 1 && !r.next && r.items.length <= 2 && !r.items.includes(r.main), `${label}: один главный шаг (${r.main}; ещё ${r.items.join(', ') || '—'})`);
+  };
+  /** Пункт 6: у всех строк главного стрелка справа и один левый край заголовков. */
+  const aligned = async (label) => {
+    const r = await p.evaluate(() => [...document.querySelectorAll('#home a.row')].map((a) => ({
+      left: a.querySelector('.txt b').getBoundingClientRect().left, go: !!a.querySelector(':scope > .go svg[data-name="chevron"]'),
+    })));
+    const xs = r.map((x) => x.left);
+    check(r.every((x) => x.go) && Math.max(...xs) - Math.min(...xs) <= 1, `${label}: ${r.length} строк со стрелкой, левый край ${Math.min(...xs)}–${Math.max(...xs)}`);
+  };
+  await oneStep('новый ученик');
+  await aligned('новый ученик');
   check(await noOverflow(p), 'нет горизонтальной прокрутки');
 
   check((await text('#today-go')) === 'Изучить первые 20 слов', 'кнопка: «Изучить первые 20 слов»');
@@ -28,13 +50,14 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await p.click('#plan [data-plan="lesson"]');
   await p.waitForSelector('#btn-next');
   await home();
-  check((await text('#plan [data-plan="lesson"] b')) === 'Начать урок', 'открыли и вышли — урок ещё не начат');
+  check((await text('#plan [data-plan="lesson"] b')) === 'Начать: Порядок слов', 'открыли и вышли — урок ещё не начат');
   await p.click('#plan [data-plan="lesson"]');
   await p.click('#btn-next');
   const count = await text('#lesson-count');
   await home();
   const go = await text('#today-go');
-  check(go.startsWith('Продолжить урок «'), `после первого шага кнопка: ${go}`);
+  check(go.startsWith('Продолжить: Порядок слов') && go.includes('Урок 1 из 8 · '), `после первого шага кнопка: ${go}`);
+  await oneStep('начатый урок');
   check((await text('[data-module="order"] .status')) === 'В процессе · 0 из 8 уроков', 'раздел в процессе');
   await p.click('#today-go');
   await p.waitForSelector('#step');
@@ -48,9 +71,15 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await home();
   check((await text('#streak-text')) === 'Серия: 2 дня' && (await p.locator('#goal-card .meter').count()) === 1, 'с историей: серия и полоска цели');
   check((await text('#today-go')) === 'Повторить 1 карточку', 'кнопка называет число повторений');
-  check((await text('[data-module="words"] .status')) === 'Выучено 0 из 1500 слов', 'статус слов');
-  const icons = await p.locator('#modules .ico svg, #tools .ico svg, [data-plan="quick"] .plan-ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
+  check((await text('[data-module="words"] .status')) === 'Выучено 0 из 1500', 'статус слов');
+  check((await p.locator('#modules .sec-bar').count()) === 2, 'полоска только у начатых разделов');
+  await oneStep('есть повторения');
+  await aligned('есть повторения');
+  const icons = await p.locator('#modules .ico svg, #check-row .ico svg, #tools .ico svg, [data-plan="quick"] .ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
   check(icons.length === 10 && new Set(icons).size === 10, `значки разделов, инструментов и быстрого занятия не повторяются: ${icons.join(', ')}`);
+  await p.evaluate((t) => localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 20, celebrated: t, days: { [t]: { c: 24, l: 0 }, [t - 1]: { c: 5, l: 0 } } })), t);
+  await home();
+  check((await text('#goal-text')) === 'Цель на сегодня выполнена · серия 2 дня' && !(await p.locator('#streak-text').count()), 'цель выполнена: серия в той же строке');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
 }
