@@ -1,0 +1,36 @@
+// Один набор иконок: тонкие линии, currentColor, сетка 24×24. Всегда декоративные: смысл несёт текст или aria-label.
+const PATHS = {
+  back: 'M15 5l-7 7 7 7',
+  chevron: 'M9 5l7 7-7 7',
+  close: 'M6 6l12 12M18 6L6 18',
+  check: 'M4 12.5l5 5L20 6.5',
+  order: 'M4 8h14M15 5l3 3-3 3M20 16H6M9 13l-3 3 3 3',
+  letter: 'M3 6h18v12H3zM3 7l9 7 9-7',
+  words: 'M4 6h16M4 12h16M4 18h10',
+  idioms: 'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',
+  chat: 'M4 5h16v11H11l-5 4v-4H4z',
+  formal: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
+  edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+  sound: 'M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11',
+  flame: 'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-5 1-9z',
+  progress: 'M5 20v-6M12 20V5M19 20v-10M3 20h18',
+};
+export const ICON_NAMES = Object.keys(PATHS);
+
+export function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'i');
+  svg.setAttribute('data-name', name);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', PATHS[name] ?? PATHS.words);
+  svg.append(path);
+  return svg;
+}
+
+/** Значок модуля по его id; у нового модуля без своего значка — «список». */
+export const moduleIcon = (id) => icon({ order: 'order', letters: 'letter', words: 'words', idioms: 'idioms', grammar: 'edit' }[id] ?? 'words');
