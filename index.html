@@ -10,6 +10,27 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Английский">
+  <script>
+    // Тема до первой отрисовки. 'system' оставляет выбор media-запросам; явный выбор перекрывает и theme-color.
+    (function () {
+      var root = document.documentElement;
+      var metas = document.querySelectorAll('meta[name="theme-color"]');
+      var colors = [metas[0].content, metas[1].content]; // светлая, тёмная
+      var dark = window.matchMedia('(prefers-color-scheme: dark)');
+      window.applyTheme = function (theme) {
+        if (theme !== 'light' && theme !== 'dark') theme = 'system';
+        root.setAttribute('data-theme', theme);
+        for (var i = 0; i < 2; i++) metas[i].content = theme === 'system' ? colors[i] : colors[theme === 'dark' ? 1 : 0];
+        // iOS: при black-translucent текст строки состояния белый — на светлом фоне он не виден
+        var night = theme === 'dark' || (theme === 'system' && dark.matches);
+        document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content = night ? 'black-translucent' : 'default';
+      };
+      var saved;
+      try { saved = JSON.parse(localStorage.getItem('english-tutor-settings')).theme; } catch (e) { /* нет настроек */ }
+      window.applyTheme(saved);
+      if (dark.addEventListener) dark.addEventListener('change', function () { window.applyTheme(root.getAttribute('data-theme')); });
+    })();
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">

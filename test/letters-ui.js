@@ -1,18 +1,9 @@
 // UI-проверки модуля «Письма» в браузере (подключается из test/ui.js): урок с шагом write, экран проверки текста,
-// настройки и разбор с ИИ. Сеть не используется: запросы к api.anthropic.com перехватываются и подменяются.
+// настройки. Разбор с ИИ выключен (js/features.js): проверяем, что его нет на экранах и в сеть ничего не уходит.
 import { MODULES, LESSONS } from '../js/lessons.js';
 import { tokensOf } from '../js/check.js';
 
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
-const AI_REPLY = {
-  content: [{ type: 'text', text: JSON.stringify({
-    corrected: 'Hi Anna,\n\nCould you send me the figures by Thursday?\n\nThanks,\nIvan',
-    edits: [{ from: 'Send me', to: 'Could you send me', why: 'Просьба в форме вопроса звучит вежливее.', category: 'тон' }],
-    tone: { rating: 'слишком резко', comment: 'Первая версия звучит как приказ.' },
-    tips: ['Начинайте просьбу с Could you…'],
-  }) }],
-  stop_reason: 'end_turn',
-};
+const AI_WORDS = /ИИ|Anthropic|API/;
 
 export async function run({ newPage, URL0, phone, check, visible, noOverflow, stored }) {
   const lessons = LESSONS.filter((l) => l.module === 'letters');
@@ -135,7 +126,8 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
     await p.goto(URL0);
     await p.click('#tools a[data-tool="check"]');
     await p.waitForSelector('#check:not([hidden])');
-    check(await p.isDisabled('#btn-analyze') && await p.isDisabled('#btn-ai'), 'кнопки ждут текста');
+    check(await p.isDisabled('#btn-analyze'), '«Проверить» ждёт текста');
+    check((await p.locator('#btn-ai, #check-ai, #check-audience').count()) === 0 && !AI_WORDS.test(await p.textContent('#check')), 'разбор с ИИ выключен: нет кнопки, поля адресата и упоминаний');
     check((await p.textContent('#check-freq')).includes('частые ошибки'), 'есть блок «Ваши частые ошибки»');
     const t1 = 'Hi Anna, i very like your idea. Please explain me how it works?';
     await p.fill('#check-text', t1);
@@ -154,77 +146,24 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
     check((await p.inputValue('#check-text')) === t1, 'нажатие по записи истории возвращает текст в поле');
     await p.reload();
     check((await p.inputValue('#check-text')) === t1, 'черновик восстанавливается после перезагрузки');
-    // ИИ без ключа ведёт в настройки с объяснением
-    await p.click('#btn-ai');
-    await p.waitForSelector('#settings:not([hidden])');
-    check(await visible(p, '#settings-reason') && (await p.textContent('#settings-reason')).includes('ключ'), 'без ключа кнопка ИИ ведёт в настройки с объяснением');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
   }
 
-  console.log('Письма: настройки и разбор с ИИ');
+  console.log('Письма: настройки без разбора с ИИ');
   {
     const p = await newPage(small);
-    const requests = [];
-    let mode = 'ok';
-    await p.route('https://api.anthropic.com/**', async (route) => {
-      const r = route.request();
-      if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-      requests.push({ url: r.url(), headers: r.headers(), body: r.postDataJSON() });
-      if (mode === 'ok') return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(AI_REPLY) });
-      if (mode === '401') return route.fulfill({ status: 401, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify({ error: { message: 'invalid x-api-key' } }) });
-      return route.abort('failed');
-    });
+    const outside = [];
+    p.on('request', (r) => { if (!r.url().startsWith(URL0)) outside.push(r.url()); });
     await p.goto(URL0 + '#/settings');
     await p.waitForSelector('#settings:not([hidden])');
-    const text = await p.textContent('#settings');
-    check(text.includes('только на этом устройстве') && text.includes('только по нажатию') && text.includes('Anthropic'), 'на экране написано, где хранится ключ и что уходит в сеть');
-    check((await p.getAttribute('#key-input', 'type')) === 'password', 'ключ вводится в скрытое поле');
+    check((await p.locator('#key-input, #model-select, #btn-save').count()) === 0 && !AI_WORDS.test(await p.textContent('#settings')), 'нет раздела ключа API и упоминаний ИИ');
     check(await noOverflow(p), 'настройки помещаются в 375px');
-    await p.fill('#key-input', 'ключ с русскими буквами');
-    await p.click('#btn-save');
-    check((await p.textContent('#settings-status')).includes('лишние символы') && (await stored(p, 'english-tutor-settings')) === null, 'ключ с лишними символами не сохраняется');
-    const KEY = 'sk-ant-api03-TESTKEY-abcdefgh1234';
-    await p.fill('#key-input', KEY);
-    await p.selectOption('#model-select', 'claude-haiku-5-5');
-    await p.click('#btn-save');
-    const st = await stored(p, 'english-tutor-settings');
-    check(st?.apiKey === KEY && st.model === 'claude-haiku-5-5', 'ключ и модель сохранены в english-tutor-settings');
-    check(!(await p.content()).includes(KEY) && (await p.getAttribute('#key-input', 'placeholder')).includes('1234') && !(await p.getAttribute('#key-input', 'placeholder')).includes('TESTKEY'), 'ключ на экране не показывается целиком');
-
-    await p.goto(URL0 + '#/check');
-    await p.fill('#check-audience', 'коллеге из финансов');
-    await p.fill('#check-text', 'Send me the figures by Thursday.');
-    check(requests.length === 0, 'пока кнопка не нажата, ничего не отправляется');
-    await p.click('#btn-ai');
-    await p.waitForSelector('#ai-result');
-    check(requests.length === 1 && requests[0].url === 'https://api.anthropic.com/v1/messages', 'один запрос на api.anthropic.com/v1/messages');
-    check(requests[0].headers['x-api-key'] === KEY && requests[0].headers['anthropic-version'] === '2023-06-01' && requests[0].headers['anthropic-dangerous-direct-browser-access'] === 'true', 'заголовки: x-api-key, anthropic-version, direct-browser-access');
-    check(!requests[0].url.includes('sk-ant') && requests[0].body.model === 'claude-haiku-5-5' && requests[0].body.messages[0].content.includes('коллеге из финансов') && requests[0].body.messages[0].content.includes('Send me the figures'), 'ключ не в адресе; выбранная модель, адресат и текст в запросе');
-    check((await p.textContent('#ai-tone')).includes('слишком резко') && (await p.textContent('#ai-tone')).includes('приказ'), 'показана оценка тона');
-    check((await p.locator('#ai-diff .diff-del').count()) >= 1 && (await p.locator('#ai-diff .diff-add').count()) >= 1, 'правки показаны по словам (зачёркнуто / добавлено)');
-    check((await p.textContent('#ai-edits')).includes('Просьба в форме вопроса') && (await p.textContent('#ai-edits')).includes('тон'), 'список правок: было → стало, почему, категория');
-    check((await p.textContent('#ai-corrected')).includes('Could you send me the figures') && (await p.textContent('#ai-tips')).includes('Could you'), 'исправленный текст и советы');
-    check(await noOverflow(p), 'разбор ИИ помещается в 375px');
-    check((await p.locator('#check-result #analysis').count()) === 1, 'разбор по правилам показан вместе с ИИ');
-    // ошибка ключа
-    mode = '401';
-    await p.click('#btn-ai');
-    await p.waitForSelector('#ai-error');
-    check((await p.textContent('#ai-error')).includes('Ключ не подошёл') && (await p.locator('#ai-error a[href="#/settings"]').count()) === 1, 'ошибка 401: понятный текст и ссылка в настройки');
-    // нет сети
-    mode = 'net';
-    await p.click('#btn-ai');
-    await p.waitForFunction(() => document.querySelector('#ai-error')?.textContent.includes('Нет связи'));
-    check(true, 'нет сети: «Нет связи с api.anthropic.com…»');
-    check(!(await p.isDisabled('#btn-ai')) && (await p.textContent('#btn-ai')) === 'Разобрать с ИИ', 'после ошибки кнопка снова доступна');
-    // удаление ключа
-    await p.goto(URL0 + '#/settings');
-    await p.click('#btn-forget');
-    check((await stored(p, 'english-tutor-settings')).apiKey === '', 'ключ можно удалить');
+    await p.evaluate(() => localStorage.setItem('english-tutor-history', JSON.stringify([{ at: 1, text: 'x', counts: {} }])));
     await p.click('#btn-clear');
     check((await stored(p, 'english-tutor-history')).length === 0, 'историю можно очистить');
-    check(p.errors.filter((e) => !/Failed to load resource|net::ERR/.test(e)).length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
+    check(outside.length === 0, 'в сеть ничего не уходит');
+    check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
   }
 }

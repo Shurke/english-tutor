@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as A from '../js/activity.js';
+import { themeOf, settingsWith } from '../js/theme.js';
 import { shouldShowA2hs } from '../js/pwa.js';
 import { dayOf } from '../js/srs.js';
 
@@ -24,12 +25,13 @@ const over = (top, bottom) => { const a = top[3]; return [0, 1, 2].map((i) => to
 const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
 export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 
-/** Переменные темы из style.css: светлая — первый :root, тёмная — блок :root внутри prefers-color-scheme: dark. */
+/** Переменные темы из style.css: светлая — первый :root, тёмная — системная (media) и выбранная вручную (data-theme=dark). */
 export function themes(css) {
   const vars = (block) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
   const light = vars(css.match(/:root\s*\{([\s\S]*?)\n\}/)[1]);
-  const darkBlock = css.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([\s\S]*?)\n  \}/)[1];
-  return { light, dark: { ...light, ...vars(darkBlock) } };
+  const system = css.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme=light\]\)\s*\{([\s\S]*?)\n  \}/)[1];
+  const chosen = css.match(/\n:root\[data-theme=dark\]\s*\{([\s\S]*?)\n\}/)[1];
+  return { light, dark: { ...light, ...vars(system) }, darkChosen: { ...light, ...vars(chosen) } };
 }
 
 export function run() {
@@ -105,7 +107,8 @@ export function run() {
   console.log('Цвета: контраст ≥ 4.5:1 в светлой и тёмной теме');
   const css = readFileSync(join(ROOT, 'css/style.css'), 'utf8');
   const th = themes(css);
-  for (const [name, v] of Object.entries(th)) {
+  check(JSON.stringify(th.dark) === JSON.stringify(th.darkChosen), 'тёмная палитра одна и та же для системной и выбранной темы');
+  for (const [name, v] of Object.entries({ light: th.light, dark: th.dark })) {
     const c = (k) => parseColor(v[k]);
     const bg = c('bg'), card = c('card'), card2 = c('card-2');
     const on = (k, base) => over(c(k), base);
@@ -118,6 +121,9 @@ export function run() {
       ['ink на bad-soft', c('ink'), on('bad-soft', card)], ['warn на warn-soft', c('warn'), on('warn-soft', card)],
       ['formal на formal-soft', c('formal'), on('formal-soft', card)], ['warn на карточке', c('warn'), card], ['star на карточке', c('star'), card],
     ];
+    for (const [label, fg, bgc] of [['основной текст на фоне', c('ink'), bg], ['основной текст на карточке', c('ink'), card]]) {
+      check(contrast(fg, bgc) >= 7, `${name}: ${label} (≥ 7:1) — ${contrast(fg, bgc).toFixed(2)}:1`);
+    }
     for (const [label, fg, bgc] of pairs) {
       const r = contrast(fg, bgc);
       check(r >= 4.5 || (label.startsWith('star') && r >= 3), `${name}: ${label} — ${r.toFixed(2)}:1`);
@@ -127,6 +133,11 @@ export function run() {
   check(/name="theme-color"[^>]*prefers-color-scheme: light/.test(html) && /name="theme-color"[^>]*prefers-color-scheme: dark/.test(html), 'theme-color задан для светлой и тёмной темы');
   check(new RegExp(`name="theme-color" content="${th.light.bg}"`).test(html) && new RegExp(`content="${th.dark.bg}" media`).test(html), 'theme-color совпадает с фоном темы');
 
+  console.log('theme.js: настройка темы');
+  check(themeOf(null) === 'system' && themeOf('мусор') === 'system' && themeOf('{"theme":"sepia"}') === 'system' && themeOf('{"theme":"light"}') === 'light', 'по умолчанию «как в системе»');
+  const merged = JSON.parse(settingsWith('{"apiKey":"k","model":"m"}', { theme: 'dark' }));
+  check(merged.apiKey === 'k' && merged.model === 'm' && merged.theme === 'dark' && themeOf(settingsWith('[1]', { theme: 'dark' })) === 'dark', 'тема не стирает остальные настройки');
+
   console.log('Единый стиль и офлайн');
   for (const f of ['css/words.css', 'css/letters.css', 'css/idioms.css', 'css/polish.css']) {
     const t = readFileSync(join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -134,7 +145,7 @@ export function run() {
     check(!/#[0-9a-f]{3,6}\b/i.test(t.replace(/:root\s*\{[^}]*\}/g, '')), `${f}: цвета через токены style.css`);
   }
   const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
-  for (const f of ['js/activity.js', 'js/activity-store.js', 'js/activity-ui.js', 'js/fx.js', 'js/pwa.js', 'js/plan.js', 'js/home-ui.js', 'js/lesson-resume.js', 'css/polish.css']) check(sw.includes(`'${f}'`), `${f} есть в ASSETS`);
+  for (const f of ['js/activity.js', 'js/activity-store.js', 'js/activity-ui.js', 'js/fx.js', 'js/pwa.js', 'js/plan.js', 'js/home-ui.js', 'js/lesson-resume.js', 'js/features.js', 'js/theme.js', 'css/polish.css']) check(sw.includes(`'${f}'`), `${f} есть в ASSETS`);
 
   return failures;
 }

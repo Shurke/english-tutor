@@ -3,10 +3,10 @@
    В первую очередь iPhone в Safari: крупные кнопки (≥ 52px), safe-area, без наведения как единственной подсказки. */
 :root {
   --bg: #f4f4f5;
-  --card: #ffffff;
+  --card: #fcfcfd;
   --card-2: #ebebee;
-  --ink: #1c1d20;
-  --muted: #5a5d64; /* 4.5:1 и выше на светлом фоне (WCAG AA) */
+  --ink: #25272b;
+  --muted: #565a61; /* 4.5:1 и выше на светлом фоне (WCAG AA) */
   --accent: #1b5e75;
   --accent-ink: #ffffff;
   --accent-soft: rgba(27, 94, 117, .1);
@@ -15,8 +15,8 @@
   --bad: #b3372b;
   --bad-soft: rgba(179, 55, 43, .12);
   --star: #ad7700;
-  --hair: rgba(28, 29, 32, .1);
-  --hair-2: rgba(28, 29, 32, .18);
+  --hair: rgba(37, 39, 43, .11);
+  --hair-2: rgba(37, 39, 43, .19);
   --warn: #7a5000; --warn-soft: rgba(224, 161, 0, .17);
   --formal: #43474f; --formal-soft: rgba(67, 71, 79, .12);
   --radius: 16px; --r-md: 14px; --r-sm: 12px; --r-pill: 99px;
@@ -25,14 +25,25 @@
   color-scheme: light dark;
   -webkit-font-smoothing: antialiased;
 }
+/* Тема: data-theme на <html> (light | dark | system) ставит скрипт в index.html. Тёмные значения записаны дважды:
+   для системной темы и для выбранной вручную; test/polish.js проверяет, что блоки совпадают. */
+:root[data-theme=light] { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme=light]) {
     --bg: #121315; --card: #1b1c1f; --card-2: #26272b; --ink: #ededef; --muted: #a0a3ab;
     --accent: #7cc0d6; --accent-ink: #0a1b22; --accent-soft: rgba(124, 192, 214, .16);
     --warn: #f2c14e; --formal: #c4c7cf; --formal-soft: rgba(196, 199, 207, .14); --warn-soft: rgba(242, 193, 78, .16);
     --good: #4cc489; --good-soft: rgba(76, 196, 137, .16); --bad: #ff8a7e; --bad-soft: rgba(255, 123, 110, .16); --star: #f2b705;
     --hair: rgba(255, 255, 255, .08); --hair-2: rgba(255, 255, 255, .16);
   }
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #121315; --card: #1b1c1f; --card-2: #26272b; --ink: #ededef; --muted: #a0a3ab;
+  --accent: #7cc0d6; --accent-ink: #0a1b22; --accent-soft: rgba(124, 192, 214, .16);
+  --warn: #f2c14e; --formal: #c4c7cf; --formal-soft: rgba(196, 199, 207, .14); --warn-soft: rgba(242, 193, 78, .16);
+  --good: #4cc489; --good-soft: rgba(76, 196, 137, .16); --bad: #ff8a7e; --bad-soft: rgba(255, 123, 110, .16); --star: #f2b705;
+  --hair: rgba(255, 255, 255, .08); --hair-2: rgba(255, 255, 255, .16);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }

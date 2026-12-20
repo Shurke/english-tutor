@@ -4,6 +4,8 @@ import { analyze, segments, countByLevel, LEVELS } from './writecheck.js';
 import * as A from './ai.js';
 import { goalSettingsCard } from './activity-ui.js';
 import * as S from './store.js';
+import { FEATURES } from './features.js';
+import { themeSettingsCard, settingsWith } from './theme.js';
 import { icon } from './icons.js';
 
 function h(tag, props = {}, ...kids) {
@@ -181,13 +183,13 @@ export function renderCheck(root) {
   root.replaceChildren(
     h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Назад' }, icon('back'), 'Главная')),
     h('h2', {}, 'Проверить мой текст'),
-    h('p', { class: 'sub' }, 'Вставьте письмо или сообщение. Проверка по правилам работает без интернета.'),
-    h('label', { class: 'lbl', for: 'check-audience' }, 'Кому вы пишете (для разбора с ИИ, по желанию)'), audience,
+    h('p', { class: 'sub' }, 'Вставьте письмо или сообщение. Проверка работает без интернета.'),
+    ...(FEATURES.aiReview ? [h('label', { class: 'lbl', for: 'check-audience' }, 'Кому вы пишете (для разбора с ИИ, по желанию)'), audience] : []),
     h('label', { class: 'lbl', for: 'check-text' }, 'Ваш текст'), area,
-    h('div', { class: 'actions' }, btnCheck, btnAI),
-    h('p', { class: 'note' }, '«Разобрать с ИИ» отправляет текст в Anthropic и требует вашего ключа — он вводится в ',
-      h('a', { href: '#/settings', class: 'lnk' }, 'настройках'), '.'),
-    result, aiBox, freq, hist);
+    h('div', { class: 'actions' }, btnCheck, FEATURES.aiReview ? btnAI : null),
+    ...(FEATURES.aiReview ? [h('p', { class: 'note' }, '«Разобрать с ИИ» отправляет текст в Anthropic и требует вашего ключа — он вводится в ',
+      h('a', { href: '#/settings', class: 'lnk' }, 'настройках'), '.')] : []),
+    result, FEATURES.aiReview ? aiBox : '', freq, hist);
   sync(); drawFreq(); drawHistory();
 }
 
@@ -238,7 +240,7 @@ export function renderSettings(root) {
     const typed = keyInput.value.trim();
     if (typed && !/^[\x21-\x7E]+$/.test(typed)) { status.textContent = 'В ключе лишние символы (пробелы или русские буквы). Скопируйте его заново.'; return; }
     const next = { apiKey: typed || s.apiKey, model: model.value };
-    ls.set(A.SETTINGS_KEY, JSON.stringify(next));
+    ls.set(A.SETTINGS_KEY, settingsWith(ls.get(A.SETTINGS_KEY), next));
     keyInput.value = ''; keyInput.placeholder = next.apiKey ? `Сохранён: ${A.maskKey(next.apiKey)}` : 'sk-ant-…';
     status.textContent = next.apiKey ? 'Сохранено. Теперь на экране «Проверить мой текст» работает разбор с ИИ.' : 'Модель сохранена. Ключа пока нет.';
   };
@@ -247,8 +249,9 @@ export function renderSettings(root) {
     h('h2', {}, 'Настройки'),
     reason === 'ai' ? h('div', { class: 'card notice', id: 'settings-reason', role: 'status' }, h('b', {}, 'Разбору с ИИ нужен ключ.'),
       h('p', {}, 'Введите свой ключ Anthropic API ниже и сохраните — потом вернитесь к проверке текста.')) : '',
+    themeSettingsCard(),
     goalSettingsCard(),
-    h('div', { class: 'card' },
+    !FEATURES.aiReview ? '' : h('div', { class: 'card' },
       h('h3', { class: 'sec first' }, 'Разбор текста с ИИ'),
       h('p', {}, 'По желанию можно подключить ИИ: он исправит текст, объяснит правки по-русски и оценит тон. Для этого нужен ваш собственный ключ Anthropic API (создаётся в консоли Anthropic).'),
       h('ul', { class: 'facts' },
@@ -261,7 +264,7 @@ export function renderSettings(root) {
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'btn primary', id: 'btn-save', onclick: save }, 'Сохранить'),
         h('button', { type: 'button', class: 'btn', id: 'btn-forget', onclick: () => {
-          ls.set(A.SETTINGS_KEY, JSON.stringify({ apiKey: '', model: model.value }));
+          ls.set(A.SETTINGS_KEY, settingsWith(ls.get(A.SETTINGS_KEY), { apiKey: '', model: model.value }));
           keyInput.value = ''; keyInput.placeholder = 'sk-ant-…'; status.textContent = 'Ключ удалён с этого устройства.';
         } }, 'Удалить ключ')),
       status),
