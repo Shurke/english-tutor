@@ -31,6 +31,7 @@ const phrasesUi = () => import('./phrases-ui.js');
 const placementUi = () => import('./placement-ui.js');
 const myUi = () => import('./myphrases-ui.js');
 const dictUi = () => import('./dictation-ui.js');
+const checkpointUi = () => import('./checkpoint-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -272,6 +273,7 @@ async function lazyScreen(load, draw) {
 function route() {
   const [, kind, id] = location.hash.split('/');
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
+  if (kind === 'checkpoint') return lazyScreen(checkpointUi, (m, host) => m.renderCheckpoint(host));
   if (kind === 'placement') return lazyScreen(placementUi, (m, host) => m.renderPlacement(host));
   if (kind === 'quick') return lazyScreen(quickUi, (m, host) => m.startQuick(host));
   if (kind === 'review') return lazyScreen(reviewUi, (m, host) => m.startReview(host));

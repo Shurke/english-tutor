@@ -15,6 +15,7 @@ const ASSETS = [
   'js/answer-check.js', 'js/typed-ui.js', 'css/input.css', 'js/data/input-kit.js', 'js/data/input-grammar.js', 'js/data/input-order.js', 'js/data/input-translate.js',
   'js/icons.js', 'js/progress-stats.js', 'js/progress-ui.js', 'css/progress.css',
   'js/data/advanced.js', 'js/data/advanced2.js', 'js/arrange-ui.js', 'js/precheck.js', 'js/precheck-ui.js', 'css/advanced.css',
+  'css/checkpoint.css', 'js/checkpoint.js', 'js/checkpoint-ui.js', 'js/path-ui.js', 'js/data/checkpoint.js',
   'js/data/grammar.js', 'js/data/irregular.js', 'js/irregular.js', 'js/irregular-ui.js', 'js/forms-input.js', 'css/grammar.css',
   'js/quick.js', 'js/quick-ui.js', 'js/quick-settings.js', 'js/lesson-cards.js', 'js/step-ui.js', 'css/quick.css',
   'css/general.css', 'js/data/general.js', 'js/data/phrases.js', 'js/phrases.js', 'js/phrases-ui.js',

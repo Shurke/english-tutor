@@ -14,11 +14,13 @@ const row = (attrs, ico, ...txt) => h('a', { class: 'row', ...attrs },
 
 /** Блок «Сегодня»: главная кнопка, пояснение и до двух второстепенных действий (plan — из plan.homePlan). */
 export function renderToday(host, plan) {
-  const { main, items, note } = plan;
+  const { main, items, note, checkpoint } = plan;
   const box = h('section', { class: 'today', 'aria-labelledby': 'today-title', id: 'today-box' }, h('h2', { id: 'today-title' }, 'Сегодня'));
   if (main) box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id },
     h('span', {}, main.button), main.id === 'lesson' ? h('small', {}, main.sub) : null));
   if (note) box.append(h('p', { class: 'today-note', id: 'today-note' }, note));
+  if (checkpoint) box.append(h('p', { class: 'today-cp', id: 'today-cp' }, h('a', { id: 'today-checkpoint', href: '#/checkpoint' },
+    checkpoint === 'continue' ? 'Продолжить контрольную' : 'Пора контрольную: 15–20 минут')));
   if (items.length) {
     box.append(h('ul', { class: 'plan', id: 'plan', 'aria-label': 'Другие занятия на сегодня' }, ...items.map((a) => h('li', {},
       row({ href: a.href, 'data-plan': a.id }, rowIcon(a), h('b', {}, a.title), a.sub ? h('small', {}, a.sub) : null)))));

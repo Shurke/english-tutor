@@ -217,5 +217,7 @@ await (await import('./advanced.js')).default({ check, fail }); // «Продв�
 
 (await import('./dictation.js')).default({ check, fail }); // диктант
 
+(await import('./checkpoint.js')).default({ check, fail }); // контрольная и «Путь к C1»
+
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

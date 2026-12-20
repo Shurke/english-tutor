@@ -18,6 +18,7 @@ import { phraseCard } from './phrases-ui.js';
 import { verbCard } from './irregular-ui.js';
 import { wordCard } from './words-ui.js';
 import { placementEl } from './placement-ui.js';
+import { pathEl } from './path-ui.js';
 import { idiomCard } from './idioms-ui.js';
 import { HISTORY_KEY, loadHistory, frequentMistakes } from './store.js';
 import { LEVELS } from './writecheck.js';
@@ -119,6 +120,7 @@ export function renderProgress(host, id) {
   const all = sumStats(themes.map((x) => x.s));
   host.replaceChildren(back('#/', 'Главная'), h('h2', {}, 'Прогресс'),
     h('a', { class: 'btn primary', href: '#/quick', id: 'pg-quick' }, 'Быстрое занятие'),
+    pathEl(),
     habit(),
     forecastEl(state, t),
     section('pg-words', 'Слова', placementEl(), legend(), h('ul', { class: 'pg-list' }, ...words.map((x) => statRow(x.title, x.s)))),

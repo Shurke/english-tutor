@@ -16,6 +16,7 @@ import './depth.js'; // источник «d:»: глубина слов вхо�
 import './myphrases.js'; // источник карточек «u:»: свои фразы входят в счёт «к повторению»
 import { cardSection, lessonSection } from './section-status.js';
 import { readHistory } from './placement.js';
+import * as CP from './checkpoint.js';
 
 const words = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}`;
 const phrases = (n) => `${n} ${plural(n, 'выражение', 'выражения', 'выражений')}`;
@@ -119,6 +120,7 @@ export function homePlan(progress) {
   return {
     ...plan,
     note: note(state, t, plan.main),
+    checkpoint: CP.homeLine({ hist: CP.readHistory(), run: CP.readRun(CP.SIZE), today: t, lessonsDone: done.size }),
     // предложение теста: пока его не проходили и «Слова» не начаты
     offer: !readHistory().length && !S.stats(state, t, 'w:').total,
     sections: {
