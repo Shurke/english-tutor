@@ -4,7 +4,7 @@ import { transform as T, cloze as C, wordform as W } from './input-kit.js';
 export default {
   'gr-perfect': [
     T('We last spoke to Kim in March.', 'since', 'We', 'March.', ['have not spoken to Kim since', 'have not talked to Kim since'],
-      'Последний раз был в прошлом, а паузы длится до сих пор: Present Perfect с отрицанием и since + начало паузы.'),
+      'Последний раз был в прошлом, а пауза длится до сих пор: Present Perfect с отрицанием и since + начало паузы.'),
     C('___ you finished the report yet?', ['Have'],
       'Yet в вопросе о результате к этому моменту: Have you finished…? Past Simple здесь потребовал бы другую форму глагола (finish).'),
     C('We have been working with this supplier ___ 2019.', ['since'],

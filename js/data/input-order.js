@@ -19,7 +19,7 @@ export default {
       'Во фразовом глаголе send back местоимение it встаёт между send и back.'),
   ],
   adverbs: [
-    T('I have not seen this error before.', 'never', 'I', 'this error.', ['have never seen'],
+    T('I have not seen this error before.', 'never', 'I', 'this error before.', ['have never seen'],
       'Never ставим после первого вспомогательного глагола: have never seen.'),
     C('I have ___ finished the report. Can I send it now?', ['just', 'already'],
       'Just и already стоят после have, перед причастием.'),
