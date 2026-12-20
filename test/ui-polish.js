@@ -38,19 +38,15 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const p = await newPage(view);
     await seed(p, 'english-tutor-activity', { goal: 20, celebrated: 0, days: { [t]: { c: 12, l: 0 }, [t - 1]: { c: 5, l: 0 }, [t - 2]: { c: 0, l: 1 } } });
     await p.goto(URL0);
-    check((await p.textContent('#streak-text')).includes('3 дня подряд'), 'серия: 3 дня подряд');
+    check((await p.textContent('#streak-text')) === 'Серия: 3 дня', 'серия: 3 дня');
     check((await p.textContent('#goal-text')).includes('12 из 20'), 'цель дня: 12 из 20');
-    check((await p.locator('#goal-card .cal-cell').count()) === 56, 'календарь: 8 недель × 7 дней');
-    check((await p.locator('#goal-card .cal-cell.l1, #goal-card .cal-cell.l2, #goal-card .cal-cell.l3').count()) === 3, 'в календаре отмечены 3 дня занятий');
-    check((await p.locator('#goal-card .cal-cell.is-today').count()) === 1, 'сегодняшний день выделен');
-    const top = await p.evaluate(() => ({ hero: document.querySelector('.hero').getBoundingClientRect().bottom, today: document.querySelector('#today-box').getBoundingClientRect().top, goal: document.querySelector('#goal-card').getBoundingClientRect().bottom, plan: document.querySelector('#plan')?.getBoundingClientRect().bottom, mod: document.querySelector('#modules .row').getBoundingClientRect().top }));
+    check((await p.locator('#home .cal').count()) === 0, 'календаря на главном нет');
+    const top = await p.evaluate(() => ({ hero: document.querySelector('.hero').getBoundingClientRect().bottom, plan: document.querySelector('#plan')?.getBoundingClientRect().bottom, goal: document.querySelector('#goal-card').getBoundingClientRect().height }));
     check(top.hero < 90, `шапка компактная (${Math.round(top.hero)}px)`);
-    check(top.today < 844 && top.plan && top.plan < 844, 'блок «На сегодня» и план видны над сгибом');
-    check(await visible(p, '#plan') && (await p.locator('#plan a').count()) === 3, 'план: быстрое занятие, урок и новая колода');
-    check((await p.locator('#plan a').first().getAttribute('href')) === '#/quick', 'первый пункт — быстрое занятие');
+    check(top.goal < 60, `цель дня компактная (${Math.round(top.goal)}px)`);
+    check(top.plan && top.plan < 844, 'блок «Сегодня» виден над сгибом');
+    check(await visible(p, '#plan') && (await p.locator('#plan a').count()) === 1, 'под главной кнопкой — урок; тренировать пока нечего, быстрого занятия нет');
     check(await noOverflow(p), 'нет горизонтальной прокрутки');
-    check((await p.locator('#streak').getAttribute('aria-label')).includes('3 дня подряд'), 'у серии есть подпись для скринридера');
-    check((await p.locator('.cal').getAttribute('role')) === 'img' && !!(await p.locator('.cal').getAttribute('aria-label')), 'календарь — картинка с текстовым описанием');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
   }
@@ -58,9 +54,9 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const p = await newPage(view);
     await seed(p, 'english-tutor-srs', { cards: { 'w:allocate': { box: 1, due: t - 1, seen: 1, lapses: 0, last: t - 2 }, 'w:clarify': { box: 1, due: t, seen: 1, lapses: 0, last: t - 2 } }, newDay: 0, newCount: 0 });
     await p.goto(URL0);
-    check((await p.textContent('#today-num')).trim() === '2 карточки', 'при повторениях: «2 карточки», кнопка «Повторить»');
-    check((await p.locator('#plan a').count()) === 3 && (await p.textContent('.today')).includes('Потом по плану'), 'план: повторение вверху, ниже урок и колода');
-    check((await p.textContent('#streak-text')).includes('Серия начнётся сегодня'), 'без занятий — «Серия начнётся сегодня»');
+    check((await p.textContent('#today-go')) === 'Повторить 2 карточки', 'при повторениях: кнопка «Повторить 2 карточки»');
+    check((await p.locator('#plan a').count()) === 3, 'повторение вверху, ниже быстрое занятие, урок и колода');
+    check((await p.locator('#streak-text').count()) === 0, 'без занятий серии нет');
     await p.context().close();
   }
 
@@ -74,7 +70,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     check((await p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-activity')).goal)) === 30, 'выбор цели сохраняется');
     check((await p.locator('[data-goal="30"]').getAttribute('aria-checked')) === 'true' && (await p.textContent('#goal-status')).includes('30'), 'выбранная цель отмечена, статус озвучивается');
     await p.goto(URL0);
-    check((await p.textContent('#goal-text')).includes('0 из 30'), 'на главном новая цель: 0 из 30');
+    check((await p.textContent('#goal-text')).includes('Цель на день: 30'), 'на главном новая цель: 30');
     // выполнение цели: салют (canvas) и сообщение; на 29 карточках ещё рано
     const r1 = await p.evaluate(async () => (await import('./js/activity-store.js')).logActivity({ cards: 29 }).reachedGoal);
     check(r1 === false && !(await p.locator('canvas.confetti').count()), '29 из 30 — салюта ещё нет');
@@ -151,7 +147,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     check(!(await p.evaluate(() => !!document.querySelector('#home').dataset.ready)) && (await p.locator('#modules .row').count()) > 0, 'главный экран (шапка, цель, модули) рисуется до загрузки данных');
     check((await p.locator('#today .skeleton').count()) === 1, 'пока данные грузятся, на месте «На сегодня» — заглушка');
     await p.waitForSelector('#home[data-ready]');
-    check(await visible(p, '#today-box') && (await p.textContent('[data-badge="words"]')).includes('/'), 'после загрузки — «На сегодня» и счётчики модулей');
+    check(await visible(p, '#today-box') && (await p.textContent('[data-badge="words"]')) === 'Не начато', 'после загрузки — «На сегодня» и счётчики модулей');
     check(first < 800, `первый рендер быстрее загрузки данных (${first} мс)`);
     check(!(await p.locator('#today .skeleton').count()), 'заглушка убрана');
     await p.context().close();

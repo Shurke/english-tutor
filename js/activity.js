@@ -1,4 +1,4 @@
-// Ежедневная привычка: серия дней, дневная цель, календарь активности, план на сегодня.
+// Ежедневная привычка: серия дней, дневная цель, календарь активности.
 // Чистая логика без DOM и localStorage: день — номер локального дня, как в srs.js (dayOf).
 export const KEY = 'english-tutor-activity';
 export const GOALS = [10, 20, 30];
@@ -92,21 +92,15 @@ export function calendar(s, today, weeks = 8) {
   return out;
 }
 
+/** Что из привычки показывать на главном: пока истории нет — только цель дня; серия — от двух дней подряд. */
+export function homeHabit(s, today) {
+  const st = streak(s, today);
+  return { goal: goalProgress(s, today), history: Object.keys(s.days).length > 0, streak: st.current >= 2 ? st.current : 0 };
+}
+
 /** Сколько дней за последние n было занятий. */
 export function activeDaysIn(s, today, n) {
   let c = 0;
   for (let d = today - n + 1; d <= today; d++) if (isActive(s, d)) c++;
   return c;
-}
-
-/**
- * План на сегодня: до 3 пунктов по порядку «повторить → продолжить урок → новая колода».
- * ctx: { due, lesson: { title, href } | null, deck: { label, href } | null, newLeft }
- */
-export function planToday({ due = 0, lesson = null, deck = null, newLeft = 0 } = {}) {
-  const items = [];
-  if (due > 0) items.push({ id: 'review', href: '#/review', count: due });
-  if (lesson) items.push({ id: 'lesson', href: lesson.href, title: lesson.title });
-  if (deck && newLeft > 0) items.push({ id: 'deck', href: deck.href, title: deck.label });
-  return items.slice(0, 3);
 }

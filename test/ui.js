@@ -166,7 +166,7 @@ console.log('Модуль и первый урок');
   check((await p.textContent('#module-stats')).includes('Пройдено 1 из 8') && (await p.textContent('#module-stats')).includes('звёзды 2 из 24'), 'после перезагрузки: пройдено 1 из 8, звёзды 2 из 24');
   check((await p.locator(`#lessons [data-lesson="${lesson.id}"].done .mini-stars .off`).count()) === 1, 'у пройденного урока видны две звезды из трёх');
   await p.goto(URL0);
-  check((await p.textContent('#modules a.row[data-module="order"] .end')).trim() === '1 / 8', 'на главном экране 1 / 8');
+  check((await p.textContent('#modules a.row[data-module="order"] .status')) === 'В процессе · 1 из 8 уроков', 'на главном экране 1 из 8');
 
   // Повторное прохождение без ошибок даёт три звезды, лучший результат сохраняется
   await p.goto(URL0 + '#/l/' + lesson.id);
@@ -224,6 +224,7 @@ await (await import('./ui-grammar.js')).default({ newPage, URL0, phone, check, n
 
 await (await import('./letters-ui.js')).run({ newPage, URL0, phone, check, visible, noOverflow, stored });
 await (await import('./ui-quick.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
+await (await import('./ui-home.js')).default({ newPage, URL0, check, noOverflow });
 
 await browser.close();
 server.close();

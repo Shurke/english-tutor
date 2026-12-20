@@ -1,0 +1,54 @@
+// Главный экран в браузере (390×844): всё нужное выше сгиба, кнопка делает то, что на ней написано, урок продолжается.
+import { dayOf } from '../js/srs.js';
+
+export default async function run({ newPage, URL0, check, noOverflow }) {
+  console.log('Главный экран (test/ui-home.js)');
+  const p = await newPage({ viewport: { width: 390, height: 844 } });
+  const home = async () => { await p.goto(URL0); await p.reload(); await p.waitForSelector('#home[data-ready]'); };
+  const text = async (sel) => (await p.textContent(sel)).trim();
+
+  await home();
+  const fold = await p.evaluate(() => ({
+    today: document.querySelector('#today-box').getBoundingClientRect().bottom,
+    rows: [...document.querySelectorAll('#modules .row')].filter((r) => r.getBoundingClientRect().bottom <= innerHeight).length,
+  }));
+  check(fold.today < 844 && fold.rows >= 3, `новый ученик: «Сегодня» целиком и разделов выше сгиба: ${fold.rows}`);
+  check((await p.locator('#home h2').allTextContents()).join() === 'Сегодня,Программа обучения,Инструменты', 'три уровня с заголовками');
+  check((await text('#goal-text')) === 'Цель на день: 20 карточек' && !(await p.locator('#home .cal, #home .meter, #streak-text').count()), 'без истории — одна строка цели');
+  check((await p.locator('#modules .sec-bar').count()) === 5 && (await p.locator('#modules .status').allTextContents()).every((s) => s === 'Не начато'), 'у всех разделов полоска и «Не начато»');
+  check((await p.locator('#modules .next').count()) === 1 && (await p.locator('[data-module="words"] .next').count()) === 1, '«Дальше» — один, у слов');
+  check(await noOverflow(p), 'нет горизонтальной прокрутки');
+
+  check((await text('#today-go')) === 'Изучить первые 20 слов', 'кнопка: «Изучить первые 20 слов»');
+  await p.click('#today-go');
+  await p.waitForSelector('#w-step');
+  check(p.url().endsWith('#/w/verbs-1') && (await text('#w-step .phase')).includes('20 слов'), 'открывается колода из 20 слов');
+
+  await home();
+  await p.click('#plan [data-plan="lesson"]');
+  await p.waitForSelector('#btn-next');
+  await home();
+  check((await text('#plan [data-plan="lesson"] b')) === 'Начать урок', 'открыли и вышли — урок ещё не начат');
+  await p.click('#plan [data-plan="lesson"]');
+  await p.click('#btn-next');
+  const count = await text('#lesson-count');
+  await home();
+  const go = await text('#today-go');
+  check(go.startsWith('Продолжить урок «'), `после первого шага кнопка: ${go}`);
+  check((await text('[data-module="order"] .status')) === 'В процессе · 0 из 8 уроков', 'раздел в процессе');
+  await p.click('#today-go');
+  await p.waitForSelector('#step');
+  check((await text('#lesson-count')) === count, `урок продолжается с того же шага (${count})`);
+
+  const d = new Date(), t = dayOf(d);
+  await p.evaluate((t) => {
+    localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 20, celebrated: 0, days: { [t]: { c: 8, l: 0 }, [t - 1]: { c: 5, l: 0 } } }));
+    localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:allocate': { box: 1, due: t, seen: 1, lapses: 0, last: t - 1 } }, newDay: 0, newCount: 0 }));
+  }, t);
+  await home();
+  check((await text('#streak-text')) === 'Серия: 2 дня' && (await p.locator('#goal-card .meter').count()) === 1, 'с историей: серия и полоска цели');
+  check((await text('#today-go')) === 'Повторить 1 карточку', 'кнопка называет число повторений');
+  check((await text('[data-module="words"] .status')) === 'Выучено 0 из 1500 слов', 'статус слов');
+  check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
+  await p.context().close();
+}

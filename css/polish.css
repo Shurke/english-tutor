@@ -1,4 +1,4 @@
-/* Полировка: компактная шапка, привычка (серия, цель, календарь, план), плашки, доступность.
+/* Полировка: компактная шапка, главный экран, привычка (цель, календарь), плашки, доступность.
    Цвета, радиусы и тени — только токены из style.css. */
 
 /* ---------- шапка главного экрана ---------- */
@@ -6,23 +6,14 @@
 .hero-txt { flex: 1; min-width: 0; }
 .hero h1 { font-size: 22px; line-height: 1.15; }
 .hero .sub { margin: 0; font-size: 14px; }
-.streak-chip {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; color: var(--accent); font-size: 18px; font-variant-numeric: tabular-nums;
-}
-.streak-chip b { font-size: 17px; color: var(--ink); }
+/* ---------- цель дня ---------- */
+.goal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; padding-bottom: 6px; font-size: 14px; }
+.goal p { margin: 0; }
+.goal-streak { color: var(--muted); }
+.goal .meter { flex-basis: 100%; height: 4px; margin: 6px 0 0; }
+.goal .meter i.done { background: var(--good); }
 
-/* ---------- цель дня и календарь ---------- */
-.goal { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 4px 0 16px; border-bottom: 1px solid var(--hair-2); }
-.goal-ring { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
-.goal-ring b { position: absolute; font-size: 18px; font-variant-numeric: tabular-nums; }
-.ring { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ring circle { fill: none; stroke-width: 7; }
-.ring-bg { stroke: var(--hair-2); }
-.ring-fg { stroke: var(--accent); stroke-linecap: round; }
-.ring-fg.done { stroke: var(--good); }
-.goal-txt { min-width: 0; }
-.goal-head { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.3; }
-.goal-txt .sub { margin: 2px 0 0; font-size: 13px; }
+/* ---------- календарь (экран «Прогресс») ---------- */
 .cal { display: flex; gap: 3px; }
 .cal-col { display: grid; gap: 3px; }
 .cal-cell { width: 10px; height: 10px; border-radius: 3px; background: var(--hair); display: block; }
@@ -32,29 +23,32 @@
 .cal-cell.future { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); }
 .cal-cell.is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
 
-/* ---------- «На сегодня» и план ---------- */
-.today { text-align: left; padding: 16px 0; border-bottom: 1px solid var(--hair-2); }
-.today h2 { margin: 0 0 2px; }
-.today-num { font-size: 24px; }
-.today .sub { margin: 2px 0 12px; font-size: 15px; }
+/* ---------- главный экран: «Сегодня», «Программа обучения», «Инструменты» ---------- */
+#home h2 { margin: 18px 0 8px; font-size: 20px; }
+#home h2 + .note-line { margin: -6px 0 2px; color: var(--muted); font-size: 13px; }
+.today-note { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 .skeleton { min-height: 150px; }
-.plan-head { margin: 18px 0 2px; font-size: 14px; color: var(--muted); }
-.streak-chip.off { color: var(--muted); }
+.plan { list-style: none; margin: 6px 0 0; padding: 0; }
 .plan li { min-width: 0; }
-.plan { list-style: none; margin: 0; padding: 0; }
 .plan li + li { border-top: 1px solid var(--hair); }
-.plan-item { min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 4px; }
+.plan-item { min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; }
 .plan-item:active { background: var(--accent-soft); }
 .plan-ico { flex: none; width: 32px; display: grid; place-items: center; color: var(--accent); }
 .plan-item .txt { flex: 1; min-width: 0; }
-.plan-item b { display: block; font-size: 16px; }
-.plan-item small { display: block; color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-item b { display: block; font-size: 16px; line-height: 1.3; }
+.plan-item small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
 .plan-item > .i { color: var(--muted); }
 
-/* Строки модулей: компактнее, чтобы на экране помещалось больше */
-#modules .row { min-height: 64px; padding: 10px 4px; }
-#modules .row .txt small { font-size: 13px; line-height: 1.3; }
-.tools .row { min-height: 60px; }
+#modules .row { min-height: 58px; padding: 8px 4px; }
+#modules .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#modules .row .txt b { font-size: 16px; line-height: 1.3; }
+#modules .row .txt .status { font-size: 13px; line-height: 1.3; }
+.next { color: var(--accent); font-size: 13px; font-weight: 600; }
+.sec-bar { display: block; position: relative; height: 3px; margin-top: 5px; border-radius: var(--r-pill); background: var(--hair); overflow: hidden; }
+.sec-bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.sec-bar i.seen { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.tools .row { min-height: 48px; padding: 6px 4px; }
+.tools .row .txt b { font-size: 16px; }
 
 /* Сегментированный выбор (цель дня в настройках) */
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
@@ -83,7 +77,7 @@ body:has(.dock) #a2hs-banner, body:has(.dock) #update-banner { bottom: calc(84px
 h1:focus, h2:focus { outline: none; }
 .back { min-width: 44px; justify-content: center; }
 .wordcard .speak { width: 44px; height: 44px; }
-.row.hist, .seg-btn, .banner-btn, .streak-chip { min-height: 44px; }
+.row.hist, .seg-btn, .banner-btn { min-height: 44px; }
 .btn.ghost { min-height: 48px; }
 .text-input, select.text-input, input[type="text"] { min-height: 48px; }
 @media (forced-colors: active) { .btn, .row, .opt, .tok { border: 1px solid ButtonText; } }
@@ -91,7 +85,6 @@ h1:focus, h2:focus { outline: none; }
 @media (min-width: 700px) {
   .hero h1 { font-size: 26px; }
 }
-@media (max-width: 359px) { .cal { display: none; } .goal { grid-template-columns: auto 1fr; } }
 
 /* Без движения: никаких анимаций и конфетти (сам canvas не создаётся, см. fx.js) */
 @media (prefers-reduced-motion: reduce) {

@@ -52,8 +52,6 @@ h1 { margin: 0; font-size: 30px; letter-spacing: -.02em; }
 h2 { margin: 8px 0; font-size: 24px; letter-spacing: -.01em; }
 .sub { margin: 4px 0 0; color: var(--muted); }
 
-.hero { text-align: center; padding: 24px 0 20px; }
-
 .card { padding: 4px 0; }
 .list { display: grid; grid-template-columns: minmax(0, 1fr); }
 .i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

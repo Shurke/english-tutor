@@ -9,7 +9,9 @@ import { getState, saveState, today } from './srs-store.js';
 import { quickSettingsCard } from './quick-settings.js';
 import * as P from './progress.js';
 import { renderWriteStep, renderCheck, renderSettings } from './letters-ui.js';
-import { renderActivity, planEl } from './activity-ui.js';
+import { renderActivity } from './activity-ui.js';
+import { renderToday, renderProgram, fillProgram } from './home-ui.js';
+import * as Resume from './lesson-resume.js';
 import { logActivity } from './activity-store.js';
 import { confetti, buzz } from './fx.js';
 import { initPwa } from './pwa.js';
@@ -76,23 +78,8 @@ function renderHome() {
   const token = ++homeToken;
   const home = $('#home');
   delete home.dataset.ready;
-  renderActivity($('#streak-slot'), $('#goal-slot'));
-  const box = $('#modules');
-  box.replaceChildren();
-  for (const m of MODULES) {
-    if (m.soon) {
-      box.append(h('div', { class: 'row soon', 'data-module': m.id },
-        h('span', { class: 'ico' }, moduleIcon(m.id)),
-        h('span', { class: 'txt' }, h('b', {}, m.title), h('small', {}, m.summary)),
-        h('span', { class: 'badge' }, 'скоро')));
-      continue;
-    }
-    const st = P.moduleStats(progress, m.lessons.map((l) => l.id));
-    box.append(h('a', { class: 'row', href: `#/m/${m.id}`, 'data-module': m.id },
-      h('span', { class: 'ico' }, moduleIcon(m.id)),
-      h('span', { class: 'txt' }, h('b', {}, m.title), h('small', {}, m.summary)),
-      h('span', { class: 'end', 'data-badge': m.id }, m.id === 'words' || m.id === 'idioms' ? '…' : `${st.done} / ${st.total}`)));
-  }
+  renderActivity($('#goal-slot'));
+  renderProgram($('#modules'), MODULES, progress);
   $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true' }));
   show('home');
   fillHome(token);
@@ -101,11 +88,11 @@ function renderHome() {
 /** Вторая фаза главного экрана: подгружаем данные слов и идиом, рисуем «На сегодня», план и подписи модулей. */
 async function fillHome(token) {
   try {
-    const [R, W, I, plan] = await Promise.all([reviewUi(), wordsUi(), idiomsUi(), import('./plan.js')]);
+    const { homePlan } = await import('./plan.js');
     if (token !== homeToken) return;
-    const set = (id, text) => { const e = document.querySelector(`[data-badge="${id}"]`); if (e) e.textContent = text; };
-    set('words', W.wordsBadge()); set('idioms', I.idiomsBadge());
-    R.renderToday($('#today'), plan.homePlan(progress), planEl);
+    const plan = homePlan(progress);
+    renderToday($('#today'), plan);
+    fillProgram($('#modules'), plan);
   } catch { $('#today').replaceChildren(); }
   if (token === homeToken) $('#home').dataset.ready = '1';
 }
@@ -141,7 +128,7 @@ function rememberMistake(id) {
 }
 
 function startLesson(lesson) {
-  session = newSession(lesson);
+  session = Resume.restore(lesson, Resume.read()) ?? newSession(lesson); // начатый урок продолжается с того же шага
   $('#lesson-title').textContent = lesson.title;
   $('#lesson-exit').setAttribute('href', `#/m/${lesson.module}`);
   show('lesson');
@@ -155,7 +142,7 @@ function dock(label, onclick, props = {}) {
 function next() {
   advance(session);
   if (session.finished) finishSession();
-  else renderStep();
+  else { Resume.write(session); renderStep(); }
 }
 
 function renderStep() {
@@ -187,6 +174,7 @@ function renderStep() {
 
 function finishSession() {
   const lesson = session.lesson, m = moduleById(lesson.module);
+  Resume.clear(lesson.id);
   const stars = P.finishLesson(progress, lesson.id, session.mistakes);
   save();
   logActivity({ lessons: 1 });

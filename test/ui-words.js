@@ -60,22 +60,22 @@ export default async function run({ browser, URL0, newPage, phone }) {
     const p = await newPage(view);
     await p.goto(URL0);
     check(await visible(p, '#today-box'), 'блок «На сегодня» есть на главном экране');
-    check((await p.textContent('#today-box')).includes('Пока нечего повторять') && await visible(p, '#today-go'), 'без карточек — приглашение начать со слов');
-    check((await p.locator('#modules a.row[data-module="words"] .end').textContent()).trim() === '0 / 1500', 'у модуля «Слова» счётчик 0 / 1500');
+    check((await p.textContent('#today-go')) === 'Изучить первые 20 слов', 'без карточек — кнопка первой колоды');
+    check((await p.locator('#modules a.row[data-module="words"] .status').textContent()) === 'Не начато', 'модуль «Слова» не начат');
     // карточки: две просрочены, одна на завтра
     const t = today();
     await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: {
       'w:allocate': { box: 1, due: t - 2, seen: 1, lapses: 0, last: t - 3 }, 'w:clarify': { box: 4, due: t, seen: 3, lapses: 0, last: t - 16 }, 'w:delegate': { box: 2, due: t + 1, seen: 1, lapses: 0, last: t - 2 } }, newDay: 0, newCount: 0 })), t);
     await p.reload();
-    check((await p.textContent('#today-num')).trim() === '2 карточки' && await visible(p, '#today-go'), 'две карточки к повторению и кнопка «Повторить»');
+    check((await p.textContent('#today-go')) === 'Повторить 2 карточки', 'две карточки к повторению и кнопка «Повторить»');
     check(await noOverflow(p), 'блок помещается в 375px');
     await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-home.png') });
     // всё повторено
     await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: {
       'w:allocate': { box: 2, due: t + 3, seen: 1, lapses: 0, last: t }, 'w:clarify': { box: 4, due: t + 1, seen: 3, lapses: 0, last: t }, 'w:delegate': { box: 2, due: t + 1, seen: 1, lapses: 0, last: t } }, newDay: 0, newCount: 0 })), t);
     await p.reload();
-    check((await p.textContent('#today-num')).includes('Всё повторено') && (await p.textContent('#today-next')).includes('завтра: 2'), 'если всё повторено — «следующие завтра: 2»');
-    check(!(await visible(p, '#today-go')), 'кнопки «Повторить» нет');
+    check((await p.textContent('#today-note')).includes('Всё повторено') && (await p.textContent('#today-note')).includes('завтра: 2'), 'если всё повторено — «следующие завтра: 2»');
+    check(!(await p.textContent('#today-go')).startsWith('Повторить'), 'кнопки «Повторить» нет');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
   }
@@ -85,7 +85,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     const p = await newPage(view);
     await p.goto(URL0);
     await p.click('#modules a.row[data-module="words"]');
-    await p.waitForSelector('#wscreen:not([hidden])');
+    await p.waitForSelector('.wlist-title'); // экран «Слова» грузится по требованию
     check((await p.locator('.wlist-title').count()) === 3, 'три списка: глаголы, существительные, прилагательные');
     check((await p.locator('[data-deck]').count()) === 75, '75 колод (по 25 в каждом списке)');
     check((await p.locator('[data-list="verbs"] [data-deck]').first().textContent()).includes('allocate'), 'у колоды видны первое и последнее слова');
@@ -170,7 +170,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     };
     await p.evaluate(([cards]) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards, newDay: 0, newCount: 0 })), [cards]);
     await p.reload();
-    check((await p.textContent('#today-num')).trim() === '5 карточек', 'на главном: 5 карточек (идиомы без источника и завтрашнее не считаются)');
+    check((await p.textContent('#today-go')) === 'Повторить 5 карточек', 'на главном: 5 карточек (идиомы без источника и завтрашнее не считаются)');
     await p.click('#today-go');
     await p.waitForSelector('#r-step');
     check((await p.textContent('#r-count')).trim() === '1 / 5', 'сессия из 5 карточек');
@@ -199,7 +199,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.click('#wscreen a:has-text("На главный экран")');
     await p.waitForSelector('#home:not([hidden])');
     console.log(await p.textContent('#today-box'));
-    check((await p.textContent('#today-num')).includes('Всё повторено'), 'после сессии на главном «Всё повторено»');
+    check((await p.textContent('#today-note')).includes('Всё повторено'), 'после сессии на главном «Всё повторено»');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
   }

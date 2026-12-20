@@ -91,14 +91,6 @@ export function run() {
   const big = A.fresh(); for (let d = 1; d <= 500; d++) A.record(big, d, { cards: 1 });
   check(Object.keys(big.days).length === 400 && A.isActive(big, 500) && !A.isActive(big, 1), 'хранится не больше 400 дней');
 
-  console.log('activity.js: план на сегодня');
-  const lesson = { href: '#/l/x', title: 'Урок' }, deck = { href: '#/w/verbs-1', label: 'Слова, колода 1' };
-  check(A.planToday({ due: 7, lesson, deck, newLeft: 40 }).map((i) => i.id).join() === 'review,lesson,deck', 'повторить → урок → новая колода');
-  check(A.planToday({ due: 0, lesson, deck, newLeft: 40 }).map((i) => i.id).join() === 'lesson,deck', 'без повторений — два пункта');
-  check(A.planToday({ due: 3, lesson: null, deck, newLeft: 0 }).map((i) => i.id).join() === 'review', 'лимит новых исчерпан — колоды нет');
-  check(A.planToday({}).length === 0, 'пустой план, когда делать нечего');
-  check(A.planToday({ due: 7, lesson, deck, newLeft: 5 })[0].count === 7, 'в пункте повторения есть число карточек');
-
   console.log('pwa.js: подсказка «Добавьте на экран Домой»');
   const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
   const CHROME_IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/123.0 Mobile/15E148 Safari/604.1';
@@ -142,7 +134,7 @@ export function run() {
     check(!/#[0-9a-f]{3,6}\b/i.test(t.replace(/:root\s*\{[^}]*\}/g, '')), `${f}: цвета через токены style.css`);
   }
   const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
-  for (const f of ['js/activity.js', 'js/activity-store.js', 'js/activity-ui.js', 'js/fx.js', 'js/pwa.js', 'js/plan.js', 'css/polish.css']) check(sw.includes(`'${f}'`), `${f} есть в ASSETS`);
+  for (const f of ['js/activity.js', 'js/activity-store.js', 'js/activity-ui.js', 'js/fx.js', 'js/pwa.js', 'js/plan.js', 'js/home-ui.js', 'js/lesson-resume.js', 'css/polish.css']) check(sw.includes(`'${f}'`), `${f} есть в ASSETS`);
 
   return failures;
 }

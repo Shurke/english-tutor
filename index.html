@@ -24,32 +24,38 @@
 </head>
 <body>
   <main id="main">
-    <!-- Главный экран: список модулей -->
+    <!-- Главный экран: цель дня, «Сегодня», программа, инструменты -->
     <section id="home" class="screen">
       <header class="hero">
         <div class="hero-txt">
           <h1>Английский</h1>
           <p class="sub">Письменная деловая речь</p>
         </div>
-        <div id="streak-slot"></div>
       </header>
       <div id="goal-slot"></div>
       <div id="today"></div>
-      <div id="modules" class="list"></div>
-      <div id="tools" class="list tools">
-        <a class="row" href="#/progress" data-tool="progress">
-          <span class="ico" data-icon="progress"></span>
-          <span class="txt"><b>Прогресс</b><small>Слова, уроки, повторения и трудные места</small></span>
-        </a>
-        <a class="row" href="#/check" data-tool="check">
-          <span class="ico" data-icon="edit"></span>
-          <span class="txt"><b>Проверить мой текст</b><small>Своё письмо или сообщение: ошибки, стиль, тон</small></span>
-        </a>
-        <a class="row" href="#/settings" data-tool="settings">
-          <span class="ico" data-icon="settings"></span>
-          <span class="txt"><b>Настройки</b><small>Дневная цель, разбор с ИИ, ваши данные</small></span>
-        </a>
-      </div>
+      <section aria-labelledby="program-title">
+        <h2 id="program-title">Программа обучения</h2>
+        <p class="note-line">Разделы можно проходить в любом порядке.</p>
+        <div id="modules" class="list"></div>
+      </section>
+      <section aria-labelledby="tools-title">
+        <h2 id="tools-title">Инструменты</h2>
+        <div id="tools" class="list tools">
+          <a class="row" href="#/progress" data-tool="progress">
+            <span class="ico" data-icon="progress"></span>
+            <span class="txt"><b>Прогресс</b></span>
+          </a>
+          <a class="row" href="#/check" data-tool="check">
+            <span class="ico" data-icon="edit"></span>
+            <span class="txt"><b>Проверить мой текст</b></span>
+          </a>
+          <a class="row" href="#/settings" data-tool="settings">
+            <span class="ico" data-icon="settings"></span>
+            <span class="txt"><b>Настройки</b></span>
+          </a>
+        </div>
+      </section>
     </section>
 
     <!-- Экран модуля: список уроков -->

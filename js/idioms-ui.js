@@ -11,12 +11,6 @@ import { shuffle } from './words.js';
 
 const nUnits = (n) => `${n} ${plural(n, 'выражение', 'выражения', 'выражений')}`;
 
-/** Подпись модуля на главном экране: сколько идиом уже введено в повторения. */
-export function idiomsBadge() {
-  const n = Object.keys(getState().cards).filter((id) => id.startsWith('i:')).length;
-  return `${n} / ${totalIdioms()}`;
-}
-
 export function renderIdiomsModule(host) {
   const state = getState(), t = today();
   const st = S.stats(state, t, 'i:');

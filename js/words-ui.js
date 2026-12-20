@@ -11,13 +11,6 @@ import { icon } from './icons.js';
 const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const nWords = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}`;
 
-/** Подпись модуля на главном экране: сколько слов уже введено в повторения. */
-export function wordsBadge() {
-  const st = getState();
-  const n = Object.keys(st.cards).filter((id) => id.startsWith('w:')).length;
-  return `${n} / ${totalWords()}`;
-}
-
 // ---------- экран модуля ----------
 export function renderWordsModule(host) {
   const state = getState(), t = today();
