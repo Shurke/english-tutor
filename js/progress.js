@@ -1,6 +1,6 @@
 // Прогресс ученика: пройденные уроки и звёзды. Только данные и чистые функции (без DOM) — их проверяет test/run.js.
 // Хранится в localStorage под ключом KEY (префикс english-tutor-).
-import { starsFor } from './check.js';
+import { starsFor, KNOWN_STARS } from './check.js';
 
 export const KEY = 'english-tutor-progress';
 
@@ -26,6 +26,13 @@ export function finishLesson(p, id, mistakes, now = Date.now()) {
   const old = p.lessons[id];
   p.lessons[id] = { stars: Math.max(stars, old?.stars ?? 0), runs: (old?.runs ?? 0) + 1, at: now };
   return stars;
+}
+
+/** Урок отмечен пройденным по входной проверке: KNOWN_STARS звезды, но не меньше уже набранных. */
+export function markKnown(p, id, now = Date.now()) {
+  const old = p.lessons[id];
+  p.lessons[id] = { stars: Math.max(KNOWN_STARS, old?.stars ?? 0), runs: Math.max(1, old?.runs ?? 0), at: now };
+  return p.lessons[id].stars;
 }
 
 export const isDone = (p, id) => !!p.lessons[id];

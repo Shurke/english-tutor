@@ -12,6 +12,8 @@ import { renderWriteStep, renderCheck, renderSettings } from './letters-ui.js';
 import { renderActivity } from './activity-ui.js';
 import { renderToday, renderProgram, fillProgram } from './home-ui.js';
 import * as Resume from './lesson-resume.js';
+import { hasPre } from './precheck.js';
+import { renderPrecheck } from './precheck-ui.js';
 import { logActivity } from './activity-store.js';
 import { confetti, buzz } from './fx.js';
 import { initPwa } from './pwa.js';
@@ -137,12 +139,53 @@ function rememberMistake(id) {
   saveState();
 }
 
+const PHASE_RETRY = 'Повторяем упражнения, где были ошибки';
+
 function startLesson(lesson) {
-  session = Resume.restore(lesson, Resume.read()) ?? newSession(lesson); // начатый урок продолжается с того же шага
+  const saved = Resume.restore(lesson, Resume.read()); // начатый урок продолжается с того же шага
   $('#lesson-title').textContent = lesson.title;
   $('#lesson-exit').setAttribute('href', `#/m/${lesson.module}`);
+  // у уроков с входной проверкой пройденный и начатый урок идут сразу, остальные начинаются с предложения проверить себя
+  if (!saved && hasPre(lesson) && !P.isDone(progress, lesson.id)) return startPrecheck(lesson);
+  beginLesson(lesson, saved);
+}
+
+function beginLesson(lesson, saved = null) {
+  session = saved ?? newSession(lesson);
+  $('#lesson-phase').textContent = PHASE_RETRY;
   show('lesson');
   renderStep();
+}
+
+/** Входная проверка: несколько упражнений урока без теории; всё верно — урок можно отметить пройденным. */
+function startPrecheck(lesson) {
+  const phase = $('#lesson-phase');
+  show('lesson');
+  phase.textContent = 'Входная проверка: без теории';
+  renderPrecheck($('#step'), {
+    lesson,
+    onMistake: (k) => rememberMistake(xid(lesson.id, k)),
+    progress: (i, n, running) => {
+      $('#lesson-meter').style.width = `${(i / n) * 100}%`;
+      $('#lesson-count').textContent = running ? `${Math.min(i + 1, n)} / ${n}` : '';
+      phase.hidden = !running;
+    },
+    onStart: () => beginLesson(lesson),
+    onKnown: () => finishKnown(lesson),
+  });
+}
+
+function finishKnown(lesson) {
+  const m = moduleById(lesson.module);
+  const stars = P.markKnown(progress, lesson.id);
+  save();
+  const box = $('#result-stars');
+  box.replaceChildren(...[0, 1, 2].map((i) => h('span', { class: i < stars ? '' : 'off', 'aria-hidden': 'true' }, '★')));
+  box.setAttribute('aria-label', `Звёзд: ${stars} из 3`);
+  $('#result-title').textContent = 'Урок отмечен пройденным';
+  $('#result-text').textContent = `«${lesson.title}»: проверка без ошибок. Если захотите, пройдите урок с теорией ещё раз.`;
+  showResultLinks(lesson, m);
+  show('result');
 }
 
 function dock(label, onclick, props = {}) {
@@ -196,16 +239,20 @@ function finishSession() {
   $('#result-text').textContent = n === 0
     ? `«${lesson.title}»: всё с первого раза.`
     : `«${lesson.title}»: ${n} ${plural(n, 'ошибка', 'ошибки', 'ошибок')} с первого раза. Можно пройти ещё раз и получить больше звёзд.`;
-  const i = m.lessons.findIndex((l) => l.id === lesson.id);
-  const nxt = m.lessons[i + 1];
+  showResultLinks(lesson, m);
+  $('#lesson-meter').style.width = '100%';
+  show('result');
+  if (n === 0) { confetti(); buzz([15, 30, 15]); }
+}
+
+/** Кнопки итога: следующий урок модуля, пройти заново, к списку. */
+function showResultLinks(lesson, m) {
+  const nxt = m.lessons[m.lessons.findIndex((l) => l.id === lesson.id) + 1];
   const nextBtn = $('#result-next');
   nextBtn.hidden = !nxt;
   if (nxt) { nextBtn.setAttribute('href', `#/l/${nxt.id}`); nextBtn.textContent = `Дальше: ${nxt.title}`; }
   $('#result-again').setAttribute('href', `#/l/${lesson.id}`);
   $('#result-list').setAttribute('href', `#/m/${m.id}`);
-  $('#lesson-meter').style.width = '100%';
-  show('result');
-  if (n === 0) { confetti(); buzz([15, 30, 15]); }
 }
 
 // ---------- маршруты ----------

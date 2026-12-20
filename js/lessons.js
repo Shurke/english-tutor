@@ -14,19 +14,23 @@
 //  wordform — словообразование: text с «___», base — слово заглавными, answers — допустимые формы.
 //  translate — перевод с русского набором: ru, answers (2–4 допустимых), note. Опечатка в слове от 6 букв прощается.
 //           Эти четыре — упражнения; проверка — js/answer-check.js, показ — js/typed-ui.js, данные — js/data/input-*.js.
+//  arrange — расставить 4–6 предложений абзаца по порядку нажатием по очереди. task — задание, sentences — предложения в верном
+//           порядке (он один), items (перемешанные) строит помощник. Модуль «Продвинутая грамматика»: js/data/advanced*.js.
+//           Любое упражнение этого модуля может быть помечено pre: true — это входная проверка урока (js/precheck.js).
 //  write  — (модуль «Письма») написать текст самому: ru — ситуация, checklist — самопроверка, model — образец. На звёзды не влияет;
 //           отрисовка — js/letters-ui.js, проверка текста — js/writecheck.js. Подробнее: js/data/letters.js.
 // После ответа показываем explain (по-русски, почему так); при ошибке — ещё и правильный ответ.
 // Ошибочные упражнения урока повторяются в конце (см. check.js).
 // Помощники ниже собирают шаги и сами перемешивают слова и варианты (детерминированно: один и тот же порядок при каждом запуске).
 
-import { tokensOf, checkOrder } from './check.js';
+import { tokensOf, checkOrder, checkArrange } from './check.js';
 import { buildLetters } from './data/letters.js';
 import { buildGrammar } from './data/grammar.js';
 import { buildGeneral } from './data/general.js';
 import INPUT_GRAMMAR from './data/input-grammar.js';
 import INPUT_ORDER from './data/input-order.js';
 import INPUT_TRANSLATE from './data/input-translate.js';
+import { buildAdvanced } from './data/advanced.js';
 
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
@@ -54,6 +58,7 @@ function withAnswer(goal, extra, right, wrong, explain) {
   options.splice(at, 0, right);
   return { goal, ...extra, options, answer: at, explain };
 }
+const arrange = (task, sentences, explain) => ({ goal: 'arrange', task, sentences, items: shuffled(sentences, task + sentences[0], (a) => checkArrange({ sentences }, a)), explain });
 const choose = (text, right, wrong, explain) => withAnswer('choose', { text }, right, wrong, explain);
 const fix = (bad, right, wrong, explain) => withAnswer('fix', { bad }, right, wrong, explain);
 
@@ -355,11 +360,13 @@ L.push({
 const LETTERS = buildLetters({ read, order, choose, fix }); // модуль «Письма»
 const GRAMMAR = buildGrammar({ read, order, choose, fix }); // модуль «Грамматика»
 const GENERAL = buildGeneral({ read, order, choose, fix }); // модуль «Общий английский»
+const ADVANCED = buildAdvanced({ read, choose, fix, arrange }); // модуль «Продвинутая грамматика»
 
 export const MODULES = [
   { id: 'order', title: 'Порядок слов', icon: '⇄', summary: 'Правильное построение предложений в письме', lessons: L },
   { id: 'letters', title: 'Письма', icon: '✉️', summary: 'Рабочие письма и чаты: 12 ситуаций, проверка своего текста', lessons: LETTERS },
   { id: 'grammar', title: 'Грамматика', icon: 'Gr', summary: 'Времена, артикли, предлоги и неправильные глаголы', lessons: GRAMMAR },
+  { id: 'advanced', title: 'Продвинутая грамматика', icon: 'Adv', summary: 'Точность, регистр и связность текста: C1', lessons: ADVANCED },
   { id: 'words', title: 'Слова', icon: 'Aa', summary: 'Глаголы, существительные, прилагательные B2–C1 с повторением', lessons: [] /* колоды — js/words.js, экраны — js/words-ui.js */ },
   { id: 'idioms', title: 'Идиомы', icon: '“”', summary: 'Идиомы и фразовые глаголы деловой переписки: что уместно в письме', lessons: [] /* темы — js/idioms.js, экраны — js/idioms-ui.js */ },
   { id: 'general', title: 'Общий английский', icon: '☕', summary: 'Small talk, быт и поездки: 12 ситуаций и разговорные фразы', lessons: GENERAL },

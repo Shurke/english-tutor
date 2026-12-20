@@ -1,8 +1,9 @@
-// Показ упражнения урока (order / choose / fix): общий код для урока, повторения и быстрого занятия.
+// Показ упражнения урока (order / choose / fix / arrange): общий код для урока, повторения и быстрого занятия.
 import { h } from './dom.js';
 import { checkOrder, checkChoice, correctText, capFirst, TYPED } from './check.js';
 import { renderTyped } from './typed-ui.js';
 import { buzz } from './fx.js';
+import { renderArrange } from './arrange-ui.js';
 
 /**
  * Нарисовать упражнение в конец host. onAnswer(ok) — сразу после ответа, onNext() — по кнопке «Дальше».
@@ -24,6 +25,7 @@ export function renderStepExercise(host, step, { onAnswer, onNext, wrongNote = n
     fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   if (step.goal === 'order') renderOrder(host, step, answered);
+  else if (step.goal === 'arrange') renderArrange(host, step, answered);
   else renderChoice(host, step, answered);
 }
 

@@ -1,7 +1,11 @@
 // Логика проверки ответов и прохождения урока. Только данные и чистые функции (без DOM) — их проверяет test/run.js.
 
+<<<<<<< ours
 export const TYPED = ['transform', 'cloze', 'wordform', 'translate']; // ответ набирается с клавиатуры (js/answer-check.js)
 export const EXERCISES = ['order', 'choose', 'fix', ...TYPED];
+=======
+export const EXERCISES = ['order', 'choose', 'fix', 'arrange'];
+>>>>>>> theirs
 // Шаг write (написать письмо самому) — не упражнение: ответа «верно/неверно» у него нет, на звёзды и повтор ошибок он не влияет.
 export const isExercise = (step) => EXERCISES.includes(step.goal);
 
@@ -18,6 +22,8 @@ export const assemble = (words, end = '') => capFirst(words.join(' ')) + end;
 
 /** order: собранное предложение (массив слов в порядке ученика) совпадает с одним из допустимых ответов. */
 export const checkOrder = (step, picked) => step.answers.includes(assemble(picked, step.end ?? step.answers[0].match(/[.?!]$/)?.[0] ?? ''));
+/** arrange: предложения (тексты в порядке ученика) стоят так же, как в step.sentences — верный порядок один. */
+export const checkArrange = (step, picked) => picked.length === step.sentences.length && picked.every((t, i) => t === step.sentences[i]);
 /** choose / fix: выбран индекс правильного варианта. */
 export const checkChoice = (step, index) => index === step.answer;
 
@@ -25,12 +31,18 @@ export const checkChoice = (step, index) => index === step.answer;
 export function correctText(step) {
   if (step.goal === 'order') return step.answers[0];
   if (step.goal === 'choose' || step.goal === 'fix') return step.options[step.answer];
+<<<<<<< ours
   if (step.goal === 'transform') return [step.before, step.answers[0], step.after].filter(Boolean).join(' ');
   if (step.goal === 'cloze' || step.goal === 'wordform') return step.text.replace('___', step.answers[0]);
   if (step.goal === 'translate') return step.shown ?? step.answers[0];
+=======
+  if (step.goal === 'arrange') return step.sentences.join(' ');
+>>>>>>> theirs
   return '';
 }
 
+/** Звёзды за урок, отмеченный пройденным по входной проверке (без теории). */
+export const KNOWN_STARS = 2;
 /** Звёзды за урок по числу ошибок с первого раза: 0 — три, 1–2 — две, больше — одна. */
 export const starsFor = (mistakes) => (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
 

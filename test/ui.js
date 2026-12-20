@@ -225,6 +225,7 @@ failures += await (await import('./ui-idioms.js')).default({ newPage, URL0, phon
 await (await import('./ui-grammar.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-general.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-input.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
+await (await import('./ui-advanced.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 
 await (await import('./letters-ui.js')).run({ newPage, URL0, phone, check, visible, noOverflow, stored });
 await (await import('./ui-myphrases.js')).default({ newPage, URL0, phone, check, noOverflow, stored });

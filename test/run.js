@@ -205,6 +205,7 @@ console.log('\nПрогресс и правила интерфейса (test/pro
 failures += (await import('./progress.js')).run();
 
 (await import('./grammar.js')).default({ check, fail }); // модуль «Грамматика»
+await (await import('./advanced.js')).default({ check, fail }); // «Продвинутая грамматика»
 (await import('./quick.js')).default({ check }); // «Быстрое занятие» и STIC
 (await import('./home.js')).default({ check }); // главный экран
 (await import('./general.js')).default({ check, fail }); // модуль «Общий английский»
