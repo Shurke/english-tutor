@@ -6,6 +6,7 @@ import './words.js'; // регистрирует источник карточе
 import './idioms.js'; // и «i:»
 import './irregular.js'; // и «g:» (неправильные глаголы)
 import './phrases.js'; // и «p:» (разговорные фразы)
+import { syncNow } from './myphrases.js'; // и «u:» (мои фразы)
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
 import { icon } from './icons.js';
@@ -24,6 +25,7 @@ function nextText(state, t) {
 
 /** Сессия повторения. Неверные карточки возвращаются в конец сессии один раз (в расписание это не влияет). */
 export function startReview(host) {
+  syncNow();
   const state = getState(), t = today();
   const ids = S.dueIds(state, t);
   const bar = (withMeter) => h('header', { class: 'bar' },

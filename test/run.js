@@ -208,6 +208,7 @@ failures += (await import('./progress.js')).run();
 (await import('./home.js')).default({ check }); // главный экран
 (await import('./general.js')).default({ check, fail }); // модуль «Общий английский»
 (await import('./placement.js')).default({ check }); // входной тест словаря
+(await import('./myphrases.js')).default({ check, fail }); // «Мои фразы» и резервная копия
 
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

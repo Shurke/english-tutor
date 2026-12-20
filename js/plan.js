@@ -12,6 +12,7 @@ import { quickSize } from './quick-settings.js';
 import { isBlank } from './quick.js'; // здесь же подключаются «x:» — ошибки уроков
 import * as R from './lesson-resume.js';
 import * as G from './phrases.js';
+import './myphrases.js'; // источник карточек «u:»: свои фразы входят в счёт «к повторению»
 import { cardSection, lessonSection } from './section-status.js';
 import { readHistory } from './placement.js';
 

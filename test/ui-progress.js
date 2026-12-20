@@ -11,7 +11,7 @@ export default async function run({ newPage, URL0, phone }) {
   {
     const p = await newPage(view);
     await p.goto(URL0);
-    check((await p.locator('#check-row .ico svg.i, #tools .ico svg.i').count()) === 3, 'на главном значки из одного набора');
+    check((await p.locator('#check-row .ico svg.i, #tools .ico svg.i').count()) === 4, 'на главном значки из одного набора');
     await p.click('[data-tool="progress"]');
     await p.waitForSelector('#pg-activity');
     check((await p.textContent('#pg-weak')).includes('Здесь появятся') && (await p.textContent('#pg-mistakes')).includes('Появятся'), 'без данных — пояснения вместо пустых списков');

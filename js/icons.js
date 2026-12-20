@@ -18,6 +18,7 @@ const PATHS = {
   sound: 'M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11',
   flame: 'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-5 1-9z',
   progress: 'M5 20v-6M12 20V5M19 20v-10M3 20h18',
+  bookmark: 'M6 4h12v16l-6-4-6 4zM9.500 8.500h5',
 };
 export const ICON_NAMES = Object.keys(PATHS);
 

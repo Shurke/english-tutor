@@ -39,6 +39,18 @@ function recordCheck(text, analysis) {
 const getSettings = () => A.loadSettings(ls.get(A.SETTINGS_KEY));
 
 // ---------- разбор: подсвеченный текст и список замечаний ----------
+/** «В мои фразы»: форма добавления с заполненными полями; если такая фраза уже есть — сообщение вместо формы. */
+function myButton(text, it) {
+  const note = h('span', { class: 'my-note', role: 'status' });
+  const btn = h('button', { type: 'button', class: 'btn', 'data-my': '', onclick: async () => {
+    const [M, UI] = await Promise.all([import('./myphrases.js'), import('./myphrases-ui.js')]);
+    const f = M.fromIssue(text, it);
+    if (f.en && M.hasDuplicate(M.getCards(), f.en)) { note.textContent = 'Уже в ваших фразах'; return; }
+    UI.openAddForm(f);
+  } }, 'В мои фразы');
+  return h('p', { class: 'my-inline' }, btn, ' ', note);
+}
+
 /** Блок с результатом проверки по правилам: сводка, текст с подсветкой, карточки замечаний. */
 function analysisView(text, analysis) {
   const { issues } = analysis;
@@ -55,7 +67,8 @@ function analysisView(text, analysis) {
     h('p', { class: 'issue-head' }, h('span', { class: `lvl lvl-${it.level}` }, LEVELS[it.level]), h('b', {}, it.title)),
     h('p', { class: 'issue-found', lang: 'en' }, `«${it.found.length > 80 ? `${it.found.slice(0, 77)}…` : it.found}»`,
       it.fix ? h('span', { class: 'issue-fix' }, ` → ${it.fix}`) : null),
-    h('p', { class: 'issue-msg' }, it.message)));
+    h('p', { class: 'issue-msg' }, it.message),
+    it.level === 'tip' ? null : myButton(text, it)));
   const focusCard = (i) => {
     cards.forEach((el, k) => el.classList.toggle('focus', k === i));
     cards[i]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

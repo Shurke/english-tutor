@@ -13,7 +13,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
   {
     const p = await newPage(small);
     await p.goto(URL0);
-    check((await p.locator('#tools .row').count()) === 2 && (await p.locator('#check-row .row').count()) === 1, 'на главном: проверка текста, прогресс и настройки');
+    check((await p.locator('#tools .row').count()) === 3 && (await p.locator('#check-row .row').count()) === 1, 'на главном: проверка текста, мои фразы, прогресс и настройки');
     check((await p.locator('#modules a.row[data-module="letters"]').count()) === 1, 'модуль «Письма» открывается с главного экрана');
     check(await noOverflow(p), 'главный экран помещается в 375px');
     await p.click('#modules a.row[data-module="letters"]');

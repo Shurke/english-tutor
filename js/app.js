@@ -16,6 +16,7 @@ import { logActivity } from './activity-store.js';
 import { confetti, buzz } from './fx.js';
 import { initPwa } from './pwa.js';
 import { icon, moduleIcon } from './icons.js';
+import { backupSettingsCard } from './backup-ui.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
@@ -25,6 +26,7 @@ const verbsUi = () => import('./irregular-ui.js');
 const quickUi = () => import('./quick-ui.js');
 const phrasesUi = () => import('./phrases-ui.js');
 const placementUi = () => import('./placement-ui.js');
+const myUi = () => import('./myphrases-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -91,7 +93,10 @@ function renderHome() {
 async function fillHome(token) {
   try {
     const { homePlan } = await import('./plan.js');
+    const My = await import('./myphrases.js');
     if (token !== homeToken) return;
+    My.syncNow();
+    $('#my-summary').textContent = My.getCards().length ? My.countText(My.counts(My.getCards(), getState(), today())) : 'Фразы из ваших писем';
     const plan = homePlan(progress);
     renderToday($('#today'), plan);
     fillProgram($('#modules'), plan);
@@ -224,6 +229,7 @@ function route() {
   if (kind === 'w') return lazyScreen(wordsUi, (m, host, deck) => m.startDeck(host, deck));
   if (kind === 'irregular') return lazyScreen(verbsUi, (m, host) => m.renderIrregular(host));
   if (kind === 'g') return lazyScreen(verbsUi, (m, host, deck) => m.startVerbDeck(host, deck));
+  if (kind === 'my') return lazyScreen(myUi, (m, host) => m.renderMy(host));
   if (kind === 'phrases') return lazyScreen(phrasesUi, (m, host) => m.renderPhrases(host));
   if (kind === 'p') return lazyScreen(phrasesUi, (m, host, deck) => m.startPhraseDeck(host, deck));
   if (kind === 'i') return lazyScreen(idiomsUi, (m, host, deck) => m.startIdiomDeck(host, deck));
@@ -241,6 +247,7 @@ function route() {
   } else if (kind === 'settings') {
     renderSettings($('#settings'));
     $('#settings #goal-status').closest('.card').after(quickSettingsCard());
+    $('#settings').append(backupSettingsCard());
     return show('settings');
   }
   renderHome();

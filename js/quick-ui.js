@@ -13,7 +13,7 @@ import { quickSize } from './quick-settings.js';
 const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const NEW_LABEL = { word: 'Новое слово', idiom: 'Новая идиома' };
 const BLOCKS = [...MODULES.map((m) => ({ id: m.id, title: m.title, href: `#/m/${m.id}` })), { id: 'verbs', title: 'Неправильные глаголы', href: '#/irregular' },
-  { id: 'phrases', title: 'Разговорные фразы', href: '#/phrases' }];
+  { id: 'phrases', title: 'Разговорные фразы', href: '#/phrases' }, { id: 'my', title: 'Мои фразы', href: '#/my' }];
 
 const bar = (withMeter) => h('header', { class: 'bar' },
   h('a', { class: 'back', href: '#/', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Главная'])),

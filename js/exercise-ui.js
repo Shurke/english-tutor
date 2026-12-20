@@ -28,7 +28,8 @@ function revealCard(r) {
     h('p', { class: 'wc-line' }, h('b', { lang: 'en' }, r.title), ' — ', r.ru, speakButton(r.speak ?? r.title, 'Произнести')));
   if (r.badge) card.append(badgeEl(r.badge));
   if (r.why) card.append(h('p', { class: 'wc-why' }, r.why));
-  card.append(exampleEl(r, 'wc-ex', r.parts ?? null), h('p', { class: 'wc-exru' }, r.exRu));
+  if (r.ex) card.append(exampleEl(r, 'wc-ex', r.parts ?? null));
+  if (r.exRu) card.append(h('p', { class: 'wc-exru' }, r.exRu));
   if (r.alt) card.append(h('p', { class: 'wc-alt' }, 'В письме лучше: ', h('span', { lang: 'en' }, r.alt)));
   if (r.note) card.append(h('p', { class: 'note' }, r.note));
   return card;
