@@ -48,21 +48,13 @@ export function regular(base) {
   if (/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(base)) return base + base.slice(-1) + 'ed';
   return base + 'ed';
 }
-// Такие «регулярные» формы на самом деле существуют — в отвлекающие не берём.
-const REAL = new Set(['costed', 'betted']);
-
-/** Варианты пропуска: правильная форма и заведомо неверные в этом предложении. */
+/** Варианты пропуска: правильная форма и заведомо неверные в этом предложении (из данных или из форм глагола). */
 export function formOptions(v) {
   const { hit } = example(v);
   const past = variants(v.past), pp = variants(v.pp);
   const accepted = new Set([hit, ...(past.includes(hit) ? past : []), ...(pp.includes(hit) ? pp : [])]);
-  const wrong = [];
-  const add = (w) => { if (wrong.length < 3 && !accepted.has(w) && !REAL.has(w) && !wrong.includes(w)) wrong.push(w); };
-  [v.base, past[0], pp[0], regular(v.base)].forEach(add);
-  if (wrong.length < 2) { // cost, fit: настоящих форм не остаётся — добавляем несуществующие
-    const en = regular(v.base).replace(/i?ed$|d$/, 'en');
-    add(en); add(en + 'ed');
-  }
+  const candidates = v.wrong ?? [v.base, past[0], pp[0], regular(v.base)];
+  const wrong = [...new Set(candidates)].filter((w) => !accepted.has(w)).slice(0, 3);
   return { right: hit, wrong };
 }
 

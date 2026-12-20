@@ -70,6 +70,8 @@ export default function run({ check, fail }) {
     if (ex.options.filter((o) => o === ex.correct).length !== 1 || ex.options[ex.answer] !== right) bad(`${v.base}: верный вариант не один`);
   }
   check(count === start, 'поля, группы и примеры глаголов');
+  const wrongOf = (base) => V.formOptions(V.getVerb(V.gid(base))).wrong;
+  check(wrongOf('cost').includes('costed') && wrongOf('put').includes('putted') && wrongOf('teach').includes('teached'), 'среди отвлекающих типичные ошибки');
   check(V.decks().flatMap((d) => d.ids).length === verbs.length && V.decks().every((d) => d.ids.length <= V.DECK_SIZE), `колод: ${V.decks().length}, все глаголы разложены`);
   const acc = (base, i) => V.makeExercise(V.gid(base), 'forms').fields[i].accept;
   check(V.isFormCorrect(acc('learn', 0), ' Learnt ') && V.isFormCorrect(acc('learn', 0), 'learned') && V.isFormCorrect(acc('be', 0), 'was/were') && V.isFormCorrect(acc('get', 1), 'got'), 'принимаются допустимые варианты форм');
