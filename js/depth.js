@@ -6,8 +6,8 @@ import { registerSource, LEARNED_BOX } from './srs.js';
 import { shuffle } from './words.js';
 
 export const DECK_SIZE = 15;
-/** Ввод с клавиатуры (с коробки 3) подключается, когда в main есть шаги со вводом (js/answer-check.js, js/typed-ui.js). */
-export const TYPED_READY = false;
+/** Ввод с клавиатуры (с коробки 3): шаги со вводом из js/typed-ui.js, проверка — js/answer-check.js. */
+export const TYPED_READY = true;
 export const TYPED_BOX = 3;
 
 export const KINDS = [
@@ -78,7 +78,7 @@ function collocExercise(it, id, mode, rng) {
   const reveal = { title: whole.text, ru: it.ru, note: it.note, speak: whole.text };
   const base = { id, item: it, reveal };
   if (mode === 'type') {
-    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', text: it.text, answers: it.answers, hint: it.ru, note: it.note } };
+    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите слово, которое сочетается', text: it.text, answers: it.answers, hint: it.ru, note: it.note } };
   }
   return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, stemSub: it.ru, sentence: { before, after },
     ...pickOpts(right, shuffle(it.wrong, rng).slice(0, 3), rng), optLang: 'en', correct: it.answers.join(' / ') };
@@ -102,7 +102,7 @@ function pairExercise(it, id, mode, rng) {
   const s = one(it.items, rng), whole = fill(s.text, s.answer);
   const reveal = { title: it.words.join(' / '), ru: null, ex: whole.text, parts: whole, note: it.diff, speak: whole.text };
   const base = { id, item: it, reveal };
-  if (mode === 'type') return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', text: s.text, answers: [s.answer], note: it.diff } };
+  if (mode === 'type') return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите подходящее слово', text: s.text, answers: [s.answer], note: it.diff } };
   const { before, after } = split(s.text);
   return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, sentence: { before, after },
     ...pickOpts(s.answer, it.words.filter((w) => w !== s.answer), rng), optLang: 'en', correct: s.answer };
@@ -116,7 +116,7 @@ function registerExercise(it, id, mode, rng) {
   const reveal = { title: `${it.plain} → ${it.formal.join(' / ')}`, ru: null, ex: it.exFormal, parts: sp ? { before: sp.before, hit: sp.hit, after: sp.after } : null, note: it.note, speak: it.exFormal };
   const base = { id, item: it, reveal };
   if (mode === 'type' && sp) {
-    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', text: `${sp.before}___${sp.after}`, answers: [sp.variant], hint: `Официальнее, чем «${it.plain}». Первая буква: ${sp.variant[0]}`, note: it.note } };
+    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите официальный вариант', text: `${sp.before}___${sp.after}`, answers: [sp.variant], hint: `Официальнее, чем «${it.plain}». Первая буква: ${sp.variant[0]}`, note: it.note } };
   }
   const right = it.formal[0];
   const pool = BY_KIND.register.filter((x) => x.id !== it.id && !x.formal.some((f) => it.formal.includes(f)) && !(x.formal[0].split(' ')[0] === right.split(' ')[0]));

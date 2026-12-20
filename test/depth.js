@@ -6,6 +6,7 @@ import adjectives from '../js/data/adjectives.js';
 import * as X from '../js/depth.js';
 import * as S from '../js/srs.js';
 import { rngFrom, describe, confusable, buildSession } from '../js/quick.js';
+import { checkAnswer } from '../js/answer-check.js';
 
 const GAPS = (t) => t.split('___').length - 1;
 const dup = (arr) => arr.filter((x, i) => arr.indexOf(x) !== i);
@@ -69,12 +70,27 @@ export default function run({ check, fail }) {
   for (const id of ids) {
     for (const box of [1, 2, 3, 5]) {
       const ex = S.sourceOf(id).exercise(id, { box, rng });
+      if (ex?.type === 'step') {
+        const st = ex.step, it = X.getItem(id);
+        const okStep = box >= 3 && X.typedOk(it) && GAPS(st.text) === 1 && st.answers.length && st.answers.every((a) => checkAnswer(st, a).ok)
+          && (st.goal !== 'wordform' || (st.base && st.answers.every((a) => a.toUpperCase() !== st.base))) && (st.note || st.hint) && ex.reveal;
+        if (okStep) shapes++; else bad.push(`${id}/${box}/step`);
+        continue;
+      }
       const fine = ex && ex.type === 'choice' && ex.options.length >= 2 && ex.options.length <= 4 && new Set(ex.options).size === ex.options.length
         && ex.answer >= 0 && ex.options[ex.answer] && ex.reveal && (ex.reveal.note || ex.reveal.ex) && (ex.sentence || ex.stem);
       if (!fine) bad.push(`${id}/${box}`); else shapes++;
     }
   }
-  check(!bad.length && shapes === ids.length * 4, `у каждой карточки на каждой коробке упражнение с выбором, 2–4 варианта, пояснение ${bad.slice(0, 3).join(', ')}`);
+  check(!bad.length && shapes === ids.length * 4, `коробки 1–2 — выбор (2–4 варианта, пояснение), с 3-й — ввод со своими ответами ${bad.slice(0, 3).join(', ')}`);
+  const stepCount = ids.filter((id) => S.sourceOf(id).exercise(id, { box: 3, rng }).type === 'step').length;
+  check(stepCount >= 440, `с коробки 3 ввод почти у всех карточек (${stepCount} из 480)`);
+  const cs = X.makeExercise('d:c:make-a-decision', 'type', rngFrom(1)).step;
+  check(cs.goal === 'cloze' && checkAnswer(cs, 'Reach').ok && checkAnswer(cs, 'make').ok && !checkAnswer(cs, 'do').ok, 'ввод коллокации: принимаются все answers, регистр не важен, калька — нет');
+  const ws = X.makeExercise('d:f:decide', 'type', rngFrom(1)).step;
+  check(ws.goal === 'wordform' && ws.base === 'DECIDE' && !checkAnswer(ws, ws.base.toLowerCase()).ok, 'ввод формы слова: wordform, основа не принимается');
+  const ps = X.makeExercise('d:p:its-it_s', 'type', rngFrom(1)).step;
+  check(ps.answers.every((a) => checkAnswer(ps, a.replace("'", '’')).ok), 'пара its/it\'s: кривой апостроф принимается');
 
   // верный вариант выбора — из answers/forms, неверные — из wrong
   const cx = X.makeExercise('d:c:make-a-decision', 'choice', rngFrom(1));
@@ -89,7 +105,8 @@ export default function run({ check, fail }) {
   check(rx.reveal.note.includes('obtain') && rx.reveal.ex.includes('obtain'), 'после ответа — пояснение и пример');
 
   // ввод: шаги со вводом готовятся, но подключаются после слияния с input (TYPED_READY)
-  check(typeof X.TYPED_READY === 'boolean' && X.TYPED_BOX === 3, 'ввод — с коробки 3 (подключается флагом TYPED_READY)');
+  check(X.TYPED_READY && X.TYPED_BOX === 3, 'ввод — с коробки 3');
+  check(X.modeForBox(3, X.getItem('d:c:make-a-decision')) === 'type', 'коробка 3: ввод');
   check(X.modeForBox(2, X.getItem('d:c:make-a-decision')) === 'choice', 'коробки 1–2: только выбор');
 
   // ---------- повторение и быстрое занятие ----------

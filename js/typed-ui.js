@@ -32,7 +32,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     ...(goal === 'cloze' || goal === 'wordform' ? { class: 'typed gap-input', size: 10 } : {}),
   }));
   const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check' }, 'Проверить');
-  const body = [h('p', { class: 'task' }, TASK[goal])];
+  const body = [h('p', { class: 'task' }, step.task ?? TASK[goal])];
 
   if (goal === 'transform') {
     body.push(h('p', { class: 'tf-text', lang: 'en' }, step.text),
@@ -43,7 +43,8 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
   } else if (goal === 'cloze' || goal === 'wordform') {
     const [a, b] = step.text.split('___');
     body.push(h('p', { class: 'tf-text cloze-line', lang: 'en' }, a, input, b),
-      goal === 'wordform' ? h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.base)) : null);
+      goal === 'wordform' ? h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.base)) : null,
+      step.hint ? h('p', { class: 'tf-hint' }, step.hint) : null);
   } else {
     body.push(h('p', { class: 'tf-ru' }, step.ru), input);
   }

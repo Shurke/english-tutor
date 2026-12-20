@@ -26,6 +26,20 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   const srsOf = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-srs') || 'null'));
 
   async function answer(p, kind, wrong = false) {
+    if (await p.locator('#typed').count()) { // ввод: слово или официальный вариант
+      const [before, after] = await p.evaluate(() => { const l = document.querySelector('.cloze-line'); return [l.firstChild.textContent, l.lastChild.textContent]; });
+      let right;
+      if (kind === 'register') right = D.register.flatMap((r) => r.formal.filter((f) => r.exFormal.toLowerCase() === (before + f + after).toLowerCase()));
+      else right = rightOptions(`${before}\u2003\u2003${after}`, null, kind === 'family' ? 'family' : kind);
+      if (!right?.length) throw new Error(`нет ответа для «${before}___${after}»`);
+      await p.fill('#typed', wrong ? 'zzz' : right[0]);
+      await p.click('#btn-check');
+      await p.waitForSelector('#feedback');
+      const verdict = await p.textContent('#feedback .verdict');
+      const card = await p.textContent('#feedback');
+      await p.click('#btn-next');
+      return { verdict, card, typed: true };
+    }
     const sentence = (await p.locator('.cloze').count()) ? await p.locator('.cloze').textContent() : null;
     const stem = sentence === null ? await p.locator('.stem-text').textContent() : null;
     const right = rightOptions(sentence, stem, kind);
