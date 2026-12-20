@@ -4,6 +4,7 @@ import { formsOf, makeExercise, getWord } from '../js/words.js';
 
 const NAMES = ['verbs', 'nouns', 'adjectives'];
 const COUNT = 500;
+export const TOPICS = ['projects', 'meetings', 'finance', 'sales', 'people', 'tech', 'legal', 'strategy', 'communication', 'general'];
 const hasRu = (t) => /[а-яё]/i.test(t);
 // формы слова в примере: как в js/words.js (formsOf) плюс неправильные глаголы и множественное число существительных
 function forms(kind, w) {
@@ -45,7 +46,7 @@ export default async function ({ check, fail, ok }) {
       if (it.unc !== undefined && it.unc !== true) err(w, 'unc может быть только true');
       if (it.unc && kind !== 'nouns') err(w, 'unc только у существительных');
       if (it.note !== undefined && !hasRu(it.note)) err(w, 'note по-русски');
-      const extra = Object.keys(it).filter((k) => !['w', 'ru', 'ex', 'exRu', 'col', 'lvl', 'unc', 'note'].includes(k));
+      const extra = Object.keys(it).filter((k) => !['w', 'ru', 'ex', 'exRu', 'col', 'lvl', 'unc', 'note', 'topic'].includes(k));
       if (extra.length) err(w, 'лишние поля: ' + extra.join(', '));
     }
     if (!bad) ok(`${file}: поля, примеры с формами слова, дубли`);

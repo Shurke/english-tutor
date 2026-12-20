@@ -142,7 +142,7 @@ export function run() {
   }
   check(badEx.length === 0, badEx.length ? badEx.slice(0, 5).join('; ') : 'все 480 упражнений корректны: 4 разных варианта, верный на месте');
   const cz = W.makeExercise('w:allocate', 'cloze', seeded(1));
-  check(cz.sentence.before === 'We need to ' && cz.sentence.after === ' more budget to testing.', 'cloze: слово вырезано из примера');
+  check(cz.sentence.before === "We've " && cz.sentence.after === " more of this quarter's budget to testing.", 'cloze: слово вырезано из примера');
   const cz2 = W.makeExercise('w:delegate', 'cloze', seeded(1));
   check(cz2.sentence.before.endsWith(' ') && cz2.sentence.after.startsWith(' the reporting'), 'cloze: форма delegated вырезана целиком');
   check(W.makeExercise('w:nope', 'en-ru') === null, 'неизвестный id → null');
