@@ -168,11 +168,12 @@ AAA, ABB, ABC, ABA, AAB; варианты форм через `/`, первой 
 Файлы `js/data/verbs.js`, `js/data/nouns.js`, `js/data/adjectives.js`: `export default [ ... ]`, колоды — по 20 слов подряд.
 ```js
 { w: 'allocate', ru: 'выделять, распределять (ресурсы, бюджет)', ex: 'We need to allocate more budget to testing.',
-  exRu: 'Нам нужно выделить больше бюджета на тестирование.', col: ['allocate resources', 'allocate funds to sth'], lvl: 'B2' }
+  exRu: 'Нам нужно выделить больше бюджета на тестирование.', col: ['allocate resources', 'allocate funds to sth'], lvl: 'B2', topic: 'finance' }
 ```
 - `w` — слово строчными, уникально во всех трёх списках (id карточки — `w:<w>`); `lvl` — `B2` или `C1`.
 - `ex` — настоящее предложение из деловой переписки, содержащее слово (допустимы формы -s/-ed/-ing; неправильные формы — в `IRREGULAR` в `js/words.js`).
   Это же предложение с пропуском используется в упражнении «вставить слово».
+- `topic` — тема для категоризации (принцип STIC «Categorising»), обязательна, одна из: `projects`, `meetings`, `finance`, `sales`, `people` (HR и команда), `tech`, `legal`, `strategy`, `communication`, `general` (если слово не относится явно ни к одной).
 - `col` — 2–3 коллокации; `unc: true` — неисчисляемое существительное (advice, information…): в знакомстве показывается пометка.
 - Тест `test/srs.js` проверяет уникальность, поля, наличие слова в примере; добавляйте слова в конец списка (колоды нарезаются автоматически).
 
