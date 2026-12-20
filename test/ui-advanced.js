@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as K from '../js/check.js';
 import { MODULES } from '../js/lessons.js';
+import { playUpgrade } from './ui-input.js';
 
 const typedLive = K.isExercise({ goal: 'cloze' }); // шаги с вводом есть в движке (ветка input)
 
@@ -15,6 +16,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   /** Ответить на упражнение шага верно (или неверно) и перейти дальше. */
   async function solve(st, wrong = false) {
     if (st.goal === 'read') return p.click('#btn-next');
+    if (st.goal === 'upgrade') return playUpgrade(p, st, wrong);
     if (st.goal === 'arrange') {
       const order = wrong ? st.items : st.sentences;
       for (const s of order) await p.click(`.arr-item[data-i="${st.items.indexOf(s)}"]`);

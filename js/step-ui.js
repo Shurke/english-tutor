@@ -4,6 +4,7 @@ import { checkOrder, checkChoice, correctText, capFirst, TYPED } from './check.j
 import { renderTyped } from './typed-ui.js';
 import { buzz } from './fx.js';
 import { renderArrange } from './arrange-ui.js';
+import { renderUpgrade } from './upgrade-ui.js';
 
 /**
  * Нарисовать упражнение в конец host. onAnswer(ok) — сразу после ответа, onNext() — по кнопке «Дальше».
@@ -11,6 +12,7 @@ import { renderArrange } from './arrange-ui.js';
  */
 export function renderStepExercise(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
   if (TYPED.includes(step.goal)) return renderTyped(host, step, { onAnswer, onNext, wrongNote, last }); // ответ набирают с клавиатуры
+  if (step.goal === 'upgrade') return renderUpgrade(host, step, { onAnswer, onNext, wrongNote, last }); // своё предложение и самопроверка
   function answered(ok) {
     onAnswer(ok);
     buzz(ok ? 10 : [30, 40, 30]);

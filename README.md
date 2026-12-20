@@ -32,6 +32,8 @@
   (ошибки уроков в повторении), `js/step-ui.js` (упражнение урока), `css/quick.css`
 - Упражнения с вводом ответа (transform, cloze, wordform, translate; перевод фраз и идиом набором): `js/answer-check.js` (проверка), `js/typed-ui.js`, `css/input.css`,
   данные — `js/data/input-*.js`; формат — в COURSE.md
+- «Перепиши точнее» (шаг `upgrade`): `js/upgrade.js` (проверка `must`), `js/upgrade-ui.js`, `js/data/upgrade.js`; режим «На время» в быстром занятии: `js/timed.js`, `css/upgrade.css`;
+  тесты `test/upgrade.js`, `test/ui-upgrade.js`
 - `sw.js` — офлайн-кэш; `manifest.webmanifest`, `icons/` — установка на экран «Домой»
 - `test/run.js` — автопроверки без зависимостей (включая `test/letters.js`: уроки «Писем», правила, ИИ на заглушке fetch); `test/ui.js` — сквозные проверки в браузере (Playwright; «Письма» — `test/letters-ui.js`)
 

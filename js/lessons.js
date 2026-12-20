@@ -14,6 +14,8 @@
 //  wordform — словообразование: text с «___», base — слово заглавными, answers — допустимые формы.
 //  translate — перевод с русского набором: ru, answers (2–4 допустимых), note. Опечатка в слове от 6 букв прощается.
 //           Эти четыре — упражнения; проверка — js/answer-check.js, показ — js/typed-ui.js, данные — js/data/input-*.js.
+//  upgrade — «Перепиши точнее»: переписать простое предложение точнее или официальнее. text, task, models (образцы), must (RegExp
+//           с нужной конструкцией), checklist; ученик сам отмечает «Совпало по смыслу / Нет». Показ — js/upgrade-ui.js, данные — js/data/upgrade.js.
 //  arrange — расставить 4–6 предложений абзаца по порядку нажатием по очереди. task — задание, sentences — предложения в верном
 //           порядке (он один), items (перемешанные) строит помощник. Модуль «Продвинутая грамматика»: js/data/advanced*.js.
 //           Любое упражнение этого модуля может быть помечено pre: true — это входная проверка урока (js/precheck.js).
@@ -31,6 +33,7 @@ import INPUT_GRAMMAR from './data/input-grammar.js';
 import INPUT_ORDER from './data/input-order.js';
 import INPUT_TRANSLATE from './data/input-translate.js';
 import { buildAdvanced } from './data/advanced.js';
+import UPGRADE from './data/upgrade.js';
 
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
@@ -375,6 +378,15 @@ export const MODULES = [
 // Шаги с вводом ответа (transform, cloze, wordform, translate) подклеиваются в КОНЕЦ уроков: старые номера шагов не сдвигаются
 const INPUT = { ...INPUT_ORDER, ...INPUT_GRAMMAR, ...INPUT_TRANSLATE };
 for (const m of MODULES) m.lessons = m.lessons.map((l) => (INPUT[l.id] ? { ...l, steps: [...l.steps, ...INPUT[l.id]] } : l));
+// «Перепиши точнее» (upgrade): в конец уроков, в «Письмах» — перед write (он остаётся последним)
+for (const m of MODULES) {
+  m.lessons = m.lessons.map((l) => {
+    const add = UPGRADE[l.id];
+    if (!add) return l;
+    const w = l.steps.findIndex((s) => s.goal === 'write');
+    return { ...l, steps: w < 0 ? [...l.steps, ...add] : [...l.steps.slice(0, w), ...add, ...l.steps.slice(w)] };
+  });
+}
 
 export const LESSONS = MODULES.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m.id })));
 export const moduleById = (id) => MODULES.find((m) => m.id === id);

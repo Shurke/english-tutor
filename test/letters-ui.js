@@ -2,7 +2,7 @@
 // настройки. Разбор с ИИ выключен (js/features.js): проверяем, что его нет на экранах и в сеть ничего не уходит.
 import { MODULES, LESSONS } from '../js/lessons.js';
 import { tokensOf } from '../js/check.js';
-import { isTyped, playTyped, sessionOrder } from './ui-input.js';
+import { isTyped, playTyped, playUpgrade, sessionOrder } from './ui-input.js';
 
 const AI_WORDS = /ИИ|Anthropic|API/;
 
@@ -36,6 +36,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
     for (const st of sessionOrder(les.steps).slice(0, -1)) {
       if (st.goal === 'read') { await p.click('#btn-next'); continue; }
       if (isTyped(st)) { await playTyped(p, st); continue; }
+      if (st.goal === 'upgrade') { await playUpgrade(p, st); continue; }
       const wrong = !wrongDone && st.goal !== 'order';
       if (wrong) wrongDone = true;
       if (st.goal === 'order') {
@@ -99,6 +100,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
         if (!(await noOverflow(p))) overflow++;
         if (st.goal === 'read') { await p.click('#btn-next'); continue; }
         if (isTyped(st)) { await playTyped(p, st); continue; }
+        if (st.goal === 'upgrade') { await playUpgrade(p, st); continue; }
         if (st.goal === 'write') {
           await p.fill('#write-text', st.model);
           await p.click('#btn-check');

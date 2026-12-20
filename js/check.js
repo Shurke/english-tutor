@@ -1,7 +1,7 @@
 // Логика проверки ответов и прохождения урока. Только данные и чистые функции (без DOM) — их проверяет test/run.js.
 
 export const TYPED = ['transform', 'cloze', 'wordform', 'translate']; // ответ набирается с клавиатуры (js/answer-check.js)
-export const EXERCISES = ['order', 'choose', 'fix', 'arrange', ...TYPED];
+export const EXERCISES = ['order', 'choose', 'fix', 'arrange', 'upgrade', ...TYPED]; // upgrade — ввод предложения и самопроверка (js/upgrade-ui.js)
 // Шаг write (написать письмо самому) — не упражнение: ответа «верно/неверно» у него нет, на звёзды и повтор ошибок он не влияет.
 export const isExercise = (step) => EXERCISES.includes(step.goal);
 
@@ -30,6 +30,7 @@ export function correctText(step) {
   if (step.goal === 'transform') return [step.before, step.answers[0], step.after].filter(Boolean).join(' ');
   if (step.goal === 'cloze' || step.goal === 'wordform') return step.text.replace('___', step.answers[0]);
   if (step.goal === 'translate') return step.shown ?? step.answers[0];
+  if (step.goal === 'upgrade') return step.models[0];
   if (step.goal === 'arrange') return step.sentences.join(' ');
   return '';
 }

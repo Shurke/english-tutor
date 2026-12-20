@@ -21,11 +21,22 @@ export async function playTyped(p, step, wrong = false) {
   await p.click('#btn-next');
 }
 
+/** Шаг upgrade: образец проходит must; wrong — ответ без нужной конструкции (сразу ошибка), иначе после образцов жмём «Совпало по смыслу». */
+export async function playUpgrade(p, step, wrong = false) {
+  await p.waitForSelector('#upgrade-text');
+  await p.fill('#upgrade-text', wrong ? 'zzz qqq' : step.models[0]);
+  await p.click('#btn-check');
+  await p.waitForSelector('#feedback');
+  if (!wrong) await p.click('#btn-match');
+  await p.click('#btn-next');
+}
+
 /** Пройти шаг урока верно, каким бы он ни был (read, order, choose, fix, write, шаги с вводом). */
 export async function playRight(p, step) {
   await p.waitForFunction(() => document.querySelector('#step')?.childElementCount > 0);
   if (step.goal === 'read') return p.click('#btn-next');
   if (isTyped(step)) return playTyped(p, step);
+  if (step.goal === 'upgrade') return playUpgrade(p, step);
   if (step.goal === 'write') {
     await p.fill('#write-text', step.model);
     await p.click('#btn-check');

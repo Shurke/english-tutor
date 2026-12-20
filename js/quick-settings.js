@@ -1,5 +1,6 @@
 // Число заданий быстрого занятия: хранение и выбор в «Настройках».
 import { h } from './dom.js';
+import { timedOn, setTimed } from './timed.js';
 
 const KEY = 'english-tutor-quick-size';
 export const SIZES = [10, 20, 30];
@@ -19,5 +20,9 @@ export function quickSettingsCard() {
     onclick: () => { try { localStorage.setItem(KEY, String(n)); } catch { /* ignore */ } draw(n); status.textContent = `В занятии будет ${n} заданий.`; },
   }, String(n))));
   draw(quickSize());
-  return h('div', { class: 'card' }, h('h3', { class: 'sec first' }, 'Быстрое занятие'), h('p', {}, 'Сколько заданий в одном занятии.'), group, status);
+  const timed = h('input', { type: 'checkbox', id: 'quick-timed', onchange: () => { setTimed(timed.checked); status.textContent = timed.checked ? 'Включён режим «На время».' : 'Режим «На время» выключен.'; } });
+  timed.checked = timedOn();
+  const timedRow = h('label', { class: 'switch-row' }, timed, h('span', {}, h('b', {}, 'На время'),
+    h('span', { class: 'sub' }, 'На ответ 10 секунд, на перефразирование и перевод 20. Медленный верный ответ не повышает коробку, а после времени ответ считается ошибкой.')));
+  return h('div', { class: 'card' }, h('h3', { class: 'sec first' }, 'Быстрое занятие'), h('p', {}, 'Сколько заданий в одном занятии.'), group, timedRow, status);
 }

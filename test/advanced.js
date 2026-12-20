@@ -37,7 +37,8 @@ export default async function run({ check, fail }) {
   let exercises = 0, typed = 0;
   const asyncA = await import('../js/answer-check.js').catch(() => null); // есть после слияния ветки input
   for (const l of L) {
-    if (l.steps.length < 12 || l.steps.length > 14) oops(`${l.id}: шагов ${l.steps.length}`);
+    const n = l.steps.filter((s) => s.goal !== 'upgrade').length; // upgrade проверяет test/upgrade.js
+    if (n < 12 || n > 14) oops(`${l.id}: шагов ${n}`);
     const reads = l.steps.map((s, k) => (s.goal === 'read' ? k : -1)).filter((k) => k >= 0);
     if (reads.length !== 2 || reads[0] !== 0) oops(`${l.id}: нужны ровно две теории, первая в начале`);
     const pre = Pre.preIndexes(l);
@@ -46,6 +47,7 @@ export default async function run({ check, fail }) {
     l.steps.forEach((st, k) => {
       const w = `${l.id}, шаг ${k + 1} (${st.goal})`;
       if (st.goal === 'read') { if (!ru(st.text)) oops(`${w}: теория не по-русски`); return; }
+      if (st.goal === 'upgrade') return;
       exercises++;
       if (!K.isExercise(st) && !TYPED.includes(st.goal)) return oops(`${w}: неизвестный тип шага`);
       const key = st.bad ?? st.text ?? st.task + st.sentences?.[0] ?? st.ru;

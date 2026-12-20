@@ -9,6 +9,7 @@ import { buildSession, applyAnswer, isBlank } from './quick.js';
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
 import { quickSize } from './quick-settings.js';
+import { timedOn, limitFor, makeTimer, judge } from './timed.js';
 
 const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const NEW_LABEL = { word: 'Новое слово', idiom: 'Новая идиома' };
@@ -21,7 +22,7 @@ const bar = (withMeter) => h('header', { class: 'bar' },
   withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'q-meter' })) : null,
   withMeter ? h('span', { id: 'q-count', class: 'count' }) : null);
 
-export function startQuick(host, seed = Date.now()) {
+export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
   const state = getState(), t = today();
   const done = new Set(Object.keys(P.load(read(P.KEY)).lessons).filter(lessonById));
   if (isBlank(state, done)) {
@@ -35,11 +36,14 @@ export function startQuick(host, seed = Date.now()) {
   }
   const items = buildSession({ state, today: t, done, count: quickSize(), seed });
   const wrong = [];
+  const timed = timedOn();
+  let late = 0, tick = null;
   let i = 0;
   const body = h('div', { id: 'q-step' });
   host.replaceChildren(bar(true), h('h2', { class: 'lesson-title' }, 'Быстрое занятие'), body);
 
   function render() {
+    clearInterval(tick);
     if (i >= items.length) return finish();
     document.getElementById('q-meter').style.width = `${(i / items.length) * 100}%`;
     document.getElementById('q-count').textContent = `${i + 1} / ${items.length}`;
@@ -48,18 +52,51 @@ export function startQuick(host, seed = Date.now()) {
     body.dataset.id = it.id;
     const ex = S.sourceOf(it.id).exercise(it.id, { box: state.cards[it.id]?.box ?? 1, rng: Math.random });
     const inner = h('div');
-    body.replaceChildren(inner);
+    const limit = timed ? limitFor(ex) : null;
+    const timer = limit ? makeTimer(limit, now) : null;
+    const strip = timer ? timerStrip(timer) : null;
+    body.replaceChildren(...(strip ? [strip.el] : []), inner);
     if (it.fresh) body.prepend(h('p', { class: 'phase' }, NEW_LABEL[it.type]));
+    if (timer) { // время кончается на «Проверить» и на выборе варианта, а не на «Дальше»
+      inner.addEventListener('submit', (e) => {
+        const fields = [...e.target.querySelectorAll('input[type=text], textarea')];
+        if (!fields.length || fields.some((f) => f.value.trim())) timer.stop();
+      }, true);
+      inner.addEventListener('click', (e) => { if (e.target.closest('.opt, #btn-show')) timer.stop(); }, true);
+      tick = setInterval(() => (strip.el.isConnected ? strip.update() : clearInterval(tick)), 100);
+    }
     renderExercise(inner, ex, {
       last: i === items.length - 1,
       onAnswer: (ok) => {
-        applyAnswer(state, it, ok, t);
+        const j = timer ? judge(ok, timer.stop(), limit) : { ok, promote: ok, pace: null };
+        applyAnswer(state, it, j.ok, t, j.promote);
         saveState();
         logActivity({ cards: 1 });
-        if (!ok) wrong.push(it);
+        if (!j.ok) wrong.push(it);
+        if (j.pace === 'late') late++;
+        strip?.verdict(j);
       },
       onNext: () => { i++; render(); },
     });
+  }
+
+  /** Полоска времени: оставшаяся доля лимита; цвет меняется, когда остаётся меньше трети. */
+  function timerStrip(timer) {
+    const bar = h('i', { id: 'q-timer-bar' });
+    const note = h('p', { class: 'sub timer-note', id: 'q-timer-note', role: 'status' });
+    const el = h('div', { class: 'timer', id: 'q-timer' }, h('div', { class: 'timer-track', 'aria-hidden': 'true' }, bar), note);
+    const update = () => {
+      const share = timer.left() / timer.limit;
+      bar.style.width = `${share * 100}%`;
+      el.classList.toggle('low', share < 1 / 3);
+      el.classList.toggle('over', share === 0);
+      if (!timer.stopped()) note.textContent = share === 0 ? 'Время вышло. Ответ можно дописать, но он будет засчитан как ошибка.' : `Осталось ${Math.ceil(timer.left() / 1000)} с`;
+    };
+    update();
+    return { el, update, verdict: (j) => {
+      update();
+      note.textContent = j.pace === 'late' ? 'Время вышло: засчитано как ошибка.' : j.pace === 'slow' ? 'Медленно: ответ засчитан, но коробка не повышена.' : '';
+    } };
   }
 
   function blockEl(b) {
@@ -79,10 +116,11 @@ export function startQuick(host, seed = Date.now()) {
     host.replaceChildren(bar(false), h('div', { class: 'card result' },
       h('h2', { id: 'quick-done' }, wrong.length ? 'Занятие завершено' : 'Без ошибок!'),
       h('p', { id: 'quick-score' }, `Верно ${right} из ${items.length}`),
+      late ? h('p', { class: 'sub', id: 'quick-late' }, `Не уложились во время: ${late}`) : null,
       wrong.length ? h('p', { class: 'sub' }, 'Где были ошибки. Эти задания вернутся в повторении завтра.') : null,
       wrong.length ? h('ul', { class: 'q-blocks' }, ...BLOCKS.map(blockEl)) : null,
       h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn primary', id: 'quick-again', onclick: () => startQuick(host) }, 'Ещё занятие'),
+        h('button', { type: 'button', class: 'btn primary', id: 'quick-again', onclick: () => startQuick(host, Date.now(), now) }, 'Ещё занятие'),
         h('a', { class: 'btn', href: '#/' }, 'На главный экран'))));
     window.scrollTo(0, 0);
   }

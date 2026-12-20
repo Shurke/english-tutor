@@ -81,7 +81,7 @@ for (const l of LESSONS) {
   l.steps.forEach((st, k) => {
     const w = `${where}, шаг ${k + 1} (${st.goal})`;
     steps++;
-    if (K.TYPED.includes(st.goal)) { exercises++; return; } // transform / cloze / wordform / translate проверяет test/input-data.js
+    if (K.TYPED.includes(st.goal) || st.goal === 'upgrade') { exercises++; return; } // transform / cloze / wordform / translate проверяет test/input-data.js, upgrade — test/upgrade.js
     if (!['read', 'order', 'choose', 'fix'].includes(st.goal)) return fail(`${w}: неизвестный тип`);
     if (st.goal === 'read') {
       if (typeof st.text !== 'string' || !hasRu(st.text) || !hasLatin(st.text)) fail(`${w}: теория — по-русски с примерами на английском`);
@@ -216,6 +216,7 @@ await (await import('./advanced.js')).default({ check, fail }); // «Продв�
 (await import('./depth.js')).default({ check, fail }); // глубина слов
 
 (await import('./dictation.js')).default({ check, fail }); // диктант
+(await import('./upgrade.js')).default({ check, fail }); // «Перепиши точнее» и режим «на время»
 
 (await import('./checkpoint.js')).default({ check, fail }); // контрольная и «Путь к C1»
 
