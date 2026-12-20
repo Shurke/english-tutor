@@ -8,6 +8,7 @@ import { readHistory, summary } from './placement.js';
 import { speakButton, exampleEl } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
 import { icon } from './icons.js';
+import { depthBlock } from './depth-ui.js';
 
 const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const nWords = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}`;
@@ -33,6 +34,7 @@ export function renderWordsModule(host) {
       h('small', {}, last ? `Знакомо: B2 ${last.b2} %, C1 ${last.c1} %` : 'Отметьте слова, которые уже знаете: 5–7 минут')),
     h('span', { class: 'go' }, icon('chevron'))));
 
+  host.append(depthBlock());
   const lists = h('div', { id: 'w-lists' });
   const words = h('div', { id: 'w-topic' });
   const select = h('select', { id: 'topic', onchange: () => showTopic(select.value) },

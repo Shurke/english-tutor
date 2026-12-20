@@ -1,0 +1,9 @@
+/* «Глубина слов»: блок на экране «Слова», формы слова, примеры пар, типичные ошибки. */
+.depth-section { margin-top: 20px; }
+.depth-title { margin: 22px 0 10px; font-size: 18px; }
+.wrong-chips li { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.forms { margin: 0 0 12px; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; align-items: baseline; }
+.forms dt { color: var(--muted); font-size: 14px; }
+.forms dd { margin: 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.pair-ex { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.pair-ex li { font-size: 16px; overflow-wrap: anywhere; }

@@ -25,7 +25,7 @@ export const badgeEl = (badge) => h('p', { class: `style-badge ${badge.style}` }
 /** Карточка после ответа: слово или выражение, значение, (стиль,) пример, замена для письма, подвох. */
 function revealCard(r) {
   const card = h('div', { class: 'wordcard' },
-    h('p', { class: 'wc-line' }, h('b', { lang: 'en' }, r.title), ' — ', r.ru, speakButton(r.speak ?? r.title, 'Произнести')));
+    h('p', { class: 'wc-line' }, h('b', { lang: 'en' }, r.title), ...(r.ru ? [' — ', r.ru] : []), speakButton(r.speak ?? r.title, 'Произнести')));
   if (r.badge) card.append(badgeEl(r.badge));
   if (r.why) card.append(h('p', { class: 'wc-why' }, r.why));
   if (r.ex) card.append(exampleEl(r, 'wc-ex', r.parts ?? null));

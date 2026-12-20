@@ -22,6 +22,7 @@ import { backupSettingsCard } from './backup-ui.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
+const depthUi = () => import('./depth-ui.js');
 const reviewUi = () => import('./review-ui.js');
 const progressUi = () => import('./progress-ui.js');
 const verbsUi = () => import('./irregular-ui.js');
@@ -279,6 +280,7 @@ function route() {
   if (kind === 'my') return lazyScreen(myUi, (m, host) => m.renderMy(host));
   if (kind === 'phrases') return lazyScreen(phrasesUi, (m, host) => m.renderPhrases(host));
   if (kind === 'p') return lazyScreen(phrasesUi, (m, host, deck) => m.startPhraseDeck(host, deck));
+  if (kind === 'depth') return lazyScreen(depthUi, (m, host) => m.renderDepth(host));
   if (kind === 'i') return lazyScreen(idiomsUi, (m, host, deck) => m.startIdiomDeck(host, deck));
   if (kind === 'm' && id === 'idioms') return lazyScreen(idiomsUi, (m, host) => m.renderIdiomsModule(host));
   if (kind === 'm' && id === 'words') return lazyScreen(wordsUi, (m, host) => m.renderWordsModule(host));

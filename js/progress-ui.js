@@ -12,6 +12,8 @@ import * as W from './words.js';
 import * as I from './idioms.js';
 import * as V from './irregular.js';
 import * as G from './phrases.js';
+import * as DP from './depth.js';
+import { depthCard } from './depth-ui.js';
 import { phraseCard } from './phrases-ui.js';
 import { verbCard } from './irregular-ui.js';
 import { wordCard } from './words-ui.js';
@@ -95,7 +97,8 @@ function topicsEl(state) {
 
 function renderCard(host, id) {
   const word = W.getWord(id), idiom = word ? null : I.getIdiom(id), verb = word || idiom ? null : V.getVerb(id);
-  const phrase = G.getPhrase(id);
+  const phrase = G.getPhrase(id), depth = DP.getItem(id);
+  if (depth) { host.replaceChildren(back('#/progress', 'Прогресс'), h('h2', { class: 'sr' }, DP.describeText(depth)), depthCard(depth)); return true; }
   if (!word && !idiom && !verb && !phrase) return false;
   const card = word ? wordCard(word, W.listById(word.list).pos) : idiom ? idiomCard(idiom) : phrase ? phraseCard(phrase) : verbCard(verb);
   host.replaceChildren(back('#/progress', 'Прогресс'), h('h2', { class: 'sr' }, word?.w ?? idiom?.en ?? phrase?.en ?? verb.base), card);
@@ -111,6 +114,7 @@ export function renderProgress(host, id) {
   const state = getState(), t = today();
   const progress = P.load(read(P.KEY));
   const words = W.LISTS.map((l) => ({ title: l.title, s: listStats(state, l.items.map((x) => W.wid(x.w))) }));
+  const depth = DP.KINDS.map((k) => ({ title: `Глубина: ${k.title.toLowerCase()}`, s: listStats(state, DP.idsOf(k)) }));
   const themes = I.decks().map((d) => ({ title: d.title, s: listStats(state, d.ids) }));
   const all = sumStats(themes.map((x) => x.s));
   host.replaceChildren(back('#/', 'Главная'), h('h2', {}, 'Прогресс'),
@@ -118,6 +122,7 @@ export function renderProgress(host, id) {
     habit(),
     forecastEl(state, t),
     section('pg-words', 'Слова', placementEl(), legend(), h('ul', { class: 'pg-list' }, ...words.map((x) => statRow(x.title, x.s)))),
+    section('pg-depth', 'Глубина слов', h('ul', { class: 'pg-list' }, ...depth.map((x) => statRow(x.title, x.s)))),
     section('pg-idioms', 'Идиомы', h('ul', { class: 'pg-list' }, statRow('Все темы', all)),
       h('details', { class: 'pg-themes' }, h('summary', {}, icon('chevron'), 'По темам'),
         h('ul', { class: 'pg-list' }, ...themes.map((x) => statRow(x.title, x.s))))),
