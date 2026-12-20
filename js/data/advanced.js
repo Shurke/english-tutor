@@ -167,8 +167,8 @@ ${ex('Please send the report by Friday.', '*I was just wondering whether it migh
     pre(transform('Customers dislike the new layout.', 'tend', 'Customers', 'dislike the new layout.',
       ['tend to'],
       'Tend to — «обычно, как правило»: обобщение без категоричности.')),
-    transform('This result proves that the strategy works.', 'suggests', 'This result', 'the strategy works.',
-      ['suggests that'],
+    transform('This result proves that the strategy works.', 'suggests', 'This', 'the strategy works.',
+      ['result suggests that', 'result suggests'],
       'Prove — слишком сильно для одного результата. Suggest that — «указывает на то, что».'),
     wordform('Your proposal is, ___, the strongest of the three.', 'ARGUE', ['arguably'],
       'Arguably — «можно утверждать, что»: мнение, которое можно обосновать.'),
@@ -194,7 +194,7 @@ ${ex('The plan is realistic; <b>however</b>, it needs more funding.', 'The plan 
       ['useful, albeit difficult'],
       'Albeit + прилагательное: useful, albeit difficult to learn.')),
     transform('Although we worked overtime, we missed the deadline.', 'despite', '', 'overtime, we missed the deadline.',
-      ['despite working', 'despite our working'],
+      ['despite working', 'despite our working', 'despite having worked'],
       'Despite требует существительного или -ing: Despite working overtime.'),
     read(`<p><b>Причина и условие.</b> <b>Given that</b> — «учитывая, что» (факт известен), <b>in light of</b> — «в свете» (новая информация; дальше существительное), <b>hence</b> — «отсюда», <b>therefore / as a result</b> — следствие, <b>provided (that)</b> — «при условии, что».</p>
 ${ex('<b>Given that</b> the figures are final, we can publish the report.', '<b>In light of</b> the new regulations, we have updated all our contracts.', 'The budget is limited, <b>hence</b> the cuts.', 'You may use the budget <b>provided that</b> you get written approval first.')}
