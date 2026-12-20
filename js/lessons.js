@@ -17,6 +17,7 @@
 import { tokensOf, checkOrder } from './check.js';
 import { buildLetters } from './data/letters.js';
 import { buildGrammar } from './data/grammar.js';
+import { buildGeneral } from './data/general.js';
 
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
@@ -344,6 +345,7 @@ L.push({
 
 const LETTERS = buildLetters({ read, order, choose, fix }); // модуль «Письма»
 const GRAMMAR = buildGrammar({ read, order, choose, fix }); // модуль «Грамматика»
+const GENERAL = buildGeneral({ read, order, choose, fix }); // модуль «Общий английский»
 
 export const MODULES = [
   { id: 'order', title: 'Порядок слов', icon: '⇄', summary: 'Правильное построение предложений в письме', lessons: L },
@@ -351,6 +353,7 @@ export const MODULES = [
   { id: 'grammar', title: 'Грамматика', icon: 'Gr', summary: 'Времена, артикли, предлоги и неправильные глаголы', lessons: GRAMMAR },
   { id: 'words', title: 'Слова', icon: 'Aa', summary: 'Глаголы, существительные, прилагательные B2–C1 с повторением', lessons: [] /* колоды — js/words.js, экраны — js/words-ui.js */ },
   { id: 'idioms', title: 'Идиомы', icon: '“”', summary: 'Идиомы и фразовые глаголы деловой переписки: что уместно в письме', lessons: [] /* темы — js/idioms.js, экраны — js/idioms-ui.js */ },
+  { id: 'general', title: 'Общий английский', icon: '☕', summary: 'Small talk, быт и поездки: 12 ситуаций и разговорные фразы', lessons: GENERAL },
 ];
 
 export const LESSONS = MODULES.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m.id })));

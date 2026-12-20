@@ -15,7 +15,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check(fold.today < 844 && fold.rows >= 3, `новый ученик: «Сегодня» целиком и разделов выше сгиба: ${fold.rows}`);
   check((await p.locator('#home h2').allTextContents()).join() === 'Сегодня,Программа обучения,Инструменты', 'три уровня с заголовками');
   check((await text('#goal-text')) === 'Цель на день: 20 карточек' && !(await p.locator('#home .cal, #home .meter, #streak-text').count()), 'без истории — одна строка цели');
-  check((await p.locator('#modules .sec-bar').count()) === 5 && (await p.locator('#modules .status').allTextContents()).every((s) => s === 'Не начато'), 'у всех разделов полоска и «Не начато»');
+  check((await p.locator('#modules .sec-bar').count()) === 6 && (await p.locator('#modules .status').allTextContents()).every((s) => s === 'Не начато'), 'у всех разделов полоска и «Не начато»');
   check((await p.locator('#modules .next').count()) === 1 && (await p.locator('[data-module="words"] .next').count()) === 1, '«Дальше» — один, у слов');
   check(await noOverflow(p), 'нет горизонтальной прокрутки');
 
@@ -50,7 +50,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await text('#today-go')) === 'Повторить 1 карточку', 'кнопка называет число повторений');
   check((await text('[data-module="words"] .status')) === 'Выучено 0 из 1500 слов', 'статус слов');
   const icons = await p.locator('#modules .ico svg, #tools .ico svg, [data-plan="quick"] .plan-ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
-  check(icons.length === 9 && new Set(icons).size === 9, `значки разделов, инструментов и быстрого занятия не повторяются: ${icons.join(', ')}`);
+  check(icons.length === 10 && new Set(icons).size === 10, `значки разделов, инструментов и быстрого занятия не повторяются: ${icons.join(', ')}`);
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
 }

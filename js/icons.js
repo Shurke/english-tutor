@@ -11,6 +11,7 @@ const PATHS = {
   chat: 'M4 5h16v11H11l-5 4v-4H4z',
   formal: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
   edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+  talk: 'M3 4h12v9H9l-4 3v-3H3zM18 9h3v9h-2v3l-4-3h-4v-2',
   book: 'M12 6.5C10 5 7 4.5 4 5.5v13c3-1 6-.5 8 1 2-1.500 5-2 8-1v-13c-3-1-6-.5-8 1zM12 6.5v13',
   shuffle: 'M3 7h3c5 0 7 10 12 10h3M18 14l3 3-3 3M3 17h3c1.600 0 2.900-1 4-2.500M14 9.500C15.100 8 16.400 7 18 7h3M18 4l3 3-3 3',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
@@ -35,4 +36,4 @@ export function icon(name) {
 }
 
 /** Значок модуля по его id; у нового модуля без своего значка — «список». */
-export const moduleIcon = (id) => icon({ order: 'order', letters: 'letter', words: 'words', idioms: 'idioms', grammar: 'book' }[id] ?? 'words');
+export const moduleIcon = (id) => icon({ order: 'order', letters: 'letter', words: 'words', idioms: 'idioms', grammar: 'book', general: 'talk' }[id] ?? 'words');

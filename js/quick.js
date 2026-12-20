@@ -1,13 +1,14 @@
 // «Быстрое занятие»: подбор заданий, чередование и запись ответов. Чистая логика без DOM (проверяет test/quick.js).
 // Задание: { id, type, module, text, note?, key?, lessonId?, fresh? }
-//   type   — order | choose | fix (упражнение урока) или word | idiom | verb (карточка);
-//   module — order | letters | grammar | words | idioms | verbs.
+//   type   — order | choose | fix (упражнение урока) или word | idiom | verb | phrase (карточка);
+//   module — order | letters | grammar | general | words | idioms | verbs | phrases.
 import { LESSONS } from './lessons.js';
 import { isExercise, correctText } from './check.js';
 import * as S from './srs.js';
 import * as W from './words.js';
 import * as I from './idioms.js';
 import * as V from './irregular.js';
+import * as G from './phrases.js';
 import { xid, getStep } from './lesson-cards.js';
 
 export const NEW_SHARE = 0.2;
@@ -31,6 +32,7 @@ export function describe(id) {
   }
   if (id.startsWith('w:')) { const it = W.getWord(id); return it ? { id, type: 'word', module: 'words', text: it.w, key: it.w, note: it.note } : null; }
   if (id.startsWith('i:')) { const it = I.getIdiom(id); return it ? { id, type: 'idiom', module: 'idioms', text: it.en } : null; }
+  if (id.startsWith('p:')) { const it = G.getPhrase(id); return it ? { id, type: 'phrase', module: 'phrases', text: it.en } : null; }
   if (id.startsWith('g:')) { const v = V.getVerb(id); return v ? { id, type: 'verb', module: 'verbs', text: v.base } : null; }
   return null;
 }
