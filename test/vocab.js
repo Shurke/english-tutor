@@ -46,6 +46,7 @@ export default async function ({ check, fail, ok }) {
       if (it.unc !== undefined && it.unc !== true) err(w, 'unc может быть только true');
       if (it.unc && kind !== 'nouns') err(w, 'unc только у существительных');
       if (it.note !== undefined && !hasRu(it.note)) err(w, 'note по-русски');
+      if (!TOPICS.includes(it.topic)) err(w, 'topic: одна из тем ' + TOPICS.join(', '));
       const extra = Object.keys(it).filter((k) => !['w', 'ru', 'ex', 'exRu', 'col', 'lvl', 'unc', 'note', 'topic'].includes(k));
       if (extra.length) err(w, 'лишние поля: ' + extra.join(', '));
     }
