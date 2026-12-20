@@ -1,38 +1,37 @@
 /* ================= Дизайн-система =================
-   Светлый фон, белые карточки с тонкой рамкой и мягкой тенью; тёмная тема по системной настройке.
+   Нейтральные серые и один акцент, плоские заливки; разделы — отступами и линиями, рамка только у того, что нажимается.
    В первую очередь iPhone в Safari: крупные кнопки (≥ 52px), safe-area, без наведения как единственной подсказки. */
 :root {
-  --bg: #f1f3f8;
+  --bg: #f4f4f5;
   --card: #ffffff;
-  --card-2: #f6f7fb;
-  --ink: #1b2236;
-  --muted: #5b6377; /* 4.5:1 и выше на светлом фоне (WCAG AA) */
-  --accent: #3355cc;
+  --card-2: #ebebee;
+  --ink: #1c1d20;
+  --muted: #5a5d64; /* 4.5:1 и выше на светлом фоне (WCAG AA) */
+  --accent: #1b5e75;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(51, 85, 204, .1);
+  --accent-soft: rgba(27, 94, 117, .1);
   --good: #1a6f45;
   --good-soft: rgba(26, 111, 69, .13);
   --bad: #b3372b;
   --bad-soft: rgba(179, 55, 43, .12);
   --star: #ad7700;
-  --hair: rgba(27, 34, 54, .09);
-  --hair-2: rgba(27, 34, 54, .16);
+  --hair: rgba(28, 29, 32, .1);
+  --hair-2: rgba(28, 29, 32, .18);
   --warn: #7a5000; --warn-soft: rgba(224, 161, 0, .17);
-  --formal: #5a3fb0; --formal-soft: rgba(110, 80, 210, .14);
+  --formal: #43474f; --formal-soft: rgba(67, 71, 79, .12);
   --radius: 16px; --r-md: 14px; --r-sm: 12px; --r-pill: 99px;
-  --e1: 0 0 0 1px var(--hair), 0 1px 2px rgba(27, 34, 54, .05), 0 6px 14px -6px rgba(27, 34, 54, .12);
+  --e1: 0 0 0 1px var(--hair-2);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
   -webkit-font-smoothing: antialiased;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #10131b; --card: #1a1f2b; --card-2: #212736; --ink: #eef0f6; --muted: #9aa2b5;
-    --accent: #7f98ff; --accent-ink: #0b1020; --accent-soft: rgba(127, 152, 255, .18);
-    --warn: #f2c14e; --formal: #b9a6ff; --formal-soft: rgba(150, 120, 255, .2); --warn-soft: rgba(242, 193, 78, .16);
+    --bg: #121315; --card: #1b1c1f; --card-2: #26272b; --ink: #ededef; --muted: #a0a3ab;
+    --accent: #7cc0d6; --accent-ink: #0a1b22; --accent-soft: rgba(124, 192, 214, .16);
+    --warn: #f2c14e; --formal: #c4c7cf; --formal-soft: rgba(196, 199, 207, .14); --warn-soft: rgba(242, 193, 78, .16);
     --good: #4cc489; --good-soft: rgba(76, 196, 137, .16); --bad: #ff8a7e; --bad-soft: rgba(255, 123, 110, .16); --star: #f2b705;
     --hair: rgba(255, 255, 255, .08); --hair-2: rgba(255, 255, 255, .16);
-    --e1: 0 0 0 1px var(--hair), 0 1px 2px rgba(0, 0, 0, .3);
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -54,50 +53,46 @@ h2 { margin: 8px 0; font-size: 24px; letter-spacing: -.01em; }
 .sub { margin: 4px 0 0; color: var(--muted); }
 
 .hero { text-align: center; padding: 24px 0 20px; }
-.logo {
-  width: 72px; height: 72px; margin: 0 auto 14px;
-  display: grid; place-items: center;
-  border-radius: 20px; background: var(--accent); color: var(--accent-ink);
-  font-size: 32px; font-weight: 700; letter-spacing: -.02em;
-}
 
-.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--e1); padding: 20px; }
-.list { display: grid; gap: 12px; }
+.card { padding: 4px 0; }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Карточка модуля и строка урока */
+/* Строка модуля и урока */
 .row {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 14px 16px;
-  background: var(--card); border-radius: var(--radius); box-shadow: var(--e1); text-align: left; border: 0; cursor: pointer;
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 4px;
+  background: transparent; text-align: left; border: 0; border-bottom: 1px solid var(--hair); cursor: pointer;
 }
 .row:active { background: var(--card-2); }
+.list > .row:last-child { border-bottom: 0; }
+.row > .i { color: var(--muted); }
 .row .ico {
-  flex: none; width: 44px; height: 44px; display: grid; place-items: center;
-  border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 18px;
+  flex: none; width: 32px; display: grid; place-items: center; color: var(--accent); font-weight: 600; font-size: 17px;
 }
 .row .txt { flex: 1; min-width: 0; }
 .row .txt b { display: block; font-size: 17px; }
 .row .txt small { display: block; color: var(--muted); font-size: 14px; }
 .row .end { flex: none; color: var(--muted); font-size: 14px; white-space: nowrap; text-align: right; }
 .row.soon { opacity: .6; cursor: default; }
-.row.done .ico { background: var(--good-soft); color: var(--good); }
+.row.done .ico { color: var(--good); }
 .badge { font-size: 12px; padding: 3px 8px; border-radius: var(--r-pill); background: var(--card-2); color: var(--muted); box-shadow: 0 0 0 1px var(--hair); }
 .mini-stars { color: var(--star); letter-spacing: 2px; font-size: 16px; }
 .mini-stars .off { color: var(--hair-2); }
 
 /* Верхняя панель и прогресс */
 .bar { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent); font-size: 17px; }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; color: var(--accent); font-size: 17px; }
 .grow { flex: 1; }
 .count { color: var(--muted); font-size: 14px; min-width: 52px; text-align: right; }
 .meter { height: 8px; border-radius: var(--r-pill); background: var(--hair); overflow: hidden; margin: 6px 0; }
 .meter i { display: block; height: 100%; width: 0; border-radius: var(--r-pill); background: var(--accent); transition: width .25s; }
 .stats { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-.phase { margin: 6px 0 0; padding: 8px 12px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); font-size: 14px; }
+.phase { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 .lesson-title { font-size: 20px; margin-top: 12px; }
 
 /* Шаг урока */
 #step { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-.theory { background: var(--card); border-radius: var(--radius); box-shadow: var(--e1); padding: 18px; font-size: 17px; }
+.theory { font-size: 17px; }
 .theory p { margin: 0 0 12px; }
 .theory p:last-child { margin-bottom: 0; }
 .ex { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
@@ -146,9 +141,9 @@ h2 { margin: 8px 0; font-size: 24px; letter-spacing: -.01em; }
 .tok.ghost { visibility: hidden; }
 
 /* Пояснение после ответа */
-.feedback { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom)); margin-top: 16px; padding: 14px 16px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--e1); }
-.feedback.right { box-shadow: 0 0 0 2px var(--good); }
-.feedback.wrong { box-shadow: 0 0 0 2px var(--bad); }
+.feedback { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom)); margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--hair-2); }
+.feedback.right { border-color: var(--good); }
+.feedback.wrong { border-color: var(--bad); }
 .feedback .verdict { margin: 0 0 6px; font-weight: 700; font-size: 17px; }
 .feedback.right .verdict { color: var(--good); }
 .feedback.wrong .verdict { color: var(--bad); }
@@ -160,7 +155,7 @@ h2 { margin: 8px 0; font-size: 24px; letter-spacing: -.01em; }
 .dock {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--bg) 70%, transparent);
+  background: var(--bg);
 }
 .dock .btn { max-width: 608px; margin: 0 auto; }
 

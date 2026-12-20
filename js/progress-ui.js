@@ -1,0 +1,108 @@
+// Экран «Прогресс» (#/progress) и карточка слова из списка слабых мест (#/progress/<id>).
+import { h, plural } from './dom.js';
+import { icon } from './icons.js';
+import { MODULES } from './lessons.js';
+import * as P from './progress.js';
+import * as S from './srs.js';
+import { getState, today } from './srs-store.js';
+import * as A from './activity.js';
+import { getActivity } from './activity-store.js';
+import { calendarEl } from './activity-ui.js';
+import * as W from './words.js';
+import * as I from './idioms.js';
+import { wordCard } from './words-ui.js';
+import { idiomCard } from './idioms-ui.js';
+import { HISTORY_KEY, loadHistory, frequentMistakes } from './store.js';
+import { LEVELS } from './writecheck.js';
+import { listStats, sumStats, lessonStats, load7, weakCards } from './progress-stats.js';
+
+const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const days = (n) => `${n} ${plural(n, 'день', 'дня', 'дней')}`;
+const back = (href, label) => h('header', { class: 'bar' }, h('a', { class: 'back', href }, icon('back'), label));
+const section = (id, title, ...kids) => h('section', { class: 'pg', id }, h('h3', {}, title), ...kids);
+
+/** Строка списка: название, цифры и полоса «выучено / в изучении / не начато». */
+function statRow(title, s) {
+  const part = (cls, n) => { const i = h('i', { class: cls }); i.style.width = `${s.total ? (n / s.total) * 100 : 0}%`; return i; };
+  return h('li', { class: 'pg-row' },
+    h('span', { class: 'pg-name' }, title),
+    h('span', { class: 'pg-num pg-full' }, `выучено ${s.learned} · в изучении ${s.learning} · не начато ${s.fresh}`),
+    h('span', { class: 'pg-bar', 'aria-hidden': 'true' }, part('learned', s.learned), part('learning', s.learning)));
+}
+
+const legend = () => h('p', { class: 'pg-legend' },
+  h('span', {}, h('i', { class: 'learned' }), 'выучено'), h('span', {}, h('i', { class: 'learning' }), 'в изучении'), h('span', {}, h('i'), 'не начато'));
+
+function habit() {
+  const a = getActivity(), t = today();
+  const st = A.streak(a, t);
+  return section('pg-activity', 'Занятия',
+    h('p', { class: 'pg-facts' }, h('span', {}, 'Серия: ', h('b', { id: 'pg-streak' }, days(st.current))), h('span', {}, 'лучшая: ', h('b', { id: 'pg-best' }, days(st.best)))),
+    calendarEl(a, t, 16),
+    h('p', { class: 'sub small' }, `Дней с занятиями за 16 недель: ${A.activeDaysIn(a, t, 112)}. Чем насыщеннее цвет дня, тем ближе к дневной цели.`));
+}
+
+function forecastEl(state, t) {
+  const data = load7(state, t);
+  const max = Math.max(1, ...data.map((d) => d.count));
+  const names = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+  return section('pg-load', 'Повторения на 7 дней',
+    h('ol', { class: 'pg-chart' }, ...data.map((d, i) => {
+      const col = h('i', { 'aria-hidden': 'true' });
+      col.style.height = `${(d.count / max) * 80}px`;
+      return h('li', {}, h('b', {}, String(d.count)), col, h('small', {}, i === 0 ? 'сегодня' : names[A.weekdayOf(d.day)]));
+    })),
+    h('p', { class: 'sub small' }, 'Сколько карточек подойдёт по сроку; в «сегодня» входят просроченные.'));
+}
+
+function weakEl(state) {
+  const weak = weakCards(state);
+  const mistakes = frequentMistakes(loadHistory(read(HISTORY_KEY)));
+  return [
+    section('pg-weak', 'Трудные слова и идиомы',
+      weak.length
+        ? h('ul', { class: 'pg-list' }, ...weak.map((w) => {
+          const l = S.sourceOf(w.id).label(w.id);
+          return h('li', {}, h('a', { class: 'row', href: `#/progress/${encodeURIComponent(w.id)}`, 'data-weak': w.id },
+            h('span', { class: 'txt' }, h('b', { lang: 'en' }, l.text), h('small', {}, l.sub)),
+            h('span', { class: 'end' }, `${w.lapses} ${plural(w.lapses, 'ошибка', 'ошибки', 'ошибок')}`), icon('chevron')));
+        }))
+        : h('p', { class: 'sub' }, 'Здесь появятся карточки, в которых вы ошибались при повторении.')),
+    section('pg-mistakes', 'Частые ошибки в ваших текстах',
+      mistakes.length
+        ? h('ul', { class: 'pg-list' }, ...mistakes.map((m) => h('li', { class: 'pg-mistake' },
+          h('b', {}, m.title), h('small', {}, `${LEVELS[m.level]} · проверок: ${m.checks}, всего: ${m.total}`))))
+        : h('p', { class: 'sub' }, 'Появятся, когда одна и та же ошибка встретится в двух проверках.'),
+      h('a', { class: 'btn', href: '#/check' }, 'Проверить мой текст')),
+  ];
+}
+
+function renderCard(host, id) {
+  const word = W.getWord(id), idiom = word ? null : I.getIdiom(id);
+  if (!word && !idiom) return false;
+  const card = word ? wordCard(word, W.listById(word.list).pos) : idiomCard(idiom);
+  host.replaceChildren(back('#/progress', 'Прогресс'), h('h2', { class: 'sr' }, word ? word.w : idiom.en), card);
+  return true;
+}
+
+export function renderProgress(host, id) {
+  if (id) {
+    let key = '';
+    try { key = decodeURIComponent(id); } catch { /* битый адрес — показываем общий экран */ }
+    if (renderCard(host, key)) return;
+  }
+  const state = getState(), t = today();
+  const progress = P.load(read(P.KEY));
+  const words = W.LISTS.map((l) => ({ title: l.title, s: listStats(state, l.items.map((x) => W.wid(x.w))) }));
+  const themes = I.decks().map((d) => ({ title: d.title, s: listStats(state, d.ids) }));
+  const all = sumStats(themes.map((x) => x.s));
+  host.replaceChildren(back('#/', 'Главная'), h('h2', {}, 'Прогресс'),
+    habit(),
+    forecastEl(state, t),
+    section('pg-words', 'Слова', legend(), h('ul', { class: 'pg-list' }, ...words.map((x) => statRow(x.title, x.s)))),
+    section('pg-idioms', 'Идиомы', h('ul', { class: 'pg-list' }, statRow('Все темы', all), ...themes.map((x) => statRow(x.title, x.s)))),
+    section('pg-lessons', 'Уроки', h('ul', { class: 'pg-list' }, ...lessonStats(progress, MODULES).map((m) => h('li', { class: 'pg-row' },
+      h('span', { class: 'pg-name' }, m.title),
+      h('span', { class: 'pg-num' }, `пройдено ${m.done} из ${m.total} · звёзды ${m.stars} из ${m.maxStars}`))))),
+    ...weakEl(state));
+}

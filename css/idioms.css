@@ -1,16 +1,16 @@
 /* Модуль «Идиомы»: пометка стиля (всегда заметна), замена для письма, подвох. */
-.style-badge { display: block; margin: 8px 0 4px; padding: 10px 14px; border-radius: var(--r-sm); font-weight: 700; font-size: 16px; text-align: center; }
-.style-badge.email { background: var(--good-soft); color: var(--good); }
-.style-badge.spoken { background: var(--warn-soft); color: var(--warn); }
-.style-badge.formal { background: var(--formal-soft); color: var(--formal); }
-.wordcard .style-badge { font-size: 14px; padding: 6px 10px; text-align: left; margin: 8px 0; }
+.style-badge { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 4px; font-weight: 700; font-size: 16px; }
+.style-badge.email { color: var(--good); }
+.style-badge.spoken { color: var(--warn); }
+.style-badge.formal { color: var(--formal); }
+.wordcard .style-badge { justify-content: flex-start; font-size: 14px; margin: 8px 0; }
 
 .idiom-text { font-size: 24px; }
 .stem-sub { margin: -6px 0 14px; text-align: center; color: var(--muted); font-size: 16px; }
-.alt-box { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--card-2); box-shadow: 0 0 0 1px var(--hair); }
+.alt-box { margin: 0 0 12px; padding-top: 10px; border-top: 1px solid var(--hair-2); }
 .alt-box .wc-colhead { margin: 0 0 4px; }
 .alt-text { margin: 0; padding-right: 48px; font-size: 17px; position: relative; overflow-wrap: anywhere; }
 .alt-text .speak { position: absolute; right: -4px; top: -8px; }
-.wc-alt { margin: 8px 0 0; padding: 8px 12px; border-radius: var(--r-sm); background: var(--warn-soft); font-size: 15px; overflow-wrap: anywhere; }
+.wc-alt { margin: 8px 0 0; font-size: 15px; overflow-wrap: anywhere; }
 .wc-why { margin: 0 0 8px; font-size: 15px; color: var(--muted); }
-.note { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--accent-soft); font-size: 15px; }
+.wcard .note, .wordcard .note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--hair-2); color: var(--ink); font-size: 15px; }

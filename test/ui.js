@@ -215,6 +215,8 @@ console.log('Слова и повторения (test/ui-words.js)');
 failures += await (await import('./ui-words.js')).default({ browser, URL0, newPage, phone });
 console.log('Полировка (test/ui-polish.js)');
 failures += await (await import('./ui-polish.js')).default({ browser, URL0, newPage, phone });
+console.log('Прогресс (test/ui-progress.js)');
+failures += await (await import('./ui-progress.js')).default({ newPage, URL0, phone });
 console.log('Идиомы (test/ui-idioms.js)');
 failures += await (await import('./ui-idioms.js')).default({ newPage, URL0, phone });
 

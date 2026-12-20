@@ -4,6 +4,7 @@ import { analyze, segments, countByLevel, LEVELS } from './writecheck.js';
 import * as A from './ai.js';
 import { goalSettingsCard } from './activity-ui.js';
 import * as S from './store.js';
+import { icon } from './icons.js';
 
 function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -82,7 +83,7 @@ export function renderWriteStep(host, { lesson, step, onNext }) {
   const dockEl = h('div', { class: 'dock' }, check);
   const sync = () => {
     const n = (area.value.match(/\S+/g) || []).length;
-    count.textContent = `Слов: ${n} · черновик сохраняется на этом устройстве`;
+    count.textContent = `Слов: ${n} · черновик сохраняется`;
     check.disabled = area.value.trim().length < 3;
   };
   area.addEventListener('input', () => { saveDraft(key, area.value); sync(); });
@@ -144,7 +145,7 @@ export function renderCheck(root) {
     if (!settings.apiKey) { settingsReason = 'ai'; location.hash = '#/settings'; return; }
     analyzeNow();
     btnAI.disabled = true; btnAI.textContent = 'ИИ разбирает текст…';
-    aiBox.replaceChildren(h('p', { class: 'sub', role: 'status' }, 'Отправляю текст в Anthropic API, обычно это занимает несколько секунд…'));
+    aiBox.replaceChildren(h('p', { class: 'sub', role: 'status' }, 'Разбираю текст, обычно это несколько секунд…'));
     try {
       const r = await A.reviewText(area.value, settings, { audience: audience.value });
       aiBox.replaceChildren(aiView(r));
@@ -178,13 +179,13 @@ export function renderCheck(root) {
   }
 
   root.replaceChildren(
-    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Назад' }, '‹ Главная')),
+    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Назад' }, icon('back'), 'Главная')),
     h('h2', {}, 'Проверить мой текст'),
     h('p', { class: 'sub' }, 'Вставьте письмо или сообщение. Проверка по правилам работает без интернета.'),
     h('label', { class: 'lbl', for: 'check-audience' }, 'Кому вы пишете (для разбора с ИИ, по желанию)'), audience,
     h('label', { class: 'lbl', for: 'check-text' }, 'Ваш текст'), area,
     h('div', { class: 'actions' }, btnCheck, btnAI),
-    h('p', { class: 'note' }, 'Кнопка «Разобрать с ИИ» отправляет текст в API Anthropic — только по нажатию. Нужен свой ключ, он вводится в ',
+    h('p', { class: 'note' }, '«Разобрать с ИИ» отправляет текст в Anthropic и требует вашего ключа — он вводится в ',
       h('a', { href: '#/settings', class: 'lnk' }, 'настройках'), '.'),
     result, aiBox, freq, hist);
   sync(); drawFreq(); drawHistory();
@@ -242,7 +243,7 @@ export function renderSettings(root) {
     status.textContent = next.apiKey ? 'Сохранено. Теперь на экране «Проверить мой текст» работает разбор с ИИ.' : 'Модель сохранена. Ключа пока нет.';
   };
   root.replaceChildren(
-    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Назад' }, '‹ Главная')),
+    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Назад' }, icon('back'), 'Главная')),
     h('h2', {}, 'Настройки'),
     reason === 'ai' ? h('div', { class: 'card notice', id: 'settings-reason', role: 'status' }, h('b', {}, 'Разбору с ИИ нужен ключ.'),
       h('p', {}, 'Введите свой ключ Anthropic API ниже и сохраните — потом вернитесь к проверке текста.')) : '',
@@ -251,8 +252,8 @@ export function renderSettings(root) {
       h('h3', { class: 'sec first' }, 'Разбор текста с ИИ'),
       h('p', {}, 'По желанию можно подключить ИИ: он исправит текст, объяснит правки по-русски и оценит тон. Для этого нужен ваш собственный ключ Anthropic API (создаётся в консоли Anthropic).'),
       h('ul', { class: 'facts' },
-        h('li', {}, 'Ключ хранится только на этом устройстве, в localStorage браузера, и никуда не отправляется, кроме api.anthropic.com.'),
-        h('li', {}, 'Текст уходит в API Anthropic только когда вы нажимаете «Разобрать с ИИ». Без нажатия ничего не отправляется.'),
+        h('li', {}, 'Ключ хранится только на этом устройстве и отправляется только в Anthropic.'),
+        h('li', {}, 'Текст уходит в Anthropic только по нажатию «Разобрать с ИИ».'),
         h('li', {}, 'Запрос платный (по тарифу вашего аккаунта). Не вводите ключ на чужом устройстве.'),
         h('li', {}, 'Без ключа всё остальное работает как прежде, а проверка по правилам не требует интернета.')),
       h('label', { class: 'lbl', for: 'key-input' }, 'Ключ API'), keyInput,

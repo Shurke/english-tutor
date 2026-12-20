@@ -80,7 +80,7 @@ export default async function run({ newPage, URL0, phone }) {
       const en = (await p.locator('.stem-text').textContent()).trim();
       if (en !== it.en) { check(false, `знакомство: ожидалось «${it.en}», показано «${en}»`); break; }
       const badge = (await p.locator('.style-badge').first().textContent()).trim();
-      const want = { email: '✉ Уместно в письме', spoken: '💬 Только в разговоре', formal: '🎩 Официально' }[it.style];
+      const want = { email: 'Уместно в письме', spoken: 'Только в разговоре', formal: 'Официально' }[it.style];
       if (badge !== want) check(false, `${it.en}: пометка «${badge}», ожидалась «${want}»`);
       if (it.style === 'spoken') { sawSpoken = true; if (!(await p.locator('.alt-box').textContent()).includes(it.alt.slice(0, 10))) check(false, `${it.en}: нет замены`); }
       if (it.note) { sawNote = true; if (!(await p.locator('.note').textContent()).includes('Подвох')) check(false, `${it.en}: нет подвоха`); }

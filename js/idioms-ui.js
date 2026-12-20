@@ -6,9 +6,10 @@ import { getState, today } from './srs-store.js';
 import { decks, deckById, deckProgress, totalIdioms, getIdiom, makeExercise, findSpan, particleOf, KIND_LABEL, STYLE, styleText } from './idioms.js';
 import { speakButton, exampleEl, badgeEl } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
+import { icon } from './icons.js';
 import { shuffle } from './words.js';
 
-const nUnits = (n) => `${n} ${plural(n, 'единица', 'единицы', 'единиц')}`;
+const nUnits = (n) => `${n} ${plural(n, 'выражение', 'выражения', 'выражений')}`;
 
 /** Подпись модуля на главном экране: сколько идиом уже введено в повторения. */
 export function idiomsBadge() {
@@ -35,16 +36,16 @@ export function renderIdiomsModule(host) {
     const p = deckProgress(state, d);
     const done = p.introduced === p.total;
     box.append(h('a', { class: `row${done ? ' done' : ''}`, href: `#/i/${d.id}`, 'data-deck': d.id },
-      h('span', { class: 'ico', 'aria-hidden': 'true' }, done ? '✓' : d.icon),
+      done ? h('span', { class: 'ico' }, icon('check')) : null,
       h('span', { class: 'txt' }, h('b', {}, d.title), h('small', {}, nUnits(d.ids.length))),
-      h('span', { class: 'end' }, p.introduced === 0 ? 'новая' : `выучено ${p.learned} / ${p.total}`)));
+      h('span', { class: 'end' }, p.introduced === 0 ? null : `выучено ${p.learned} / ${p.total}`)));
   }
   host.append(box);
 }
 
-function introCard(it) {
+export function idiomCard(it) {
   const card = h('div', { class: 'xcard wcard enter' },
-    h('p', { class: 'wc-meta' }, h('span', {}, KIND_LABEL[it.kind]), h('span', { class: 'lvl' }, decks().find((d) => d.id === it.theme).title)),
+    h('p', { class: 'wc-meta' }, h('span', {}, KIND_LABEL[it.kind])),
     badgeEl({ style: it.style, text: styleText(it.style) }),
     h('div', { class: 'stem' }, h('span', { class: 'stem-text idiom-text', lang: 'en' }, it.en), speakButton(it.en, 'Произнести')),
     h('p', { class: 'wc-ru' }, it.ru));
@@ -66,7 +67,7 @@ export function startIdiomDeck(host, deckId) {
   const styleIds = items.filter((it, i) => it.style !== 'email' || i % 3 === 0).map((it) => it.key);
   const phrasal = items.filter((it) => it.kind === 'phrasal' && particleOf(it.en)).map((it) => it.key);
   runDeck(host, {
-    title: deck.title, backHref: '#/m/idioms', ids: deck.ids, intro: (id) => introCard(getIdiom(id)),
+    title: deck.title, backHref: '#/m/idioms', ids: deck.ids, intro: (id) => idiomCard(getIdiom(id)),
     rounds: [
       shuffle(deck.ids).map((id) => ({ id, kind: 'ru-en' })),
       shuffle(deck.ids).map((id) => ({ id, kind: 'cloze' })),

@@ -111,7 +111,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
       await p.locator('.opt').first().click();
       const verdict = await p.locator('#feedback .verdict').textContent();
       const name = await p.evaluate(() => getComputedStyle(document.querySelector('.opt.right, .opt.wrong')).animationName);
-      check(name === (verdict === 'Верно!' ? 'pulse' : 'shake'), `ответ «${verdict}»: ${name} (верно — пульс, неверно — покачивание)`);
+      check(name === 'none', `ответ «${verdict}»: без анимации, результат показывают цвет и текст`);
       check((await p.evaluate(() => window.__buzz.length)) >= 1, 'навигатор получил вибрацию');
       check((await p.locator('#feedback').getAttribute('aria-live')) === 'polite' && (await p.locator('#feedback').getAttribute('role')) === 'status', 'результат ответа озвучивается (aria-live)');
     } else check(true, 'в первых шагах нет выбора — проверка пропущена');
@@ -161,10 +161,10 @@ export default async function run({ newPage, URL0, phone, browser }) {
   {
     const p = await newPage({ ...view, colorScheme: 'dark' });
     await p.goto(URL0);
-    check((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(16, 19, 27)', 'тёмный фон');
-    check((await p.evaluate(() => getComputedStyle(document.querySelector('.btn.primary, .plan-n')).color)) !== '', 'акценты читаются');
+    check((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(18, 19, 21)', 'тёмный фон');
+    check((await p.evaluate(() => getComputedStyle(document.querySelector('.btn.primary, .plan-ico')).color)) !== '', 'акценты читаются');
     const metas = await p.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => [m.media, m.content]));
-    check(metas.length === 2 && metas.some(([m, c]) => /dark/.test(m) && c === '#10131b') && metas.some(([m, c]) => /light/.test(m) && c === '#f1f3f8'), 'theme-color для светлой и тёмной темы');
+    check(metas.length === 2 && metas.some(([m, c]) => /dark/.test(m) && c === '#121315') && metas.some(([m, c]) => /light/.test(m) && c === '#f4f4f5'), 'theme-color для светлой и тёмной темы');
     check(await noOverflow(p), 'тёмная тема: нет горизонтальной прокрутки');
     await p.context().close();
   }

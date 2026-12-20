@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Английский: учебник</title>
-  <meta name="theme-color" content="#f1f3f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#10131b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,13 +18,13 @@
   <link rel="stylesheet" href="css/letters.css">
   <link rel="stylesheet" href="css/idioms.css">
   <link rel="stylesheet" href="css/polish.css">
+  <link rel="stylesheet" href="css/progress.css">
 </head>
 <body>
   <main id="main">
     <!-- Главный экран: список модулей -->
     <section id="home" class="screen">
       <header class="hero">
-        <div class="logo" aria-hidden="true">Aa</div>
         <div class="hero-txt">
           <h1>Английский</h1>
           <p class="sub">Письменная деловая речь</p>
@@ -35,13 +35,17 @@
       <div id="today"></div>
       <div id="modules" class="list"></div>
       <div id="tools" class="list tools">
+        <a class="row" href="#/progress" data-tool="progress">
+          <span class="ico" data-icon="progress"></span>
+          <span class="txt"><b>Прогресс</b><small>Слова, уроки, повторения и трудные места</small></span>
+        </a>
         <a class="row" href="#/check" data-tool="check">
-          <span class="ico" aria-hidden="true">✎</span>
+          <span class="ico" data-icon="edit"></span>
           <span class="txt"><b>Проверить мой текст</b><small>Своё письмо или сообщение: ошибки, стиль, тон</small></span>
         </a>
         <a class="row" href="#/settings" data-tool="settings">
-          <span class="ico" aria-hidden="true">⚙</span>
-          <span class="txt"><b>Настройки</b><small>Ключ для разбора с ИИ, данные на устройстве</small></span>
+          <span class="ico" data-icon="settings"></span>
+          <span class="txt"><b>Настройки</b><small>Дневная цель, разбор с ИИ, ваши данные</small></span>
         </a>
       </div>
     </section>
@@ -49,7 +53,7 @@
     <!-- Экран модуля: список уроков -->
     <section id="module" class="screen" hidden>
       <header class="bar">
-        <a class="back" href="#/" aria-label="Назад">‹ Модули</a>
+        <a class="back" href="#/" aria-label="Назад"><span data-icon="back"></span>Модули</a>
       </header>
       <h2 id="module-title"></h2>
       <p id="module-sub" class="sub"></p>
@@ -64,7 +68,7 @@
     <!-- Экран урока -->
     <section id="lesson" class="screen" hidden>
       <header class="bar">
-        <a id="lesson-exit" class="back" href="#/" aria-label="Закрыть урок">✕</a>
+        <a id="lesson-exit" class="back" href="#/" aria-label="Закрыть урок" data-icon="close"></a>
         <div class="meter grow" aria-hidden="true"><i id="lesson-meter"></i></div>
         <span id="lesson-count" class="count"></span>
       </header>

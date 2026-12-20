@@ -22,7 +22,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
   {
     const p = await newPage(small);
     await p.goto(URL0);
-    check((await p.locator('#tools .row').count()) === 2, 'на главном экране два пункта: проверка текста и настройки');
+    check((await p.locator('#tools .row').count()) === 3, 'на главном экране три пункта: прогресс, проверка текста и настройки');
     check((await p.locator('#modules a.row[data-module="letters"]').count()) === 1, 'модуль «Письма» открывается с главного экрана');
     check(await noOverflow(p), 'главный экран помещается в 375px');
     await p.click('#modules a.row[data-module="letters"]');
@@ -178,7 +178,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
     await p.goto(URL0 + '#/settings');
     await p.waitForSelector('#settings:not([hidden])');
     const text = await p.textContent('#settings');
-    check(text.includes('localStorage') && text.includes('только когда вы нажимаете') && text.includes('api.anthropic.com'), 'на экране написано, где хранится ключ и что уходит в сеть');
+    check(text.includes('только на этом устройстве') && text.includes('только по нажатию') && text.includes('Anthropic'), 'на экране написано, где хранится ключ и что уходит в сеть');
     check((await p.getAttribute('#key-input', 'type')) === 'password', 'ключ вводится в скрытое поле');
     check(await noOverflow(p), 'настройки помещаются в 375px');
     await p.fill('#key-input', 'ключ с русскими буквами');

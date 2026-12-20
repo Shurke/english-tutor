@@ -58,15 +58,15 @@ mark.hl-tip { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent);
 
 /* Частые ошибки и история */
 .sec-box { margin-top: 8px; }
-.freq { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.freq li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px 14px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--e1); }
+.freq { list-style: none; margin: 0; padding: 0; }
+.freq li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
 .freq small { flex-basis: 100%; color: var(--muted); }
 .row.hist { min-height: 64px; font: inherit; }
 .row.hist .txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Настройки */
 .facts { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; color: var(--ink); }
-.screen .card + .card { margin-top: 14px; }
+.screen .card + .card { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hair-2); }
 select.text-input { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 22px) 24px, calc(100% - 16px) 24px; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
 
 /* Длинный текст в строке истории не должен растягивать сетку за край экрана */

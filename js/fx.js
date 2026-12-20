@@ -7,7 +7,7 @@ export function buzz(pattern = 12) {
   try { return !!navigator.vibrate?.(pattern); } catch { return false; }
 }
 
-const COLORS = ['#3355cc', '#1f9d63', '#e0a100', '#e5533d', '#8a5ad6', '#17a2b8'];
+const themeColors = () => ['--accent', '--good', '--star'].map((v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim());
 
 /** Салют из конфетти поверх экрана на ~1,8 с. Возвращает false, если анимации отключены. */
 export function confetti({ count = 90, duration = 1800 } = {}) {
@@ -22,11 +22,12 @@ export function confetti({ count = 90, duration = 1800 } = {}) {
   const ctx = cv.getContext('2d');
   if (!ctx) { cv.remove(); return false; }
   ctx.scale(dpr, dpr);
+  const colors = themeColors();
   const bits = Array.from({ length: count }, () => ({
     x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35,
     vx: (Math.random() - .5) * 11, vy: -Math.random() * 11 - 3,
     w: 6 + Math.random() * 6, h: 4 + Math.random() * 5, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
-    c: COLORS[Math.floor(Math.random() * COLORS.length)],
+    c: colors[Math.floor(Math.random() * colors.length)],
   }));
   const t0 = performance.now();
   (function frame(now) {

@@ -8,10 +8,12 @@ import { renderActivity, planEl } from './activity-ui.js';
 import { logActivity } from './activity-store.js';
 import { confetti, buzz } from './fx.js';
 import { initPwa } from './pwa.js';
+import { icon, moduleIcon } from './icons.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
 const reviewUi = () => import('./review-ui.js');
+const progressUi = () => import('./progress-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -73,14 +75,14 @@ function renderHome() {
   for (const m of MODULES) {
     if (m.soon) {
       box.append(h('div', { class: 'row soon', 'data-module': m.id },
-        h('span', { class: 'ico', 'aria-hidden': 'true' }, m.icon),
+        h('span', { class: 'ico' }, moduleIcon(m.id)),
         h('span', { class: 'txt' }, h('b', {}, m.title), h('small', {}, m.summary)),
         h('span', { class: 'badge' }, 'скоро')));
       continue;
     }
     const st = P.moduleStats(progress, m.lessons.map((l) => l.id));
     box.append(h('a', { class: 'row', href: `#/m/${m.id}`, 'data-module': m.id },
-      h('span', { class: 'ico', 'aria-hidden': 'true' }, m.icon),
+      h('span', { class: 'ico' }, moduleIcon(m.id)),
       h('span', { class: 'txt' }, h('b', {}, m.title), h('small', {}, m.summary)),
       h('span', { class: 'end', 'data-badge': m.id }, m.id === 'words' || m.id === 'idioms' ? '…' : `${st.done} / ${st.total}`)));
   }
@@ -109,10 +111,10 @@ function renderModule(m) {
   $('#module-stats').textContent = `Пройдено ${st.done} из ${st.total} ${plural(st.total, 'урока', 'уроков', 'уроков')} · звёзды ${st.stars} из ${st.maxStars}`;
   const box = $('#lessons');
   box.replaceChildren();
-  for (const l of m.lessons) {
+  for (const [n, l] of m.lessons.entries()) {
     const done = P.isDone(progress, l.id);
     box.append(h('a', { class: `row${done ? ' done' : ''}`, href: `#/l/${l.id}`, 'data-lesson': l.id },
-      h('span', { class: 'ico', 'aria-hidden': 'true' }, done ? '✓' : l.icon),
+      h('span', { class: 'ico', 'aria-hidden': 'true' }, done ? icon('check') : String(n + 1)),
       h('span', { class: 'txt' }, h('b', {}, l.title), h('small', {}, l.summary)),
       h('span', { class: 'end' }, done ? starsEl(P.starsOf(progress, l.id)) : `${l.steps.length} шагов`)));
   }
@@ -279,6 +281,7 @@ async function lazyScreen(load, draw) {
 
 function route() {
   const [, kind, id] = location.hash.split('/');
+  if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
   if (kind === 'review') return lazyScreen(reviewUi, (m, host) => m.startReview(host));
   if (kind === 'w') return lazyScreen(wordsUi, (m, host, deck) => m.startDeck(host, deck));
   if (kind === 'i') return lazyScreen(idiomsUi, (m, host, deck) => m.startIdiomDeck(host, deck));
@@ -299,6 +302,7 @@ function route() {
   }
   renderHome();
 }
+for (const el of document.querySelectorAll('[data-icon]')) el.replaceChildren(icon(el.dataset.icon));
 window.addEventListener('hashchange', route);
 // «Пройти заново»: адрес тот же, hashchange не сработает — запускаем вручную
 $('#result').addEventListener('click', (e) => {

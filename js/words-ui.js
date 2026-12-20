@@ -6,6 +6,7 @@ import { getState, today } from './srs-store.js';
 import { LISTS, decks, deckById, deckProgress, totalWords, getWord, makeExercise } from './words.js';
 import { speakButton, exampleEl } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
+import { icon } from './icons.js';
 
 const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const nWords = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}`;
@@ -41,16 +42,16 @@ export function renderWordsModule(host) {
       const first = getWord(d.ids[0]).w, lastW = getWord(d.ids[d.ids.length - 1]).w;
       const done = p.introduced === p.total;
       box.append(h('a', { class: `row${done ? ' done' : ''}`, href: `#/w/${d.id}`, 'data-deck': d.id },
-        h('span', { class: 'ico', 'aria-hidden': 'true' }, done ? '✓' : String(d.n)),
+        done ? h('span', { class: 'ico' }, icon('check')) : null,
         h('span', { class: 'txt' }, h('b', {}, `Колода ${d.n}`), h('small', { lang: 'en' }, `${first} … ${lastW}`)),
-        h('span', { class: 'end' }, p.introduced === 0 ? `${d.ids.length} слов` : `выучено ${p.learned} / ${p.total}`)));
+        h('span', { class: 'end' }, p.introduced === 0 ? nWords(d.ids.length) : `выучено ${p.learned} / ${p.total}`)));
     }
     host.append(box);
   }
 }
 
 // ---------- новая колода ----------
-function introCard(item, listPos) {
+export function wordCard(item, listPos) {
   const card = h('div', { class: 'xcard wcard enter' },
     h('p', { class: 'wc-meta' }, h('span', {}, listPos), h('span', { class: 'lvl' }, item.lvl)),
     h('div', { class: 'stem' }, h('span', { class: 'stem-text', lang: 'en' }, item.w), speakButton(item.w, 'Произнести слово')),
@@ -71,7 +72,7 @@ export function startDeck(host, deckId) {
   const nxt = decks(deck.listId).find((d) => d.n === deck.n + 1);
   runDeck(host, {
     title: `${list.title}, колода ${deck.n}`, backHref: '#/m/words', ids: deck.ids,
-    intro: (id) => introCard(getWord(id), list.pos),
+    intro: (id) => wordCard(getWord(id), list.pos),
     rounds: [
       shuffle(deck.ids).map((id) => ({ id, kind: 'en-ru' })),
       shuffle(deck.ids).map((id, i) => ({ id, kind: i % 2 ? 'ru-en' : 'cloze' })),

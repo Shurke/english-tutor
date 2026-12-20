@@ -12,12 +12,12 @@ export const totalIdioms = () => BY_ID.size;
 
 export const KIND_LABEL = { idiom: 'идиома', phrasal: 'фразовый глагол', phrase: 'фраза письма' };
 export const STYLE = {
-  email: { icon: '✉', label: 'Уместно в письме', why: 'Такую фразу можно писать в рабочем письме.' },
-  spoken: { icon: '💬', label: 'Только в разговоре', why: 'В письме звучит фамильярно или жаргонно: годится для разговора и чата.' },
-  formal: { icon: '🎩', label: 'Официально', why: 'Официальный стиль: для писем внешним партнёрам, клиентам, руководству. С коллегой в чате прозвучит слишком чопорно.' },
+  email: { label: 'Уместно в письме', why: 'Такую фразу можно писать в рабочем письме.' },
+  spoken: { label: 'Только в разговоре', why: 'В письме звучит фамильярно или жаргонно: годится для разговора и чата.' },
+  formal: { label: 'Официально', why: 'Официальный стиль: для писем внешним партнёрам, клиентам, руководству. С коллегой в чате прозвучит слишком чопорно.' },
 };
 export const STYLES = ['email', 'spoken', 'formal'];
-export const styleText = (s) => `${STYLE[s].icon} ${STYLE[s].label}`;
+export const styleText = (s) => STYLE[s].label;
 
 /** Темы как колоды: одна тема — одна колода (id колоды = id темы). */
 export const decks = () => THEMES.map((t, i) => ({ ...t, n: i + 1, ids: IDIOMS.filter((x) => x.theme === t.id).map((x) => iid(x.id)) }));

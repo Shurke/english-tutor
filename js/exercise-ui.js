@@ -4,10 +4,11 @@ import { h } from './dom.js';
 import { findInExample, isTypedCorrect } from './words.js';
 import { canSpeak, speak } from './speak.js';
 import { buzz } from './fx.js';
+import { icon } from './icons.js';
 
 export function speakButton(text, label = 'Произнести') {
   if (!canSpeak()) return null;
-  return h('button', { type: 'button', class: 'speak', 'aria-label': label, onclick: () => speak(text) }, '🔊');
+  return h('button', { type: 'button', class: 'speak', 'aria-label': label, onclick: () => speak(text) }, icon('sound'));
 }
 
 /** Пример с выделенным словом/выражением: parts = { before, hit, after }. Безопасно, без innerHTML. */
@@ -16,7 +17,8 @@ export function exampleEl(item, cls = 'wc-ex', parts = findInExample(item.ex, it
 }
 
 /** Заметная пометка стиля: badge = { style: 'email'|'spoken'|'formal', text }. */
-export const badgeEl = (badge) => h('p', { class: `style-badge ${badge.style}` }, badge.text);
+const STYLE_ICON = { email: 'letter', spoken: 'chat', formal: 'formal' };
+export const badgeEl = (badge) => h('p', { class: `style-badge ${badge.style}` }, icon(STYLE_ICON[badge.style]), badge.text);
 
 /** Карточка после ответа: слово или выражение, значение, (стиль,) пример, замена для письма, подвох. */
 function revealCard(r) {
@@ -52,7 +54,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
     buzz(ok ? 10 : [30, 40, 30]);
     const fb = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
       h('p', { class: 'verdict' }, ok ? 'Верно!' : info.hinted ? 'Верно, но с подсказкой.' : 'Не совсем.'));
-    if (!ok && !info.hinted) fb.append(h('p', { class: 'correct', lang: 'en' }, `Правильно: ${ex.correct ?? (ex.type === 'type' ? ex.answer : ex.item.w)}`));
+    if (!ok && !info.hinted) fb.append(h('p', { class: 'correct', lang: 'en' }, `Правильно: ${ex.correct ?? (ex.type === 'type' ? ex.answer : ex.options[ex.answer])}`));
     if (info.hinted) fb.append(h('p', { class: 'sub' }, 'Это слово вернётся в повторение уже завтра.'));
     fb.append(revealCard(ex.reveal));
     const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: onNext }, last ? 'Готово' : 'Дальше');

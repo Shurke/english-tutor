@@ -9,9 +9,10 @@ import { getState, saveState, today } from './srs-store.js';
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
 import { confetti } from './fx.js';
+import { icon } from './icons.js';
 
-export const bar = (exitHref, withMeter = false, back = '‹ Модули') => h('header', { class: 'bar' },
-  h('a', { class: 'back', href: exitHref, 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, withMeter ? '✕' : back),
+export const bar = (exitHref, withMeter = false, back = 'Модули') => h('header', { class: 'bar' },
+  h('a', { class: 'back', href: exitHref, 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), back])),
   withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'w-meter' })) : null,
   withMeter ? h('span', { id: 'w-count', class: 'count' }) : null);
 
@@ -71,7 +72,6 @@ export function runDeck(host, spec) {
     logActivity({ cards: spec.ids.length });
     document.getElementById('w-meter').style.width = '100%';
     host.replaceChildren(bar(spec.backHref), h('div', { class: 'card result' },
-      h('div', { class: 'big-ico', 'aria-hidden': 'true' }, mistakes === 0 ? '🎉' : '✓'),
       h('h2', { id: 'deck-done' }, mistakes === 0 ? 'Без ошибок!' : 'Колода пройдена'),
       h('p', {}, mistakes === 0 ? `Всё с первого раза (${spec.ids.length}).` : `Ошибки с первого раза: ${mistakes}. Эти карточки вернутся в повторении.`),
       h('p', {}, added ? `${spec.unit(added)} добавлено в повторения. Первое повторение — завтра.` : 'Эти карточки уже были в повторениях.'),

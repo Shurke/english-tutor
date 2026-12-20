@@ -6,7 +6,7 @@ import './words.js'; // регистрирует источник карточе
 import './idioms.js'; // и «i:»
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
-import { confetti } from './fx.js';
+import { icon } from './icons.js';
 
 const cards = (n) => `${n} ${plural(n, 'карточка', 'карточки', 'карточек')}`;
 
@@ -33,11 +33,11 @@ export function renderToday(host, plan = [], planEl = null) {
     const n = Math.min(st.dueToday, S.SESSION_MAX);
     box.append(
       h('p', { class: 'today-num', id: 'today-num' }, cards(st.dueToday)),
-      h('p', { class: 'sub' }, `К повторению. Сессия — до ${S.SESSION_MAX}, займёт около ${Math.max(1, Math.round(n / 4))} мин.`),
+      h('p', { class: 'sub' }, `К повторению, около ${Math.max(1, Math.round(n / 4))} мин${st.dueToday > n ? ` на первые ${n}` : ''}.`),
       h('a', { class: 'btn primary', href: '#/review', id: 'today-go' }, 'Повторить'));
   } else if (st.total > 0) {
     const nt = nextText(state, t);
-    box.append(h('p', { class: 'today-num ok', id: 'today-num' }, 'Всё повторено ✓'),
+    box.append(h('p', { class: 'today-num ok', id: 'today-num' }, 'Всё повторено'),
       h('p', { class: 'sub', id: 'today-next' }, nt ? `Следующие повторения — ${nt}` : 'Новых повторений пока нет.'),
       S.newLeft(state, t) > 0 ? h('a', { class: 'btn', href: '#/m/words' }, 'Выучить новые слова') : null);
   } else {
@@ -45,7 +45,7 @@ export function renderToday(host, plan = [], planEl = null) {
       h('a', { class: 'btn primary', href: '#/m/words', id: 'today-go' }, 'Начать со слов'));
   }
   const rest = plan.filter((it) => it.id !== 'review');
-  const list = planEl && rest.length ? planEl(rest, plan.length - rest.length + 1) : null;
+  const list = planEl && rest.length ? planEl(rest) : null;
   if (list) box.append(h('p', { class: 'plan-head' }, st.dueToday > 0 ? 'Потом по плану' : 'По плану'), list);
   host.append(box);
 }
@@ -55,12 +55,12 @@ export function startReview(host) {
   const state = getState(), t = today();
   const ids = S.dueIds(state, t);
   const bar = (withMeter) => h('header', { class: 'bar' },
-    h('a', { class: 'back', href: '#/', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, withMeter ? '✕' : '‹ Главная'),
+    h('a', { class: 'back', href: '#/', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Главная'])),
     withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'r-meter' })) : null,
     withMeter ? h('span', { id: 'r-count', class: 'count' }) : null);
   if (!ids.length) {
     host.replaceChildren(bar(false), h('div', { class: 'card result' },
-      h('div', { class: 'big-ico', 'aria-hidden': 'true' }, '✓'), h('h2', {}, 'Всё повторено'),
+      h('h2', {}, 'Всё повторено'),
       h('p', {}, 'Сейчас карточек к повторению нет.'),
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/' }, 'На главный экран'))));
     return;
@@ -102,7 +102,6 @@ export function startReview(host) {
     const left = S.dueCount(state, t);
     const nt = nextText(state, t);
     const res = h('div', { class: 'card result' },
-      h('div', { class: 'big-ico', 'aria-hidden': 'true' }, right === total ? '🎉' : '✓'),
       h('h2', { id: 'review-done' }, right === total ? 'Без ошибок!' : 'Повторение завершено'),
       h('p', { id: 'review-score' }, `Верно с первого раза: ${right} из ${total}`));
     if (wrong.length) {
@@ -115,7 +114,6 @@ export function startReview(host) {
       h('a', { class: left > 0 ? 'btn' : 'btn primary', href: '#/' }, 'На главный экран')));
     host.replaceChildren(bar(false), res);
     window.scrollTo(0, 0);
-    if (right === total) confetti();
   }
   render();
 }
