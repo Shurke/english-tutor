@@ -144,7 +144,7 @@ const B = {
     C('We apologize for any inconvenience this may have ___.', ['caused', 'created'], 'Cause inconvenience — «доставить неудобства»: have caused.'),
     C('Neither the manager nor the engineers ___ aware of the change.', ['were'],
       'При neither… nor глагол согласуется с ближайшим подлежащим (engineers — множественное число): were.'),
-    C('The negotiations broke ___ after both sides refused to compromise.', ['down', 'off', 'up'], 'Break down / break off / break up — «сорваться, прерваться».'),
+    C('The negotiations broke ___ after both sides refused to compromise.', ['down', 'off'], 'Break down / break off — «сорваться, прерваться».'),
     C('All applications must be received no ___ than 5 p.m. on Friday.', ['later'], 'No later than — «не позднее».'),
     C('The figures are ___ to change without notice.', ['subject', 'liable'], 'Subject to change — «могут быть изменены».'),
     C('It is high time we ___ a decision.', ['made'], 'It is high time + Past Simple: пора было принять решение (make a decision).'),
