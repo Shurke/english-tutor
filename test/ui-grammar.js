@@ -12,7 +12,6 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   check((await p.locator('#lessons [data-lesson]').count()) === 12 && (await p.locator('#verbs-link').count()) === 1, '12 уроков и ссылка на неправильные глаголы');
   check(await noOverflow(p), 'экран модуля помещается по ширине');
 
-  await p.screenshot({ path: '/private/tmp/grammar-module.png' });
   await p.click(`[data-lesson="${lesson.id}"]`);
   for (const st of lesson.steps) {
     if (st.goal === 'read') { await p.click('#btn-next'); continue; }
@@ -30,7 +29,6 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.goto(URL0 + '#/irregular');
   await p.waitForSelector(`[data-deck="${deck.id}"]`);
   check(await noOverflow(p), 'список колод глаголов помещается по ширине');
-  await p.screenshot({ path: '/private/tmp/grammar-verbs.png' });
   await p.click(`[data-deck="${deck.id}"]`);
   await p.waitForSelector('#w-step .xcard');
   for (let i = 0; i < deck.ids.length; i++) await p.click('#btn-next');
@@ -55,7 +53,6 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   for (let i = 0; i < deck.ids.length * 2; i++) {
     kinds.add(await answer());
     await p.waitForSelector('#feedback.right');
-    if (i === deck.ids.length) await p.screenshot({ path: '/private/tmp/grammar-forms.png' });
     if (i === deck.ids.length) check(await noOverflow(p), 'ввод форм помещается по ширине');
     await p.click('#btn-next');
   }
