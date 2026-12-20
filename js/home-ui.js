@@ -46,6 +46,9 @@ export function renderProgram(host, modules, progress) {
   }));
 }
 
-export function fillProgram(host, { sections }) {
+export function fillProgram(host, { sections, offer }) {
   for (const [id, s] of Object.entries(sections)) setSection(host.querySelector(`[data-module="${id}"]`), s);
+  host.querySelector('#placement-offer')?.remove();
+  if (offer) host.querySelector('[data-module="words"]')?.after(h('a', { class: 'offer', id: 'placement-offer', href: '#/placement' },
+    'Знаете часть слов? Тест на 5–7 минут уберёт их из новых колод.'));
 }

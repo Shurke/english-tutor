@@ -33,6 +33,9 @@ export function decks(listId) {
 export const allDecks = () => LISTS.flatMap((l) => decks(l.id));
 export const deckById = (id) => allDecks().find((d) => d.id === id);
 
+/** Слова колоды, которые ещё надо учить: без выученных карточек (знакомые по входному тесту в новые колоды не попадают). */
+export const newIds = (state, deck) => deck.ids.filter((id) => !(state.cards[id]?.box >= LEARNED_BOX));
+
 /** Сколько слов колоды уже введено в повторения и сколько выучено. */
 export function deckProgress(state, deck) {
   let introduced = 0, learned = 0;

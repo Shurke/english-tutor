@@ -24,6 +24,7 @@ const progressUi = () => import('./progress-ui.js');
 const verbsUi = () => import('./irregular-ui.js');
 const quickUi = () => import('./quick-ui.js');
 const phrasesUi = () => import('./phrases-ui.js');
+const placementUi = () => import('./placement-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -217,6 +218,7 @@ async function lazyScreen(load, draw) {
 function route() {
   const [, kind, id] = location.hash.split('/');
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
+  if (kind === 'placement') return lazyScreen(placementUi, (m, host) => m.renderPlacement(host));
   if (kind === 'quick') return lazyScreen(quickUi, (m, host) => m.startQuick(host));
   if (kind === 'review') return lazyScreen(reviewUi, (m, host) => m.startReview(host));
   if (kind === 'w') return lazyScreen(wordsUi, (m, host, deck) => m.startDeck(host, deck));

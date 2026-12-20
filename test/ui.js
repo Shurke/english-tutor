@@ -226,6 +226,7 @@ await (await import('./ui-general.js')).default({ newPage, URL0, phone, check, n
 await (await import('./letters-ui.js')).run({ newPage, URL0, phone, check, visible, noOverflow, stored });
 await (await import('./ui-quick.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-home.js')).default({ newPage, URL0, check, noOverflow });
+await (await import('./ui-placement.js')).default({ newPage, URL0, check, noOverflow });
 await (await import('./ui-theme.js')).default({ newPage, URL0, check, noOverflow, stored });
 
 await browser.close();

@@ -13,6 +13,7 @@ import { isBlank } from './quick.js'; // здесь же подключаютс�
 import * as R from './lesson-resume.js';
 import * as G from './phrases.js';
 import { cardSection, lessonSection } from './section-status.js';
+import { readHistory } from './placement.js';
 
 const words = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}`;
 const phrases = (n) => `${n} ${plural(n, 'выражение', 'выражения', 'выражений')}`;
@@ -85,7 +86,7 @@ function nextDeck(state) {
   const w = W.allDecks().find((d) => open(W.deckProgress(state, d)));
   if (w) {
     const first = w.id === 'verbs-1' && !Object.keys(state.cards).some((id) => id.startsWith('w:'));
-    return { href: `#/w/${w.id}`, module: 'words', kind: 'words', list: w.listId, n: w.n, size: w.ids.length, first };
+    return { href: `#/w/${w.id}`, module: 'words', kind: 'words', list: w.listId, n: w.n, size: W.newIds(state, w).length, first };
   }
   const i = I.decks().find((d) => open(I.deckProgress(state, d)));
   return i ? { href: `#/i/${i.id}`, module: 'idioms', kind: 'idioms', name: i.title, size: i.ids.length } : null;
@@ -116,6 +117,8 @@ export function homePlan(progress) {
   return {
     ...plan,
     note: note(state, t, plan.main),
+    // предложение теста: пока его не проходили и «Слова» не начаты
+    offer: !readHistory().length && !S.stats(state, t, 'w:').total,
     sections: {
       words: cardSection(S.stats(state, t, 'w:'), W.totalWords(), ['слово', 'слова', 'слов']),
       idioms: cardSection(S.stats(state, t, 'i:'), I.totalIdioms(), ['выражение', 'выражения', 'выражений']),

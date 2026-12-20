@@ -207,6 +207,7 @@ failures += (await import('./progress.js')).run();
 (await import('./quick.js')).default({ check }); // «Быстрое занятие» и STIC
 (await import('./home.js')).default({ check }); // главный экран
 (await import('./general.js')).default({ check, fail }); // модуль «Общий английский»
+(await import('./placement.js')).default({ check }); // входной тест словаря
 
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

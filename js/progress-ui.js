@@ -15,6 +15,7 @@ import * as G from './phrases.js';
 import { phraseCard } from './phrases-ui.js';
 import { verbCard } from './irregular-ui.js';
 import { wordCard } from './words-ui.js';
+import { placementEl } from './placement-ui.js';
 import { idiomCard } from './idioms-ui.js';
 import { HISTORY_KEY, loadHistory, frequentMistakes } from './store.js';
 import { LEVELS } from './writecheck.js';
@@ -116,7 +117,7 @@ export function renderProgress(host, id) {
     h('a', { class: 'btn primary', href: '#/quick', id: 'pg-quick' }, 'Быстрое занятие'),
     habit(),
     forecastEl(state, t),
-    section('pg-words', 'Слова', legend(), h('ul', { class: 'pg-list' }, ...words.map((x) => statRow(x.title, x.s)))),
+    section('pg-words', 'Слова', placementEl(), legend(), h('ul', { class: 'pg-list' }, ...words.map((x) => statRow(x.title, x.s)))),
     section('pg-idioms', 'Идиомы', h('ul', { class: 'pg-list' }, statRow('Все темы', all)),
       h('details', { class: 'pg-themes' }, h('summary', {}, icon('chevron'), 'По темам'),
         h('ul', { class: 'pg-list' }, ...themes.map((x) => statRow(x.title, x.s))))),

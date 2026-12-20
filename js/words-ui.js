@@ -3,7 +3,8 @@
 import { h, plural } from './dom.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
-import { LISTS, decks, deckById, deckProgress, totalWords, getWord, makeExercise, TOPICS, byTopic } from './words.js';
+import { LISTS, decks, deckById, deckProgress, newIds, totalWords, getWord, makeExercise, TOPICS, byTopic } from './words.js';
+import { readHistory, summary } from './placement.js';
 import { speakButton, exampleEl } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
 import { icon } from './icons.js';
@@ -25,6 +26,12 @@ export function renderWordsModule(host) {
   if (due > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review', id: 'words-review' }, `Повторить сегодня (${due})`));
   const left = S.newLeft(state, t);
   if (left < S.NEW_PER_DAY) host.append(h('p', { class: 'stats', id: 'new-left' }, left > 0 ? `Новых слов на сегодня можно ещё ${left}.` : 'Лимит новых слов на сегодня исчерпан — повторение важнее. Продолжайте завтра.'));
+
+  const last = summary(readHistory()).last;
+  host.append(h('a', { class: 'row', href: '#/placement', id: 'placement-link' },
+    h('span', { class: 'txt' }, h('b', {}, 'Тест на знание слов'),
+      h('small', {}, last ? `Знакомо: B2 ${last.b2} %, C1 ${last.c1} %` : 'Отметьте слова, которые уже знаете: 5–7 минут')),
+    h('span', { class: 'go' }, icon('chevron'))));
 
   const lists = h('div', { id: 'w-lists' });
   const words = h('div', { id: 'w-topic' });
@@ -79,13 +86,15 @@ export function startDeck(host, deckId) {
   if (!deck) return renderWordsModule(host);
   const list = LISTS.find((l) => l.id === deck.listId);
   const nxt = decks(deck.listId).find((d) => d.n === deck.n + 1);
+  const ids = newIds(getState(), deck);
+  if (!ids.length) return renderWordsModule(host);
   runDeck(host, {
-    title: `${list.title}, колода ${deck.n}`, backHref: '#/m/words', ids: deck.ids,
+    title: `${list.title}, колода ${deck.n}`, backHref: '#/m/words', ids,
     intro: (id) => wordCard(getWord(id), list.pos),
     rounds: [
-      shuffle(deck.ids).map((id) => ({ id, kind: 'en-ru' })),
-      shuffle(deck.ids).map((id, i) => ({ id, kind: i % 2 ? 'ru-en' : 'cloze' })),
-      shuffle(deck.ids).map((id) => ({ id, kind: 'type' })),
+      shuffle(ids).map((id) => ({ id, kind: 'en-ru' })),
+      shuffle(ids).map((id, i) => ({ id, kind: i % 2 ? 'ru-en' : 'cloze' })),
+      shuffle(ids).map((id) => ({ id, kind: 'type' })),
     ],
     make: (id, kind) => makeExercise(id, kind),
     next: nxt ? { href: `#/w/${nxt.id}`, label: `Дальше: колода ${nxt.n}` } : null,
