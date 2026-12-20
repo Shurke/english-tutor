@@ -4,6 +4,7 @@ import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import './words.js'; // регистрирует источник карточек «w:»
 import './idioms.js'; // и «i:»
+import './irregular.js'; // и «g:» (неправильные глаголы)
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
 import { icon } from './icons.js';

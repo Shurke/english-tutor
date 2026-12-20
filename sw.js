@@ -9,6 +9,7 @@ const ASSETS = [
   'css/letters.css', 'js/letters-ui.js', 'js/writecheck.js', 'js/ai.js', 'js/store.js', 'js/data/letters.js',
   'css/polish.css', 'js/activity.js', 'js/activity-store.js', 'js/activity-ui.js', 'js/fx.js', 'js/pwa.js', 'js/plan.js',
   'js/icons.js', 'js/progress-stats.js', 'js/progress-ui.js', 'css/progress.css',
+  'js/data/grammar.js', 'js/data/irregular.js', 'js/irregular.js', 'js/irregular-ui.js', 'js/forms-input.js', 'css/grammar.css',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

@@ -203,5 +203,7 @@ failures += (await import('./polish.js')).run();
 console.log('\nПрогресс и правила интерфейса (test/progress.js)');
 failures += (await import('./progress.js')).run();
 
+(await import('./grammar.js')).default({ check, fail }); // модуль «Грамматика»
+
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

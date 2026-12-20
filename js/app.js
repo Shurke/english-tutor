@@ -14,6 +14,7 @@ const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
 const reviewUi = () => import('./review-ui.js');
 const progressUi = () => import('./progress-ui.js');
+const verbsUi = () => import('./irregular-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -118,6 +119,9 @@ function renderModule(m) {
       h('span', { class: 'txt' }, h('b', {}, l.title), h('small', {}, l.summary)),
       h('span', { class: 'end' }, done ? starsEl(P.starsOf(progress, l.id)) : `${l.steps.length} шагов`)));
   }
+  if (m.id === 'grammar') box.prepend(h('a', { class: 'row', href: '#/irregular', id: 'verbs-link' },
+    h('span', { class: 'ico', 'aria-hidden': 'true' }, icon('words')),
+    h('span', { class: 'txt' }, h('b', {}, 'Неправильные глаголы'), h('small', {}, 'Карточки с повторением: три формы'))));
   show('module');
 }
 
@@ -284,6 +288,8 @@ function route() {
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
   if (kind === 'review') return lazyScreen(reviewUi, (m, host) => m.startReview(host));
   if (kind === 'w') return lazyScreen(wordsUi, (m, host, deck) => m.startDeck(host, deck));
+  if (kind === 'irregular') return lazyScreen(verbsUi, (m, host) => m.renderIrregular(host));
+  if (kind === 'g') return lazyScreen(verbsUi, (m, host, deck) => m.startVerbDeck(host, deck));
   if (kind === 'i') return lazyScreen(idiomsUi, (m, host, deck) => m.startIdiomDeck(host, deck));
   if (kind === 'm' && id === 'idioms') return lazyScreen(idiomsUi, (m, host) => m.renderIdiomsModule(host));
   if (kind === 'm' && id === 'words') return lazyScreen(wordsUi, (m, host) => m.renderWordsModule(host));

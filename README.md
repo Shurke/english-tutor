@@ -17,6 +17,7 @@
 - Модуль «Слова» и повторения: `js/srs.js` (коробки Лейтнера, чистая логика), `js/words.js` (колоды, упражнения),
   `js/data/*.js` (слова), `js/words-ui.js`, `js/review-ui.js`, `js/exercise-ui.js` (экраны), `js/speak.js` (озвучка через speechSynthesis),
   `css/words.css`; формат данных — в COURSE.md
+- Модуль «Грамматика»: `js/data/grammar.js` (уроки), `js/data/irregular.js`, `js/irregular.js`, `js/irregular-ui.js`, `js/forms-input.js`, `css/grammar.css` (неправильные глаголы)
 - `js/data/letters.js` — уроки модуля «Письма»; `js/writecheck.js` — офлайн-правила; `js/ai.js` — разбор с ИИ; `js/store.js` — история и черновики; `js/letters-ui.js` и `css/letters.css` — их интерфейс
 - Модуль «Идиомы»: `js/data/idioms.js` (данные), `js/idioms.js` (темы, упражнения, поиск выражения в примере), `js/idioms-ui.js`,
   `js/deck-ui.js` (общий ход колоды), `css/idioms.css`

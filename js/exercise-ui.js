@@ -5,6 +5,7 @@ import { findInExample, isTypedCorrect } from './words.js';
 import { canSpeak, speak } from './speak.js';
 import { buzz } from './fx.js';
 import { icon } from './icons.js';
+import { formsForm } from './forms-input.js';
 
 export function speakButton(text, label = 'Произнести') {
   if (!canSpeak()) return null;
@@ -80,6 +81,12 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
       }, text));
     });
     card.append(opts);
+    return;
+  }
+
+  if (ex.type === 'forms') { // неправильные глаголы: два поля
+    card.append(formsForm(ex, done));
+    card.querySelector('input').focus({ preventScroll: true });
     return;
   }
 

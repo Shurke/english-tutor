@@ -1,0 +1,7 @@
+/* Неправильные глаголы: два поля ввода, заголовки групп. */
+.form-field { display: block; margin-bottom: 10px; }
+.form-field > span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 14px; }
+.form-field .typed { width: 100%; }
+.group-title { margin: 24px 0 2px; font-size: 17px; }
+.group-sample { margin: 0 0 10px; font-size: 14px; }
+.verb-forms { font-size: 22px; overflow-wrap: anywhere; }

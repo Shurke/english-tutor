@@ -22,7 +22,7 @@ export function runDeck(host, spec) {
   if (fresh.length && S.newLeft(state, t) <= 0) {
     host.replaceChildren(bar(spec.backHref), h('div', { class: 'card result' },
       h('h2', {}, 'Лимит на сегодня'),
-      h('p', {}, `За день можно начать не больше ${S.NEW_PER_DAY} новых карточек (слова и идиомы вместе): так они лучше запоминаются. Повторите то, что подошло по сроку, а новую колоду откройте завтра.`),
+      h('p', {}, `За день можно начать не больше ${S.NEW_PER_DAY} новых карточек (слова, идиомы и глаголы вместе): так они лучше запоминаются. Повторите то, что подошло по сроку, а новую колоду откройте завтра.`),
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: spec.backHref }, 'К спискам'))));
     return;
   }

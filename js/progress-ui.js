@@ -10,6 +10,8 @@ import { getActivity } from './activity-store.js';
 import { calendarEl } from './activity-ui.js';
 import * as W from './words.js';
 import * as I from './idioms.js';
+import * as V from './irregular.js';
+import { verbCard } from './irregular-ui.js';
 import { wordCard } from './words-ui.js';
 import { idiomCard } from './idioms-ui.js';
 import { HISTORY_KEY, loadHistory, frequentMistakes } from './store.js';
@@ -59,7 +61,7 @@ function weakEl(state) {
   const weak = weakCards(state);
   const mistakes = frequentMistakes(loadHistory(read(HISTORY_KEY)));
   return [
-    section('pg-weak', 'Трудные слова и идиомы',
+    section('pg-weak', 'Трудные карточки',
       weak.length
         ? h('ul', { class: 'pg-list' }, ...weak.map((w) => {
           const l = S.sourceOf(w.id).label(w.id);
@@ -78,10 +80,10 @@ function weakEl(state) {
 }
 
 function renderCard(host, id) {
-  const word = W.getWord(id), idiom = word ? null : I.getIdiom(id);
-  if (!word && !idiom) return false;
-  const card = word ? wordCard(word, W.listById(word.list).pos) : idiomCard(idiom);
-  host.replaceChildren(back('#/progress', 'Прогресс'), h('h2', { class: 'sr' }, word ? word.w : idiom.en), card);
+  const word = W.getWord(id), idiom = word ? null : I.getIdiom(id), verb = word || idiom ? null : V.getVerb(id);
+  if (!word && !idiom && !verb) return false;
+  const card = word ? wordCard(word, W.listById(word.list).pos) : idiom ? idiomCard(idiom) : verbCard(verb);
+  host.replaceChildren(back('#/progress', 'Прогресс'), h('h2', { class: 'sr' }, word?.w ?? idiom?.en ?? verb.base), card);
   return true;
 }
 
@@ -103,6 +105,7 @@ export function renderProgress(host, id) {
     section('pg-idioms', 'Идиомы', h('ul', { class: 'pg-list' }, statRow('Все темы', all)),
       h('details', { class: 'pg-themes' }, h('summary', {}, icon('chevron'), 'По темам'),
         h('ul', { class: 'pg-list' }, ...themes.map((x) => statRow(x.title, x.s))))),
+    section('pg-verbs', 'Неправильные глаголы', h('ul', { class: 'pg-list' }, statRow('Все глаголы', listStats(state, V.decks().flatMap((d) => d.ids))))),
     section('pg-lessons', 'Уроки', h('ul', { class: 'pg-list' }, ...lessonStats(progress, MODULES).map((m) => h('li', { class: 'pg-row' },
       h('span', { class: 'pg-name' }, m.title),
       h('span', { class: 'pg-num' }, `пройдено ${m.done} из ${m.total} · звёзды ${m.stars} из ${m.maxStars}`))))),

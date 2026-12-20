@@ -220,6 +220,8 @@ failures += await (await import('./ui-progress.js')).default({ newPage, URL0, ph
 console.log('Идиомы (test/ui-idioms.js)');
 failures += await (await import('./ui-idioms.js')).default({ newPage, URL0, phone });
 
+await (await import('./ui-grammar.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
+
 await (await import('./letters-ui.js')).run({ newPage, URL0, phone, check, visible, noOverflow, stored });
 
 await browser.close();
