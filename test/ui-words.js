@@ -22,6 +22,11 @@ export default async function run({ browser, URL0, newPage, phone }) {
     const id = await p.evaluate(() => null);
     void id;
     const typed = await p.locator('#typed').count();
+    if (await p.locator('#btn-show').count()) { // «Вспомните перевод»: оценка своими силами, разбора после неё нет
+      await p.click('#btn-show');
+      await p.click(wrong ? '#btn-forgot' : '#btn-knew');
+      return wrong ? 'Не совсем.' : 'Верно!';
+    }
     let word;
     if (typed) {
       // по переводу находим слово в данных
@@ -185,7 +190,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     const st = await srsOf(p);
     const byDue = Object.entries(st.cards).filter(([id]) => id.startsWith('w:') && id !== 'w:minor');
     check(byDue.length === 5 && byDue.every(([, c]) => c.last === t && c.seen === 3), 'прогресс записан для всех пяти');
-    const w1 = st.cards['w:allocate'] ?? st.cards[Object.keys(st.cards).find((k) => st.cards[k].lapses)];
+    const w1 = Object.values(st.cards).find((c) => c.lapses); // порядок сессии чередуется, первой может быть любая
     check(Object.values(st.cards).filter((c) => c.lapses === 1).length === 1 && w1.box === 1 && w1.due === t + 1, 'ошибка: коробка 1, срок завтра');
     check(st.cards['z:touch-base'].due === t - 9, 'карточка неизвестного источника не тронута');
     const nxt = await p.textContent('#review-next');

@@ -6,6 +6,8 @@ import { getState, today } from './srs-store.js';
 import * as W from './words.js';
 import * as I from './idioms.js';
 import { planToday } from './activity.js';
+import { quickSize } from './quick-settings.js';
+import './lesson-cards.js'; // источник карточек «x:» — ошибки уроков
 
 export function homePlan(progress) {
   const state = getState(), t = today();
@@ -16,11 +18,12 @@ export function homePlan(progress) {
     if (l) { lesson = { href: `#/l/${l.id}`, title: `${m.title}: ${l.title}` }; break; }
   }
   let deck = null;
-  const wd = W.allDecks().find((d) => W.deckProgress(state, d).introduced === 0);
+  const wd = W.allDecks().find((d) => { const p = W.deckProgress(state, d); return p.introduced < p.total; }); // часть слов могла уже попасть из быстрого занятия
   if (wd) deck = { href: `#/w/${wd.id}`, label: `Слова, колода ${wd.n}` };
   else {
-    const idk = I.decks().find((d) => I.deckProgress(state, d).introduced === 0);
+    const idk = I.decks().find((d) => { const p = I.deckProgress(state, d); return p.introduced < p.total; });
     if (idk) deck = { href: `#/i/${idk.id}`, label: `Идиомы: ${idk.title}` };
   }
-  return planToday({ due: S.dueCount(state, t), lesson, deck, newLeft: S.newLeft(state, t) });
+  const quick = { id: 'quick', href: '#/quick', count: quickSize() };
+  return [quick, ...planToday({ due: S.dueCount(state, t), lesson, deck, newLeft: S.newLeft(state, t) })];
 }

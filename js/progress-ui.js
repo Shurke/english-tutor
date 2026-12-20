@@ -16,7 +16,8 @@ import { wordCard } from './words-ui.js';
 import { idiomCard } from './idioms-ui.js';
 import { HISTORY_KEY, loadHistory, frequentMistakes } from './store.js';
 import { LEVELS } from './writecheck.js';
-import { listStats, sumStats, lessonStats, load7, weakCards } from './progress-stats.js';
+import { listStats, sumStats, lessonStats, load7, weakCards, topicLapses } from './progress-stats.js';
+import './lesson-cards.js'; // источник «x:» — ошибки уроков
 
 const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const days = (n) => `${n} ${plural(n, 'день', 'дня', 'дней')}`;
@@ -65,7 +66,8 @@ function weakEl(state) {
       weak.length
         ? h('ul', { class: 'pg-list' }, ...weak.map((w) => {
           const l = S.sourceOf(w.id).label(w.id);
-          return h('li', {}, h('a', { class: 'row', href: `#/progress/${encodeURIComponent(w.id)}`, 'data-weak': w.id },
+          const href = w.id.startsWith('x:') ? `#/l/${w.id.split(':')[1]}` : `#/progress/${encodeURIComponent(w.id)}`; // упражнение — ведём в урок
+          return h('li', {}, h('a', { class: 'row', href, 'data-weak': w.id },
             h('span', { class: 'txt' }, h('b', { lang: 'en' }, l.text), h('small', {}, l.sub)),
             h('span', { class: 'end' }, `${w.lapses} ${plural(w.lapses, 'ошибка', 'ошибки', 'ошибок')}`), icon('chevron')));
         }))
@@ -77,6 +79,15 @@ function weakEl(state) {
         : h('p', { class: 'sub' }, 'Появятся, когда одна и та же ошибка встретится в двух проверках.'),
       h('a', { class: 'btn', href: '#/check' }, 'Проверить мой текст')),
   ];
+}
+
+function topicsEl(state) {
+  const rows = topicLapses(state, Object.keys(W.TOPICS).map((t) => ({ title: W.TOPICS[t], ids: W.byTopic(t).map((x) => x.id) })));
+  return section('pg-topics', 'Ошибки по темам слов',
+    rows.length
+      ? h('ul', { class: 'pg-list' }, ...rows.map((r) => h('li', { class: 'pg-topic' }, h('span', {}, r.title),
+        h('span', { class: 'pg-num' }, `${r.lapses} ${plural(r.lapses, 'ошибка', 'ошибки', 'ошибок')}`))))
+      : h('p', { class: 'sub' }, 'Появятся после ошибок в повторении слов.'));
 }
 
 function renderCard(host, id) {
@@ -99,6 +110,7 @@ export function renderProgress(host, id) {
   const themes = I.decks().map((d) => ({ title: d.title, s: listStats(state, d.ids) }));
   const all = sumStats(themes.map((x) => x.s));
   host.replaceChildren(back('#/', 'Главная'), h('h2', {}, 'Прогресс'),
+    h('a', { class: 'btn primary', href: '#/quick', id: 'pg-quick' }, 'Быстрое занятие'),
     habit(),
     forecastEl(state, t),
     section('pg-words', 'Слова', legend(), h('ul', { class: 'pg-list' }, ...words.map((x) => statRow(x.title, x.s)))),
@@ -109,5 +121,6 @@ export function renderProgress(host, id) {
     section('pg-lessons', 'Уроки', h('ul', { class: 'pg-list' }, ...lessonStats(progress, MODULES).map((m) => h('li', { class: 'pg-row' },
       h('span', { class: 'pg-name' }, m.title),
       h('span', { class: 'pg-num' }, `пройдено ${m.done} из ${m.total} · звёзды ${m.stars} из ${m.maxStars}`))))),
+    topicsEl(state),
     ...weakEl(state));
 }

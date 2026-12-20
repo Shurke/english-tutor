@@ -3,7 +3,7 @@
 import { h, plural } from './dom.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
-import { LISTS, decks, deckById, deckProgress, totalWords, getWord, makeExercise } from './words.js';
+import { LISTS, decks, deckById, deckProgress, totalWords, getWord, makeExercise, TOPICS, byTopic } from './words.js';
 import { speakButton, exampleEl } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
 import { icon } from './icons.js';
@@ -33,9 +33,25 @@ export function renderWordsModule(host) {
   const left = S.newLeft(state, t);
   if (left < S.NEW_PER_DAY) host.append(h('p', { class: 'stats', id: 'new-left' }, left > 0 ? `Новых слов на сегодня можно ещё ${left}.` : 'Лимит новых слов на сегодня исчерпан — повторение важнее. Продолжайте завтра.'));
 
+  const lists = h('div', { id: 'w-lists' });
+  const words = h('div', { id: 'w-topic' });
+  const select = h('select', { id: 'topic', onchange: () => showTopic(select.value) },
+    h('option', { value: '' }, 'Все колоды'),
+    ...Object.entries(TOPICS).map(([id, title]) => h('option', { value: id }, `${title} (${byTopic(id).length})`)));
+  function showTopic(topic) {
+    lists.hidden = !!topic;
+    words.replaceChildren(...(topic ? [h('ul', { class: 'topic-words' }, ...byTopic(topic).map((x) => {
+      const c = state.cards[x.id];
+      return h('li', {},
+        h('span', {}, h('b', { lang: 'en' }, x.w), h('small', {}, x.ru)),
+        h('span', { class: 'end' }, !c ? '' : c.box >= S.LEARNED_BOX ? 'выучено' : 'в изучении'));
+    }))] : []));
+  }
+  host.append(h('label', { class: 'wtopic' }, 'Тема', select), words, lists);
+
   for (const l of LISTS) {
     const ds = decks(l.id);
-    host.append(h('h3', { class: 'wlist-title' }, l.title, h('small', {}, ` · ${nWords(l.items.length)}`)));
+    lists.append(h('h3', { class: 'wlist-title' }, l.title, h('small', {}, ` · ${nWords(l.items.length)}`)));
     const box = h('div', { class: 'list', 'data-list': l.id });
     for (const d of ds) {
       const p = deckProgress(state, d);
@@ -46,7 +62,7 @@ export function renderWordsModule(host) {
         h('span', { class: 'txt' }, h('b', {}, `Колода ${d.n}`), h('small', { lang: 'en' }, `${first} … ${lastW}`)),
         h('span', { class: 'end' }, p.introduced === 0 ? nWords(d.ids.length) : `выучено ${p.learned} / ${p.total}`)));
     }
-    host.append(box);
+    lists.append(box);
   }
 }
 

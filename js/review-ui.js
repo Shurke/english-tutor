@@ -8,6 +8,7 @@ import './irregular.js'; // и «g:» (неправильные глаголы)
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
 import { icon } from './icons.js';
+import { arrange, describe } from './quick.js'; // здесь же подключается источник «x:» (ошибки уроков)
 
 const cards = (n) => `${n} ${plural(n, 'карточка', 'карточки', 'карточек')}`;
 
@@ -66,7 +67,8 @@ export function startReview(host) {
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/' }, 'На главный экран'))));
     return;
   }
-  const steps = ids.map((id) => ({ id }));
+  // чередование: блоки и типы вперемешку, путаемые пары рядом
+  const steps = arrange(ids.map(describe).filter(Boolean)).map(({ id }) => ({ id }));
   const firstTry = new Map(); // id → верно с первого раза
   let i = 0;
   const body = h('div', { id: 'r-step' });

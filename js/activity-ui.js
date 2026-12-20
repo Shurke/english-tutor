@@ -54,12 +54,13 @@ export function renderActivity(chipSlot, goalSlot) {
 }
 
 const PLAN_TEXT = {
+  quick: (i) => ['Быстрое занятие', `${i.count} заданий вперемешку`],
   review: (i) => [`Повторить ${i.count} ${cardsWord(i.count)}`, 'Займёт пару минут'],
   lesson: (i) => ['Продолжить урок', i.title],
   deck: (i) => ['Новая колода', i.title],
 };
 
-const planIcon = (it) => (it.id === 'lesson' ? moduleIcon(it.href.includes('/l/') ? lessonById(it.href.split('/')[2])?.module : '') : moduleIcon(it.href.includes('/i/') ? 'idioms' : 'words'));
+const planIcon = (it) => (it.id === 'quick' ? icon('progress') : it.id === 'lesson' ? moduleIcon(it.href.includes('/l/') ? lessonById(it.href.split('/')[2])?.module : '') : moduleIcon(it.href.includes('/i/') ? 'idioms' : 'words'));
 
 /** «План на сегодня»: список из 2–3 пунктов-ссылок. */
 export function planEl(items) {

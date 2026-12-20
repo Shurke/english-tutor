@@ -24,6 +24,8 @@
 - Привычка и «ощущение»: `js/activity.js` (серия, цель дня, календарь, план — чистая логика), `js/activity-store.js`, `js/activity-ui.js` (главный экран и цель в «Настройках»),
   `js/plan.js`, `js/fx.js` (конфетти на canvas, вибрация, сообщения; выключаются при `prefers-reduced-motion`), `js/pwa.js` (плашка обновления, подсказка «Добавьте на экран Домой»), `css/polish.css`;
   цвета, радиусы и тени всех модулей — токены в `css/style.css` (светлая и тёмная тема, контраст ≥ 4.5:1 проверяет `test/polish.js`)
+- «Быстрое занятие» и STIC: `js/quick.js` (подбор и чередование), `js/quick-ui.js`, `js/quick-settings.js`, `js/lesson-cards.js`
+  (ошибки уроков в повторении), `js/step-ui.js` (упражнение урока), `css/quick.css`
 - `sw.js` — офлайн-кэш; `manifest.webmanifest`, `icons/` — установка на экран «Домой»
 - `test/run.js` — автопроверки без зависимостей (включая `test/letters.js`: уроки «Писем», правила, ИИ на заглушке fetch); `test/ui.js` — сквозные проверки в браузере (Playwright; «Письма» — `test/letters-ui.js`)
 

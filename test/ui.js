@@ -223,6 +223,7 @@ failures += await (await import('./ui-idioms.js')).default({ newPage, URL0, phon
 await (await import('./ui-grammar.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 
 await (await import('./letters-ui.js')).run({ newPage, URL0, phone, check, visible, noOverflow, stored });
+await (await import('./ui-quick.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 
 await browser.close();
 server.close();

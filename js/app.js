@@ -1,7 +1,12 @@
 // Интерфейс и навигация: главный экран (модули), экран модуля (уроки), экран урока и итог.
 // Данные уроков — js/lessons.js, проверка ответов и ход урока — js/check.js, прогресс — js/progress.js.
 import { MODULES, moduleById, lessonById } from './lessons.js';
-import { checkOrder, checkChoice, correctText, capFirst, newSession, currentStep, submit, advance } from './check.js';
+import { newSession, currentStep, currentIndex, submit, advance } from './check.js';
+import { renderStepExercise } from './step-ui.js';
+import { xid } from './lesson-cards.js';
+import * as S from './srs.js';
+import { getState, saveState, today } from './srs-store.js';
+import { quickSettingsCard } from './quick-settings.js';
 import * as P from './progress.js';
 import { renderWriteStep, renderCheck, renderSettings } from './letters-ui.js';
 import { renderActivity, planEl } from './activity-ui.js';
@@ -15,6 +20,7 @@ const idiomsUi = () => import('./idioms-ui.js');
 const reviewUi = () => import('./review-ui.js');
 const progressUi = () => import('./progress-ui.js');
 const verbsUi = () => import('./irregular-ui.js');
+const quickUi = () => import('./quick-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -128,6 +134,12 @@ function renderModule(m) {
 // ---------- урок ----------
 let session = null;
 
+/** Ошибка в уроке становится карточкой повторения и возвращается через интервалы. */
+function rememberMistake(id) {
+  S.grade(getState(), id, false, today());
+  saveState();
+}
+
 function startLesson(lesson) {
   session = newSession(lesson);
   $('#lesson-title').textContent = lesson.title;
@@ -146,16 +158,6 @@ function next() {
   else renderStep();
 }
 
-function feedback(step, ok) {
-  buzz(ok ? 10 : [30, 40, 30]);
-  const box = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
-    h('p', { class: 'verdict' }, ok ? 'Верно!' : 'Не совсем.'));
-  if (!ok) box.append(h('p', { class: 'correct' }, `Правильно: ${correctText(step)}`));
-  box.append(h('p', {}, step.explain));
-  if (!ok && session.phase === 'main') box.append(h('p', { class: 'sub' }, 'Это упражнение повторим в конце урока.'));
-  return box;
-}
-
 function renderStep() {
   const s = session, step = currentStep(s), host = $('#step');
   $('#lesson-meter').style.width = `${(s.i / s.queue.length) * 100}%`;
@@ -169,81 +171,18 @@ function renderStep() {
     const theory = h('div', { class: 'theory', html: step.text });
     for (const el of theory.querySelectorAll('.ex li, i')) el.setAttribute('lang', 'en'); // примеры в теории — английский текст
     host.append(theory, dock('Дальше', next, { id: 'btn-next' }));
-  } else if (step.goal === 'choose' || step.goal === 'fix') {
-    renderChoice(host, step);
-  } else if (step.goal === 'order') {
-    renderOrder(host, step);
   } else if (step.goal === 'write') {
     renderWriteStep(host, { lesson: s.lesson, step, onNext: next });
-  }
-}
-
-function answered(host, step, ok) {
-  submit(session, ok);
-  host.append(feedback(step, ok), dock('Дальше', next, { id: 'btn-next' }));
-  $('#btn-next').focus({ preventScroll: true });
-  $('#feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-}
-
-function renderChoice(host, step) {
-  if (step.goal === 'fix') {
-    host.append(h('p', { class: 'task' }, 'Найдите ошибку и выберите исправленное предложение'),
-      h('p', { class: 'wrong-sentence', lang: 'en' }, step.bad));
   } else {
-    host.append(h('p', { class: 'task' }, step.text));
-  }
-  const opts = h('div', { class: 'opts' });
-  step.options.forEach((text, i) => {
-    opts.append(h('button', {
-      type: 'button', class: 'opt', 'data-i': i, lang: 'en',
-      onclick: () => {
-        const ok = checkChoice(step, i);
-        for (const b of opts.children) {
-          b.disabled = true;
-          const bi = Number(b.dataset.i);
-          if (bi === step.answer) b.classList.add('right');
-          else if (bi === i) b.classList.add('wrong');
-        }
-        answered(host, step, ok);
+    renderStepExercise(host, step, {
+      onNext: next,
+      wrongNote: s.phase === 'main' ? 'Это упражнение повторим в конце урока.' : null,
+      onAnswer: (ok) => {
+        if (!ok && s.phase === 'main') rememberMistake(xid(s.lesson.id, currentIndex(s)));
+        submit(s, ok);
       },
-    }, text));
-  });
-  host.append(opts);
-}
-
-function renderOrder(host, step) {
-  const picked = []; // индексы слов из step.words в порядке ученика
-  let locked = false;
-  const answer = h('div', { class: 'answer', id: 'answer', lang: 'en', 'aria-label': 'Ваше предложение' });
-  const bank = h('div', { class: 'bank', id: 'bank', lang: 'en', 'aria-label': 'Слова' });
-  const check = h('button', { type: 'button', class: 'btn primary', id: 'btn-check', disabled: true, onclick: onCheck }, 'Проверить');
-  const dockEl = h('div', { class: 'dock' }, check);
-
-  function draw() {
-    // Первое слово собранного предложения показываем с заглавной, в конце — знак препинания
-    answer.replaceChildren(...picked.map((wi, pos) => h('button', {
-      type: 'button', class: 'tok', 'data-w': wi, disabled: locked,
-      onclick: () => { picked.splice(picked.indexOf(wi), 1); draw(); },
-    }, pos === 0 ? capFirst(step.words[wi]) : step.words[wi])));
-    if (picked.length) answer.append(h('span', { class: 'end-mark', 'aria-hidden': 'true' }, step.end));
-    bank.replaceChildren(...step.words.map((w, wi) => (picked.includes(wi)
-      ? h('span', { class: 'tok ghost', 'aria-hidden': 'true' }, w)
-      : h('button', { type: 'button', class: 'tok', 'data-w': wi, disabled: locked, onclick: () => { picked.push(wi); draw(); } }, w))));
-    check.disabled = picked.length !== step.words.length;
+    });
   }
-  function onCheck() {
-    locked = true;
-    const ok = checkOrder(step, picked.map((wi) => step.words[wi]));
-    answer.classList.add(ok ? 'right' : 'wrong');
-    draw();
-    dockEl.remove();
-    answered(host, step, ok);
-  }
-
-  host.append(
-    h('p', { class: 'task' }, 'Составьте предложение', h('span', { class: 'ru' }, step.ru)),
-    answer, bank, dockEl);
-  draw();
 }
 
 function finishSession() {
@@ -286,6 +225,7 @@ async function lazyScreen(load, draw) {
 function route() {
   const [, kind, id] = location.hash.split('/');
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
+  if (kind === 'quick') return lazyScreen(quickUi, (m, host) => m.startQuick(host));
   if (kind === 'review') return lazyScreen(reviewUi, (m, host) => m.startReview(host));
   if (kind === 'w') return lazyScreen(wordsUi, (m, host, deck) => m.startDeck(host, deck));
   if (kind === 'irregular') return lazyScreen(verbsUi, (m, host) => m.renderIrregular(host));
@@ -304,6 +244,7 @@ function route() {
     return show('check');
   } else if (kind === 'settings') {
     renderSettings($('#settings'));
+    $('#settings #goal-status').closest('.card').after(quickSettingsCard());
     return show('settings');
   }
   renderHome();

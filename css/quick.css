@@ -1,0 +1,17 @@
+/* Быстрое занятие и «вспомните перевод». Цвета и размеры — токены style.css. */
+#q-step { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+#q-step > .phase { margin: 0 0 12px; }
+.dock.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dock.two .btn { max-width: none; }
+.q-blocks { margin: 8px 0 0; padding: 0; list-style: none; text-align: left; }
+.q-blocks .row { min-height: 52px; border-bottom: 0; }
+.q-blocks li { border-bottom: 1px solid var(--hair); padding-bottom: 6px; }
+.q-lesson { display: flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent); }
+.q-blocks .sub { margin: 0; padding: 4px; }
+.wtopic { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 0; }
+.wtopic select { min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--card); border: 0; border-radius: var(--r-md); box-shadow: var(--e1); }
+.topic-words { margin: 8px 0 0; padding: 0; list-style: none; }
+.topic-words li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.topic-words small { display: block; color: var(--muted); font-size: 14px; }
+.topic-words .end { flex: none; color: var(--muted); font-size: 14px; }
+.pg-topic { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }

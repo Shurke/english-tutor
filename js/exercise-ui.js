@@ -6,6 +6,7 @@ import { canSpeak, speak } from './speak.js';
 import { buzz } from './fx.js';
 import { icon } from './icons.js';
 import { formsForm } from './forms-input.js';
+import { renderStepExercise } from './step-ui.js';
 
 export function speakButton(text, label = 'Произнести') {
   if (!canSpeak()) return null;
@@ -39,6 +40,7 @@ function revealCard(r) {
  */
 export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   host.replaceChildren();
+  if (ex.type === 'step') return renderStepExercise(host, ex.step, { onAnswer: (ok) => onAnswer(ok, {}), onNext, last }); // упражнение урока
   const card = h('div', { class: 'xcard enter' });
   host.append(card);
   card.append(h('p', { class: 'task' }, ex.prompt));
@@ -64,6 +66,19 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
     nextBtn.focus({ preventScroll: true });
     fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
+
+  if (ex.type === 'recall') { // сначала вспомнить самому, потом сверить и оценить
+    const grade = (ok) => { onAnswer(ok, {}); buzz(ok ? 10 : [30, 40, 30]); onNext(); };
+    const dock = h('div', { class: 'dock' }, h('button', { type: 'button', class: 'btn primary', id: 'btn-show', onclick: () => {
+      card.append(revealCard(ex.reveal));
+      dock.classList.add('two');
+      dock.replaceChildren(
+        h('button', { type: 'button', class: 'btn', id: 'btn-forgot', onclick: () => grade(false) }, 'Не помню'),
+        h('button', { type: 'button', class: 'btn primary', id: 'btn-knew', onclick: () => grade(true) }, 'Помню'));
+    } }, 'Показать ответ'));
+    host.append(dock);
+    return;
+  }
 
   if (ex.type === 'choice') {
     const opts = h('div', { class: 'opts', role: 'group', 'aria-label': 'Варианты ответа' });

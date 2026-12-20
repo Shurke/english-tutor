@@ -46,8 +46,8 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const top = await p.evaluate(() => ({ hero: document.querySelector('.hero').getBoundingClientRect().bottom, today: document.querySelector('#today-box').getBoundingClientRect().top, goal: document.querySelector('#goal-card').getBoundingClientRect().bottom, plan: document.querySelector('#plan')?.getBoundingClientRect().bottom, mod: document.querySelector('#modules .row').getBoundingClientRect().top }));
     check(top.hero < 90, `шапка компактная (${Math.round(top.hero)}px)`);
     check(top.today < 844 && top.plan && top.plan < 844, 'блок «На сегодня» и план видны над сгибом');
-    check(await visible(p, '#plan') && (await p.locator('#plan a').count()) === 2, 'план из двух пунктов: урок и новая колода');
-    check((await p.locator('#plan a').first().getAttribute('href')).startsWith('#/l/'), 'первый пункт — продолжить урок');
+    check(await visible(p, '#plan') && (await p.locator('#plan a').count()) === 3, 'план: быстрое занятие, урок и новая колода');
+    check((await p.locator('#plan a').first().getAttribute('href')) === '#/quick', 'первый пункт — быстрое занятие');
     check(await noOverflow(p), 'нет горизонтальной прокрутки');
     check((await p.locator('#streak').getAttribute('aria-label')).includes('3 дня подряд'), 'у серии есть подпись для скринридера');
     check((await p.locator('.cal').getAttribute('role')) === 'img' && !!(await p.locator('.cal').getAttribute('aria-label')), 'календарь — картинка с текстовым описанием');
@@ -59,7 +59,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     await seed(p, 'english-tutor-srs', { cards: { 'w:allocate': { box: 1, due: t - 1, seen: 1, lapses: 0, last: t - 2 }, 'w:clarify': { box: 1, due: t, seen: 1, lapses: 0, last: t - 2 } }, newDay: 0, newCount: 0 });
     await p.goto(URL0);
     check((await p.textContent('#today-num')).trim() === '2 карточки', 'при повторениях: «2 карточки», кнопка «Повторить»');
-    check((await p.locator('#plan a').count()) === 2 && (await p.textContent('.today')).includes('Потом по плану'), 'план: повторение вверху, ниже урок и колода');
+    check((await p.locator('#plan a').count()) === 3 && (await p.textContent('.today')).includes('Потом по плану'), 'план: повторение вверху, ниже урок и колода');
     check((await p.textContent('#streak-text')).includes('Серия начнётся сегодня'), 'без занятий — «Серия начнётся сегодня»');
     await p.context().close();
   }
@@ -68,8 +68,8 @@ export default async function run({ newPage, URL0, phone, browser }) {
   {
     const p = await newPage(view);
     await p.goto(URL0 + '#/settings');
-    check(await visible(p, '.seg') && (await p.locator('.seg-btn').count()) === 3, 'в настройках три значения цели');
-    check((await p.locator('.seg-btn.on').textContent()) === '20', 'по умолчанию 20');
+    check(await visible(p, '.seg') && (await p.locator('[data-goal]').count()) === 3, 'в настройках три значения цели');
+    check((await p.locator('[data-goal].on').textContent()) === '20', 'по умолчанию 20');
     await p.click('[data-goal="30"]');
     check((await p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-activity')).goal)) === 30, 'выбор цели сохраняется');
     check((await p.locator('[data-goal="30"]').getAttribute('aria-checked')) === 'true' && (await p.textContent('#goal-status')).includes('30'), 'выбранная цель отмечена, статус озвучивается');

@@ -156,8 +156,20 @@ export function kindForBox(box, rng = Math.random) {
 export const normalizeTyped = (s) => String(s ?? '').trim().toLowerCase().replace(/[.,!?;:]+$/, '').replace(/\s+/g, ' ').replace(/^to /, '');
 export const isTypedCorrect = (ex, input) => normalizeTyped(input) === ex.answer;
 
+/** С этой коробки узнавание по вариантам заменяется припоминанием: «Вспомните перевод» (Testing в STIC). */
+export const RECALL_BOX = 3;
+/** Выбор из вариантов → припоминание; ввод с клавиатуры и прочие упражнения остаются как есть. */
+export const toRecall = (ex, box, stem) => (box >= RECALL_BOX && ex?.type === 'choice' && ex.kind !== 'style'
+  ? { id: ex.id, kind: 'recall', type: 'recall', item: ex.item, prompt: 'Вспомните перевод', stem, stemLang: 'en', speak: stem, reveal: ex.reveal }
+  : ex);
+
+/** Темы слов (поле topic) для группировки и сводки ошибок. */
+export const TOPICS = { projects: 'Проекты', meetings: 'Встречи', finance: 'Финансы', sales: 'Продажи', people: 'Команда и HR',
+  tech: 'Техника', legal: 'Право', strategy: 'Стратегия', communication: 'Общение', general: 'Общие слова' };
+export const byTopic = (topic) => [...BY_ID.values()].filter((x) => x.topic === topic);
+
 registerSource('w', {
   getItem: getWord,
-  exercise: (id, { box = 1, rng = Math.random } = {}) => makeExercise(id, kindForBox(box, rng), rng),
+  exercise: (id, { box = 1, rng = Math.random } = {}) => toRecall(makeExercise(id, kindForBox(box, rng), rng), box, getWord(id)?.w),
   label: (id) => { const it = getWord(id); return it ? { text: it.w, sub: it.ru } : null; },
 });

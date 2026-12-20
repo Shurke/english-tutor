@@ -2,7 +2,7 @@
 // Данные — js/data/idioms.js (формат в COURSE.md). Единицы попадают в повторения как карточки «i:<id>» (источник регистрируется ниже).
 import IDIOMS, { THEMES } from './data/idioms.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
-import { formsOf, shuffle, overlaps } from './words.js';
+import { formsOf, shuffle, overlaps, toRecall } from './words.js';
 
 export { THEMES };
 export const iid = (id) => 'i:' + id;
@@ -146,6 +146,6 @@ export function kindForBox(box, rng = Math.random, it = null) {
 
 registerSource('i', {
   getItem: getIdiom,
-  exercise: (id, { box = 1, rng = Math.random } = {}) => makeExercise(id, kindForBox(box, rng, getIdiom(id)), rng),
+  exercise: (id, { box = 1, rng = Math.random } = {}) => toRecall(makeExercise(id, kindForBox(box, rng, getIdiom(id)), rng), box, getIdiom(id)?.en),
   label: (id) => { const it = getIdiom(id); return it ? { text: it.en, sub: it.ru } : null; },
 });

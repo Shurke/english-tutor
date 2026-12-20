@@ -34,3 +34,9 @@ export function weakCards(state, limit = 10) {
     .slice(0, limit)
     .map(([id, c]) => ({ id, lapses: c.lapses, box: c.box }));
 }
+
+/** Ошибки по темам: groups — [{ title, ids }]; только темы с ошибками, больше ошибок — выше. */
+export const topicLapses = (state, groups) => groups
+  .map((g) => ({ title: g.title, lapses: g.ids.reduce((n, id) => n + (state.cards[id]?.lapses ?? 0), 0) }))
+  .filter((g) => g.lapses > 0)
+  .sort((a, b) => b.lapses - a.lapses);
