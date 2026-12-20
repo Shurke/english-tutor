@@ -21,6 +21,7 @@ const ASSETS = [
   'css/placement.css', 'js/placement.js', 'js/placement-ui.js', 'js/data/pseudowords.js',
   'css/myphrases.css', 'js/myphrases.js', 'js/myphrases-ui.js', 'js/backup.js', 'js/backup-ui.js',
   'css/depth.css', 'js/data/depth.js', 'js/depth.js', 'js/depth-ui.js',
+  'css/dictation.css', 'js/dictation.js', 'js/dictation-ui.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

@@ -16,13 +16,17 @@ export function pickVoice(list = voices, prefer = ['en-GB', 'en-US']) {
   return en.sort((a, b) => rank(a) - rank(b))[0] ?? null;
 }
 
-export function speak(text) {
+/** Есть ли на устройстве английский голос (без него диктант невозможен). */
+export const hasEnglishVoice = () => canSpeak() && !!pickVoice();
+
+/** Озвучить текст; rate — скорость (по умолчанию 0.92, «медленнее» — ниже). */
+export function speak(text, rate = 0.92) {
   if (!canSpeak()) return;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const v = pickVoice();
   u.lang = v?.lang || 'en-GB';
   if (v) u.voice = v;
-  u.rate = 0.92;
+  u.rate = rate;
   synth.speak(u);
 }

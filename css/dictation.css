@@ -1,0 +1,10 @@
+/* Диктант: цвета и размеры — токены style.css. Подсветка слов — .diff в input.css. */
+.dict-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.dict-seg .seg-btn { font-size: 15px; padding: 4px 8px; }
+#d-step { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.dict-play { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+.dict-play .btn { max-width: none; gap: 8px; }
+.dict-play .i { width: 22px; height: 22px; }
+textarea.dict-input { min-height: 112px; font-size: 18px; }
+.dict-err { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 12px 4px; min-height: 44px; align-items: center; }
+#dict-again.ghost { gap: 8px; }

@@ -4,6 +4,7 @@ import * as B from '../js/backup.js';
 import * as S from '../js/srs.js';
 import { analyze } from '../js/writecheck.js';
 import { describe } from '../js/quick.js';
+import { checkAnswer, expandPhrase } from '../js/answer-check.js';
 
 export default function run({ check, fail }) {
   console.log('Мои фразы и копия (test/myphrases.js)');
@@ -75,8 +76,12 @@ export default function run({ check, fail }) {
   const ex2 = S.sourceOf(id).exercise(id, { box: 2 });
   ok(ex2.type === 'recall' && ex2.sentence && ex2.sentence.before === 'Please ' && ex2.sentence.after === ' how it works.', 'коробка 2: пример с пропуском на месте фразы');
   const plain = M.add({ en: 'Kind regards', ru: 'С уважением', ex: 'Good luck.' }).card;
-  const ex3 = S.sourceOf(plain.id).exercise(plain.id, { box: 3 });
+  const ex3 = S.sourceOf(plain.id).exercise(plain.id, { box: 2 });
   ok(ex3.type === 'recall' && !ex3.sentence && !ex3.stemSub, 'без фразы в примере — всегда обычное вспоминание');
+  const ex4 = S.sourceOf(id).exercise(id, { box: 3 }), ex5 = S.sourceOf(plain.id).exercise(plain.id, { box: 5 });
+  ok(ex4.type === 'step' && ex4.step.goal === 'translate' && ex4.step.ru === prefill.ru && ex4.step.answers.includes('explain to me') && ex4.step.note === 'Вы писали: explain me', 'коробка 3: перевод набором, «Вы писали» в пояснении');
+  ok(ex5.type === 'step' && ex5.step.shown === 'Kind regards' && ex5.step.note == null && checkAnswer(ex5.step, 'kind regards.').ok && checkAnswer(ex5.step, 'Kind regrads').ok === false, 'ввод: регистр и точка прощаются');
+  ok(checkAnswer({ goal: 'translate', answers: expandPhrase('Please find attached the document') }, 'Please find atached the document').typo !== null, 'опечатка в одну букву в слове от 6 букв прощается');
   ok(describe(id)?.module === 'my' && describe(id).text === 'explain to me', 'быстрое занятие видит карточку «u:»');
   M.remove(id);
   ok(!S.isLive(id) && !JSON.parse(store.get('english-tutor-srs')).cards[id], 'удаление убирает карточку и её повторения');

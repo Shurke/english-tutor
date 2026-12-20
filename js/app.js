@@ -30,6 +30,7 @@ const quickUi = () => import('./quick-ui.js');
 const phrasesUi = () => import('./phrases-ui.js');
 const placementUi = () => import('./placement-ui.js');
 const myUi = () => import('./myphrases-ui.js');
+const dictUi = () => import('./dictation-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -277,6 +278,7 @@ function route() {
   if (kind === 'w') return lazyScreen(wordsUi, (m, host, deck) => m.startDeck(host, deck));
   if (kind === 'irregular') return lazyScreen(verbsUi, (m, host) => m.renderIrregular(host));
   if (kind === 'g') return lazyScreen(verbsUi, (m, host, deck) => m.startVerbDeck(host, deck));
+  if (kind === 'dictation') return lazyScreen(dictUi, (m, host) => m.renderDictation(host));
   if (kind === 'my') return lazyScreen(myUi, (m, host) => m.renderMy(host));
   if (kind === 'phrases') return lazyScreen(phrasesUi, (m, host) => m.renderPhrases(host));
   if (kind === 'p') return lazyScreen(phrasesUi, (m, host, deck) => m.startPhraseDeck(host, deck));

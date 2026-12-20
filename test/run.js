@@ -215,5 +215,7 @@ await (await import('./advanced.js')).default({ check, fail }); // «Продв�
 (await import('./input-data.js')).default({ check, fail }); // шаги с вводом: данные
 (await import('./depth.js')).default({ check, fail }); // глубина слов
 
+(await import('./dictation.js')).default({ check, fail }); // диктант
+
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

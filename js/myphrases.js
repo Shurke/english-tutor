@@ -10,10 +10,12 @@ import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import { findSpan } from './idioms.js';
 import { plural } from './dom.js';
+import { expandPhrase } from './answer-check.js';
 
 export const KEY = 'english-tutor-my';
 export const MY_NEW_PER_DAY = 20;
 export const MAX_CARDS = 1000;
+export const TYPED_BOX = 3; // с этой коробки карточка спрашивается вводом с клавиатуры
 export const LIMITS = { en: 200, ru: 300, ex: 400, wrong: 200 };
 
 const str = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
@@ -175,7 +177,8 @@ export const clozeOf = (c) => (c.ex ? findSpan(c.ex, c.en) : null);
 
 /**
  * Задание из карточки. Коробка 1 — вспомнить фразу по русскому («Вы писали: …», если карточка из ошибки);
- * с коробки 2 и если в примере есть сама фраза — пример с пропуском. Ответ всегда «Показать ответ» → «Помню / Не помню».
+ * с коробки 2 и если в примере есть сама фраза — пример с пропуском. Ответ: «Показать ответ» → «Помню / Не помню».
+ * С коробки 3 (TYPED_BOX) — перевод набором: русское → набрать en (режим translate из answer-check, опечатка в одну букву прощается).
  */
 export function makeExercise(id, { box = 1 } = {}) {
   const c = getCard(id);
@@ -183,6 +186,10 @@ export function makeExercise(id, { box = 1 } = {}) {
   const sub = c.wrong ? `Вы писали: ${c.wrong}` : null;
   const reveal = { title: c.en, ru: c.ru, ex: c.ex, parts: clozeOf(c), exRu: '', speak: c.en };
   const f = box >= 2 ? clozeOf(c) : null;
+  if (box >= TYPED_BOX) {
+    const note = c.wrong ? `Вы писали: ${c.wrong}` : null;
+    return { id, type: 'step', kind: 'typed', item: c, step: { goal: 'translate', ru: c.ru, answers: expandPhrase(c.en), shown: c.en, note } };
+  }
   const base = { id, kind: 'recall', type: 'recall', item: c, reveal };
   if (f) return { ...base, kind: 'cloze', prompt: 'Вспомните пропущенное в примере', stem: c.ru, stemLang: 'ru', stemSub: sub, sentence: { before: f.before, after: f.after } };
   return { ...base, prompt: 'Вспомните фразу по-английски', stem: c.ru, stemLang: 'ru', stemSub: sub };
