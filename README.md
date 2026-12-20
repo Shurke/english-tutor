@@ -19,6 +19,7 @@
   `css/words.css`; формат данных — в COURSE.md
 - Модуль «Грамматика»: `js/data/grammar.js` (уроки), `js/data/irregular.js`, `js/irregular.js`, `js/irregular-ui.js`, `js/forms-input.js`, `css/grammar.css` (неправильные глаголы)
 - `js/data/letters.js` — уроки модуля «Письма»; `js/writecheck.js` — офлайн-правила; `js/ai.js` — разбор с ИИ (выключен; включается `aiReview: true` в `js/features.js`, после чего нужен ключ API в «Настройках»); `js/store.js` — история и черновики; `js/letters-ui.js` и `css/letters.css` — их интерфейс
+- Модуль «Продвинутая грамматика»: `js/data/advanced.js`, `js/data/advanced2.js` (уроки), `js/arrange-ui.js` (шаг arrange), `js/precheck.js`, `js/precheck-ui.js` (входная проверка урока), `css/advanced.css`
 - Модуль «Идиомы»: `js/data/idioms.js` (данные), `js/idioms.js` (темы, упражнения, поиск выражения в примере), `js/idioms-ui.js`,
   `js/deck-ui.js` (общий ход колоды), `css/idioms.css`
 - Привычка и «ощущение»: `js/activity.js` (серия, цель дня, календарь — чистая логика), `js/activity-store.js`, `js/activity-ui.js` (строка цели на главном, календарь, цель в «Настройках»),
