@@ -4,7 +4,7 @@ import { icon, moduleIcon } from './icons.js';
 import * as P from './progress.js';
 import { read } from './lesson-resume.js';
 
-const rowIcon = (a) => (a.id === 'quick' || a.id === 'review' ? icon('progress') : moduleIcon(a.module));
+const rowIcon = (a) => (a.id === 'quick' ? icon('shuffle') : moduleIcon(a.module)); // повторение всегда на главной кнопке, в списке его нет
 
 /** Блок «Сегодня»: главная кнопка, пояснение и до трёх быстрых действий (plan — из plan.homePlan). */
 export function renderToday(host, plan) {

@@ -49,6 +49,8 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await text('#streak-text')) === 'Серия: 2 дня' && (await p.locator('#goal-card .meter').count()) === 1, 'с историей: серия и полоска цели');
   check((await text('#today-go')) === 'Повторить 1 карточку', 'кнопка называет число повторений');
   check((await text('[data-module="words"] .status')) === 'Выучено 0 из 1500 слов', 'статус слов');
+  const icons = await p.locator('#modules .ico svg, #tools .ico svg, [data-plan="quick"] .plan-ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
+  check(icons.length === 9 && new Set(icons).size === 9, `значки разделов, инструментов и быстрого занятия не повторяются: ${icons.join(', ')}`);
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
 }
