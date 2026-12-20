@@ -3,7 +3,7 @@
 import { h } from './dom.js';
 
 const KEY = 'english-tutor-settings';
-export const THEMES = [['system', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']];
+export const THEMES = [['system', 'Системная'], ['light', 'Светлая'], ['dark', 'Тёмная']];
 
 const parse = (raw) => {
   try { const o = JSON.parse(raw); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; }

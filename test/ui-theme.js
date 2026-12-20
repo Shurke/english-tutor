@@ -21,7 +21,7 @@ export default async function ({ newPage, URL0, check, noOverflow, stored }) {
   {
     const p = await newPage({ ...view, colorScheme: 'light' });
     await p.goto(URL0 + '#/settings');
-    check((await p.locator('[role="radiogroup"] [data-theme-choice]').count()) === 3 && (await p.textContent('[data-theme-choice][aria-checked="true"]')) === 'Как в системе', 'три варианта, по умолчанию «Как в системе»');
+    check((await p.locator('[role="radiogroup"] [data-theme-choice]').count()) === 3 && (await p.textContent('[data-theme-choice][aria-checked="true"]')) === 'Системная', 'три варианта, по умолчанию «Системная»');
     let s = await state(p);
     check(asSystem(s) && s.bg === LIGHT.bg && s.bar === 'default', 'системная светлая');
     await p.emulateMedia({ colorScheme: 'dark' });
@@ -44,7 +44,7 @@ export default async function ({ newPage, URL0, check, noOverflow, stored }) {
     check(is(await state(p), DARK), 'выбрана тёмная при светлой системе');
     await p.click('[data-theme-choice="system"]');
     s = await state(p);
-    check(asSystem(s) && s.bg === LIGHT.bg && s.bar === 'default', '«Как в системе» возвращает системную');
+    check(asSystem(s) && s.bg === LIGHT.bg && s.bar === 'default', '«Системная» возвращает системную');
     await p.context().close();
   }
 
