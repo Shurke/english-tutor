@@ -106,6 +106,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await p.goto(URL0);
     await p.evaluate(([t]) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'd:c:take-a-risk': { box: 4, due: t, seen: 3, lapses: 0, last: t - 5 } }, newDay: 0, newCount: 0 })), [t]);
     await p.goto(URL0 + '#/review');
+    await p.reload();
     await p.waitForSelector('#typed');
     await p.fill('#typed', 'pose');
     await p.click('#btn-check');
