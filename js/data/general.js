@@ -153,7 +153,7 @@ export function buildGeneral({ read, order, choose, fix }) {
   lesson('g-wishes', 'Поздравления и соболезнования', 'Пожелания в радости и в беде', [
     read(`<p>Поздравляем коротко и тепло:</p>
 <ul class="ex"><li class="good">Congratulations on your promotion!</li><li class="good">Congrats, you totally deserve it!</li><li class="good">Happy birthday! I hope you have a great one.</li><li class="good">Happy holidays! Enjoy your time off.</li></ul>
-<p><i>Congratulations <b>on</b></i>, а не <i class="en">with</i>. <i>Congratulations</i> не говорят на день рождения и в Новый год.</p>`),
+<p><i>Congratulations <b>on</b></i>, а не <i class="en">with</i>. <i>Congratulations</i> обычно не говорят на день рождения и в Новый год.</p>`),
     read(`<p>Когда случилась беда, не нужны бодрые фразы:</p>
 <ul class="ex"><li class="good">I’m so sorry for your loss.</li><li class="good">I’m thinking of you. Please take all the time you need.</li><li class="good">Get well soon!</li><li class="good">I hope you feel better.</li><li class="bad">I compassionate you.</li></ul>
 <p><i>I’m sorry</i> здесь — «мне жаль», а не извинение.</p>`),
@@ -246,7 +246,7 @@ export function buildGeneral({ read, order, choose, fix }) {
       'How long does it take + to… — стандарт.'),
     fix('I have a reservation on the name Petrov.', 'I have a reservation under the name Petrov.',
       ['I have a reservation at the name Petrov.', 'I have a reservation by name Petrov.'],
-      'Бронь «на имя» — under the name (или in the name of).'),
+      'Бронь «на имя» — under the name; in the name of тоже верно.'),
     write('Напишите хозяину отеля в мессенджере: вы приедете поздно, около полуночи, и спросите, как заселиться.',
       ['Есть приветствие', 'Указано время', 'Задан конкретный вопрос о заселении'],
       'Hi there, I have a reservation for tonight, but my flight lands late, so I’ll get in around midnight. How do I check in at that time?'),
@@ -392,7 +392,7 @@ export function buildGeneral({ read, order, choose, fix }) {
   // ---------- 12 ----------
   lesson('g-culture', 'Культурные нюансы', 'How are you, not bad, прямота', [
     read(`<p><b>How are you?</b> — чаще всего приветствие, а не вопрос о самочувствии. Отвечают коротко: <i>Good, thanks, and you?</i> Рассказывать о проблемах незнакомому не принято.</p>
-<p>Преуменьшение: <b>not bad</b> — хорошо, <b>not too shabby</b> — очень неплохо, <b>quite good</b> в британской речи — «так себе хорошо», а в американской — «очень хорошо».</p>`),
+<p>Преуменьшение: <b>not bad</b> — хорошо, <b>not too shabby</b> — очень неплохо, <b>quite good</b> в британской речи — сдержанная похвала «неплохо», а в американской — ближе к «очень хорошо».</p>`),
     read(`<p>Прямота. Русское «Нет, это неправильно» по-английски звучит резко. Смягчают: <i>I see your point, but…</i> · <i>I’m not so sure about that.</i> · <i>That’s one way to look at it.</i></p>
 <p>Избегайте: <i>You’re wrong</i>, <i>Obviously</i>, критики внешности, жалоб в ответ на <i>How are you?</i></p>
 <ul class="ex"><li class="good">That could work, but have we considered the cost?</li><li class="bad">You are wrong, this is a bad idea.</li></ul>`),
