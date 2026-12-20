@@ -29,6 +29,11 @@ export default async function run({ newPage, URL0, phone }) {
     check((await p.locator('#pg-activity .cal-cell').count()) === 16 * 7, 'календарь за 16 недель');
     check((await p.textContent('#pg-words .pg-row >> nth=0')).includes('выучено'), 'по каждому списку слов есть расшифровка цифр');
     check((await p.locator('#pg-words .pg-row').count()) === 3 && (await p.locator('#pg-idioms .pg-row').count()) > 3, 'списки слов и темы идиом');
+    const theme = p.locator('#pg-idioms details .pg-row').first();
+    check((await p.locator('#pg-idioms .pg-row:visible').count()) === 1 && !(await theme.isVisible()), 'идиомы: сначала только сводная строка');
+    check((await p.locator('#pg-idioms summary').boundingBox()).height >= 44, 'раскрытие тем — цель ≥ 44px');
+    await p.click('#pg-idioms summary');
+    check(await theme.isVisible() && await noOverflow(p), 'по нажатию раскрывается список тем');
     check((await p.locator('#pg-lessons .pg-row').count()) >= 2, 'уроки по модулям');
     const weak = await p.locator('#pg-weak [data-weak]').evaluateAll((a) => a.map((x) => x.dataset.weak));
     check(weak.join() === 'i:touch-base,w:allocate,w:clarify', 'слабые места по числу ошибок');

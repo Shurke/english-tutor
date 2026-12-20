@@ -27,5 +27,8 @@
 .pg-bar { display: flex; flex-basis: 100%; height: 6px; border-radius: var(--r-pill); background: var(--hair); overflow: hidden; }
 .pg-bar i { display: block; height: 100%; }
 .pg-list li:last-child .row { border-bottom: 0; }
+.pg-themes summary { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); cursor: pointer; list-style: none; }
+.pg-themes summary::-webkit-details-marker { display: none; }
+.pg-themes[open] summary .i { transform: rotate(90deg); }
 .pg-mistake { padding: 8px 0; }
 .pg-mistake small { display: block; color: var(--muted); }
