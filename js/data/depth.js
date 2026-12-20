@@ -67,8 +67,8 @@ export const colloc = [
   c('___ a position', 'take', 'make|do', 'занять позицию (в споре)', 'position', 'Take a position on — высказать позицию; hold a position — занимать пост.'),
   // ---- run / give / provide ----
   c('___ a business', 'run', 'lead|keep', 'вести бизнес', null, 'Run a business; lead обычно про команду.'),
-  c('___ a team', 'lead|manage', 'run|keep', 'руководить командой', null, 'Lead/manage a team; run a team звучит разговорно.'),
-  c('___ a project', 'manage|run', 'lead|do', 'вести проект', null, 'Manage/run a project.'),
+  c('___ a team', 'lead|manage', 'do|keep', 'руководить командой', null, 'Lead/manage a team; run a team тоже верно, но звучит разговорно.'),
+  c('___ a project', 'manage|run', 'do|make', 'вести проект', null, 'Manage/run a project.'),
   c('___ a test', 'run|conduct', 'make|do', 'провести тест', null, 'Run a test; conduct a survey/an experiment.'),
   c('___ a survey', 'conduct|run', 'make|do', 'провести опрос', 'survey', 'Conduct a survey — официально; run — проще.'),
   c('___ an audit', 'conduct|carry out', 'make|do', 'провести аудит', 'audit', 'Conduct/carry out an audit.'),
@@ -117,7 +117,7 @@ export const colloc = [
   c('___ a law', 'break|violate', 'do|lose', 'нарушить закон', null, 'Break/violate the law.'),
   c('___ an agreement', 'break|violate', 'lose|do', 'нарушить договор', 'agreement', 'Break/violate an agreement.'),
   c('___ a record', 'keep|maintain', 'hold|save', 'вести учёт', null, 'Keep records; keep a record of — вести запись о.'),
-  c('___ track of', 'keep|stay', 'hold|follow', 'отслеживать', null, 'Keep track of expenses; lose track of — потерять нить.'),
+  c('___ track of', 'keep', 'hold|follow|stay', 'отслеживать', null, 'Keep track of expenses; lose track of — потерять нить.'),
   c('___ in touch', 'keep|stay', 'hold|stand', 'поддерживать связь', null, 'Keep in touch, stay in touch.'),
   c('___ someone informed', 'keep', 'hold|leave', 'держать в курсе', null, 'Keep me informed / posted.'),
   c('___ a secret', 'keep', 'hold|save', 'хранить тайну', null, 'Keep a secret; keep confidential.'),
@@ -131,7 +131,7 @@ export const colloc = [
   c('___ a chance', 'take|miss', 'catch|lose', 'воспользоваться шансом', null, 'Take a chance — рискнуть; catch a chance — калька.'),
   c('___ a strategy', 'develop|adopt', 'do|make', 'разработать стратегию', 'strategy', 'Develop a strategy; adopt — принять уже готовую.'),
   c('___ a plan', 'draw up|make', 'do|put', 'составить план', null, 'Draw up/make a plan; develop a plan.'),
-  c('___ a plan', 'carry out|implement', 'do|make', 'реализовать план', null, 'Carry out/implement a plan.'),
+  c('___ a plan', 'carry out|implement', 'do|put', 'реализовать план', null, 'Carry out/implement a plan.'),
   c('___ a change', 'implement|make', 'do|take', 'внедрить изменение', null, 'Implement a change; make changes.'),
   c('___ an order', 'place', 'do|make', 'разместить заказ', null, 'Place an order.'),
   c('___ an order', 'cancel|fill', 'break|do', 'отменить, выполнить заказ', null, 'Cancel an order; fill an order — выполнить заказ.'),
@@ -140,10 +140,10 @@ export const colloc = [
   c('___ a problem', 'cause|pose', 'do|make', 'создавать проблему', null, 'Cause/pose a problem.'),
   c('___ a risk', 'pose', 'do|make', 'представлять риск', 'risk', 'Pose a risk/threat to.'),
   c('___ a threat', 'pose', 'make|do', 'представлять угрозу', 'threat', 'Pose a threat.'),
-  c('___ a challenge', 'face|pose', 'do|meet', 'столкнуться с трудностью', 'challenge', 'Face a challenge; meet a challenge — справиться.'),
+  c('___ a challenge', 'face|pose', 'do|win', 'столкнуться с трудностью', 'challenge', 'Face a challenge; meet a challenge — справиться.'),
   c('___ a challenge', 'meet|rise to', 'win|do', 'справиться с трудностью', 'challenge', 'Meet/rise to a challenge.'),
   c('___ a crisis', 'face|handle', 'do|meet', 'столкнуться с кризисом', null, 'Face/handle a crisis.'),
-  c('___ progress', 'track|monitor', 'do|make', 'отслеживать прогресс', 'progress', 'Track/monitor progress.'),
+  c('___ progress', 'track|monitor', 'do|have', 'отслеживать прогресс', 'progress', 'Track/monitor progress.'),
   c('___ a trend', 'follow|spot', 'do|make', 'следить за тенденцией, заметить её', 'trend', 'Follow a trend; spot a trend — заметить.'),
   c('___ an impression', 'make|create', 'do|give', 'произвести впечатление', null, 'Make an impression; give an impression — создать ощущение.'),
   c('___ a reputation', 'build|earn', 'do|make', 'создать репутацию', 'reputation', 'Build/earn a reputation.'),
@@ -203,10 +203,10 @@ export const colloc = [
   c('in response ___ your email', 'to', 'for|on', 'в ответ на ваше письмо', 'response', 'In response to.'),
   c('with regard ___ the contract', 'to', 'for|of', 'что касается контракта', null, 'With regard to; in regard to.'),
   c('on behalf ___ the team', 'of', 'from|for', 'от имени команды', null, 'On behalf of.'),
-  c('heavy ___', 'traffic|workload', 'big|strong', 'интенсивное движение, большая нагрузка', 'workload', 'Heavy traffic, a heavy workload — не big и не strong.'),
+  c('___ traffic', 'heavy', 'strong|big', 'интенсивное движение', null, 'Heavy traffic — не strong и не big. Так же: a heavy workload.'),
   c('a ___ chance', 'slim|good', 'weak|narrow', 'небольшой шанс', null, 'A slim chance — малая вероятность; a good chance — хорошая.'),
   c('a ___ deadline', 'tight', 'narrow|strong', 'жёсткий срок', 'deadline', 'A tight deadline — сжатый срок.'),
-  c('strong ___', 'competition|demand', 'big|hard', 'сильная конкуренция, высокий спрос', null, 'Strong demand, strong competition.'),
+  c('___ competition', 'stiff|fierce|strong', 'hard|big', 'жёсткая конкуренция', null, 'Stiff/fierce competition; hard competition — калька.'),
   c('a ___ number of', 'large|small', 'big|high', 'большое количество', null, 'A large number of; big — разговорно и не в этой связке.'),
   c('a ___ amount of', 'large|small', 'big|high', 'большое количество (неисчисляемого)', null, 'A large amount of money.'),
   c('a ___ price', 'high|low', 'big|small', 'высокая цена', null, 'Цена high или low, не big.'),
@@ -482,7 +482,7 @@ export const pair = [
 
 // ---------- регистр: нейтральное → официальное ----------
 // r(нейтральное, официальные варианты через «|», пример с нейтральным, тот же пример по-официальному, где официальное неуместно).
-const r = (plain, formal, ex, exFormal, note) => ({ id: plain.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''), plain, formal: formal.split('|'), ex, exFormal, note });
+const r = (plain, formal, ex, exFormal, note, id = plain.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')) => ({ id, plain, formal: formal.split('|'), ex, exFormal, note });
 
 export const register = [
   r('get', 'obtain|receive', 'You can get the form from HR.', 'You can obtain the form from the Human Resources department.', 'В письме коллеге obtain звучит натужно: достаточно get. Obtain — для документов, разрешений, данных.'),
@@ -501,15 +501,16 @@ export const register = [
   r('try', 'attempt|endeavor', 'We will try to deliver on time.', 'We will endeavor to deliver on time.', 'Endeavor — очень формально, для обещаний клиенту. Внутри команды — try.'),
   r('keep', 'retain|maintain', 'Please keep the receipt.', 'Please retain the receipt.', 'Retain — сохранить в силу правил; для вещей коллеги — keep.'),
   r('enough', 'sufficient|adequate', 'We have enough time to finish.', 'We have sufficient time to finish.', 'Sufficient в разговоре звучит книжно; enough — всегда безопасно.'),
-  r('about', 'approximately|regarding', 'The delay will be about two weeks.', 'The delay will be approximately two weeks.', 'Approximately — для чисел в отчётах; about в письме тоже нормально. Regarding — вместо about в смысле «относительно».'),
+  r('about', 'approximately', 'The delay will be about two weeks.', 'The delay will be approximately two weeks.', 'Approximately — для чисел в отчётах; about в письме тоже нормально.', 'about-approximately'),
+  r('about', 'regarding', 'I am writing about the invoice.', 'I am writing regarding the invoice.', 'Regarding — «относительно» в теме и первой фразе письма; в чате about проще.', 'about-regarding'),
   r('before', 'prior to', 'Please sign before the meeting.', 'Please sign prior to the meeting.', 'Prior to — в договорах и объявлениях; в письме коллеге — before.'),
   r('after', 'following|subsequent to', 'We will send the report after the call.', 'We will send the report following the call.', 'Following в смысле «после» уместно в деловом письме; subsequent to — слишком тяжело для большинства писем.'),
   r('so', 'therefore|consequently', 'The server crashed, so we lost the data.', 'The server crashed; consequently, we lost the data.', 'Therefore и consequently в чате выглядят как цитата из отчёта; so там нормально.'),
   r('but', 'however|nevertheless', 'The offer is generous, but we cannot accept it.', 'The offer is generous; however, we cannot accept it.', 'However в начале предложения — формально; в короткой переписке but короче и естественнее.'),
   r('also', 'furthermore|in addition', 'Also, we need a new vendor.', 'Furthermore, we need a new vendor.', 'Furthermore — для длинных аргументов; в коротком письме in addition или also.'),
   r('because of', 'due to|owing to', 'The launch was delayed because of the storm.', 'The launch was delayed due to the storm.', 'Due to в американском английском после глагола допустимо в деловых письмах; в разговоре — because of.'),
-  r('although', 'notwithstanding|despite the fact that', 'Although the price is high, we will buy.', 'Despite the fact that the price is high, we will buy.', 'Notwithstanding — юридический стиль; в письмах обычно although или despite.'),
-  r('if', 'in the event that|provided that', 'If you cannot attend, please tell us.', 'In the event that you cannot attend, please inform us.', 'In the event that — для условий и правил; в повседневном письме — if.'),
+  r('although', 'despite the fact that', 'Although the price is high, we will buy.', 'Despite the fact that the price is high, we will buy.', 'Despite the fact that — формально и длинно; в письмах обычно although или despite.'),
+  r('if', 'in the event that|should', 'If you cannot attend, please tell us.', 'In the event that you cannot attend, please inform us.', 'In the event that — для условий и правил; should вначале («Should you need…») — вежливая инверсия; в повседневном письме — if.'),
   r('give', 'provide|grant', 'We can give you access to the files.', 'We can provide you with access to the files.', 'Provide someone with something — стандартная деловая конструкция; grant — разрешение или право.'),
   r('send', 'forward|dispatch', 'Please send this to the whole team.', 'Please forward this to the whole team.', 'Forward — переслать полученное письмо; dispatch — отправить посылку или службу, редко для писем.'),
   r('check', 'verify|review', 'Please check the figures again.', 'Please verify the figures again.', 'Verify — подтвердить достоверность; review — просмотреть. Коллеге: could you double-check.'),
@@ -523,7 +524,7 @@ export const register = [
   r('cancel', 'terminate|rescind', 'We had to cancel the order.', 'We had to terminate the order.', 'Terminate и rescind — юридические; для встречи или заказа — cancel.'),
   r('stop', 'cease|discontinue', 'We stopped selling the old model.', 'We discontinued the old model.', 'Discontinue — прекратить выпуск; cease — юридически, в уведомлениях.'),
   r('wait', 'await', 'We are waiting for your reply.', 'We await your reply.', 'Await your reply — застывший оборот официальных писем; в письме коллеге лучше I am waiting to hear from you.'),
-  r('good', 'excellent|satisfactory', 'The results are good.', 'The results are satisfactory.', 'Satisfactory — всего лишь «удовлетворительно»; для похвалы нужно excellent.'),
+  r('good', 'satisfactory|favorable', 'The results are good.', 'The results are satisfactory.', 'Satisfactory — всего лишь «удовлетворительно»; favorable — о результатах и условиях; для сильной похвалы нужно excellent.'),
   r('big', 'substantial|considerable', 'We made big changes to the plan.', 'We made substantial changes to the plan.', 'Substantial/considerable — для объёмов и значимых изменений; большой дом — просто big.'),
   r('small', 'minor|modest', 'It is a small problem.', 'It is a minor issue.', 'Minor — незначительный; modest — скромный (результат, бюджет).'),
   r('hard', 'difficult|challenging', 'The task was hard.', 'The task was challenging.', 'Challenging звучит мягче и положительнее: не «трудно», а «требует усилий».'),
@@ -584,7 +585,6 @@ export const register = [
   r('on the other hand', 'conversely|alternatively', 'On the other hand, we could wait.', 'Alternatively, we could wait.', 'Conversely — противоположное по смыслу; alternatively — другой вариант.'),
   r('so far', 'to date|thus far', 'We have sold 500 units so far.', 'We have sold 500 units to date.', 'To date — в отчёте; so far — в разговоре.'),
   r('as soon as possible', 'at your earliest convenience|promptly', 'Please reply as soon as possible.', 'Please reply at your earliest convenience.', 'At your earliest convenience звучит вежливо, но не передаёт срочность; для срочного — by Friday или promptly.'),
-  r('too much', 'excessive|undue', 'We paid too much for the license.', 'We paid an excessive amount for the license.', 'Excessive — оценка (чрезмерно); в чате коллеге достаточно too much.'),
 ];
 
 export default { colloc, family, pair, register };

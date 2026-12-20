@@ -99,6 +99,26 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await p.context().close();
   }
 
+  console.log('Глубина слов: ввод коллокации с соседним значением');
+  {
+    const p = await newPage(view);
+    const t = today();
+    await p.goto(URL0);
+    await p.evaluate(([t]) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'd:c:take-a-risk': { box: 4, due: t, seen: 3, lapses: 0, last: t - 5 } }, newDay: 0, newCount: 0 })), [t]);
+    await p.goto(URL0 + '#/review');
+    await p.waitForSelector('#typed');
+    await p.fill('#typed', 'pose');
+    await p.click('#btn-check');
+    await p.waitForSelector('#alt-note:not([hidden])');
+    check((await p.textContent('#alt-note')).includes('Тоже сочетание, но значит «представлять риск»') && (await p.textContent('#alt-note')).includes('Здесь: «рискнуть, пойти на риск»'), 'ответ соседней коллокации — подсказка с двумя значениями');
+    check((await p.locator('#feedback').count()) === 0 && (await p.inputValue('#typed')) === '' && !(await p.locator('#typed').isDisabled()), 'это не ответ: поле очищено, ввод повторяется');
+    await p.fill('#typed', 'take');
+    await p.click('#btn-check');
+    await p.waitForSelector('#feedback.right');
+    check((await srsOf(p)).cards['d:c:take-a-risk'].lapses === 0, 'после подсказки верный ответ засчитан без ошибки');
+    await p.context().close();
+  }
+
   console.log('Глубина слов: формы, пары, регистр и повторение');
   {
     const p = await newPage(view);

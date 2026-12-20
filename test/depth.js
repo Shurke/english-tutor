@@ -87,6 +87,18 @@ export default function run({ check, fail }) {
   check(stepCount >= 440, `с коробки 3 ввод почти у всех карточек (${stepCount} из 480)`);
   const cs = X.makeExercise('d:c:make-a-decision', 'type', rngFrom(1)).step;
   check(cs.goal === 'cloze' && checkAnswer(cs, 'Reach').ok && checkAnswer(cs, 'make').ok && !checkAnswer(cs, 'do').ok, 'ввод коллокации: принимаются все answers, регистр не важен, калька — нет');
+  const same = new Map();
+  for (const c of D.colloc) same.set(c.text, [...(same.get(c.text) ?? []), c]);
+  const clash = D.colloc.filter((c) => same.get(c.text).some((o) => o !== c && o.answers.some((a) => c.wrong.includes(a))));
+  check(!clash.length, `кальки не совпадают с ответом соседней коллокации с тем же text ${clash.map((c) => c.id).join(', ')}`);
+  const twins = [...same.values()].filter((g) => g.length > 1);
+  check(twins.length >= 14, `коллокаций с одинаковым text: ${twins.length} групп`);
+  const ts = X.makeExercise('d:c:take-a-risk', 'type', rngFrom(1)).step;
+  check(ts.alts?.length >= 1 && ts.alts.some((a) => a.answers.includes('pose') || a.answers.includes('run')), 'у коллокации с общим text в шаге есть alts соседних значений');
+  check(ts.alts.every((a) => a.answers.every((x) => !ts.answers.includes(x))) && !checkAnswer(ts, 'pose').ok, 'ответ соседа не засчитывается как верный');
+  const rs = X.makeExercise('d:r:get', 'type', rngFrom(1)).step;
+  check(['obtain', 'receive'].every((a) => checkAnswer(rs, a).ok) && !checkAnswer(rs, 'fetch').ok, 'регистр: при вводе засчитывается любой вариант из formal');
+  check(D.register.filter((r) => r.plain === 'about').length === 2 && X.getItem('d:r:about-regarding') && X.getItem('d:r:about-approximately'), 'about разделено на две пары');
   const ws = X.makeExercise('d:f:decide', 'type', rngFrom(1)).step;
   check(ws.goal === 'wordform' && ws.base === 'DECIDE' && !checkAnswer(ws, ws.base.toLowerCase()).ok, 'ввод формы слова: wordform, основа не принимается');
   const ps = X.makeExercise('d:p:its-it_s', 'type', rngFrom(1)).step;

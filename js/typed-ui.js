@@ -50,16 +50,25 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
   }
 
   let locked = false;
+  const altNote = h('p', { class: 'tf-hint alt-note', id: 'alt-note', role: 'status', hidden: true });
   const form = h('form', { class: 'typeform typed-step', novalidate: true, onsubmit: (e) => {
     e.preventDefault();
     if (locked) return;
     if (!input.value.trim()) { input.focus(); return; }
+    const alt = step.alts?.find((a) => checkAnswer({ ...step, answers: a.answers }, input.value).ok);
+    if (alt) { // ответ подходит к соседнему значению того же выражения: подсказка и повторный ввод
+      altNote.textContent = `Тоже сочетание, но значит «${alt.ru}». Здесь: «${step.hint}». Попробуйте ещё раз.`;
+      altNote.hidden = false;
+      input.value = '';
+      input.focus();
+      return;
+    }
     locked = true;
     input.disabled = true;
     check.hidden = true;
     host.classList.remove('typing');
     show(input.value, checkAnswer(step, input.value));
-  } }, ...body, h('div', { class: 'typeactions' }, check));
+  } }, ...body, altNote, h('div', { class: 'typeactions' }, check));
   input.addEventListener('focus', () => {
     host.classList.add('typing'); // запас снизу: клавиатура iPhone не сжимает страницу, поле и кнопка должны остаться над ней
     setTimeout(() => form.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);

@@ -78,7 +78,9 @@ function collocExercise(it, id, mode, rng) {
   const reveal = { title: whole.text, ru: it.ru, note: it.note, speak: whole.text };
   const base = { id, item: it, reveal };
   if (mode === 'type') {
-    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите слово, которое сочетается', text: it.text, answers: it.answers, hint: it.ru, note: it.note } };
+    // коллокации с тем же text, но другим смыслом: их ответ при вводе — не ошибка, а подсказка (alts)
+    const alts = BY_KIND.colloc.filter((x) => x.id !== it.id && x.text === it.text).map((x) => ({ answers: x.answers.filter((a) => !it.answers.includes(a)), ru: x.ru })).filter((a) => a.answers.length);
+    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите слово, которое сочетается', text: it.text, answers: it.answers, hint: it.ru, note: it.note, ...(alts.length ? { alts } : {}) } };
   }
   return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, stemSub: it.ru, sentence: { before, after },
     ...pickOpts(right, shuffle(it.wrong, rng).slice(0, 3), rng), optLang: 'en', correct: it.answers.join(' / ') };
@@ -116,7 +118,7 @@ function registerExercise(it, id, mode, rng) {
   const reveal = { title: `${it.plain} → ${it.formal.join(' / ')}`, ru: null, ex: it.exFormal, parts: sp ? { before: sp.before, hit: sp.hit, after: sp.after } : null, note: it.note, speak: it.exFormal };
   const base = { id, item: it, reveal };
   if (mode === 'type' && sp) {
-    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите официальный вариант', text: `${sp.before}___${sp.after}`, answers: [sp.variant], hint: `Официальнее, чем «${it.plain}». Первая буква: ${sp.variant[0]}`, note: it.note } };
+    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите официальный вариант', text: `${sp.before}___${sp.after}`, answers: it.formal, hint: `Официальнее, чем «${it.plain}»`, note: it.note } };
   }
   const right = it.formal[0];
   const pool = BY_KIND.register.filter((x) => x.id !== it.id && !x.formal.some((f) => it.formal.includes(f)) && !(x.formal[0].split(' ')[0] === right.split(' ')[0]));
