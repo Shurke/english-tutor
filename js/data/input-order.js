@@ -1,0 +1,70 @@
+// Шаги с вводом для уроков «Порядок слов» (по 3 в конце каждого урока). Формат — js/data/input-kit.js.
+import { transform as T, cloze as C } from './input-kit.js';
+
+export default {
+  basics: [
+    T('Two mistakes are in the report.', 'there', '', 'in the report.', ['there are two mistakes'],
+      'Сообщаем о существовании: there are + что + где. Глагол согласуется с mistakes (мн. число).'),
+    C('___ is important to reply today.', ['It'],
+      'Подлежащее обязательно: формальное it открывает конструкцию It is + прилагательное + to-инфинитив.'),
+    C('There ___ several attachments in this email.', ['are', 'were'],
+      'Глагол после there согласуется с тем, что идёт дальше: attachments — множественное число.'),
+  ],
+  objects: [
+    T('I sent him the invoice.', 'to', 'I sent', '.', ['the invoice to him'],
+      'Если «кому» стоит после «что», нужен предлог to: sent the invoice to him.'),
+    C('Please explain the delay ___ the client.', ['to'],
+      'Explain требует предлога to перед «кому»: explain something to somebody.'),
+    C('Please send it ___ to me by Friday.', ['back'],
+      'Во фразовом глаголе send back местоимение it встаёт между send и back.'),
+  ],
+  adverbs: [
+    T('I have not seen this error before.', 'never', 'I', 'this error.', ['have never seen'],
+      'Never ставим после первого вспомогательного глагола: have never seen.'),
+    C('I have ___ finished the report. Can I send it now?', ['just', 'already'],
+      'Just и already стоят после have, перед причастием.'),
+    C('I have not received the file ___.', ['yet'],
+      'Yet в отрицательных предложениях обычно стоит в конце.'),
+  ],
+  questions: [
+    T('Is the invoice ready?', 'whether', 'Could you tell me', 'ready?', ['whether the invoice is'],
+      'В косвенном вопросе прямой порядок слов: whether the invoice is, а не whether is the invoice.'),
+    C('She asked me where the office ___.', ['was', 'is'],
+      'В косвенном вопросе глагол стоит после подлежащего: where the office was, без вспомогательного do.'),
+    C('You haven’t received the offer yet, ___ you?', ['have'],
+      'После отрицательной части разделительный вопрос положительный и повторяет вспомогательный глагол: haven’t → have you?'),
+  ],
+  inversion: [
+    T('If you have any questions, please call me.', 'should', '', 'any questions, please call me.', ['should you have'],
+      'Инверсия вместо if: Should you have any questions = If you have any questions. Официальный стиль.'),
+    C('Not only ___ the delivery late, but it was also damaged.', ['was'],
+      'После Not only в начале предложения порядок как в вопросе: was the delivery late.'),
+    C('Rarely ___ we receive such positive feedback.', ['do', 'did'],
+      'Rarely в начале требует инверсии с вспомогательным глаголом: Rarely do we receive.'),
+  ],
+  adjectives: [
+    T('The budget is too small for this project.', 'enough', 'The budget is not', 'for this project.', ['big enough', 'large enough'],
+      'Enough стоит после прилагательного: big enough, а не enough big.'),
+    C('He is not experienced ___ for this role.', ['enough'],
+      'Enough ставим после прилагательного (experienced enough), перед существительным — enough experience.'),
+    C('It was ___ a long meeting that we missed lunch.', ['such'],
+      'Such a + прилагательное + существительное; so ставят перед прилагательным без существительного.'),
+  ],
+  clauses: [
+    T('The client said, “When will you send the invoice?”', 'asked', 'The client', 'send the invoice.',
+      ['asked when I would', 'asked me when I would'],
+      'В косвенном вопросе will превращается в would, порядок слов прямой: when I would send.'),
+    C('The consultant, ___ report we read yesterday, will join us.', ['whose'],
+      'Whose показывает принадлежность: чей отчёт.'),
+    C('He asked me ___ I could join the call.', ['if', 'whether'],
+      'Вопрос «да/нет» в косвенной речи вводим словами if или whether.'),
+  ],
+  emphasis: [
+    T('We need clearer deadlines.', 'what', '', 'clearer deadlines.', ['what we need is', 'what we need are'],
+      'What-конструкция: What + подлежащее + глагол + is + то, что выделяем.'),
+    C('It was the manager ___ approved the budget.', ['who', 'that'],
+      'В конструкции It was… who/that выделяемое подлежащее-человек вводим словом who (или that).'),
+    C('It was in March ___ we signed the contract.', ['that'],
+      'После выделенного обстоятельства времени ставим that: It was in March that…'),
+  ],
+};

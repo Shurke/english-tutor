@@ -1,6 +1,7 @@
 // Логика проверки ответов и прохождения урока. Только данные и чистые функции (без DOM) — их проверяет test/run.js.
 
-export const EXERCISES = ['order', 'choose', 'fix'];
+export const TYPED = ['transform', 'cloze', 'wordform', 'translate']; // ответ набирается с клавиатуры (js/answer-check.js)
+export const EXERCISES = ['order', 'choose', 'fix', ...TYPED];
 // Шаг write (написать письмо самому) — не упражнение: ответа «верно/неверно» у него нет, на звёзды и повтор ошибок он не влияет.
 export const isExercise = (step) => EXERCISES.includes(step.goal);
 
@@ -24,6 +25,9 @@ export const checkChoice = (step, index) => index === step.answer;
 export function correctText(step) {
   if (step.goal === 'order') return step.answers[0];
   if (step.goal === 'choose' || step.goal === 'fix') return step.options[step.answer];
+  if (step.goal === 'transform') return [step.before, step.answers[0], step.after].filter(Boolean).join(' ');
+  if (step.goal === 'cloze' || step.goal === 'wordform') return step.text.replace('___', step.answers[0]);
+  if (step.goal === 'translate') return step.shown ?? step.answers[0];
   return '';
 }
 
@@ -35,7 +39,10 @@ export const starsFor = (mistakes) => (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 
  * в которых ученик ошибся (retry). Ошибки в повторе не считаются и звёзды не меняют.
  */
 export function newSession(lesson) {
-  return { lesson, phase: 'main', queue: lesson.steps.map((_, k) => k), i: 0, failed: [], mistakes: 0, finished: false };
+  // write всегда последний: шаги в данных могут добавляться в конец урока после него, а номера шагов менять нельзя
+  const all = lesson.steps.map((_, k) => k), isWrite = (k) => lesson.steps[k].goal === 'write';
+  const queue = [...all.filter((k) => !isWrite(k)), ...all.filter(isWrite)];
+  return { lesson, phase: 'main', queue, i: 0, failed: [], mistakes: 0, finished: false };
 }
 export const currentIndex = (s) => s.queue[s.i];
 export const currentStep = (s) => s.lesson.steps[s.queue[s.i]];

@@ -2,7 +2,7 @@
 // Чистая логика без DOM (проверяет test/general.js). Данные — js/data/phrases.js.
 import PHRASES, { SITUATIONS } from './data/phrases.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
-import { shuffle, overlaps, toRecall } from './words.js';
+import { shuffle, overlaps, toRecall, toTyped } from './words.js';
 
 export { SITUATIONS };
 export const phid = (id) => 'p:' + id;
@@ -69,7 +69,7 @@ registerSource('p', {
   exercise: (id, { box = 1, rng = Math.random } = {}) => {
     const kind = kindForBox(box, rng);
     const ex = makeExercise(id, kind, rng);
-    return kind === 'cloze' ? ex : toRecall(ex, box, getPhrase(id)?.en);
+    return kind === 'cloze' ? ex : toTyped(toRecall(ex, box, getPhrase(id)?.en), box, getPhrase(id), rng);
   },
   label: (id) => { const it = getPhrase(id); return it ? { text: it.en, sub: it.ru } : null; },
 });

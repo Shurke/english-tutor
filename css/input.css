@@ -1,0 +1,15 @@
+/* Шаги с вводом ответа: transform, cloze, wordform, translate. Только переменные темы. */
+.typed-step { gap: 12px; }
+.tf-text { margin: 0; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; }
+.tf-ru { margin: 0; font-size: 20px; line-height: 1.45; }
+.tf-key { margin: 0; color: var(--muted); font-size: 15px; }
+.tf-key b { color: var(--ink); font-size: 17px; letter-spacing: .02em; padding: 2px 8px; border-radius: var(--r-sm); background: var(--accent-soft); }
+.tf-side { margin: 0; font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; }
+.cloze-line .typed.gap-input { display: inline-block; width: 9em; max-width: 100%; min-height: 44px; padding: 6px 10px; margin: 0 4px; font-size: 20px; vertical-align: baseline; }
+.typing { padding-bottom: 45vh; }
+.diff .dw { overflow-wrap: anywhere; }
+.diff .dw-bad { color: var(--bad); text-decoration: line-through; }
+.diff .dw-miss { font-weight: 700; background: var(--good-soft); border-radius: 4px; padding: 0 3px; }
+.feedback .yours { overflow-wrap: anywhere; }
+.feedback .full { color: var(--muted); }
+.feedback .btn.ghost { width: auto; justify-content: flex-start; padding-left: 0; margin-top: 4px; }

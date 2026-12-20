@@ -22,7 +22,8 @@ export default function run({ check, fail }) {
   const seen = new Set(LESSONS.filter((l) => l.module === 'order').map((l) => l.id));
   const questions = new Set();
   let exercises = 0;
-  for (const l of L) {
+  for (const l0 of L) {
+    const l = { ...l0, steps: l0.steps.filter((s) => !K.TYPED.includes(s.goal)) }; // шаги с вводом в конце проверяет test/input-data.js
     if (l.steps.length < 10 || l.steps.length > 14) bad(`${l.id}: шагов ${l.steps.length}`);
     if (l.steps[0].goal !== 'read') bad(`${l.id}: нет теории в начале`);
     const review = l.steps.filter((s) => s.review);

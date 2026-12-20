@@ -1,0 +1,139 @@
+// Данные шагов с вводом (transform, cloze, wordform, translate): состав по модулям, форма и однозначность ответов,
+// подбор в «Быстрое занятие» и перевод карточек фраз и идиом набором.
+import { LESSONS } from '../js/lessons.js';
+import { TYPED, isExercise } from '../js/check.js';
+import * as A from '../js/answer-check.js';
+import * as Q from '../js/quick.js';
+import * as S from '../js/srs.js';
+import { xid, getStep } from '../js/lesson-cards.js';
+import PHRASES from '../js/data/phrases.js';
+import IDIOMS from '../js/data/idioms.js';
+import * as G from '../js/phrases.js';
+import * as I from '../js/idioms.js';
+
+const ru = (s) => /[а-яё]/i.test(s ?? '');
+const lat = (s) => /[a-z]/i.test(s ?? '');
+// слова, у которых ответ не начинается с тех же трёх букв, что base (явные исключения)
+const ROOT_EXCEPTIONS = new Set([]);
+
+export default function run({ check, fail }) {
+  console.log('\nШаги с вводом: данные (test/input-data.js)');
+  let bad = 0;
+  const oops = (m) => { fail(m); bad++; };
+
+  const byModule = (m) => LESSONS.filter((l) => l.module === m);
+  const typedOf = (l) => l.steps.filter((s) => TYPED.includes(s.goal));
+  const expected = { grammar: [12, 4], order: [8, 3], letters: [12, 2], general: [12, 2] };
+  for (const [m, [lessons, per]] of Object.entries(expected)) {
+    const L = byModule(m);
+    check(L.length === lessons, `${m}: ${lessons} уроков`);
+    for (const l of L) {
+      const t = typedOf(l);
+      if (t.length !== per) oops(`${l.id}: шагов с вводом ${t.length}, нужно ${per}`);
+      // они стоят в конце урока: старые номера шагов не сдвинуты
+      const firstAt = l.steps.findIndex((s) => TYPED.includes(s.goal));
+      if (l.steps.slice(firstAt).some((s) => !TYPED.includes(s.goal))) oops(`${l.id}: шаги с вводом должны идти подряд в конце`);
+      if (m === 'grammar' && !t.some((s) => s.goal === 'transform')) oops(`${l.id}: нужен хотя бы один transform`);
+      if (m === 'order' && !t.some((s) => s.goal === 'transform') || m === 'order' && !t.some((s) => s.goal === 'cloze')) oops(`${l.id}: нужны transform и cloze`);
+      if ((m === 'letters' || m === 'general') && t.some((s) => s.goal !== 'translate')) oops(`${l.id}: только translate`);
+      if (m === 'grammar' && t.some((s) => s.goal === 'translate')) oops(`${l.id}: translate в грамматике не нужен`);
+    }
+  }
+  check(bad === 0, 'состав: по модулям и в конце уроков');
+
+  const seen = new Set();
+  let n = 0;
+  for (const l of LESSONS) {
+    l.steps.forEach((s, k) => {
+      if (!TYPED.includes(s.goal)) return;
+      n++;
+      const w = `${l.id}, шаг ${k + 1} (${s.goal})`;
+      if (!isExercise(s)) oops(`${w}: не упражнение`);
+      if (!ru(s.note)) oops(`${w}: нужна note по-русски`);
+      if (!Array.isArray(s.answers) || !s.answers.length) return oops(`${w}: нет answers`);
+      if (new Set(s.answers.map(A.normalize)).size !== s.answers.length) oops(`${w}: повторы в answers`);
+      if (s.answers.some((a) => ru(a) || !lat(a) || /^\s|\s$|\s{2}/.test(a))) oops(`${w}: ответы только на английском, без лишних пробелов`);
+      s.answers.forEach((a) => { if (!A.checkAnswer(s, a).ok) oops(`${w}: ответ «${a}» не проходит собственную проверку`); });
+      const id = s.text ?? s.ru;
+      if (seen.has(id)) oops(`${w}: повтор задания`); seen.add(id);
+      const words = (a) => A.words(a).length;
+      if (s.goal === 'transform') {
+        if (!lat(s.text) || ru(s.text)) oops(`${w}: text на английском`);
+        if (!/^[a-z]+$/.test(s.key ?? '')) return oops(`${w}: key — одно слово строчными`);
+        if (typeof s.before !== 'string' || typeof s.after !== 'string') oops(`${w}: нужны before и after (можно пустые)`);
+        for (const a of s.answers) {
+          if (!A.words(a).includes(s.key)) oops(`${w}: ключевое слово ${s.key} должно входить в ответ «${a}» без изменений`);
+          const k = words(a);
+          if (k < 2 || k > 6) oops(`${w}: в «${a}» слов ${k}, нужно 2–6`);
+        }
+        if (A.normalize(s.text).includes(s.answers.map(A.normalize)[0]) && words(s.answers[0]) > 3) oops(`${w}: ответ дословно в исходном предложении`);
+      } else if (s.goal === 'cloze') {
+        if ((s.text.match(/___/g) ?? []).length !== 1) oops(`${w}: ровно один пропуск ___`);
+        if (!s.answers.every((a) => /^[A-Za-z’']+$/.test(a))) oops(`${w}: ответы cloze — одно слово`);
+      } else if (s.goal === 'wordform') {
+        if ((s.text.match(/___/g) ?? []).length !== 1) oops(`${w}: ровно один пропуск ___`);
+        if (!/^[A-Z]+$/.test(s.base ?? '')) return oops(`${w}: base заглавными`);
+        for (const a of s.answers) {
+          if (a.toLowerCase() === s.base.toLowerCase()) oops(`${w}: ответ «${a}» равен base`);
+          if (a.toLowerCase().slice(0, 3) !== s.base.toLowerCase().slice(0, 3) && !ROOT_EXCEPTIONS.has(`${s.base}:${a}`)) oops(`${w}: «${a}» не однокоренное с ${s.base}`);
+          if (!/^[a-z]+$/.test(a)) oops(`${w}: ответ wordform — одно слово`);
+        }
+      } else {
+        if (!ru(s.ru) || ru(s.answers.join(' '))) oops(`${w}: ru по-русски, ответы по-английски`);
+        if (s.answers.length < 2 || s.answers.length > 4) oops(`${w}: допустимых ответов ${s.answers.length}, нужно 2–4`);
+        for (const a of s.answers) if (words(a) < 2) oops(`${w}: слишком короткий ответ «${a}»`);
+      }
+    });
+  }
+  check(bad === 0, `шаги с вводом: ${n} заданий, форма и ответы`);
+
+  // ---------- «Быстрое занятие» ----------
+  console.log('быстрое занятие и карточки');
+  const t = 20000;
+  const done = new Set(LESSONS.map((l) => l.id));
+  const typedIds = LESSONS.flatMap((l) => l.steps.map((s, k) => (TYPED.includes(s.goal) ? xid(l.id, k) : null)).filter(Boolean));
+  check(typedIds.every((id) => getStep(id)) && typedIds.every((id) => Q.describe(id).type === getStep(id).step.goal), 'каждое новое задание — карточка x: с типом шага');
+  const state = S.fresh();
+  state.cards[xid('gr-perfect', 3)] = { box: 1, due: t, seen: 1, lapses: 1, last: t - 1 };
+  const kinds = new Set();
+  let adj = 0, total = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const ses = Q.buildSession({ state, today: t, done, count: 20, seed });
+    ses.forEach((it, i) => {
+      if (TYPED.includes(it.type)) kinds.add(it.type);
+      if (i && ses[i - 1].type === it.type && !Q.confusable(ses[i - 1], it)) adj++;
+      total++;
+    });
+  }
+  check(TYPED.every((k) => kinds.has(k)), `в подборе встречаются все новые типы: ${[...kinds].join(', ')}`);
+  check(adj === 0, `подряд не идут два задания одного типа (нарушений ${adj} из ${total})`);
+  const sample = [{ id: 'a', type: 'cloze', module: 'grammar' }, { id: 'b', type: 'cloze', module: 'order' }, { id: 'c', type: 'transform', module: 'grammar' }, { id: 'd', type: 'translate', module: 'letters' }];
+  const arr = Q.arrange(sample, () => 0.3);
+  check(arr.every((x, i) => !i || arr[i - 1].type !== x.type), 'arrange: два cloze подряд не стоят');
+  // ошибка в уроке с новым типом возвращается тем же заданием
+  const id = typedIds[0];
+  const ex = S.sourceOf(id).exercise(id, { box: 1 });
+  check(ex.type === 'step' && ex.step === getStep(id).step, 'повторение возвращает то же задание');
+
+  // ---------- фразы и идиомы ----------
+  let phBad = 0;
+  for (const [prefix, list, id] of [['p', PHRASES, (x) => G.phid(x.id)], ['i', IDIOMS, (x) => I.iid(x.id)]]) {
+    for (const it of list) {
+      const answers = A.expandPhrase(it.en);
+      const st = { goal: 'translate', ru: it.ru, answers };
+      if (!answers.length || !A.checkAnswer(st, it.en).ok || !answers.every((a) => A.checkAnswer(st, a).ok)) { phBad++; oops(`${prefix}:${it.id}: «${it.en}» не принимается как ответ`); }
+      if (/[()/]/.test(answers.join(''))) { phBad++; oops(`${prefix}:${it.id}: в ответах остались скобки или /`); }
+    }
+  }
+  check(phBad === 0, `все ${PHRASES.length} фраз и ${IDIOMS.length} идиом принимаются как ответ (скобки, /, sb/sth раскрыты)`);
+  const ids = [...PHRASES.map((x) => G.phid(x.id)), ...IDIOMS.map((x) => I.iid(x.id))];
+  const rng = Q.rngFrom(7);
+  const typed = ids.filter((id) => S.sourceOf(id).exercise(id, { box: 5, rng }).step?.goal === 'translate');
+  const recalled = ids.filter((id) => S.sourceOf(id).exercise(id, { box: 5, rng }).type === 'recall');
+  check(recalled.length > 0 && recalled.some((x) => x.startsWith('i:')), `«Вспомните перевод» остаётся (${recalled.length}): задания чередуются`);
+  check(typed.length > 0 && typed.some((x) => x.startsWith('p:')) && typed.some((x) => x.startsWith('i:')), `с коробки 3 есть перевод набором и для фраз, и для идиом (${typed.length})`);
+  const low = [...PHRASES.map((x) => G.phid(x.id))].filter((id) => S.sourceOf(id).exercise(id, { box: 2, rng }).step);
+  check(low.length === 0, 'в коробках 1–2 перевода набором нет');
+  const mixed = S.sourceOf('i:touch-base').exercise('i:touch-base', { box: 5, rng: () => 0.9 });
+  check(mixed.type !== 'step' || mixed.step.goal !== 'translate', 'чередование: при другом rng остаётся прежнее упражнение');
+}

@@ -75,12 +75,13 @@ for (const l of LESSONS) {
   if (ids.has(l.id) || !/^[a-z-]+$/.test(l.id)) fail(`${where}: id не уникален или с неверными символами`);
   ids.add(l.id);
   if (!l.title || !hasRu(l.title) || !l.summary || !l.icon) fail(`${where}: нужны title (по-русски), summary и icon`);
-  if (l.steps.length < 8 || l.steps.length > 12) fail(`${where}: шагов ${l.steps.length}, нужно 8–12`);
+  if (l.steps.length < 8 || l.steps.length > 15) fail(`${where}: шагов ${l.steps.length}, нужно 8–15`); // в конце — шаги с вводом (test/input-data.js)
   if (l.steps[0].goal !== 'read') fail(`${where}: урок должен начинаться с теории (read)`);
   if (!l.steps.some(K.isExercise)) fail(`${where}: нет упражнений`);
   l.steps.forEach((st, k) => {
     const w = `${where}, шаг ${k + 1} (${st.goal})`;
     steps++;
+    if (K.TYPED.includes(st.goal)) { exercises++; return; } // transform / cloze / wordform / translate проверяет test/input-data.js
     if (!['read', 'order', 'choose', 'fix'].includes(st.goal)) return fail(`${w}: неизвестный тип`);
     if (st.goal === 'read') {
       if (typeof st.text !== 'string' || !hasRu(st.text) || !hasLatin(st.text)) fail(`${w}: теория — по-русски с примерами на английском`);
@@ -209,6 +210,8 @@ failures += (await import('./progress.js')).run();
 (await import('./general.js')).default({ check, fail }); // модуль «Общий английский»
 (await import('./placement.js')).default({ check }); // входной тест словаря
 (await import('./myphrases.js')).default({ check, fail }); // «Мои фразы» и резервная копия
+(await import('./answer-check.js')).default({ check }); // ответы с клавиатуры
+(await import('./input-data.js')).default({ check, fail }); // шаги с вводом: данные
 
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

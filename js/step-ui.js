@@ -1,6 +1,7 @@
 // Показ упражнения урока (order / choose / fix): общий код для урока, повторения и быстрого занятия.
 import { h } from './dom.js';
-import { checkOrder, checkChoice, correctText, capFirst } from './check.js';
+import { checkOrder, checkChoice, correctText, capFirst, TYPED } from './check.js';
+import { renderTyped } from './typed-ui.js';
 import { buzz } from './fx.js';
 
 /**
@@ -8,6 +9,7 @@ import { buzz } from './fx.js';
  * wrongNote — фраза под разбором неверного ответа, last — подписать кнопку «Готово».
  */
 export function renderStepExercise(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
+  if (TYPED.includes(step.goal)) return renderTyped(host, step, { onAnswer, onNext, wrongNote, last }); // ответ набирают с клавиатуры
   function answered(ok) {
     onAnswer(ok);
     buzz(ok ? 10 : [30, 40, 30]);

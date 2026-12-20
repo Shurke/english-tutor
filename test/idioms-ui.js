@@ -76,7 +76,7 @@ export function run() {
 
   console.log('idioms.js: повторения');
   const src = S.sourceOf('i:touch-base');
-  check(src.label('i:touch-base').text === 'touch base (with sb)' && src.exercise('i:touch-base', { box: 6 }).reveal.badge.style === 'email', 'источник «i:»: подпись и упражнение');
+  check(src.label('i:touch-base').text === 'touch base (with sb)' && src.exercise('i:touch-base', { box: 6, rng: () => 0.9 }).reveal.badge.style === 'email', 'источник «i:»: подпись и упражнение');
   const state = S.fresh();
   for (let k = 0; k < 3; k++) { S.introduce(state, 'i:touch-base', 100); S.introduce(state, 'w:allocate', 100); }
   check(S.stats(state, 101, 'i:').total === 1 && S.stats(state, 101, 'w:').total === 1 && S.stats(state, 101).total === 2, 'stats по префиксам: идиомы и слова считаются отдельно');

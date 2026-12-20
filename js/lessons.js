@@ -8,6 +8,12 @@
 //           У всех answers тот же набор слов и тот же конечный знак.
 //  choose — выбрать один правильный вариант из 2–4. text — задание, options — варианты, answer — индекс верного.
 //  fix    — найти и исправить ошибку: bad — предложение с ошибкой, options — исправленные варианты, answer — индекс верного.
+//  transform — перефразирование с ключевым словом: text — исходное предложение, key — слово (входит в каждый ответ без изменений),
+//           before / after — слова вокруг поля, answers — допустимое содержимое поля (2–6 слов), note — пояснение по-русски.
+//  cloze  — пропуск «___» без вариантов, ровно одно слово; answers — все допустимые слова.
+//  wordform — словообразование: text с «___», base — слово заглавными, answers — допустимые формы.
+//  translate — перевод с русского набором: ru, answers (2–4 допустимых), note. Опечатка в слове от 6 букв прощается.
+//           Эти четыре — упражнения; проверка — js/answer-check.js, показ — js/typed-ui.js, данные — js/data/input-*.js.
 //  write  — (модуль «Письма») написать текст самому: ru — ситуация, checklist — самопроверка, model — образец. На звёзды не влияет;
 //           отрисовка — js/letters-ui.js, проверка текста — js/writecheck.js. Подробнее: js/data/letters.js.
 // После ответа показываем explain (по-русски, почему так); при ошибке — ещё и правильный ответ.
@@ -18,6 +24,9 @@ import { tokensOf, checkOrder } from './check.js';
 import { buildLetters } from './data/letters.js';
 import { buildGrammar } from './data/grammar.js';
 import { buildGeneral } from './data/general.js';
+import INPUT_GRAMMAR from './data/input-grammar.js';
+import INPUT_ORDER from './data/input-order.js';
+import INPUT_TRANSLATE from './data/input-translate.js';
 
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
@@ -355,6 +364,10 @@ export const MODULES = [
   { id: 'idioms', title: 'Идиомы', icon: '“”', summary: 'Идиомы и фразовые глаголы деловой переписки: что уместно в письме', lessons: [] /* темы — js/idioms.js, экраны — js/idioms-ui.js */ },
   { id: 'general', title: 'Общий английский', icon: '☕', summary: 'Small talk, быт и поездки: 12 ситуаций и разговорные фразы', lessons: GENERAL },
 ];
+
+// Шаги с вводом ответа (transform, cloze, wordform, translate) подклеиваются в КОНЕЦ уроков: старые номера шагов не сдвигаются
+const INPUT = { ...INPUT_ORDER, ...INPUT_GRAMMAR, ...INPUT_TRANSLATE };
+for (const m of MODULES) m.lessons = m.lessons.map((l) => (INPUT[l.id] ? { ...l, steps: [...l.steps, ...INPUT[l.id]] } : l));
 
 export const LESSONS = MODULES.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m.id })));
 export const moduleById = (id) => MODULES.find((m) => m.id === id);

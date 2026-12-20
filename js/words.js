@@ -4,6 +4,7 @@ import verbs from './data/verbs.js';
 import nouns from './data/nouns.js';
 import adjectives from './data/adjectives.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
+import { expandPhrase } from './answer-check.js';
 
 export const DECK_SIZE = 20;
 export const LISTS = [
@@ -162,6 +163,13 @@ export const isTypedCorrect = (ex, input) => normalizeTyped(input) === ex.answer
 /** С этой коробки узнавание по вариантам заменяется припоминанием: «Вспомните перевод» (Testing в STIC). */
 export const RECALL_BOX = 3;
 /** Выбор из вариантов → припоминание; ввод с клавиатуры и прочие упражнения остаются как есть. */
+/**
+ * Перевод набором вместо «Вспомните перевод»: русское значение → английская фраза с клавиатуры (карточки фраз и идиом с коробки 3).
+ * Через раз (по rng), чтобы «Вспомните перевод» тоже оставалось. Возвращает упражнение-шаг, его рисует js/typed-ui.js.
+ */
+export const toTyped = (ex, box, it, rng = Math.random) => (box >= RECALL_BOX && it && ex?.type === 'recall' && rng() < 0.5
+  ? { id: ex.id, type: 'step', kind: 'typed', item: it, step: { goal: 'translate', ru: it.ru, answers: expandPhrase(it.en), shown: it.en, note: it.note } }
+  : ex);
 export const toRecall = (ex, box, stem) => (box >= RECALL_BOX && ex?.type === 'choice' && ex.kind !== 'style'
   ? { id: ex.id, kind: 'recall', type: 'recall', item: ex.item, prompt: 'Вспомните перевод', stem, stemLang: 'en', speak: stem, reveal: ex.reveal }
   : ex);

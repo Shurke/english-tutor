@@ -107,7 +107,7 @@ export async function run() {
   for (const l of L) {
     const where = `урок ${l.id}`;
     if (!l.title || !hasRu(l.title) || !l.summary || !l.icon) fail(`${where}: нужны title (по-русски), summary и icon`);
-    const st = l.steps;
+    const st = l.steps.filter((x) => !K.TYPED.includes(x.goal)); // шаги с вводом в конце проверяет test/input-data.js
     if (st[0].goal !== 'read') fail(`${where}: начинается не с теории`);
     if (st.filter((s) => s.goal === 'read').length < 2) fail(`${where}: теории меньше двух шагов`);
     const exs = st.filter(K.isExercise);

@@ -20,7 +20,8 @@ export default function run({ check, fail }) {
   const L = LESSONS.filter((l) => l.module === 'general');
   check(MODULES.some((m) => m.id === 'general') && L.length >= 10 && L.length <= 12, `уроков: ${L.length}`);
   const questions = new Set();
-  for (const l of L) {
+  for (const l0 of L) {
+    const l = { ...l0, steps: l0.steps.filter((s) => !K.TYPED.includes(s.goal)) }; // шаги с вводом в конце проверяет test/input-data.js
     if (l.steps.length < 10 || l.steps.length > 12) bad(`${l.id}: шагов ${l.steps.length}`);
     if (l.steps[0].goal !== 'read') bad(`${l.id}: нет теории в начале`);
     if (l.steps.at(-1).goal !== 'write' || l.steps.filter((s) => s.goal === 'write').length !== 1) bad(`${l.id}: последним должен быть один шаг write`);

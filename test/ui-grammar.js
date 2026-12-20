@@ -1,6 +1,7 @@
 // Браузерные проверки модуля «Грамматика»: урок, колода неправильных глаголов, повторение с вводом форм.
 import { MODULES } from '../js/lessons.js';
 import { tokensOf } from '../js/check.js';
+import { isTyped, playTyped } from './ui-input.js';
 import { getVerb, decks, example, variants } from '../js/irregular.js';
 
 export default async function run({ newPage, URL0, phone, check, noOverflow, stored }) {
@@ -15,6 +16,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.click(`[data-lesson="${lesson.id}"]`);
   for (const st of lesson.steps) {
     if (st.goal === 'read') { await p.click('#btn-next'); continue; }
+    if (isTyped(st)) { await playTyped(p, st); continue; }
     if (st.goal === 'order') {
       for (const w of tokensOf(st.answers[0])) await p.locator('#bank button.tok').filter({ hasText: w }).and(p.getByText(w, { exact: true })).first().click();
       await p.click('#btn-check');

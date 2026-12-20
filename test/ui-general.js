@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { LESSONS } from '../js/lessons.js';
 import { tokensOf, capFirst } from '../js/check.js';
 import PHRASES from '../js/data/phrases.js';
+import { isTyped, playTyped, sessionOrder } from './ui-input.js';
 
 export default async function run({ newPage, URL0, phone, check, noOverflow, stored }) {
   console.log('Общий английский (test/ui-general.js)');
@@ -23,9 +24,10 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
 
   const lesson = lessons[0];
   await p.click(`#lessons a.row[data-lesson="${lesson.id}"]`);
-  for (const step of lesson.steps) {
+  for (const step of sessionOrder(lesson.steps)) {
     await p.waitForFunction(() => document.querySelector('#step')?.childElementCount > 0);
     if (step.goal === 'read') { await p.click('#btn-next'); continue; }
+    if (isTyped(step)) { await playTyped(p, step); continue; }
     if (step.goal === 'write') {
       await p.fill('#write-text', step.model);
       await p.click('#btn-check');

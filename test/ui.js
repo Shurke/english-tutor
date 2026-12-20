@@ -8,6 +8,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODULES, LESSONS as ALL_LESSONS } from '../js/lessons.js';
 import { tokensOf, capFirst } from '../js/check.js';
+import { isTyped, playTyped } from './ui-input.js';
 
 // В CI каждая проваленная проверка (и падение теста) дублируется как аннотация ::error:: — она видна в публичном API check-runs.
 if (process.env.GITHUB_ACTIONS) {
@@ -74,6 +75,7 @@ async function playStep(p, step, wrong = false) {
     await p.click('#btn-next');
     return;
   }
+  if (isTyped(step)) return playTyped(p, step, wrong);
   if (step.goal === 'order') {
     const words = wrong ? step.words : tokensOf(step.answers[0]);
     for (const w of words) await p.locator('#bank button.tok', { hasText: new RegExp(`^${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().click();
@@ -222,6 +224,7 @@ failures += await (await import('./ui-idioms.js')).default({ newPage, URL0, phon
 
 await (await import('./ui-grammar.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-general.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
+await (await import('./ui-input.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 
 await (await import('./letters-ui.js')).run({ newPage, URL0, phone, check, visible, noOverflow, stored });
 await (await import('./ui-myphrases.js')).default({ newPage, URL0, phone, check, noOverflow, stored });

@@ -2,6 +2,7 @@
 // настройки. Разбор с ИИ выключен (js/features.js): проверяем, что его нет на экранах и в сеть ничего не уходит.
 import { MODULES, LESSONS } from '../js/lessons.js';
 import { tokensOf } from '../js/check.js';
+import { isTyped, playTyped, sessionOrder } from './ui-input.js';
 
 const AI_WORDS = /ИИ|Anthropic|API/;
 
@@ -32,8 +33,9 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
     await p.waitForSelector('#lesson:not([hidden])');
     // упражнения: одно ошибочное, остальные верно
     let wrongDone = false;
-    for (const st of les.steps.slice(0, -1)) {
+    for (const st of sessionOrder(les.steps).slice(0, -1)) {
       if (st.goal === 'read') { await p.click('#btn-next'); continue; }
+      if (isTyped(st)) { await playTyped(p, st); continue; }
       const wrong = !wrongDone && st.goal !== 'order';
       if (wrong) wrongDone = true;
       if (st.goal === 'order') {
@@ -44,7 +46,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
       await p.click('#btn-next');
     }
     // повтор ошибки в конце основного круга идёт после write; сначала сам шаг write
-    const write = les.steps.at(-1);
+    const write = les.steps.find((x) => x.goal === 'write');
     check(await visible(p, '#write-text'), 'последний шаг — поле для письма');
     check(await p.isDisabled('#btn-check'), '«Проверить» ждёт текста');
     check((await p.textContent('#step .theory')).includes('Анне'), 'показана ситуация по-русски');
@@ -93,9 +95,10 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
     let overflow = 0;
     for (const les of lessons) {
       await p.goto(URL0 + '#/l/' + les.id);
-      for (const st of les.steps) {
+      for (const st of sessionOrder(les.steps)) {
         if (!(await noOverflow(p))) overflow++;
         if (st.goal === 'read') { await p.click('#btn-next'); continue; }
+        if (isTyped(st)) { await playTyped(p, st); continue; }
         if (st.goal === 'write') {
           await p.fill('#write-text', st.model);
           await p.click('#btn-check');

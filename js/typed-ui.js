@@ -1,0 +1,118 @@
+// Шаги с вводом ответа с клавиатуры: transform, cloze, wordform, translate (и перевод карточек фраз и идиом).
+// Проверка — js/answer-check.js. Вызывается из step-ui.js; данные шагов описаны в начале js/lessons.js.
+import { h } from './dom.js';
+import { checkAnswer, answersOf } from './answer-check.js';
+import { correctText } from './check.js';
+import { buzz } from './fx.js';
+
+const inputProps = (extra) => ({
+  type: 'text', class: 'typed', lang: 'en', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false',
+  enterkeyhint: 'done', ...extra,
+});
+
+/** Слова с подсветкой: ok — совпавшие, остальные выделены (в ответе ученика — лишние, в правильном — пропущенные). */
+const diffLine = (words, cls) => h('span', { class: 'diff', lang: 'en' },
+  ...words.flatMap((w, i) => [i ? ' ' : '', h('span', { class: w.ok ? 'dw' : `dw ${cls}` }, w.t)]));
+
+const TASK = {
+  transform: 'Перефразируйте предложение, используя слово без изменений',
+  cloze: 'Вставьте одно слово',
+  wordform: 'Образуйте нужную форму слова из заглавных букв',
+  translate: 'Переведите на английский',
+};
+
+/**
+ * Нарисовать шаг с вводом в конец host. onAnswer(ok) — когда результат окончательный: у translate после неверного ответа
+ * он зависит от кнопки «Мой вариант тоже верный», поэтому вызывается при её нажатии или при «Дальше».
+ */
+export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
+  const goal = step.goal;
+  const input = h('input', inputProps({
+    id: 'typed', 'aria-label': goal === 'cloze' || goal === 'wordform' ? 'Пропущенное слово' : 'Ваш ответ по-английски',
+    ...(goal === 'cloze' || goal === 'wordform' ? { class: 'typed gap-input', size: 10 } : {}),
+  }));
+  const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check' }, 'Проверить');
+  const body = [h('p', { class: 'task' }, TASK[goal])];
+
+  if (goal === 'transform') {
+    body.push(h('p', { class: 'tf-text', lang: 'en' }, step.text),
+      h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.key.toUpperCase())),
+      step.before ? h('p', { class: 'tf-side', lang: 'en' }, step.before) : null,
+      input,
+      step.after ? h('p', { class: 'tf-side', lang: 'en' }, step.after) : null);
+  } else if (goal === 'cloze' || goal === 'wordform') {
+    const [a, b] = step.text.split('___');
+    body.push(h('p', { class: 'tf-text cloze-line', lang: 'en' }, a, input, b),
+      goal === 'wordform' ? h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.base)) : null);
+  } else {
+    body.push(h('p', { class: 'tf-ru' }, step.ru), input);
+  }
+
+  let locked = false;
+  const form = h('form', { class: 'typeform typed-step', novalidate: true, onsubmit: (e) => {
+    e.preventDefault();
+    if (locked) return;
+    if (!input.value.trim()) { input.focus(); return; }
+    locked = true;
+    input.disabled = true;
+    check.hidden = true;
+    host.classList.remove('typing');
+    show(input.value, checkAnswer(step, input.value));
+  } }, ...body, h('div', { class: 'typeactions' }, check));
+  input.addEventListener('focus', () => {
+    host.classList.add('typing'); // запас снизу: клавиатура iPhone не сжимает страницу, поле и кнопка должны остаться над ней
+    setTimeout(() => form.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+  });
+
+  function show(value, res) {
+    input.classList.add(res.ok ? 'right' : 'wrong');
+    const fb = h('div', { class: `feedback ${res.ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' });
+    const verdict = h('p', { class: 'verdict' }, res.ok ? 'Верно!' : 'Не совсем.');
+    fb.append(verdict);
+    let decided = res.ok;
+    const dock = h('div', { class: 'dock' });
+    const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: () => { if (!decided) { decided = true; onAnswer(false); } onNext(); } }, last ? 'Готово' : 'Дальше');
+    dock.append(nextBtn);
+
+    if (res.ok) {
+      onAnswer(true);
+      buzz(10);
+      if (res.typo) fb.append(h('p', { class: 'typo' }, 'Опечатка: ', h('span', { lang: 'en' }, `${res.typo.got} → ${res.typo.want}`)));
+    } else {
+      buzz([30, 40, 30]);
+      if (res.keyMissing) fb.append(h('p', {}, 'Нужно использовать слово ', h('b', { lang: 'en' }, step.key), ' без изменений.'));
+      if (res.diff) {
+        fb.append(h('p', { class: 'yours' }, 'Ваш ответ: ', diffLine(res.diff.user, 'dw-bad')),
+          h('p', { class: 'correct' }, 'Правильно: ', diffLine(res.diff.answer, 'dw-miss')));
+      }
+      const full = correctText(step);
+      if (goal === 'transform' || goal === 'cloze' || goal === 'wordform' || (step.shown && step.shown !== res.best)) fb.append(h('p', { class: 'full', lang: 'en' }, full));
+      const more = answersOf(step).filter((a) => a !== res.best).slice(0, 2);
+      if (goal === 'translate' && more.length) fb.append(h('p', { class: 'sub' }, 'Ещё можно: ', h('span', { lang: 'en' }, more.join(' / '))));
+    }
+    const note = step.note ?? step.explain;
+    if (note) fb.append(h('p', { class: 'note-text' }, note));
+    if (!res.ok && goal === 'translate') {
+      // перевод допускает много вариантов — решает ученик
+      const mine = h('button', { type: 'button', class: 'btn ghost', id: 'btn-mine', onclick: () => {
+        decided = true;
+        onAnswer(true);
+        buzz(10);
+        fb.className = 'feedback right';
+        verdict.textContent = 'Засчитано.';
+        input.classList.replace('wrong', 'right');
+        mine.remove();
+        for (const el of fb.querySelectorAll('.wrong-note')) el.remove();
+        nextBtn.focus({ preventScroll: true });
+      } }, 'Мой вариант тоже верный');
+      fb.append(mine);
+    }
+    if (!res.ok && wrongNote) fb.append(h('p', { class: 'sub wrong-note' }, wrongNote));
+    host.append(fb, dock);
+    nextBtn.focus({ preventScroll: true });
+    fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  host.append(form);
+  input.focus({ preventScroll: true });
+}
