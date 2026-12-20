@@ -1,4 +1,6 @@
 // Браузерные проверки модуля «Продвинутая грамматика»: список уроков, входная проверка (пропуск урока и ошибка), arrange, весь урок.
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import * as K from '../js/check.js';
 import { MODULES } from '../js/lessons.js';
 
@@ -46,7 +48,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
       for (const s of st.sentences.slice(0, 2)) await p.click(`.arr-item[data-i="${st.items.indexOf(s)}"]`);
       check((await p.locator('.arr-item.picked').count()) === 2 && (await p.locator('#btn-check:disabled').count()) === 1, 'arrange: нажатые предложения пронумерованы, «Проверить» ждёт всех');
       check(await noOverflow(p), 'arrange помещается по ширине на 390px');
-      await p.screenshot({ path: '/private/tmp/advgrammar-arrange.png' });
+      await p.screenshot({ path: join(tmpdir(), 'advgrammar-arrange.png') });
       await p.locator('.arr-item.picked').first().click();
       check((await p.locator('.arr-item.picked').count()) === 1 && (await p.locator('.arr-item.picked .arr-n').first().textContent()) === '1', 'нажатие по пронумерованному снимает номер, следующие сдвигаются');
       await p.locator('.arr-item.picked').first().click(); // всё снято, дальше решаем по порядку
