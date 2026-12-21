@@ -152,6 +152,20 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check(q.errors.length === 0, `нет ошибок в консоли ${q.errors.join('; ')}`);
   await q.context().close();
 
+  // ---- слово приложения: карточка в одно касание и список в конце серии ----
+  const c = await open(view());
+  await c.addInitScript(() => localStorage.setItem('english-tutor-story', JSON.stringify({ v: 1, texts: { w1: { skip: true } } })));
+  await go(c, '#/s/1', '#st-next');
+  await c.locator('.w', { hasText: /^applied$/ }).first().click();
+  await c.click('#st-save');
+  const srs = await stored(c, 'english-tutor-srs');
+  check(!!srs.cards['w:apply'] && srs.newCount === 1 && !(await stored(c, 'english-tutor-my'))?.length, 'слово из «Слов»: введена карточка, «Моя фраза» не нужна');
+  check((await c.textContent('#st-learning')).includes('apply') && (await c.textContent('#st-saved')).includes('apply'), 'конец серии: слово в обоих списках');
+  await c.click('#st-undo');
+  const after = await stored(c, 'english-tutor-srs');
+  check(!after.cards['w:apply'] && after.newCount === 0 && !(await c.locator('#st-saved, #st-learning').count()), '«Отменить»: карточки и списков нет');
+  await c.context().close();
+
   // ---- show: later, слово приложения ----
   const r = await open(view());
   await r.addInitScript(() => localStorage.setItem('english-tutor-story', JSON.stringify({ v: 1, texts: { w6: { text: 'All drivers: please look for an old man in a gray coat.' } } })));
