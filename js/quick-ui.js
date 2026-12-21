@@ -2,11 +2,12 @@
 import { h, plural, mixed } from './dom.js';
 import { icon } from './icons.js';
 import * as S from './srs.js';
-import { getState, saveState, today } from './srs-store.js';
+import { getState, today } from './srs-store.js';
 import * as P from './progress.js';
 import { MODULES, LESSONS, lessonById } from './lessons.js';
 import { buildSession, applyAnswer, isBlank } from './quick.js';
 import { renderExercise } from './exercise-ui.js';
+import { recordAnswer, isWeak } from './answer-log.js';
 import { logActivity } from './activity-store.js';
 import { quickSize } from './quick-settings.js';
 import { timedOn, limitFor, makeTimer, judge } from './timed.js';
@@ -50,7 +51,8 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
     window.scrollTo(0, 0);
     const it = items[i];
     body.dataset.id = it.id;
-    const ex = S.sourceOf(it.id).exercise(it.id, { box: state.cards[it.id]?.box ?? 1, rng: Math.random });
+    const card = state.cards[it.id];
+    const ex = S.sourceOf(it.id).exercise(it.id, { box: card?.box ?? 1, lv: card?.lv, avoid: card?.ex, rng: Math.random });
     const inner = h('div');
     const limit = timed ? limitFor(ex) : null;
     const timer = limit ? makeTimer(limit, now) : null;
@@ -68,17 +70,15 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
     renderExercise(inner, ex, {
       last: i === items.length - 1,
       onAnswer: (ok, info = {}) => {
-        if (info.synonym || info.near || info.typo || info.disputed) { // слабый верный ответ: не ошибка даже «на время», коробка не меняется
-          timer?.stop();
-          if (!it.fresh && state.cards[it.id]) S.hold(state, it.id, t); else applyAnswer(state, it, true, t, false);
-          saveState();
-          logActivity({ cards: 1 });
-          return;
-        }
-        const j = timer ? judge(ok, timer.stop(), limit) : { ok, promote: ok, pace: null };
-        applyAnswer(state, it, j.ok, t, j.promote);
-        saveState();
+        const weak = isWeak(info); // синоним, подсказка, «не та конструкция», опечатка, спорный ответ: не ошибка даже «на время», коробка не меняется
+        const ms = timer?.stop();
+        const j = weak ? { ok: true, promote: false, pace: null } : timer ? judge(ok, ms, limit) : { ok, promote: ok, pace: null };
+        recordAnswer({ id: it.id, ex, lessonId: it.lessonId, ok, info, source: 'quick', apply: (st, o) => {
+          if (!it.fresh && st.cards[it.id] && j.ok && !j.promote) S.hold(st, it.id, t); // и медленный верный ответ
+          else applyAnswer(st, it, j.ok, t, j.promote, o);
+        } });
         logActivity({ cards: 1 });
+        if (weak) return;
         if (!j.ok) wrong.push(it);
         if (j.pace === 'late') late++;
         strip?.verdict(j);

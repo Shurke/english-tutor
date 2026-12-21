@@ -1,7 +1,7 @@
 // «Повторение на сегодня»: ежедневная сессия по карточкам из всех источников (слова, потом идиомы).
 import { h, plural, mixed } from './dom.js';
 import * as S from './srs.js';
-import { getState, saveState, today } from './srs-store.js';
+import { getState, today } from './srs-store.js';
 import './words.js'; // регистрирует источник карточек «w:»
 import './idioms.js'; // и «i:»
 import './depth.js'; // и «d:» (глубина слов)
@@ -10,6 +10,7 @@ import './phrases.js'; // и «p:» (разговорные фразы)
 import './everyday.js'; // и «e:» (повседневный английский)
 import { syncNow } from './myphrases.js'; // и «u:» (мои фразы)
 import { renderExercise } from './exercise-ui.js';
+import { recordAnswer } from './answer-log.js';
 import { logActivity } from './activity-store.js';
 import { icon } from './icons.js';
 import { arrange, describe } from './quick.js'; // здесь же подключается источник «x:» (ошибки уроков)
@@ -55,7 +56,8 @@ export function startReview(host) {
     window.scrollTo(0, 0);
     const s = steps[i];
     const src = S.sourceOf(s.id);
-    const ex = src.exercise(s.id, { box: state.cards[s.id].box, rng: Math.random });
+    const card = state.cards[s.id];
+    const ex = src.exercise(s.id, { box: card.box, lv: card.lv, avoid: card.ex, rng: Math.random });
     const inner = h('div');
     body.replaceChildren(inner);
     if (s.retry) body.prepend(h('p', { class: 'phase' }, 'Ещё раз то, что не получилось'));
@@ -64,8 +66,8 @@ export function startReview(host) {
       onAnswer: (ok, info = {}) => {
         if (s.retry) return;
         firstTry.set(s.id, ok);
-        if (info.synonym || info.near || info.typo || info.disputed) S.hold(state, s.id, t); else S.grade(state, s.id, ok, t);
-        saveState();
+        recordAnswer({ id: s.id, ex, ok, info, source: 'review',
+          apply: (st, o) => (o.weak ? S.hold(st, s.id, t) : S.grade(st, s.id, ok, t, o)) });
         logActivity({ cards: 1 });
         if (!ok) steps.push({ id: s.id, retry: true });
       },

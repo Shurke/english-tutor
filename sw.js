@@ -34,6 +34,7 @@ const ASSETS = [
   'js/data/everyday/leisure.js',
   'js/normalize-en.js', 'js/answer-graph.js', 'js/answer-diag.js', 'js/word-forms.js', 'js/disputes.js',
   'js/pen.js', 'js/long-text.js', 'js/theory.js', 'js/home-preview.js', 'js/turnaround-ui.js',
+  'js/memory.js', 'js/mistakes.js', 'js/learner.js', 'js/learner-store.js', 'js/answer-log.js', 'js/turnarounds.js', 'js/coach-words.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

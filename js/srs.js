@@ -130,7 +130,10 @@ export function grade(state, id, ok, today, opts = {}) {
   const k = opts.k ?? personal;
   let c = state.cards[id];
   if (!c) c = state.cards[id] = newCard(today, g);
-  else remember(c, today, g, k);
+  else if (c.seen === 0 && c.box === 1 && !c.lapses && c.last === today) { // заведена сегодня и ещё не спрошена: это первая оценка
+    ensure(c);
+    Object.assign(c, { s: round2(M.initStability(g)), d: round2(M.initDifficulty(g)) });
+  } else remember(c, today, g, k);
   c.seen++;
   c.last = today;
   if (g === 1) {

@@ -208,9 +208,9 @@ export function arrange(items, rng = Math.random) {
  * в коробку 1 (упражнение урока при этом становится карточкой); верный ответ двигает коробку, только если срок подошёл.
  * promote = false (режим «на время», медленный верный ответ): ответ засчитан, но коробку не повышает.
  */
-export function applyAnswer(state, item, ok, today, promote = true) {
+export function applyAnswer(state, item, ok, today, promote = true, opts = {}) {
   if (item.fresh) { S.introduce(state, item.id, today); return; }
   const c = state.cards[item.id];
-  if (!ok || (promote && c && c.due <= today)) S.grade(state, item.id, ok, today);
+  if (!ok || (promote && c && c.due <= today)) S.grade(state, item.id, ok, today, opts);
   else if (c) { c.seen++; c.last = today; }
 }

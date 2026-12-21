@@ -5,7 +5,8 @@ import { newSession, currentStep, currentIndex, submit, advance } from './check.
 import { renderStepExercise } from './step-ui.js';
 import { xid } from './lesson-cards.js';
 import * as S from './srs.js';
-import { getState, saveState, today } from './srs-store.js';
+import { getState, today } from './srs-store.js';
+import { recordAnswer, isWeak } from './answer-log.js';
 import { quickSettingsCard } from './quick-settings.js';
 import * as P from './progress.js';
 import * as EP from './everyday-progress.js';
@@ -171,10 +172,13 @@ function renderModule(m) {
 // ---------- урок ----------
 let session = null;
 
-/** Ошибка в уроке становится карточкой повторения и возвращается через интервалы. */
-function rememberMistake(id) {
-  S.grade(getState(), id, false, today());
-  saveState();
+/** Ответ в уроке: ошибка становится карточкой повторения и возвращается через интервалы. */
+function rememberAnswer(lesson, k, ok, info, source) {
+  const id = xid(lesson.id, k);
+  recordAnswer({ id, step: lesson.steps[k], lessonId: lesson.id, ok, info, source, apply: (state, o) => {
+    if (!o.ok) S.grade(state, id, false, today());
+    else if (o.weak && state.cards[id]) S.hold(state, id, today());
+  } });
 }
 
 const PHASE_RETRY = 'Повторяем упражнения, где были ошибки';
@@ -202,7 +206,7 @@ function startPrecheck(lesson) {
   phase.textContent = 'Входная проверка: без теории';
   renderPrecheck($('#step'), {
     lesson,
-    onMistake: (k) => rememberMistake(xid(lesson.id, k)),
+    onAnswer: (k, ok, info) => rememberAnswer(lesson, k, ok, info, 'pre'),
     progress: (i, n, running) => {
       $('#lesson-meter').style.width = `${(i / n) * 100}%`;
       $('#lesson-count').textContent = running ? `${Math.min(i + 1, n)} / ${n}` : '';
@@ -253,9 +257,9 @@ function renderStep() {
     renderStepExercise(host, { ...step, cardId: xid(s.lesson.id, currentIndex(s)) }, {
       onNext: next,
       wrongNote: s.phase === 'main' ? 'Это упражнение повторим в конце урока.' : null,
-      onAnswer: (ok) => {
-        if (!ok && s.phase === 'main') rememberMistake(xid(s.lesson.id, currentIndex(s)));
-        submit(s, ok);
+      onAnswer: (ok, info = {}) => {
+        if (s.phase === 'main') rememberAnswer(s.lesson, currentIndex(s), ok, info, 'lesson'); // повтор в конце не считаем дважды
+        submit(s, ok || isWeak(info));
       },
     });
   }
