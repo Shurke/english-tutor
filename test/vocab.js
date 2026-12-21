@@ -7,7 +7,7 @@ const COUNT = 500;
 export const TOPICS = ['projects', 'meetings', 'finance', 'sales', 'people', 'tech', 'legal', 'strategy', 'communication', 'general'];
 const hasRu = (t) => /[а-яё]/i.test(t);
 // формы слова в примере: как в js/words.js (formsOf) плюс неправильные глаголы и множественное число существительных
-function forms(kind, w) {
+export function forms(kind, w) {
   const s = new Set([w]);
   if (kind === 'adjectives') return [...s];
   s.add(w + 's'); s.add(w + 'es');

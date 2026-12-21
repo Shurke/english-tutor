@@ -1,8 +1,9 @@
 // Сферы для примеров к словам: данные js/data/ex/*.js и логика js/topics.js. Подключается из test/run.js одной строкой.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { findInExample, getWord } from '../js/words.js';
+import { getWord } from '../js/words.js';
 import * as T from '../js/topics.js';
+import { forms } from './vocab.js';
 
 const dir = fileURLToPath(new URL('../js/data/ex/', import.meta.url));
 const nWords = (s) => s.trim().split(/\s+/).length;
@@ -28,7 +29,7 @@ export default async function ({ check, fail, ok }) {
       const [ex, exRu] = pair;
       if (!/[.?!]$/.test(ex)) err(w, 'пример без точки в конце');
       if (!/[а-яё]/i.test(exRu)) err(w, 'нет русского перевода');
-      if (kind === 'verbs' ? !findInExample(ex, w) : !new RegExp(`\\b${w}`, 'i').test(ex)) err(w, 'пример не содержит слово: ' + ex);
+      if (!new RegExp('\\b(' + forms(kind, w).join('|').replace(/-/g, '\\-') + ')\\b', 'i').test(ex)) err(w, 'пример не содержит слово: ' + ex);
       if (ex === it.ex) err(w, 'совпадает с общим примером');
       const n = nWords(ex);
       if (n < 6 || n > 25) err(w, `длина ${n} слов (нужно 6–25)`);
