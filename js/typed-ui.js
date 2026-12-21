@@ -5,7 +5,6 @@ import { checkAnswer, answersOf } from './answer-check.js';
 import { correctText } from './check.js';
 import { buzz } from './fx.js';
 import { record, taskOf } from './disputes.js';
-import './words.js'; // словарь: настоящее слово не считается опечаткой
 
 const inputProps = (extra) => ({
   type: 'text', class: 'typed', lang: 'en', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false',
@@ -40,6 +39,7 @@ const TASK = {
  */
 export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
   const goal = step.goal;
+  if (goal === 'translate') import('./words.js').catch(() => {}); // словарь: настоящее слово не считается опечаткой
   const input = h('input', inputProps({
     id: 'typed', 'aria-label': goal === 'cloze' || goal === 'wordform' ? 'Пропущенное слово' : 'Ваш ответ по-английски',
     ...(goal === 'cloze' || goal === 'wordform' ? { class: 'typed gap-input', size: 10 } : {}),

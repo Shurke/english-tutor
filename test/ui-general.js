@@ -61,7 +61,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   for (let k = 0; k < deck.length * 2; k++) {
     let it;
     if (await p.locator('.cloze').count()) {
-      const ru = await p.locator('.stem-sub').textContent();
+      const ru = await p.locator('.stem-sub').first().textContent();
       it = deck.find((x) => x.ru === ru);
       if (k === deck.length) await shot('cloze');
     } else {
