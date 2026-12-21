@@ -9,6 +9,7 @@ import * as W from './words.js';
 import * as I from './idioms.js';
 import * as V from './irregular.js';
 import * as G from './phrases.js';
+import * as E from './everyday.js'; // источник «e:» — «Повседневный английский»
 import * as U from './myphrases.js'; // источник «u:» — «Мои фразы»
 import * as DP from './depth.js'; // источник «d:» — глубина слов
 import * as RD from './reading.js'; // источник «r:» — вопросы по текстам
@@ -36,6 +37,7 @@ export function describe(id) {
   if (id.startsWith('w:')) { const it = W.getWord(id); return it ? { id, type: 'word', module: 'words', text: it.w, key: it.w, note: it.note } : null; }
   if (id.startsWith('i:')) { const it = I.getIdiom(id); return it ? { id, type: 'idiom', module: 'idioms', text: it.en } : null; }
   if (id.startsWith('p:')) { const it = G.getPhrase(id); return it ? { id, type: 'phrase', module: 'phrases', text: it.en } : null; }
+  if (id.startsWith('e:')) { const it = E.getItem(id); return it ? { id, type: 'everyday', module: 'everyday', text: it.step ? correctText(it.step) : it.en } : null; }
   if (id.startsWith('u:')) { const it = U.getCard(id); return it ? { id, type: 'myphrase', module: 'my', text: it.en } : null; }
   if (id.startsWith('r:')) { const it = RD.getItem(id); return it ? { id, type: 'reading', module: 'reading', text: it.question.q } : null; }
   if (id.startsWith('d:')) { const it = DP.getItem(id); return it ? { id, type: 'depth', module: 'depth', text: DP.describeText(it) } : null; }

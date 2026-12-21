@@ -7,6 +7,7 @@ import './idioms.js'; // и «i:»
 import './depth.js'; // и «d:» (глубина слов)
 import './irregular.js'; // и «g:» (неправильные глаголы)
 import './phrases.js'; // и «p:» (разговорные фразы)
+import './everyday.js'; // и «e:» (повседневный английский)
 import { syncNow } from './myphrases.js'; // и «u:» (мои фразы)
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
