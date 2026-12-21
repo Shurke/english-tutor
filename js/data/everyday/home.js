@@ -209,7 +209,7 @@ export default (s) => ({
           ['A', 'I cook on weekdays, and you rinse off the plates and load the dishwasher. Then we switch on weekends.', 'Я готовлю по будням, а ты ополаскиваешь тарелки и загружаешь посудомойку. А на выходных меняемся.'],
           ['B', 'That’s fair. And what about the trash?', 'Справедливо. А что с мусором?'],
           ['A', 'I can take it out on Mondays and Thursdays, since I leave early anyway.', 'Я могу выносить его по понедельникам и четвергам, всё равно рано ухожу.'],
-          ['B', 'Okay, then I’ll do laundry on Saturdays. I’m trying to stay on top of it this time.', 'Хорошо, тогда я стираю по субботам. В этот раз постараюсь не запускать.'],
+          ['B', 'Okay, then I’ll do laundry on Saturdays. I’m trying to stay on top of it this time.', 'Хорошо, тогда я стираю по субботам. В этот раз постараюсь её не накапливать.'],
           ['A', 'Great. And I’m a stickler for the kitchen floor, so could you scrub it once a week?', 'Отлично. А чистый пол на кухне для меня пунктик, так что можешь отдраивать его раз в неделю?'],
           ['B', 'Fine, but then you’re in charge of the bathroom.', 'Ладно, но тогда ты отвечаешь за ванную.'],
           ['A', 'Deal. And when guests come, everyone pitches in, so nobody does more than their fair share.', 'Договорились. А когда приходят гости, подключаются все, чтобы никто не тянул больше своей доли.'],
