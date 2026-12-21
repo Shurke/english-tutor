@@ -88,7 +88,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await text('[data-module="words"] .status')) === 'Выучено 0 из 1500', 'статус слов');
   check((await p.locator('#modules .sec-bar').count()) === 2, 'полоска только у начатых разделов');
   const icons = await p.locator('#modules .ico svg, #tools .ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
-  check(icons.length === 16 && new Set(icons).size === 16, `значки разделов и инструментов не повторяются: ${icons.join(', ')}`);
+  check(icons.length === 17 && new Set(icons).size === 17, `значки разделов и инструментов не повторяются: ${icons.join(', ')}`);
   await p.evaluate((t) => localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 20, celebrated: t, days: { [t]: { c: 24, l: 0 }, [t - 1]: { c: 5, l: 0 } } })), t);
   await home();
   check((await text('#goal-text')) === 'Цель на сегодня выполнена · серия 2 дня' && !(await p.locator('#streak-text').count()), 'цель выполнена: серия в той же строке');
