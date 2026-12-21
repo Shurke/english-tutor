@@ -30,7 +30,62 @@ export const THEMES = [
   { id: 'general', title: 'Общие идиомы делового языка', icon: '★' },
 ];
 
-export default [
+// Ещё допустимые ответы при наборе по-английски (шаблоны «[a|b c|]»): порядок частиц, артикли, расшифровки сокращений.
+const ACCEPT = {
+  'set-up': ['set [a meeting|a call|] up'],
+  'pencil-in': ['pencil in [sb|sth]'],
+  'push-back': ['push back sth'],
+  'fit-in': ['fit in sb'],
+  'tied-up': ['tied up'],
+  'double-booked': ['double-booked'],
+  'loop-in': ['loop in sb', 'add sb to the loop'],
+  'gentle-reminder': ['[a|] [gentle|friendly] reminder'],
+  'chase-up': ['chase up [sb|sth]'],
+  'run-by': ['run sth past sb'],
+  'same-page': ['on the same page'],
+  'fair-point': ['fair point'],
+  'take-on-board': ['take on board sth'],
+  'hold-up': ['hold-up'],
+  'sort-out': ['sort out sth'],
+  'figure-out': ['figure out sth'],
+  'set-back': ['set back [sb|sth]'],
+  'put-off': ['put off sth'],
+  'bring-forward': ['bring forward sth'],
+  'move-up': ['move up sth'],
+  'call-off': ['call off sth'],
+  'wrap-up': ['wrap up sth'],
+  'narrow-down': ['narrow down sth'],
+  'point-out': ['point out sth'],
+  'iron-out': ['iron (problems) out'],
+  'rubber-stamp': ['rubber stamp sth'],
+  'green-light': ['give [sb|sth|] the green light'],
+  'eod': ['end of day', 'by end of day', 'by the end of the day'],
+  'btw': ['by the way'],
+  'fyi': ['for your information'],
+  'asap': ['as soon as possible'],
+  'ooo': ['out of office', 'out of the office'],
+  'wfh': ['working from home', 'work from home'],
+  'lgtm': ['looks good to me'],
+  'icymi': ['in case you missed it'],
+  'ballpark-figure': ['ballpark figure', '[a|] ballpark [estimate|number]'],
+  'bottom-line': ['bottom line'],
+  'no-brainer': ['no-brainer'],
+  'red-flag': ['red flag'],
+  'game-changer': ['game changer'],
+  'knock-on': ['knock-on effect'],
+  'deal-breaker': ['deal-breaker'],
+  'non-starter': ['non-starter'],
+  'mixed-bag': ['mixed bag'],
+  'tight-deadline': ['tight deadline'],
+  'run-through': ['run-through'],
+  'quick-turnaround': ['quick turnaround'],
+  'go-ahead': ['go-ahead'],
+  'heads-up': ['heads-up'],
+  'steep-learning-curve': ['steep learning curve'],
+  'game-plan': ['game plan'],
+};
+
+const ITEMS = [
   // ---------- Договориться о встрече ----------
   { id: 'touch-base', en: 'touch base (with sb)', kind: 'idiom', theme: 'meeting',
     ru: 'связаться, коротко свериться', ex: "Let's touch base on Friday to review the numbers.",
@@ -743,3 +798,5 @@ export default [
     exRu: 'Пожалуйста, имейте в виду, что в понедельник офис закрыт.', style: 'email',
     note: 'Keep in mind значит то же самое и звучит проще.' },
 ];
+
+export default ITEMS.map((x) => (ACCEPT[x.id] ? { ...x, accept: ACCEPT[x.id] } : x));
