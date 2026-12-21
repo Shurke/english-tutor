@@ -8,6 +8,7 @@ import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import { quickSettingsCard } from './quick-settings.js';
 import * as P from './progress.js';
+import * as EP from './everyday-progress.js';
 import { renderWriteStep, renderCheck, renderSettings } from './letters-ui.js';
 import { renderActivity } from './activity-ui.js';
 import { renderToday, renderProgram, fillProgram } from './home-ui.js';
@@ -35,6 +36,7 @@ const dictUi = () => import('./dictation-ui.js');
 const checkpointUi = () => import('./checkpoint-ui.js');
 const topicsUi = () => import('./topics-ui.js');
 const readingUi = () => import('./reading-ui.js');
+const everydayUi = () => import('./everyday-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -133,6 +135,14 @@ function renderModule(m) {
   if (m.id === 'general') box.prepend(h('a', { class: 'row', href: '#/phrases', id: 'phrases-link' },
     h('span', { class: 'ico', 'aria-hidden': 'true' }, icon('chat')),
     h('span', { class: 'txt' }, h('b', {}, 'Разговорные фразы'), h('small', {}, 'Карточки с повторением по ситуациям'))));
+  if (m.id === 'general') {
+    let done = 0;
+    try { done = EP.doneCount(EP.load(localStorage.getItem(EP.KEY))); } catch { /* localStorage недоступен */ }
+    box.prepend(h('a', { class: 'row', href: '#/everyday', id: 'everyday-link' },
+      h('span', { class: 'ico', 'aria-hidden': 'true' }, icon('talk')),
+      h('span', { class: 'txt' }, h('b', {}, 'Повседневный английский'),
+        h('small', {}, done ? `Пройдено сценариев: ${done}` : 'Быт, еда, поездки, здоровье, общение: сценарии по темам'))));
+  }
   show('module');
 }
 
@@ -285,6 +295,7 @@ function route() {
   if (kind === 'irregular') return lazyScreen(verbsUi, (m, host) => m.renderIrregular(host));
   if (kind === 'g') return lazyScreen(verbsUi, (m, host, deck) => m.startVerbDeck(host, deck));
   if (kind === 'dictation') return lazyScreen(dictUi, (m, host) => m.renderDictation(host));
+  if (kind === 'everyday') return lazyScreen(everydayUi, (m, host) => m.renderEveryday(host, location.hash));
   if (kind === 'reading') return lazyScreen(readingUi, (m, host) => m.renderReading(host));
   if (kind === 'r') return lazyScreen(readingUi, (m, host, id) => m.renderText(host, id));
   if (kind === 'm' && id === 'reading') return lazyScreen(readingUi, (m, host) => m.renderReading(host));

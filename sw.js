@@ -25,6 +25,7 @@ const ASSETS = [
   'css/upgrade.css', 'js/upgrade.js', 'js/upgrade-ui.js', 'js/timed.js', 'js/data/upgrade.js',
   'css/dictation.css', 'js/dictation.js', 'js/dictation-ui.js',
   'css/reading.css', 'js/reading.js', 'js/reading-ui.js', 'js/data/reading.js', 'js/data/reading-kit.js', 'js/data/reading-a.js', 'js/data/reading-b.js', 'js/data/reading-c.js',
+  'css/everyday.css', 'js/everyday.js', 'js/everyday-ui.js', 'js/everyday-audio.js', 'js/everyday-progress.js', 'js/data/everyday/home.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
