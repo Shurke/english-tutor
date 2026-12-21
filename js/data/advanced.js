@@ -7,9 +7,9 @@ import { buildAdvanced2 } from './advanced2.js';
 
 export const pre = (step) => ({ ...step, pre: true });
 export const ex = (...items) => `<ul class="ex">${items.map((s) => (s.startsWith('*') ? `<li class="bad">${s.slice(1)}</li>` : `<li class="good">${s}</li>`)).join('')}</ul>`;
-export const transform = (text, key, before, after, answers, note) => ({ goal: 'transform', text, key, before, after, answers, note });
-export const cloze = (text, answers, note) => ({ goal: 'cloze', text, answers, note });
-export const wordform = (text, base, answers, note) => ({ goal: 'wordform', text, base, answers, note });
+export const transform = (text, key, before, after, answers, note, extra) => ({ goal: 'transform', text, key, before, after, answers, note, ...extra });
+export const cloze = (text, answers, note, extra) => ({ goal: 'cloze', text, answers, note, ...extra });
+export const wordform = (text, base, answers, note, extra) => ({ goal: 'wordform', text, base, answers, note, ...extra });
 
 export function buildAdvanced(h) {
   const { read, choose, fix, arrange } = h;
