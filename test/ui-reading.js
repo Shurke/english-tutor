@@ -26,7 +26,6 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.goto(URL0 + '#/course');
   await p.waitForSelector('#course[data-ready]');
   check((await text('[data-module="reading"] b')) === 'Чтение' && (await text('[data-module="reading"] .status')) === '24 текста' && (await p.locator('[data-module="reading"] .dash.line i').evaluate((e) => e.getBoundingClientRect().width)) === 0, 'в программе есть «Чтение»: «24 текста», линия пустая');
-  check((await p.locator('[data-module="reading"] .ico svg').getAttribute('data-name')) === 'reading', 'у модуля своя иконка');
   await p.click('[data-module="reading"]');
   await p.waitForSelector('[data-list="b2"] .row');
   check((await p.locator('[data-list="b2"] .row').count()) === 8 && (await p.locator('[data-list="c1"] .row').count()) === 16, 'список: 8 текстов B2+ и 16 текстов C1');

@@ -121,7 +121,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
   function finish() {
     const right = items.length - wrong.length;
     host.replaceChildren(bar(false), h('div', { class: 'card result' },
-      h('h2', { id: 'quick-done' }, wrong.length ? 'Занятие завершено' : 'Без ошибок!'),
+      h('h2', { id: 'quick-done' }, wrong.length ? 'Занятие завершено' : 'Без ошибок'),
       h('p', { id: 'quick-score' }, `Верно ${right} из ${items.length}`),
       late ? h('p', { class: 'sub', id: 'quick-late' }, `Не уложились во время: ${late}`) : null,
       wrong.length ? h('p', { class: 'sub' }, 'Где были ошибки. Эти задания вернутся в повторении завтра.') : null,

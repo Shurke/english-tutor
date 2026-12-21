@@ -72,7 +72,7 @@ export function runDeck(host, spec) {
     logActivity({ cards: spec.ids.length });
     document.getElementById('w-meter').style.width = '100%';
     host.replaceChildren(bar(spec.backHref), h('div', { class: 'card result' },
-      h('h2', { id: 'deck-done' }, mistakes === 0 ? 'Без ошибок!' : 'Колода пройдена'),
+      h('h2', { id: 'deck-done' }, mistakes === 0 ? 'Без ошибок' : 'Колода пройдена'),
       h('p', {}, mistakes === 0 ? `Всё с первого раза (${spec.ids.length}).` : `Ошибки с первого раза: ${mistakes}. Эти карточки вернутся в повторении.`),
       h('p', {}, added ? `${spec.unit(added)} добавлено в повторения. Первое повторение — завтра.` : 'Эти карточки уже были в повторениях.'),
       h('div', { class: 'actions' },

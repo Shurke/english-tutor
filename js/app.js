@@ -133,9 +133,7 @@ async function fillHome(token, tab) {
     const due = S.dueCount(getState(), today());
     $('#review-summary').textContent = due ? 'Слова и фразы, которые пора вспомнить' : 'Всё повторено';
     $('#review-count').textContent = due || '';
-    const mine = My.getCards().length;
-    $('#my-summary').textContent = mine ? 'Фразы из ваших писем и чатов' : 'Добавьте фразы из своих писем';
-    $('#my-count').textContent = mine || '';
+    $('#my-summary').textContent = My.getCards().length ? My.countText(My.counts(My.getCards(), getState(), today())) : 'Фразы из ваших писем';
     const plan = homePlan(progress);
     const preview = plan.main && (plan.main.preview ?? (await import('./home-preview.js')).previewFor(plan.main));
     const V = await import('./irregular.js');

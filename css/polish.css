@@ -37,7 +37,7 @@
 /* раньше с ошибкой, теперь верно */
 .turn h2 { margin: 36px 0 14px; }
 .turn p { margin: 6px 0 0; font-size: 21px; line-height: 1.5; overflow-wrap: anywhere; }
-.turn p > span { position: relative; }
+.turn p > span { display: block; position: relative; }
 .turn p.turn-when { margin-top: 12px; color: var(--muted); font-size: 15px; }
 #today-foot { margin-top: 26px; }
 

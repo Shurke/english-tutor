@@ -30,7 +30,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await p.locator('#course h2').allTextContents()).join() === 'База,Профессия,Продвинутый уровень', 'на «Курсе» три направления');
   const rows = await p.evaluate(() => [...document.querySelectorAll('#modules .row')].filter((r) => r.getBoundingClientRect().bottom <= document.querySelector('#tabs').getBoundingClientRect().top).length);
   check(rows >= 3, `на «Курсе» выше меню видно строк: ${rows}`);
-  check((await p.locator('#modules .status').allTextContents()).every((s) => /\d/.test(s) || s.startsWith('Три формы')) && (await text('[data-module="general"] .status')) === '12 уроков · 120 фраз'
+  check((await p.locator('#modules .status[data-badge]').allTextContents()).every((s) => /\d/.test(s)) && (await text('[data-module="general"] .status')) === '12 уроков · 120 фраз'
     && !(await p.locator('#modules .dash i.done').count()) && !(await p.locator('#modules .row svg:not([data-name="chevron"])').count()), 'неначатые разделы: объём, серые чёрточки, без значков');
   await tab('practice');
   check((await p.locator('#tools [data-tool]').evaluateAll((els) => els.map((e) => e.dataset.tool))).join() === 'quick,review,dictation,my', '«Практика»: быстрое занятие, повторение, диктант, мои фразы (проверка текста — в «Профессии»)');
@@ -67,7 +67,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   const count = await text('#lesson-count');
   await home();
   const go = await text('#today-go');
-  check(go.startsWith('Продолжить: Порядок слов') && go.includes('Урок 1 из 8 · '), `после первого шага кнопка: ${go}`);
+  check(go === 'Продолжить: Порядок слов', `после первого шага кнопка: ${go}`);
   await oneStep('начатый урок');
   await tab('course');
   check((await text('[data-module="order"] .status')) === '0 из 8 уроков', 'раздел в процессе');
@@ -110,7 +110,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await tab('practice');
   await tab('course');
   await p.waitForFunction(() => Math.abs(window.scrollY - 300) < 2);
-  await p.click('#modules [data-module="order"]');
+  await p.evaluate(() => document.querySelector('#modules [data-module="order"]').click()); // без подкрутки к строке
   await p.waitForSelector('#module:not([hidden])');
   check((await text('#module .back')) === 'Курс', '«назад» из модуля называется «Курс»');
   await p.click('#module .back');

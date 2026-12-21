@@ -79,7 +79,7 @@ export function startReview(host) {
     const left = S.dueCount(state, t);
     const nt = nextText(state, t);
     const res = h('div', { class: 'card result' },
-      h('h2', { id: 'review-done' }, right === total ? 'Без ошибок!' : 'Повторение завершено'),
+      h('h2', { id: 'review-done' }, right === total ? 'Без ошибок' : 'Повторение завершено'),
       h('p', { id: 'review-score' }, `Верно с первого раза: ${right} из ${total}`));
     if (wrong.length) {
       res.append(h('p', { class: 'sub' }, 'Вернутся завтра:'),

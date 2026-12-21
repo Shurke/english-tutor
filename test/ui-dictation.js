@@ -45,8 +45,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   let sp = await spoken();
   check(sp.length === 1 && sp[0].text.split(/\s+/).length >= 13, 'длинные: предложение от 13 слов озвучено сразу');
   await p.click('.back[aria-label="Закрыть"]');
-  await p.waitForSelector('#home:not([hidden])');
-  await p.click('#tabs [data-tab="practice"]');
+  await p.waitForSelector('#practice:not([hidden])');
   await p.click('[data-tool="dictation"]');
   await p.waitForSelector('#dict-start');
   check((await p.locator('.dict-seg .seg-btn.on').getAttribute('data-level')) === 'long', 'уровень сохранён между входами');

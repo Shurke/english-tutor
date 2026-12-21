@@ -51,7 +51,8 @@ const draw = (svg, ms, delay) => {
 function lines(el) {
   const r = document.createRange();
   r.selectNodeContents(el);
-  const box = el.getBoundingClientRect(), out = [];
+  // у перенесённого строчного элемента точка отсчёта — начало первой строки, а не общий прямоугольник
+  const box = el.getClientRects()[0] ?? el.getBoundingClientRect(), out = [];
   for (const q of r.getClientRects()) {
     if (q.width < 1) continue;
     const last = out[out.length - 1];
