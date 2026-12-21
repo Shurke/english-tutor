@@ -137,7 +137,7 @@ export async function renderEpisode(host, id) {
 
   const state = S.epState(store, n);
   persist();
-  const body = h('div', { id: 'st-body' });
+  const body = h('div', { id: 'st-body', 'data-ep': n });
   const endBox = h('div', { id: 'st-end' });
   const listenBtn = h('button', { type: 'button', class: 'btn ghost st-listen', id: 'st-listen', hidden: true }, icon('sound'), 'Слушать');
   const pop = h('div', { id: 'st-pop', class: 'st-pop', role: 'dialog', 'aria-label': 'Перевод', hidden: true });
@@ -148,6 +148,12 @@ export async function renderEpisode(host, id) {
     h('p', { class: 'sub' }, `Серия ${n} · ${meta.minutes} мин`),
     body, endBox,
     h('div', { class: 'st-bottom' }, pop, playerBar));
+  if (typeof ResizeObserver !== 'undefined') {
+    const bottom = host.querySelector('.st-bottom');
+    const room = new ResizeObserver(() => { endBox.style.paddingBottom = `${Math.max(240, bottom.offsetHeight + 32)}px`; });
+    room.observe(bottom);
+    cleanups.push(() => room.disconnect());
+  }
 
   let selected = null;
   const closePop = () => { pop.hidden = true; selected?.classList.remove('sel'); selected = null; };
@@ -162,9 +168,23 @@ export async function renderEpisode(host, id) {
     if (b.t === 'ref') return refEl(b, ctx);
     if (b.t === 'write') return writeEl(b, ctx);
     const inner = { ...ctx, inDoc: true, role: b.voice === 'rusk' ? 'rusk' : ctx.role };
-    return h('div', { class: `st-doc st-doc-${b.kind}` },
+    const doc = h('div', { class: `st-doc st-doc-${b.kind}` },
       b.title ? en('p', { class: 'st-doc-title' }, b.title, inner) : null,
       ...b.blocks.map((x) => block(x, inner)));
+    if (b.kind === 'sign') for (const p of doc.querySelectorAll('.st-line, .st-own-text')) glueLastWords(p);
+    return doc;
+  }
+  /** Неразрывный пробел перед последним словом: text-wrap: balance в длинном тексте срабатывает не везде. */
+  function glueLastWords(el) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let word = false;
+    for (const node of nodes.reverse()) {
+      for (let i = node.data.length - 1; i >= 0; i--) {
+        if (!/\s/.test(node.data[i])) word = true;
+        else if (word) { if (node.data[i] === ' ') node.data = `${node.data.slice(0, i)}\u00a0${node.data.slice(i + 1)}`; return; }
+      }
+    }
   }
   /** «1. Name: значение» в бланке: номер и поле приглушены. */
   function lineEl(b, ctx) {
@@ -212,11 +232,10 @@ export async function renderEpisode(host, id) {
         h('div', { class: 'st-doc st-doc-letter' }, ...modelLines(S.modelOf(w, pick), ctx, { say: false })));
       if (w.later) {
         box.append(h('p', { class: 'st-sent' }, sent.text ? 'Отправлено' : 'Отправила Джоан'),
-          h('button', { type: 'button', class: 'btn ghost st-edit', onclick: edit }, sent.text ? 'Изменить' : 'Написать своё'), model());
+          h('div', { class: 'st-after' }, model(), h('button', { type: 'button', class: 'btn ghost st-edit', onclick: edit }, sent.text ? 'Изменить' : 'Написать своё')));
       } else if (sent.text) {
         box.append(h('div', { class: 'st-doc st-doc-letter st-own' }, h('p', { class: 'st-own-text en', lang: 'en' }, sayable(sent.text, ctx))),
-          model(),
-          h('button', { type: 'button', class: 'btn ghost st-edit', onclick: edit }, 'Изменить'));
+          h('div', { class: 'st-after' }, model(), h('button', { type: 'button', class: 'btn ghost st-edit', onclick: edit }, 'Изменить')));
       } else {
         box.append(h('div', { class: 'st-doc st-doc-letter' }, ...modelLines(S.modelOf(w, pick), ctx)),
           h('button', { type: 'button', class: 'btn ghost st-edit', onclick: edit }, 'Написать своё'));
@@ -224,10 +243,14 @@ export async function renderEpisode(host, id) {
       return box;
     }
     blocked = true;
-    const area = h('textarea', { class: 'st-input en', id: `st-input-${w.id}`, rows: 3, lang: 'en', 'aria-label': 'Ваш текст по-английски', autocapitalize: 'sentences', spellcheck: 'false', maxlength: S.TEXT_MAX });
+    const area = h('textarea', { class: 'st-input en', id: `st-input-${w.id}`, rows: 4, lang: 'en', 'aria-label': 'Ваш текст по-английски', autocapitalize: 'sentences', spellcheck: 'false', maxlength: S.TEXT_MAX });
     area.value = store.drafts[w.id] ?? '';
     const grow = () => { area.style.height = 'auto'; area.style.height = `${area.scrollHeight + 2}px`; };
     const msg = h('div', { class: 'st-msg', role: 'status' });
+    // клавиатура iPhone занимает нижнюю половину: поднимаем поле к верху экрана, когда она выехала
+    area.addEventListener('focus', () => setTimeout(() => {
+      if (document.activeElement === area && area.getBoundingClientRect().bottom > window.innerHeight * 0.45) area.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, 300));
     area.addEventListener('input', () => {
       if (area.value) store.drafts[w.id] = area.value; else delete store.drafts[w.id];
       persist();
@@ -335,7 +358,7 @@ export async function renderEpisode(host, id) {
     if (blocked) return endBox.replaceChildren();
     const nextMeta = EPISODES.find((e) => e.n === n + 1);
     const tail = n >= S.TOTAL ? h('p', { class: 'st-fin', id: 'st-fin' }, 'Конец.')
-      : nextMeta ? h('a', { class: 'btn primary', id: 'st-next', href: `#/s/${n + 1}` }, `Серия ${n + 1}: ${nextMeta.title}`)
+      : nextMeta ? h('a', { class: 'btn primary', id: 'st-next', href: `#/s/${n + 1}`, onclick: () => { S.epState(store, n + 1).pos = 0; persist(); } }, `Серия ${n + 1}: ${nextMeta.title}`)
         : h('p', { class: 'st-fin', id: 'st-soon' }, 'Продолжение пишется.');
     const saved = Object.values(store.saved).filter((x) => x.ep === n);
     endBox.replaceChildren(...[termList('Слова из серии, которые вы учите', appWordsInEpisode(), 'st-learning'),

@@ -152,6 +152,69 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check(q.errors.length === 0, `нет ошибок в консоли ${q.errors.join('; ')}`);
   await q.context().close();
 
+  // ---- весь сезон с пропуском всех писем: по кнопке в конце, каждая серия с начала, без пустых мест ----
+  const s = await open(view());
+  await s.addInitScript(() => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); localStorage.setItem('english-tutor-story', JSON.stringify({ v: 1, eps: { 2: { pos: 500 } } })); } });
+  await go(s, '#/s/1', '#st-body .w');
+  let fromStart = true, holes = 0, skipped = 0;
+  for (let i = 1; i <= 8; i++) {
+    await s.waitForSelector(`#st-body[data-ep="${i}"]`);
+    if (i > 1) fromStart &&= (await s.evaluate(() => scrollY)) === 0;
+    for (const id of await s.locator('.st-write [id^="st-skip-"]').evaluateAll((e) => e.map((x) => x.id))) { await s.click(`#${id}`); skipped++; }
+    holes += await s.locator('#st-body [data-ref], #st-body .st-doc').evaluateAll((e) => e.filter((x) => !x.textContent.trim()).length);
+    if (i < 8) await s.click('#st-next');
+  }
+  check(skipped === 8 && holes === 0 && (await s.locator('.st-doc-sign').textContent()).includes('Denise') && await s.locator('#st-fin').count() === 1, `пропуск всех писем: сезон проходится до плаката без пустых мест (${skipped}/${holes})`);
+  check(fromStart, 'следующая серия по кнопке открывается с начала');
+  const lastWord = await s.locator('.st-doc-sign .st-line').first().evaluate((e) => e.textContent);
+  check(/\u00a0\S+$/.test(lastWord), 'на плакате последнее слово не переносится одно');
+  await s.context().close();
+
+  // ---- переносы строк ученика, поле письма, ряд под письмом ----
+  const t = await open(view());
+  await go(t, '#/s/8', '#st-input-w8');
+  check((await t.locator('#st-input-w8').evaluate((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))) >= 4, 'поле письма не меньше 4 строк');
+  await t.focus('#st-input-w8');
+  await t.waitForTimeout(900);
+  check((await t.locator('#st-input-w8').evaluate((e) => e.getBoundingClientRect().bottom)) < 844 * 0.6, 'при фокусе поле поднимается над клавиатурой');
+  await t.fill('#st-input-w8', 'Vera Rusk had a daughter.\nHer name is Denise.');
+  await t.click('#st-send-w8');
+  if (await t.locator('#st-send-anyway').count()) await t.click('#st-send-anyway');
+  check((await t.locator('.st-doc-sign .st-own-text').innerText()).includes('daughter.\nHer name'), 'переносы строк ученика сохранены на плакате');
+  const row = await t.evaluate(() => { const a = document.querySelector('.st-model summary').getBoundingClientRect(), b = document.querySelector('.st-edit').getBoundingClientRect(); return [a.top, b.top, a.left, b.left, b.height]; });
+  check(Math.abs(row[0] - row[1]) < 2 && row[3] > row[2] && row[4] >= 44, '«Как написала Джоан» и «Изменить» в одной строке');
+  await t.context().close();
+  const u = await open(view(320, 568));
+  await go(u, '#/s/1', '#st-input-w1');
+  await u.click('#st-skip-w1');
+  await u.locator('.w', { hasText: /^calendar$/ }).first().click();
+  await u.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  check(await u.evaluate(() => document.querySelector('#st-next').getBoundingClientRect().bottom <= document.querySelector('.st-bottom').getBoundingClientRect().top), 'панель перевода не перекрывает конец серии');
+  await u.click('#st-pop-close');
+  await u.click('#st-listen');
+  await u.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  check(await u.evaluate(() => document.querySelector('#st-next').getBoundingClientRect().bottom <= document.querySelector('.st-bottom').getBoundingClientRect().top), 'плеер не перекрывает конец серии');
+  await u.context().close();
+
+  // ---- обновление со старым хранилищем: чужие ключи не меняются ни на байт ----
+  const o = await open(view());
+  const day = Math.floor(Date.now() / 86400000);
+  const old = {
+    'english-tutor-progress': '{"lessons":{"order-1":{"stars":3,"best":0}}}',
+    'english-tutor-srs': JSON.stringify({ cards: { 'w:apply': { box: 3, due: day + 5, seen: 2, lapses: 0, last: day } }, newDay: 0, newCount: 0 }),
+    'english-tutor-my': '[{"id":"u:abc","en":"as per","ru":"согласно","ex":"","wrong":"","created":1,"intro":1}]',
+    'english-tutor-settings': '{"theme":"light","apiKey":"k"}', 'english-tutor-unknown': ' { "keep" : 1 } ', 'other-app': 'x',
+  };
+  old['english-tutor-srs'] = old['english-tutor-srs'].replace('"cards":{', `"cards":{"u:abc":{"box":2,"due":${day + 3},"seen":1,"lapses":0,"last":${day}},`);
+  await o.addInitScript((data) => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v); } }, old);
+  await go(o, '#/course', '#course[data-ready]');
+  await go(o, '#/story', '#st-list');
+  await go(o, '#/s/1', '#st-body .w');
+  const now = await o.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, localStorage.getItem(k)])), Object.keys(old));
+  const changed = Object.keys(old).filter((k) => now[k] !== old[k]);
+  check(!changed.length, `старый прогресс цел, чужие ключи те же ${changed.join(', ')}`);
+  await o.context().close();
+
   // ---- слово приложения: карточка в одно касание и список в конце серии ----
   const c = await open(view());
   await c.addInitScript(() => localStorage.setItem('english-tutor-story', JSON.stringify({ v: 1, texts: { w1: { skip: true } } })));

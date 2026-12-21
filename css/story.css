@@ -34,7 +34,7 @@
 .st-pick { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; border-bottom: 1px solid var(--hair); }
 .st-pick input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .st-input {
-  display: block; width: 100%; min-height: calc(3 * 1.5em + 26px); max-height: calc(8 * 1.5em + 26px); padding: 12px; resize: none;
+  display: block; width: 100%; min-height: calc(4 * 1.5em + 26px); max-height: calc(8 * 1.5em + 26px); padding: 12px; resize: none;
   font: inherit; color: var(--ink); background: var(--card); border: 0; border-radius: var(--r-md); box-shadow: var(--e1);
 }
 .st-more summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); font-weight: 600; }
@@ -45,7 +45,11 @@
 .st-issues li { padding: 8px 0; border-bottom: 1px solid var(--hair); }
 .st-issues small { display: block; color: var(--muted); font-size: 14px; }
 .st-msg p { margin: 8px 0 0; color: var(--bad); }
-.st-edit { min-height: 44px; }
+.st-after { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 24px; }
+.st-after .st-model[open] { flex-basis: 100%; }
+.st-edit { width: auto; min-height: 44px; justify-content: flex-start; padding: 0; }
+.st-input { scroll-margin-top: 96px; }
+.st-doc-sign .st-line, .st-doc-sign .st-own-text { text-wrap: balance; }
 
 .st-terms ul { margin: 0; padding: 0; list-style: none; }
 .st-terms li { padding: 8px 0; border-bottom: 1px solid var(--hair); }
