@@ -15,7 +15,7 @@ export default async function ({ check }) {
   check(keys.every((k) => SYN[k].length >= 1 && SYN[k].length <= 5), 'у каждого слова 1–5 синонимов');
   check(keys.every((k) => !SYN[k].includes(k)), 'синоним не совпадает со словом');
   check(keys.every((k) => new Set(SYN[k]).size === SYN[k].length), 'нет дублей в списке синонимов');
-  check(keys.every((k) => SYN[k].every((s) => s === s.trim().toLowerCase() && /^[a-z' -]+$/.test(s))), 'синонимы — строчные английские слова и фразы');
+  check(keys.every((k) => SYN[k].every((s) => s === s.trim() && /^[A-Za-z' -]+$/.test(s))), 'синонимы — английские слова и фразы (аббревиатуры вроде HQ допустимы)');
   // синоним, который сам есть в списке: у той карточки другое значение (ru) и свой ключ; для текущей карточки он остаётся заменой
   const clash = keys.flatMap((k) => SYN[k].filter((s) => all.has(s) && s !== k).map((s) => `${k}→${s}`));
   console.log(`  · синонимов, совпадающих с целевым словом другой карточки: ${clash.length} (допустимо: на каждой карточке проверяется только её слово)`);

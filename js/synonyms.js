@@ -17,7 +17,7 @@ function synForms(syn) {
 export function synonymHit(w, input) {
   const s = normalizeTyped(input);
   if (!s || formsOf(w).includes(s) || s === w) return null;
-  return synonymsOf(w).find((syn) => syn === s || synForms(syn).includes(s)) ?? null;
+  return synonymsOf(w).find((syn) => { const l = syn.toLowerCase(); return l === s || synForms(l).includes(s); }) ?? null;
 }
 
 const plural = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
