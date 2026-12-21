@@ -131,11 +131,11 @@ export function renderProgress(host, id) {
         h('ul', { class: 'pg-list' }, ...themes.map((x) => statRow(x.title, x.s))))),
     section('pg-verbs', 'Неправильные глаголы', h('ul', { class: 'pg-list' }, statRow('Все глаголы', listStats(state, V.decks().flatMap((d) => d.ids))))),
     section('pg-phrases', 'Разговорные фразы', h('ul', { class: 'pg-list' }, statRow('Все ситуации', listStats(state, G.decks().flatMap((d) => d.ids))))),
-    section('pg-lessons', 'Уроки', h('ul', { class: 'pg-list' }, ...lessonStats(progress, MODULES).map((m) => h('li', { class: 'pg-row' },
-      h('span', { class: 'pg-name' }, m.title),
-      h('span', { class: 'pg-num' }, `пройдено ${m.done} из ${m.total} · звёзды ${m.stars} из ${m.maxStars}`))),
-      h('li', { class: 'pg-row' }, h('span', { class: 'pg-name' }, 'Чтение'),
-        h('span', { class: 'pg-num' }, `прочитано ${RD.readCount(RD.readProgress())} из ${RD.total()}`)))),
+    section('pg-lessons', 'Уроки', h('ul', { class: 'pg-list' }, ...MODULES.filter((m) => m.lessons.length || m.id === 'reading').map((m) => {
+      const num = m.id === 'reading' ? `прочитано ${RD.readCount(RD.readProgress())} из ${RD.total()}`
+        : (({ done, total, stars, maxStars }) => `пройдено ${done} из ${total} · звёзды ${stars} из ${maxStars}`)(lessonStats(progress, [m])[0]); // порядок — как в «Программе обучения»
+      return h('li', { class: 'pg-row' }, h('span', { class: 'pg-name' }, m.title), h('span', { class: 'pg-num' }, num));
+    }))),
     topicsEl(state),
     ...weakEl(state));
 }
