@@ -185,7 +185,7 @@ export default (s) => ({
         { id: 'slack-off', en: 'slack off', ru: 'лениться, отлынивать', ex: 'He’s been slacking off all week.', exRu: 'Он всю неделю отлынивает.' },
         { id: 'let-things-slide', en: 'let things slide', ru: 'запустить дела', ex: 'It’s easy to let things slide when work is crazy.', exRu: 'Легко всё запустить, когда на работе аврал.' },
         { id: 'fall-behind', en: 'fall behind', ru: 'отстать, накопить долг', ex: 'We fell behind on the laundry again.', exRu: 'Мы опять накопили гору стирки.' },
-        { id: 'stay-on-top-of', en: 'stay on top of', ru: 'держать под контролем', ex: 'I’m trying to stay on top of the laundry this time.', exRu: 'В этот раз я стараюсь не запускать стирку.' },
+        { id: 'stay-on-top-of', en: 'stay on top of', ru: 'держать под контролем', ex: 'I’m trying to stay on top of the laundry this time.', exRu: 'В этот раз я стараюсь не накапливать стирку.' },
         { id: 'a-stickler-for', en: 'a stickler for', ru: 'очень педантичный в отношении', ex: 'She’s a stickler for clean counters.', exRu: 'Она очень требовательна к чистым столешницам.' },
         { id: 'clutter-up', en: 'clutter up', ru: 'захламлять', ex: 'Stop cluttering up the kitchen table.', exRu: 'Хватит захламлять кухонный стол.' },
         { id: 'declutter', en: 'declutter', ru: 'разбирать завалы', ex: 'Let’s declutter the hallway this weekend.', exRu: 'Давай на выходных разберём завалы в прихожей.' },

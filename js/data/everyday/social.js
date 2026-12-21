@@ -302,7 +302,7 @@ export default (s) => ({
         ],
       },
       functional: [
-        { en: 'Congratulations! You totally earned it.', ru: 'Поздравляю! Ты это полностью заслужила.', note: 'поздравление с достижением: подчёркивает заслугу' },
+        { en: 'Congratulations! You totally earned it.', ru: 'Поздравляю! Ты этого точно заслуживаешь.', note: 'поздравление с достижением: подчёркивает заслугу' },
         { en: 'Happy birthday! Many happy returns!', ru: 'С днём рождения! Долгих лет!', note: 'полный вариант поздравления, чуть теплее простого Happy birthday' },
         { en: 'I couldn’t be happier for you.', ru: 'Я очень рада за тебя.', note: 'сильная форма радости за другого человека' },
         { en: 'Hope you feel better soon.', ru: 'Надеюсь, ты скоро поправишься.', note: 'стандартное пожелание больному' },
