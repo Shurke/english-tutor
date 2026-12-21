@@ -205,7 +205,7 @@ export default (s) => ({
           ['A', 'Hold on. The venue just added a second night. Check the box office website.', 'Погоди. На площадке только что добавили второй вечер. Загляни на сайт кассы.'],
           ['B', 'Seriously? Okay, it’s general admission, and there are still tickets left!', 'Серьёзно? Так, места без нумерации, и билеты ещё остались!'],
           ['A', 'Grab them now before the line wraps around the block, virtually speaking.', 'Хватай прямо сейчас, пока очередь не стала бесконечной, в переносном смысле.'],
-          ['B', 'Done! Two tickets, picked up at will call. You’re the best.', 'Готово! Два билета, заберём в кассе выдачи. Ты лучший.'],
+          ['B', 'Done! Two tickets, waiting for us at will call. You’re the best.', 'Готово! Два билета, они ждут нас в кассе выдачи. Ты лучший.'],
         ],
         questions: [
           s.choose('Почему подруга не купила билеты сразу?', 'Her online waiting room kicked her out', ['She forgot the date', 'She didn’t have a credit card'], 'I was in the online waiting room and got kicked out: её выкинуло из онлайн-зала ожидания.'),
@@ -285,7 +285,7 @@ export default (s) => ({
           ['A', 'Cool. Bring layers, it’ll be chilly at the overlook. And don’t forget the bug spray.', 'Отлично. Возьми одежду слоями, на смотровой будет прохладно. И не забудь спрей от насекомых.'],
           ['B', 'Got it. And if it’s pouring in the morning, let’s just call it off.', 'Поняла. А если с утра будет лить, давай просто отменим.'],
           ['A', 'Agreed. I’m not getting rained out again.', 'Согласен. Я не хочу, чтобы всё опять сорвалось из-за дождя.'],
-          ['B', 'Then Sunday can be a lazy weekend. I’m wiped out from work anyway.', 'Тогда воскресенье можно сделать ленивым. Я всё равно выжата после работы.'],
+          ['B', 'Then Sunday can be a lazy day. I’m wiped out from work anyway.', 'Тогда воскресенье можно сделать ленивым днём. Я всё равно выжата после работы.'],
           ['A', 'Perfect. Pizza and a movie on the couch.', 'Отлично. Пицца и кино на диване.'],
           ['B', 'You’re on. Text me if the forecast changes.', 'По рукам. Напиши, если прогноз изменится.'],
         ],
