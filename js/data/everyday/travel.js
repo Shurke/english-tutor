@@ -240,7 +240,7 @@ export default (s) => ({
           ['I took a ticket for speeding.', 'I got a fine of speeding.'], 'Get a ticket — получить штраф. Take и of здесь не подходят.'),
         s.choose('Что значит «fill up»?', 'To fill the gas tank completely',
           ['To pay for the rental', 'To park the car'], 'Fill up — заправить бак до конца.'),
-        s.order('Вам нужно вернуть машину с полным баком.', ['You need to bring the car back with a full tank.'],
+        s.order('Вам нужно вернуть машину с полным баком.', ['You need to bring the car back with a full tank.', 'You need to bring back the car with a full tank.'],
           'Bring back — вернуть. Условие: with a full tank.'),
         s.order('Есть ли на пути платные дороги?', ['Are there any toll roads on the way?'],
           'Are there + any: вопрос о наличии нескольких вещей.'),
