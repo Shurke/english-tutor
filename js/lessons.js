@@ -81,20 +81,20 @@ L.push({
       'Сначала подлежащее (The client), потом глагол (signed), потом дополнение (the contract).'),
     choose('Как сказать: «Менеджер одобрил бюджет»?', 'The manager approved the budget.',
       ['Approved the manager the budget.', 'The budget approved the manager.'],
-      'Подлежащее стоит перед глаголом, дополнение — после. В третьем варианте роли поменялись: бюджет «одобрил» менеджера.'),
-    read(`<p>В английском предложении <b>всегда есть подлежащее</b>, даже когда по-русски его нет: «Важно ответить сегодня», «Кажется, файл повреждён». Тогда ставим формальное <b>it</b>.</p>
+      'Подлежащее стоит перед глаголом, дополнение — после. В The budget approved the manager роли поменялись: получается, что бюджет «одобрил» менеджера.'),
+    read(`<p>В английском предложении <b>всегда есть подлежащее</b> (кроме повелительных: <i>Send it today</i>), даже когда по-русски его нет: «Важно ответить сегодня», «Кажется, файл повреждён». Тогда ставим формальное <b>it</b>.</p>
 <ul class="ex"><li class="good">It is important to reply today.</li><li class="good">It seems that the file is damaged.</li><li class="good">It takes two days to prepare the offer.</li><li class="bad">Is important to reply today.</li><li class="bad">Seems that the file is damaged.</li></ul>`),
     fix('Is important to reply to the client today.', 'It is important to reply to the client today.',
       ['There is important to reply to the client today.', 'It important is to reply to the client today.'],
       'Без подлежащего предложение не бывает. Формальное it открывает конструкцию It is + прилагательное + to-инфинитив. There тут не подходит: оно только сообщает, что что-то существует.'),
     choose('Как сказать: «Кажется, файл повреждён»?', 'It seems that the file is damaged.',
       ['Seems that the file is damaged.', 'There seems that the file is damaged.', 'It seems the file damaged.'],
-      'Нужно подлежащее it. В последнем варианте потерян глагол is: it seems (that) the file is damaged.'),
-    read(`<p>Русское «В письме есть ошибка» по-английски начинается с <b>there is / there are</b>: сначала сообщаем, что что-то существует, потом — где. Глагол согласуется с тем, что идёт после него.</p>
+      'Нужно подлежащее it, а внутри придаточного — глагол is: it seems (that) the file is damaged. Без is фраза разваливается.'),
+    read(`<p>Русское «В письме есть ошибка» по-английски начинается с <b>there is / there are</b>: сначала сообщаем, что что-то существует, потом — где. Глагол согласуется с тем, что идёт после него. В разговоре можно услышать <i>there’s two</i>, но в письме так не пишут.</p>
 <ul class="ex"><li class="good">There is a mistake in the email.</li><li class="good">There are two attachments.</li><li class="bad">In the email is a mistake.</li><li class="bad">There is two attachments.</li></ul>
 <p>Допустим и порядок с обстоятельством впереди: <i>In the email there is a mistake.</i></p>`),
     choose('Как сказать: «В письме есть две ошибки»?', 'There are two mistakes in the email.',
-      ['There is two mistakes in the email.', 'Are two mistakes in the email.', 'It has two mistakes in the email.'],
+      ['There is two mistakes in the email.', 'Are two mistakes in the email.', 'There have two mistakes in the email.'],
       'Две ошибки — множественное число, значит there are. Начинать предложение с Are нельзя: нужно there.'),
     order('В вашем отчёте есть несколько ошибок.',
       ['There are several mistakes in your report.', 'In your report there are several mistakes.'],
@@ -112,7 +112,7 @@ L.push({
   steps: [
     read(`<p>У глаголов give, send, show, offer, tell два дополнения — кому и что. Есть два порядка:</p>
 <ul class="ex"><li class="good">I sent him the report.</li><li class="good">I sent the report to him.</li></ul>
-<p>Если «что» — местоимение, говорим только с <b>to</b>: <i>I sent it to him</i>. Варианты <i class="en">send to him it</i> и <i class="en">send him it</i> в письме не используем.</p>`),
+<p>Если «что» — местоимение, говорим только с <b>to</b>: <i>I sent it to him</i>. <i class="en">Send to him it</i> — ошибка; <i>send him it</i> можно услышать в разговоре (чаще британском), но в письме пишите <i>send it to him</i>.</p>`),
     order('Я отправил ему отчёт.', ['I sent him the report.'],
       'Сначала «кому» (him), затем «что» (the report), без to. С to было бы: I sent the report to him.'),
     choose('Как сказать: «Отправьте это ему»?', 'Send it to him.',
@@ -127,7 +127,7 @@ L.push({
     fix('He suggested me to change the deadline.', 'He suggested that I change the deadline.',
       ['He suggested me that I change the deadline.', 'He suggested to me to change the deadline.'],
       'Suggest не берёт «кого» + инфинитив (suggested me to change — ошибка). Правильно: suggested that I (should) change или suggested changing the deadline. Если нужно «велел мне», это уже другой глагол: told me to change.'),
-    read(`<p>Во фразовых глаголах (send back, fill in, write down, point out, look up) наречие — часть глагола. Если дополнение — <b>местоимение</b>, оно встаёт <b>между</b> глаголом и частицей. Если существительное — возможны оба порядка.</p>
+    read(`<p>Во фразовых глаголах (send back, fill in, write down, point out, look up) маленькое слово после глагола (частица) — часть его значения. Если дополнение — <b>местоимение</b>, оно встаёт <b>между</b> глаголом и частицей. Если существительное — возможны оба порядка.</p>
 <ul class="ex"><li class="good">Please send it back.</li><li class="good">Please send the file back. / Please send back the file.</li><li class="bad">Please send back it.</li></ul>
 <p>Есть и неразделяемые глаголы: <i>look into the issue</i>, <i>deal with it</i>, <i>follow up on the request</i> — дополнение всегда после частицы.</p>`),
     order('Пожалуйста, отправьте его обратно.', ['Please send it back.'],
@@ -149,31 +149,31 @@ L.push({
   id: 'adverbs', icon: '3', title: 'Наречия',
   summary: 'usually, never, already, still, very much',
   steps: [
-    read(`<p>Наречия частотности (always, usually, often, sometimes, rarely, never) стоят <b>перед смысловым глаголом</b>, но <b>после be</b> и после первого вспомогательного.</p>
-<ul class="ex"><li class="good">I usually reply within a day.</li><li class="good">She is always available.</li><li class="good">I have never seen this error.</li><li class="bad">I reply usually within a day.</li><li class="bad">I never have seen this error.</li></ul>`),
-    order('Я обычно отвечаю в течение дня.', ['I usually reply within a day.', 'Usually I reply within a day.', 'Within a day I usually reply.'],
+    read(`<p>Наречия частотности (always, usually, often, sometimes, rarely, never — «как часто») обычно стоят <b>перед смысловым глаголом</b>, но <b>после be</b> и после первого вспомогательного.</p>
+<ul class="ex"><li class="good">I usually reply within a day.</li><li class="good">She is always available.</li><li class="good">I have never seen this error.</li><li class="bad">I reply usually within a day.</li><li class="bad">I have seen never this error.</li></ul>`),
+    order('Я обычно отвечаю в течение дня.', ['I usually reply within a day.', 'Usually I reply within a day.', 'Within a day I usually reply.', 'I reply within a day usually.'],
       'Usually — перед смысловым глаголом reply.'),
-    order('Она всегда на связи.', ['She is always available.'],
-      'С глаголом be наречие стоит после него: is always.'),
-    order('Я никогда не видел этой ошибки.', ['I have never seen this error.'],
-      'Со сложным временем наречие ставим после первого вспомогательного: have never seen.'),
+    order('Она всегда на связи.', ['She is always available.', 'She always is available.'],
+      'С глаголом be наречие обычно стоит после него: is always. She always is available возможно, но только с сильным ударением на is.'),
+    order('Я никогда не видел этой ошибки.', ['I have never seen this error.', 'I never have seen this error.', 'Never have I seen this error.'],
+      'Наречие обычно ставим после первого вспомогательного: have never seen. I never have seen звучит подчёркнуто, а Never have I seen — торжественно, с инверсией.'),
     read(`<p>Наречия <b>also, only, already, still, just, even</b> занимают то же место: перед смысловым глаголом, после be и после первого вспомогательного. <b>Still</b> в отрицании стоит перед отрицательным вспомогательным.</p>
 <ul class="ex"><li class="good">We have already finished the report.</li><li class="good">We are still waiting for your reply.</li><li class="good">We still have not received the invoice.</li><li class="good">I have just sent you an email.</li></ul>
 <p>Не вставляйте наречие между глаголом и дополнением: <i class="en">finished already the report</i> — ошибка.</p>`),
     choose('Как сказать: «Мы всё ещё ждём вашего ответа»?', 'We are still waiting for your reply.',
-      ['We are waiting still for your reply.', 'Still we are waiting for your reply.', 'We waiting still for your reply.'],
+      ['We are waiting still for your reply.', 'We are waiting your reply still.', 'We waiting still for your reply.'],
       'Still идёт после вспомогательного глагола are и перед смысловым waiting.'),
     fix('We have finished already the report.', 'We have already finished the report.',
-      ['We have finished the already report.', 'Already we have finished the report.'],
+      ['We have finished the already report.', 'We have yet finished the report.'],
       'Already ставим после have и перед finished; между глаголом и дополнением наречию не место.'),
     choose('Какое предложение составлено верно?', 'I have just sent you an email.',
-      ['I just have sent you an email.', 'Just I have sent you an email.', 'I have sent just an email you.'],
+      ['I have sent you just now an email.', 'Just I have sent you an email.', 'I have sent just an email you.'],
       'Just стоит после первого вспомогательного глагола have, перед смысловым sent.'),
     read(`<p>Несколько обстоятельств в конце предложения обычно идут в порядке <b>образ действия → место → время</b>. Время можно вынести и в начало.</p>
 <ul class="ex"><li class="good">She presented the results clearly at the meeting yesterday.</li><li class="good">We will meet in Berlin on Monday.</li><li class="good">On Monday we will meet in Berlin.</li></ul>
 <p><b>Very much</b> не стоит между глаголом и дополнением: <i>I enjoyed the call very much</i> или <i>I very much enjoyed the call</i>, но не <i class="en">I enjoyed very much the call</i>.</p>`),
     order('Мы встретимся в Берлине в понедельник.',
-      ['We will meet in Berlin on Monday.', 'On Monday we will meet in Berlin.', 'We will meet on Monday in Berlin.'],
+      ['We will meet in Berlin on Monday.', 'On Monday we will meet in Berlin.', 'We will meet on Monday in Berlin.', 'In Berlin we will meet on Monday.'],
       'Место (in Berlin) идёт перед временем (on Monday). Время можно поставить и в начало предложения.'),
     choose('Какое предложение составлено верно?', 'She presented the results clearly at the meeting yesterday.',
       ['She presented clearly the results at the meeting yesterday.', 'She presented the results at the meeting clearly yesterday.', 'She presented at the meeting yesterday clearly the results.'],
@@ -199,7 +199,7 @@ L.push({
     fix('Could you tell me what is the deadline?', 'Could you tell me what the deadline is?',
       ['Could you tell me what the is deadline?', 'Could you tell me what does the deadline is?'],
       'В косвенном вопросе подлежащее (the deadline) стоит перед глаголом: what the deadline is.'),
-    read(`<p>Если в вопросе нет вопросительного слова (да/нет), в косвенном вопросе нужны <b>if</b> или <b>whether</b>. Whether звучит формальнее и обязателен после предлога и перед <i>or not</i>.</p>
+    read(`<p>Если в вопросе нет вопросительного слова (да/нет), в косвенном вопросе нужны <b>if</b> или <b>whether</b>. Whether звучит формальнее; он обязателен после предлога и в сочетании <i>whether or not</i>.</p>
 <ul class="ex"><li class="good">I wonder whether you have had time to review the draft.</li><li class="good">Please let me know if you need anything else.</li><li class="good">We are not sure whether or not we can meet the deadline.</li><li class="bad">I wonder have you had time to review the draft.</li></ul>`),
     order('Интересно, успели ли вы просмотреть черновик. (с whether)', ['I wonder whether you have had time to review the draft.'],
       'После whether порядок обычный: you have had, а не have you had.'),
@@ -235,13 +235,13 @@ L.push({
     fix('Not only we have delivered on time, but also we have saved money.', 'Not only have we delivered on time, but we have also saved money.',
       ['Not only delivered we have on time, but we have also saved money.', 'Not only did we have delivered on time, but we have also saved money.'],
       'После Not only в начале предложения вспомогательный глагол идёт перед подлежащим: have we delivered. Вторая часть — обычный порядок, also встаёт после have.'),
-    order('Мы никогда не получали такой жалобы.', ['Never have we received such a complaint.'],
-      'Never в начале: вспомогательный have выходит перед подлежащим we.'),
+    order('Мы никогда не получали такой жалобы.', ['Never have we received such a complaint.', 'We have never received such a complaint.', 'We never have received such a complaint.'],
+      'Если never стоит в начале, вспомогательный have выходит перед подлежащим we. Без выноса порядок обычный: We have never received — нейтральнее.'),
     choose('Дополните: «Only after the audit ___ the error.»', 'did we find',
       ['we found', 'found we', 'we did find'],
       'После Only after в начале предложения нужна инверсия: did we find (глагол в начальной форме, прошедшее выражает did).'),
-    order('Мы редко получаем такие положительные отзывы.', ['Rarely do we receive such positive feedback.'],
-      'Rarely в начале требует инверсии. В настоящем времени добавляем do: Rarely do we receive.'),
+    order('Мы редко получаем такие положительные отзывы.', ['Rarely do we receive such positive feedback.', 'We rarely do receive such positive feedback.'],
+      'Rarely в начале требует инверсии, в настоящем времени добавляем do: Rarely do we receive. Вариант с do в середине (We rarely do receive) грамматичен, но звучит как возражение: «всё-таки получаем, хоть и редко».'),
     fix('Under no circumstances you should share your password.', 'Under no circumstances should you share your password.',
       ['Under no circumstances you should not share your password.', 'Under no circumstances should not you share your password.'],
       'После Under no circumstances — инверсия: should you. Отрицание уже содержится в no, второе not не нужно.'),
@@ -270,7 +270,7 @@ L.push({
     order('Мы купили большой старый круглый деревянный стол.', ['We bought a large old round wooden table.'],
       'Размер → возраст → форма → материал: large old round wooden.'),
     read(`<p><b>Enough</b> («достаточно») ведёт себя по-разному: после прилагательного или наречия, но <b>перед существительным</b>.</p>
-<ul class="ex"><li class="good">The offer is good enough.</li><li class="good">We do not have enough time to finish it today.</li><li class="bad">The offer is enough good.</li><li class="bad">We do not have time enough.</li></ul>
+<ul class="ex"><li class="good">The offer is good enough.</li><li class="good">We do not have enough time to finish it today.</li><li class="bad">The offer is enough good.</li><li class="bad">We do not have enough of time.</li></ul>
 <p>Дальше часто идёт to-инфинитив: <i>The draft is not good enough to send.</i></p>`),
     choose('Как сказать: «Предложение достаточно хорошее»?', 'The offer is good enough.',
       ['The offer is enough good.', 'The offer enough is good.', 'The offer is good as enough.'],
@@ -341,12 +341,12 @@ L.push({
       ['It was March that we signed in the contract.', 'In March it was we signed the contract.', 'It was in March we the contract signed.'],
       'It was + выделяемое обстоятельство (in March) + that + остальное предложение в обычном порядке.'),
     order('Нам нужно больше времени. (начните с What)', ['What we need is more time.'],
-      'What-конструкция: What + we need + is + то, что нужно.'),
+      'What-конструкция: What + we need + is + то, что нужно. Можно и перевернуть: More time is what we need.'),
     choose('Дополните: «___ surprised us was the price.»', 'What',
       ['That', 'Which', 'It'],
       'What здесь значит «то, что»: What surprised us = то, что нас удивило.'),
     fix('It was the client what called us.', 'It was the client who called us.',
-      ['It was the client which called us.', 'It was called the client us.'],
+      ['It was the client which called us.', 'It was the client who he called us.'],
       'В cleft-конструкции вместо what ставят who (о людях) или that. What здесь не подходит.'),
     read(`<p>В деловых письмах важное иногда выносят в начало (часто с инверсией). Это короткие устойчивые обороты:</p>
 <ul class="ex"><li class="good">Attached is our report.</li><li class="good">Attached you will find the contract.</li><li class="good">Of particular importance is the deadline.</li></ul>
@@ -356,9 +356,9 @@ L.push({
       'Attached в начале, затем глагол is, затем то, что вложено: Attached is our report.'),
     order('Особенно важен срок.', ['Of particular importance is the deadline.', 'The deadline is of particular importance.'],
       'Фраза of particular importance выносится вперёд, глагол is идёт перед подлежащим the deadline.'),
-    fix('It was yesterday when I received the complaint.', 'It was yesterday that I received the complaint.',
-      ['It was yesterday what I received the complaint.', 'It yesterday was that I received the complaint.'],
-      'В письменной норме остальная часть cleft-предложения вводится словом that. Конструкция It was yesterday when… в разговорной речи встречается, но в письме её лучше не использовать; what здесь не подходит совсем.'),
+    fix('It was yesterday what I received the complaint.', 'It was yesterday that I received the complaint.',
+      ['It was yesterday which I received the complaint.', 'It yesterday was that I received the complaint.'],
+      'Остальная часть cleft-предложения вводится словом that. What и which тут не работают: они не связывают придаточное с обстоятельством времени. It was yesterday when… тоже встречается, но that — самый надёжный вариант.'),
   ],
 });
 
