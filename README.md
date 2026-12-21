@@ -34,7 +34,7 @@
 - Привычка и «ощущение»: `js/activity.js` (серия, цель дня, календарь — чистая логика), `js/activity-store.js`, `js/activity-ui.js` (строка цели на главном, календарь, цель в «Настройках»),
   `js/fx.js` (конфетти на canvas, вибрация, сообщения; выключаются при `prefers-reduced-motion`), `js/pwa.js` (плашка обновления, подсказка «Добавьте на экран Домой»), `css/polish.css`;
   цвета, радиусы и тени всех модулей — токены в `css/style.css` (светлая и тёмная тема, контраст проверяет `test/polish.js`; выбор темы — `js/theme.js` и скрипт в `<head>`)
-- Нижнее меню: `js/tabs.js` (какие адреса корневые, сводка «Сегодня»), `css/tabs.css`, `<nav id="tabs">` в `index.html`.
+- Нижнее меню: `js/tabs.js` (какие адреса корневые), `css/tabs.css`, `<nav id="tabs">` в `index.html`.
 - Экран «Сегодня»: `js/plan.js` (следующий шаг: подпись и адрес кнопки, статусы разделов), `js/home-ui.js` (отрисовка), `js/section-status.js` (объём или статус раздела),
   `js/lesson-resume.js` (начатый урок продолжается с того же шага, `english-tutor-lesson`)
 - «Быстрое занятие» и STIC: `js/quick.js` (подбор и чередование), `js/quick-ui.js`, `js/quick-settings.js`, `js/lesson-cards.js`

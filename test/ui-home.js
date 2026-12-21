@@ -22,7 +22,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
     tabs: document.querySelector('#tabs').getBoundingClientRect().top,
   }));
   check(fold.today < fold.tabs, `новый ученик: «Сегодня» целиком выше нижнего меню (${Math.round(fold.today)} < ${Math.round(fold.tabs)})`);
-  check((await p.locator('#home h2').allTextContents()).join() === 'Сегодня' && (await p.locator('#summary:visible').count()) === 0, 'на «Сегодня» один заголовок, у нового ученика сводки нет');
+  check((await p.locator('#home h2').allTextContents()).join() === 'Сегодня', 'на «Сегодня» один заголовок');
   check((await text('#goal-text')) === 'Сегодня 0 из 20 карточек' && (await p.locator('#goal-card .meter').count()) === 1, 'у нового ученика: 0 из 20 и полоска');
   check((await p.locator('#home', { hasText: 'Карточки — слова' }).count()) === 1 && (await p.locator('.goal-unit').count()) === 1, 'что такое карточки — сказано один раз');
   await tab('course');
@@ -83,7 +83,6 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await home();
   check((await text('#streak-text')) === 'Серия: 2 дня' && (await p.locator('#goal-card .meter').count()) === 1, 'с историей: серия и полоска цели');
   check((await text('#today-go')) === 'Повторить 1 карточку', 'кнопка называет число повторений');
-  check((await p.locator('#summary [data-sum]').allTextContents()).join('|') === '8карточек сегодня|2дня подряд', 'сводка: только ненулевые числа, без уроков (их нет)');
   await oneStep('есть повторения');
   await tab('course');
   check((await text('[data-module="words"] .status')) === 'Выучено 0 из 1500', 'статус слов');

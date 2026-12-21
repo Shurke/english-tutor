@@ -15,14 +15,13 @@ import { renderToday, renderProgram, fillProgram } from './home-ui.js';
 import * as Resume from './lesson-resume.js';
 import { hasPre } from './precheck.js';
 import { renderPrecheck } from './precheck-ui.js';
-import { logActivity, getActivity, todayDay } from './activity-store.js';
-import * as A from './activity.js';
+import { logActivity, getActivity } from './activity-store.js';
 import { confetti, buzz } from './fx.js';
 import { initPwa } from './pwa.js';
 import { icon, moduleIcon } from './icons.js';
 import { backupSettingsCard } from './backup-ui.js';
 import { loadSpheres } from './topics.js';
-import { tabOf, summaryItems } from './tabs.js';
+import { tabOf } from './tabs.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
@@ -107,19 +106,9 @@ function renderRoot(tab = 'home') {
   renderActivity($('#goal-slot'));
   renderProgram($('#modules'), MODULES, progress, localStorage.getItem('english-tutor-settings'));
   $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true' }));
-  renderSummary();
   setNav(tab);
   show(tab);
   fillHome(token);
-}
-
-/** Сводка под «Сегодня»: карточек сегодня, уроков пройдено, дней подряд (только то, что не ноль). */
-function renderSummary() {
-  const box = $('#summary');
-  const { goal, streak } = A.homeHabit(getActivity(), todayDay());
-  const items = summaryItems({ cards: goal.done, lessons: Object.keys(progress.lessons).filter(lessonById).length, streak });
-  box.replaceChildren(...items.map((x) => h('div', { 'data-sum': x.id }, h('dd', {}, String(x.n)), h('dt', {}, x.label))));
-  box.hidden = !items.length;
 }
 
 /** Вторая фаза главного экрана: подгружаем данные слов и идиом, рисуем «На сегодня», план и подписи модулей. */

@@ -14,12 +14,6 @@ body.has-tabs { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 .hero-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; color: var(--muted); border-radius: var(--r-sm); }
 .hero-btn:active { background: var(--card-2); }
 
-/* сводка «Сегодня»: три числа в строку, без рамок */
-.summary { display: flex; gap: 8px 24px; margin: 24px 0 0; padding-top: 14px; border-top: 1px solid var(--hair); }
-.summary div { display: flex; flex-direction: column; min-width: 0; }
-.summary dd { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.summary dt { color: var(--muted); font-size: 13px; }
-
 #course .hero, #practice .hero { padding-bottom: 6px; }
 #course .track:first-child { margin-top: 8px; }
 

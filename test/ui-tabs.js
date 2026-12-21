@@ -93,20 +93,6 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     await p.context().close();
   }
 
-  { // сводка «Сегодня»
-    const p = await newPage(view);
-    const t = day();
-    await p.addInitScript(([t, id]) => {
-      localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 20, celebrated: 0, days: { [t]: { c: 8, l: 1 }, [t - 1]: { c: 5, l: 0 }, [t - 2]: { c: 5, l: 0 } } }));
-      localStorage.setItem('english-tutor-progress', JSON.stringify({ lessons: { [id]: { stars: 3, runs: 1, at: 1 } } }));
-    }, [t, lesson.id]);
-    await p.goto(URL0);
-    check((await p.locator('#summary [data-sum]').allTextContents()).join('|') === '8карточек сегодня|1урок пройден|3дня подряд', 'сводка: карточек сегодня, уроков пройдено, дней подряд');
-    const flat = await p.evaluate(() => { const s = document.querySelector('#summary'); return getComputedStyle(s).borderTopWidth !== '0px' && !s.querySelector('div').style.border && getComputedStyle(s.querySelector('div')).borderTopWidth === '0px' && getComputedStyle(s.querySelector('div')).boxShadow === 'none'; });
-    check(flat, 'сводка без карточек-рамок: цифры и подписи разделены линией сверху');
-    await p.context().close();
-  }
-
   { // урок не теряется при переходах между вкладками
     const p = await newPage(view);
     await p.goto(URL0 + `#/l/${lesson.id}`);
