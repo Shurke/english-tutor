@@ -11,6 +11,8 @@ export const HALF_LIFE = 21;
 export const WEIGHTS = { structure: 1.3, vocab: 1.15, idioms: 1.1, grammar: 1, style: 1 };
 const WEEKS_KEPT = 26, SERVED_KEPT = 60, SESS_KEPT = 120;
 const CONTROL_DAYS = 35;
+// больше стольких ошибок вид слабее не делает: забытых слов всегда в разы больше, чем ошибок в правиле
+const ENOUGH_ERRORS = 6;
 
 export const fresh = () => ({ v: 1, kinds: {}, served: {}, sess: [], sec: 0, seeded: 0, misses: [] });
 export function load(raw) {
@@ -92,13 +94,13 @@ export function errorRate(k, day) {
   return { rate: (errors + 1) / (total + 5), errors, total };
 }
 
-/** Открытые виды, самый слабый первым: частота ошибок × число ошибок × вес группы. */
+/** Открытые виды, самый слабый первым: частота ошибок × число ошибок (не больше ENOUGH_ERRORS) × вес группы. */
 export function weakest(L, today) {
   return Object.entries(L.kinds)
     .filter(([, k]) => k.open)
     .map(([id, k]) => {
       const { rate, errors } = errorRate(k, today);
-      return { id, rate, errors, due: k.due, score: rate * errors * (WEIGHTS[kindById(id).group] ?? 1) };
+      return { id, rate, errors, due: k.due, score: rate * Math.min(errors, ENOUGH_ERRORS) * (WEIGHTS[kindById(id).group] ?? 1) };
     })
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 }

@@ -114,9 +114,9 @@ export function introduce(state, id, today) {
 }
 
 /** Пересчитать s и d после ответа с оценкой g. Для только что заведённой карточки это уже сделано в newCard. */
-function remember(card, today, g, k) {
+function remember(card, today, g) {
   ensure(card);
-  const next = M.review(card, today - card.last, g, factor(k, card.lv));
+  const next = M.review(card, today - card.last, g);
   card.s = round2(next.s);
   card.d = round2(next.d);
 }
@@ -133,7 +133,7 @@ export function grade(state, id, ok, today, opts = {}) {
   else if (c.seen === 0 && c.box === 1 && !c.lapses && c.last === today) { // заведена сегодня и ещё не спрошена: это первая оценка
     ensure(c);
     Object.assign(c, { s: round2(M.initStability(g)), d: round2(M.initDifficulty(g)) });
-  } else remember(c, today, g, k);
+  } else remember(c, today, g);
   c.seen++;
   c.last = today;
   if (g === 1) {
@@ -156,7 +156,7 @@ export function grade(state, id, ok, today, opts = {}) {
 export function hold(state, id, today) {
   let c = state.cards[id];
   if (!c) c = state.cards[id] = newCard(today, 2);
-  else remember(c, today, 2, personal);
+  else remember(c, today, 2);
   c.seen++;
   c.last = today;
   c.due = today + 1;

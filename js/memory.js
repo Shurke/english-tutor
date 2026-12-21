@@ -29,12 +29,15 @@ export function nextDifficulty(d, g) {
   return clampD(W[7] * initDifficulty(4) + (1 - W[7]) * damped);
 }
 
-/** Новые { s, d } после ответа с оценкой g через t дней; k — личная поправка к S при расчёте R. */
-export function review({ s, d }, t, g, k = 1) {
+/**
+ * Новые { s, d } после ответа с оценкой g через t дней. Личная поправка k сюда не входит (только в срок и очередь):
+ * иначе заниженный k занижал бы R, от этого S росла бы быстрее, и k падал бы дальше по кругу.
+ */
+export function review({ s, d }, t, g) {
   let next;
   if (t <= 0) next = sameDayStability(s, g);
   else {
-    const r = retrievabilityOf(t, s * k);
+    const r = retrievabilityOf(t, s);
     next = g === 1 ? forgetStability(d, s, r) : recallStability(d, s, r, g);
   }
   return { s: next, d: nextDifficulty(d, g) };
@@ -68,7 +71,8 @@ function fit(rows, mean, sd) {
  * Общий k с априорным ln k ~ N(0, 0.35²), затем по уровням вокруг общего с N(ln k, 0.25²). Мало данных — k ≈ 1.
  */
 export function calibrate(log) {
-  const rows = (Array.isArray(log) ? log : []).filter((r) => Array.isArray(r) && r[3] >= 1 && r[4] > 0);
+  // только карточки памяти: в упражнениях и вопросах успех зависит от знания правила, а не от того, помнится ли карточка
+  const rows = (Array.isArray(log) ? log : []).filter((r) => Array.isArray(r) && r[3] >= 1 && r[4] > 0 && !/^(x:|r:|e:[^:]+:s\d)/.test(r[1]));
   const data = (list) => list.map((r) => [!!r[2], r[3], r[4]]);
   const all = fit(data(rows), 0, 0.35);
   const out = { all: Math.exp(all) };
