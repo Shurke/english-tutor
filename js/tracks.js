@@ -26,7 +26,7 @@ export const TRACKS = [
     { type: 'sphere', id: 'sphere', href: '#/spheres', title: 'Примеры к словам' },
   ] },
   { id: 'adv', title: 'Продвинутый уровень', rows: [
-    { type: 'link', id: 'story', href: '#/story', title: 'История', get sub() { return storyStatus().text; }, icon: 'reading' },
+    { type: 'link', id: 'story', href: '#/story', title: 'История', get sub() { return storyStatus().text; }, icon: 'bus' },
     { type: 'module', id: 'advanced' },
     { type: 'module', id: 'reading' },
     { type: 'link', id: 'checkpoint', href: '#/checkpoint', title: 'Контрольная и путь к C1', sub: 'Раз в 28 дней: 15–20 минут', icon: 'check' },
