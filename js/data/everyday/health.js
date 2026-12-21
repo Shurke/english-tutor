@@ -116,7 +116,7 @@ export default (s) => ({
       dialog: {
         setting: 'На приёме у врача',
         lines: [
-          ['B', 'Hi, Anna. I’m Dr. Lee. What brings you in today?', 'Здравствуйте, Анна. Я доктор Ли. Что вас привело сегодня?'],
+          ['B', 'Hi, Anna. I’m Dr. Lee. What brings you in today?', 'Здравствуйте, Анна. Я доктор Ли. С чем вы сегодня пришли?'],
           ['A', 'I’ve been feeling under the weather for about three days. I think I’m coming down with something.', 'Я уже около трёх дней неважно себя чувствую. Кажется, я что-то подхватила.'],
           ['B', 'Okay. What are your symptoms?', 'Понятно. Какие у вас симптомы?'],
           ['A', 'I have a sore throat and a stuffy nose, and my whole body aches.', 'У меня болит горло, нос заложен и всё тело ломит.'],
