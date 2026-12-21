@@ -151,7 +151,7 @@ L.push({
   steps: [
     read(`<p>Наречия частотности (always, usually, often, sometimes, rarely, never) стоят <b>перед смысловым глаголом</b>, но <b>после be</b> и после первого вспомогательного.</p>
 <ul class="ex"><li class="good">I usually reply within a day.</li><li class="good">She is always available.</li><li class="good">I have never seen this error.</li><li class="bad">I reply usually within a day.</li><li class="bad">I never have seen this error.</li></ul>`),
-    order('Я обычно отвечаю в течение дня.', ['I usually reply within a day.'],
+    order('Я обычно отвечаю в течение дня.', ['I usually reply within a day.', 'Usually I reply within a day.', 'Within a day I usually reply.'],
       'Usually — перед смысловым глаголом reply.'),
     order('Она всегда на связи.', ['She is always available.'],
       'С глаголом be наречие стоит после него: is always.'),
@@ -173,7 +173,7 @@ L.push({
 <ul class="ex"><li class="good">She presented the results clearly at the meeting yesterday.</li><li class="good">We will meet in Berlin on Monday.</li><li class="good">On Monday we will meet in Berlin.</li></ul>
 <p><b>Very much</b> не стоит между глаголом и дополнением: <i>I enjoyed the call very much</i> или <i>I very much enjoyed the call</i>, но не <i class="en">I enjoyed very much the call</i>.</p>`),
     order('Мы встретимся в Берлине в понедельник.',
-      ['We will meet in Berlin on Monday.', 'On Monday we will meet in Berlin.'],
+      ['We will meet in Berlin on Monday.', 'On Monday we will meet in Berlin.', 'We will meet on Monday in Berlin.'],
       'Место (in Berlin) идёт перед временем (on Monday). Время можно поставить и в начало предложения.'),
     choose('Какое предложение составлено верно?', 'She presented the results clearly at the meeting yesterday.',
       ['She presented clearly the results at the meeting yesterday.', 'She presented the results at the meeting clearly yesterday.', 'She presented at the meeting yesterday clearly the results.'],
@@ -354,7 +354,7 @@ L.push({
     choose('Как естественно сказать в письме: «Во вложении — наш отчёт»?', 'Attached is our report.',
       ['Attached our report is.', 'Our attached is report.', 'Is attached our report.'],
       'Attached в начале, затем глагол is, затем то, что вложено: Attached is our report.'),
-    order('Особенно важен срок.', ['Of particular importance is the deadline.'],
+    order('Особенно важен срок.', ['Of particular importance is the deadline.', 'The deadline is of particular importance.'],
       'Фраза of particular importance выносится вперёд, глагол is идёт перед подлежащим the deadline.'),
     fix('It was yesterday when I received the complaint.', 'It was yesterday that I received the complaint.',
       ['It was yesterday what I received the complaint.', 'It yesterday was that I received the complaint.'],
