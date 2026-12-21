@@ -28,6 +28,7 @@ const ASSETS = [
   'css/everyday.css', 'js/everyday.js', 'js/everyday-ui.js', 'js/everyday-audio.js', 'js/everyday-progress.js', 'js/data/everyday/home.js', 'js/data/everyday/food.js',
   'js/data/everyday/travel.js',
   'js/data/everyday/health.js',
+  'js/data/everyday/social.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
