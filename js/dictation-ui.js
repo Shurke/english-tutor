@@ -14,6 +14,7 @@ import { getCards } from './myphrases.js';
 import { LESSONS } from './lessons.js';
 import { logActivity } from './activity-store.js';
 import { buzz } from './fx.js';
+import { localize } from './topics.js';
 
 const KEY = 'english-tutor-dictation-level';
 const SLOW = 0.6;
@@ -31,7 +32,7 @@ export function loadPool() {
   const done = P.load(read(P.KEY)).lessons;
   const seen = (id) => !!state.cards[id];
   const cards = [
-    ...LISTS.flatMap((l) => l.items.map((it) => ({ key: wid(it.w), ex: it.ex, exRu: it.exRu, seen: seen(wid(it.w)) }))),
+    ...LISTS.flatMap((l) => l.items.map((it) => { const e = localize(it); return { key: wid(it.w), ex: e.ex, exRu: e.exRu, seen: seen(wid(it.w)) }; })),
     ...IDIOMS.map((it) => ({ key: iid(it.id), ex: it.ex, exRu: it.exRu, seen: seen(iid(it.id)) })),
     ...PHRASES.map((it) => ({ key: phid(it.id), ex: it.ex, exRu: it.exRu, seen: seen(phid(it.id)) })),
     ...getCards().map((c) => ({ key: c.id, ex: c.ex, exRu: '', seen: seen(c.id) })),

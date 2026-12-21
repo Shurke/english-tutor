@@ -5,6 +5,7 @@ import nouns from './data/nouns.js';
 import adjectives from './data/adjectives.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
 import { expandPhrase } from './answer-check.js';
+import { localize } from './topics.js';
 
 export const DECK_SIZE = 20;
 export const LISTS = [
@@ -16,7 +17,8 @@ export const LISTS = [
 export const wid = (w) => 'w:' + w;
 const BY_ID = new Map();
 for (const l of LISTS) for (const it of l.items) BY_ID.set(wid(it.w), { ...it, id: wid(it.w), list: l.id });
-export const getWord = (id) => BY_ID.get(id);
+/** Слово; пример (ex, exRu) — из выбранной сферы, если он есть (js/topics.js). */
+export const getWord = (id) => localize(BY_ID.get(id));
 export const totalWords = () => BY_ID.size;
 export const listById = (id) => LISTS.find((l) => l.id === id);
 

@@ -222,5 +222,7 @@ await (await import('./advanced.js')).default({ check, fail }); // «Продв�
 
 (await import('./reading.js')).default({ check, fail }); // модуль «Чтение»
 
+await (await import('./topics.js')).default({ check, fail, ok }); // сферы для примеров
+
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

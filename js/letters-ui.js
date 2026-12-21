@@ -7,6 +7,7 @@ import * as S from './store.js';
 import { FEATURES } from './features.js';
 import { themeSettingsCard, settingsWith } from './theme.js';
 import { icon } from './icons.js';
+import { topicsSettingsCard } from './topics-ui.js';
 
 function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -264,6 +265,7 @@ export function renderSettings(root) {
       h('p', {}, 'Введите свой ключ Anthropic API ниже и сохраните — потом вернитесь к проверке текста.')) : '',
     themeSettingsCard(),
     goalSettingsCard(),
+    topicsSettingsCard(),
     !FEATURES.aiReview ? '' : h('div', { class: 'card' },
       h('h3', { class: 'sec first' }, 'Разбор текста с ИИ'),
       h('p', {}, 'По желанию можно подключить ИИ: он исправит текст, объяснит правки по-русски и оценит тон. Для этого нужен ваш собственный ключ Anthropic API (создаётся в консоли Anthropic).'),

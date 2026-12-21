@@ -19,6 +19,7 @@ import { confetti, buzz } from './fx.js';
 import { initPwa } from './pwa.js';
 import { icon, moduleIcon } from './icons.js';
 import { backupSettingsCard } from './backup-ui.js';
+import { loadSpheres } from './topics.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
@@ -320,5 +321,5 @@ $('#wscreen').addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
 });
-route();
+loadSpheres().then(route, route); // примеры выбранных сфер подгружаются до первого экрана
 initPwa();

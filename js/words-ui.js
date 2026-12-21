@@ -9,6 +9,7 @@ import { speakButton, exampleEl } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
 import { icon } from './icons.js';
 import { depthBlock } from './depth-ui.js';
+import { orderForSpheres } from './topics.js';
 
 const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const nWords = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}`;
@@ -88,7 +89,8 @@ export function startDeck(host, deckId) {
   if (!deck) return renderWordsModule(host);
   const list = LISTS.find((l) => l.id === deck.listId);
   const nxt = decks(deck.listId).find((d) => d.n === deck.n + 1);
-  const ids = newIds(getState(), deck);
+  // порядок колод и их id не меняем (прогресс привязан к словам); внутри новой колоды слова выбранных сфер идут первыми
+  const ids = orderForSpheres(newIds(getState(), deck).map(getWord)).map((x) => x.id);
   if (!ids.length) return renderWordsModule(host);
   runDeck(host, {
     title: `${list.title}, колода ${deck.n}`, backHref: '#/m/words', ids,
