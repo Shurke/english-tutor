@@ -1,0 +1,36 @@
+#!/bin/sh
+# Защита живого сайта: перед пушем в main прогоняет тесты на именно отправляемом коммите.
+# Отменяет пуш, если тесты падают или файлы приложения изменились, а VERSION в sw.js не выше, чем в main на сервере.
+# Установка: cp scripts/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
+
+zero=0000000000000000000000000000000000000000
+stop() { echo "pre-push: $1. Пуш отменён." >&2; exit 1; }
+version() { git show "$1:sw.js" 2>/dev/null | sed -n "s/^const VERSION = 'english-tutor-v\([0-9][0-9]*\)'.*/\1/p"; }
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] || continue
+  [ "$local_sha" = "$zero" ] && stop "удаление main"
+  command -v node >/dev/null 2>&1 || stop "не найден node, тесты не запустить"
+
+  # версия: сравниваем с тем, что сейчас в main на сервере
+  base=$remote_sha
+  git cat-file -e "$base^{commit}" 2>/dev/null || base=$(git rev-parse -q --verify refs/remotes/origin/main)
+  if [ -n "$base" ]; then
+    if ! git diff --quiet "$base" "$local_sha" -- index.html manifest.webmanifest sw.js css js icons; then
+      old=$(version "$base"); new=$(version "$local_sha")
+      [ -n "$new" ] || stop "не читается VERSION в sw.js"
+      [ -z "$old" ] || [ "$new" -gt "$old" ] || stop "файлы приложения изменились, а VERSION в sw.js не поднят (v$new, в main v$old)"
+    fi
+  fi
+
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/pre-push.XXXXXX") || stop "не создать временную папку"
+  trap 'rm -rf "$tmp"' EXIT INT TERM
+  git archive "$local_sha" | tar -x -C "$tmp" || stop "не распаковать коммит"
+  # переменные git из окружения хука тестам не нужны
+  if ! (cd "$tmp" && unset GIT_DIR GIT_WORK_TREE && node test/run.js >test.log 2>&1); then
+    grep -E '✗|Error' "$tmp/test.log" | head -30 >&2
+    stop "тесты не прошли на коммите $local_sha"
+  fi
+  rm -rf "$tmp"
+done
+exit 0

@@ -6,20 +6,22 @@
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MODULES, LESSONS as ALL_LESSONS } from '../js/lessons.js';
-import * as K from '../js/check.js';
-import * as P from '../js/progress.js';
+// модули приложения — динамически: сначала test/integrity.js, чтобы сломанный файл был назван по имени
+let failures = 0;
+const fail = (msg) => { failures++; console.log(`  ✗ ${msg}`); };
+const ok = (msg) => console.log(`  ✓ ${msg}`);
+const check = (cond, msg) => (cond ? ok(msg) : fail(msg));
+
+await (await import('./integrity.js')).default({ check, fail });
+const { MODULES, LESSONS: ALL_LESSONS } = await import('../js/lessons.js');
+const K = await import('../js/check.js');
+const P = await import('../js/progress.js');
 
 // эти проверки — про модуль «Порядок слов»; другие модули проверяют свои тесты (test/letters.js и т. д.)
 const LESSONS = ALL_LESSONS.filter((l) => l.module === 'order');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-
-let failures = 0;
-const fail = (msg) => { failures++; console.log(`  ✗ ${msg}`); };
-const ok = (msg) => console.log(`  ✓ ${msg}`);
-const check = (cond, msg) => (cond ? ok(msg) : fail(msg));
 
 // ---------------- sw.js ----------------
 console.log('sw.js');
