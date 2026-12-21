@@ -8,7 +8,7 @@ const ASSETS = [
   'js/data/verbs.js', 'js/topics.js', 'js/topics-ui.js', 'js/data/ex/hr-verbs.js', 'js/data/ex/hr-nouns.js', 'js/data/ex/hr-adjectives.js', 'js/data/ex/tech-verbs.js', 'js/data/ex/tech-nouns.js', 'js/data/ex/tech-adjectives.js', 'js/data/ex/life-verbs.js', 'js/data/ex/life-nouns.js', 'js/data/ex/life-adjectives.js', 'js/data/nouns.js', 'js/data/adjectives.js',
   'css/letters.css', 'js/letters-ui.js', 'js/writecheck.js', 'js/ai.js', 'js/store.js', 'js/data/letters.js',
   'css/polish.css', 'js/activity.js', 'js/activity-store.js', 'js/activity-ui.js', 'js/fx.js', 'js/pwa.js', 'js/plan.js',
-  'js/home-ui.js',
+  'js/home-ui.js', 'js/tracks.js',
   'js/section-status.js',
   'js/lesson-resume.js',
   'js/features.js', 'js/theme.js',

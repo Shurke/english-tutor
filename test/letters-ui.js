@@ -14,7 +14,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
   {
     const p = await newPage(small);
     await p.goto(URL0);
-    check((await p.locator('#tools .row').count()) === 6, 'на главном в «Инструментах»: проверка текста, быстрое занятие, мои фразы, диктант, прогресс, настройки');
+    check((await p.locator('#tools .row').count()) === 5, 'на главном в «Инструментах»: быстрое занятие, мои фразы, диктант, прогресс, настройки');
     check((await p.locator('#modules a.row[data-module="letters"]').count()) === 1, 'модуль «Письма» открывается с главного экрана');
     check(await noOverflow(p), 'главный экран помещается в 375px');
     await p.click('#modules a.row[data-module="letters"]');

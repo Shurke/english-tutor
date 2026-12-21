@@ -10,8 +10,14 @@ const LISTS = ['verbs', 'nouns', 'adjectives'];
 export const SPHERES = [
   { id: 'hr', title: 'Рекрутмент и HR', topics: ['people'] },
   { id: 'tech', title: 'Разработка и IT', topics: ['tech', 'projects'] },
-  { id: 'life', title: 'Повседневный английский', topics: [] }, // бытовые ситуации, путешествия, общение не о задачах: порядок слов не меняет
+  { id: 'life', title: 'Повседневная жизнь', hint: 'быт, путешествия, разговоры не о работе', topics: [] }, // порядок слов не меняет
 ];
+/** Порядок пунктов в выборе сфер (экран «Примеры к словам»). */
+export const PICK_ORDER = ['tech', 'hr', 'life'];
+/** Слово для живого образца: есть пример во всех трёх сферах (проверяет test/topics.js). */
+export const SAMPLE_WORD = 'escalate';
+/** Сферы, относящиеся к «Профессии»; повседневная жизнь — нет. */
+export const isWorkSphere = (id) => id !== 'life';
 export const sphereById = (id) => SPHERES.find((s) => s.id === id);
 
 const parse = (raw) => { try { const o = JSON.parse(raw); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
@@ -19,8 +25,8 @@ const read = () => { try { return localStorage.getItem(KEY); } catch { return nu
 
 /** Выбранные сферы (в порядке SPHERES, без неизвестных). */
 export const spheresOf = (raw) => { const a = parse(raw).spheres; return SPHERES.filter((s) => Array.isArray(a) && a.includes(s.id)).map((s) => s.id); };
-/** «Сначала слова моих сфер»: по умолчанию включено, когда выбрана хотя бы одна сфера. */
-export const firstOf = (raw) => { const o = parse(raw); return spheresOf(raw).length > 0 && o.spheresFirst !== false; };
+/** «Сначала слова моих сфер»: из интерфейса убрано, по умолчанию выключено (включается только явным spheresFirst: true в настройках). */
+export const firstOf = (raw) => parse(raw).spheresFirst === true && spheresOf(raw).length > 0;
 export const selectedSpheres = () => spheresOf(read());
 export const sphereFirst = () => firstOf(read());
 
@@ -60,6 +66,9 @@ export function sphereExample(w, ids = selectedSpheres()) {
   const [ex, exRu] = cache.get(id).get(w);
   return { ex, exRu, sphere: id };
 }
+
+/** Пример слова в конкретной сфере: [пример, перевод] или null (сфера должна быть загружена). */
+export const exampleIn = (id, w) => cache.get(id)?.get(w) ?? null;
 
 /** Слово с примером нужной сферы (или без изменений, если примера нет). */
 export function localize(item) {

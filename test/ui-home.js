@@ -13,13 +13,13 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
     rows: [...document.querySelectorAll('#modules .row')].filter((r) => r.getBoundingClientRect().bottom <= innerHeight).length,
   }));
   check(fold.today < 844 && fold.rows >= 3, `новый ученик: «Сегодня» целиком и разделов выше сгиба: ${fold.rows}`);
-  check((await p.locator('#home h2').allTextContents()).join() === 'Сегодня,Программа обучения,Инструменты', 'три уровня с заголовками');
+  check((await p.locator('#home h2').allTextContents()).join() === 'Сегодня,База,Профессия,Продвинутый уровень,Инструменты', 'заголовки: Сегодня, три направления, Инструменты');
   check((await text('#goal-text')) === 'Сегодня 0 из 20 карточек' && (await p.locator('#goal-card .meter').count()) === 1, 'у нового ученика: 0 из 20 и полоска');
   check((await p.locator('#home', { hasText: 'Карточки — слова' }).count()) === 1 && (await p.locator('.goal-unit').count()) === 1, 'что такое карточки — сказано один раз');
   check((await p.locator('#modules .sec-bar').count()) === 0 && (await p.locator('#modules .status').allTextContents()).every((s) => /^\d+ (урок|слов|выражени|текст)[а-я]*( · 120 фраз)?$/.test(s))
     && (await text('[data-module="general"] .status')) === '12 уроков · 120 фраз', 'неначатые разделы: объём без полоски и без «Не начато»');
-  check((await p.locator('#tools [data-tool]').evaluateAll((els) => els.map((e) => e.dataset.tool))).join() === 'check,quick,my,dictation,progress,settings', '«Инструменты»: проверка текста, быстрое занятие, мои фразы, диктант, прогресс, настройки');
-  check((await p.locator('#modules .row').evaluateAll((els) => els.map((e) => e.dataset.module))).join() === 'order,letters,grammar,advanced,words,idioms,reading,general', 'программа: основа, продвинутое, слова и идиомы, чтение, общий английский');
+  check((await p.locator('#tools [data-tool]').evaluateAll((els) => els.map((e) => e.dataset.tool))).join() === 'quick,my,dictation,progress,settings', '«Инструменты»: быстрое занятие, мои фразы, диктант, прогресс, настройки (проверка текста — в «Профессии»)');
+  check((await p.locator('#modules .row[data-module]').evaluateAll((els) => els.map((e) => e.dataset.module))).join() === 'order,grammar,general,words,letters,idioms,advanced,reading', 'модули по направлениям: база, профессия, продвинутый уровень');
   check((await p.locator('#today-cp').count()) <= 1 && (await p.locator('#home .offer').count()) === 0, 'в «Сегодня» не больше одной строки-предложения');
 
   /** Главный шаг один, метки «Дальше» нет, второстепенных не больше двух и они не дублируют главный. */
@@ -77,7 +77,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await oneStep('есть повторения');
   await aligned('есть повторения');
   const icons = await p.locator('#modules .ico svg, #tools .ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
-  check(icons.length === 14 && new Set(icons).size === 14, `значки разделов и инструментов не повторяются: ${icons.join(', ')}`);
+  check(icons.length === 17 && new Set(icons).size === 17, `значки разделов и инструментов не повторяются: ${icons.join(', ')}`);
   await p.evaluate((t) => localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 20, celebrated: t, days: { [t]: { c: 24, l: 0 }, [t - 1]: { c: 5, l: 0 } } })), t);
   await home();
   check((await text('#goal-text')) === 'Цель на сегодня выполнена · серия 2 дня' && !(await p.locator('#streak-text').count()), 'цель выполнена: серия в той же строке');

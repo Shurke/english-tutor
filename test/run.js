@@ -224,5 +224,7 @@ await (await import('./advanced.js')).default({ check, fail }); // «Продв�
 
 await (await import('./topics.js')).default({ check, fail, ok }); // сферы для примеров
 
+(await import('./tracks.js')).default({ check, fail }); // три направления
+
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

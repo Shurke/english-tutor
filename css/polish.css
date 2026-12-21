@@ -92,3 +92,16 @@ body:has(.dock) .banner { bottom: calc(88px + env(safe-area-inset-bottom)); }
 .card.hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--hair-2); }
 .hint p { flex: 1 1 220px; margin: 0; font-size: 14px; }
 body:has(.banner) main { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+
+/* Три направления на главном экране: разделение заголовками и отступами */
+.track { margin-top: 28px; }
+.track h2 { margin: 0 0 4px; }
+
+/* Выбор сфер: «Примеры к словам» */
+.sphere-sample { margin: 14px 0 6px; }
+.sample-list { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.sample-label { display: block; color: var(--muted); font-size: 13px; }
+.sample-ex { display: block; }
+.sample-ru { display: block; color: var(--muted); font-size: 14px; }
+#spheres-note { margin-top: 12px; }
+#spheres-skip { margin-top: 20px; }

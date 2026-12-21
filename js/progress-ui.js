@@ -1,7 +1,7 @@
 // Экран «Прогресс» (#/progress) и карточка слова из списка слабых мест (#/progress/<id>).
 import { h, plural } from './dom.js';
 import { icon } from './icons.js';
-import { MODULES } from './lessons.js';
+import { modulesOf } from './tracks.js';
 import * as P from './progress.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
@@ -30,6 +30,9 @@ const read = (key) => { try { return localStorage.getItem(key); } catch { return
 const days = (n) => `${n} ${plural(n, 'день', 'дня', 'дней')}`;
 const back = (href, label) => h('header', { class: 'bar' }, h('a', { class: 'back', href }, icon('back'), label));
 const section = (id, title, ...kids) => h('section', { class: 'pg', id }, h('h3', {}, title), ...kids);
+/** Направление: заголовок и вложенные разделы (их заголовки — h4). */
+const track = (id, title, ...kids) => h('div', { class: 'pg-track', id: `pg-track-${id}` }, h('h3', { class: 'pg-track-title' }, title), ...kids);
+const sub = (el) => { const t = el.querySelector(':scope > h3'); if (t) { const n = h('h4', {}, t.textContent); t.replaceWith(n); } return el; };
 
 /** Строка списка: название, цифры и полоса «выучено / в изучении / не начато». */
 function statRow(title, s) {
@@ -119,22 +122,30 @@ export function renderProgress(host, id) {
   const depth = DP.KINDS.map((k) => ({ title: `Глубина: ${k.title.toLowerCase()}`, s: listStats(state, DP.idsOf(k)) }));
   const themes = I.decks().map((d) => ({ title: d.title, s: listStats(state, d.ids) }));
   const all = sumStats(themes.map((x) => x.s));
+  const lessons = (id, mods) => section(`pg-lessons-${id}`, 'Уроки', h('ul', { class: 'pg-list' }, ...mods.map((m) => {
+    const num = m.id === 'reading' ? `прочитано ${RD.readCount(RD.readProgress())} из ${RD.total()}`
+      : (({ done, total, stars, maxStars }) => `пройдено ${done} из ${total} · звёзды ${stars} из ${maxStars}`)(lessonStats(progress, [m])[0]);
+    return h('li', { class: 'pg-row' }, h('span', { class: 'pg-name' }, m.title), h('span', { class: 'pg-num' }, num));
+  })));
+  const [weak, mistakes] = weakEl(state);
   host.replaceChildren(back('#/', 'Главная'), h('h2', {}, 'Прогресс'),
-    pathEl(),
     habit(),
     forecastEl(state, t),
-    section('pg-words', 'Слова', placementEl(), legend(), h('ul', { class: 'pg-list' }, ...words.map((x) => statRow(x.title, x.s)))),
-    section('pg-depth', 'Глубина слов', h('ul', { class: 'pg-list' }, ...depth.map((x) => statRow(x.title, x.s)))),
-    section('pg-idioms', 'Идиомы', h('ul', { class: 'pg-list' }, statRow('Все темы', all)),
-      h('details', { class: 'pg-themes' }, h('summary', {}, icon('chevron'), 'По темам'),
-        h('ul', { class: 'pg-list' }, ...themes.map((x) => statRow(x.title, x.s))))),
-    section('pg-verbs', 'Неправильные глаголы', h('ul', { class: 'pg-list' }, statRow('Все глаголы', listStats(state, V.decks().flatMap((d) => d.ids))))),
-    section('pg-phrases', 'Разговорные фразы', h('ul', { class: 'pg-list' }, statRow('Все ситуации', listStats(state, G.decks().flatMap((d) => d.ids))))),
-    section('pg-lessons', 'Уроки', h('ul', { class: 'pg-list' }, ...MODULES.filter((m) => m.lessons.length || m.id === 'reading').map((m) => {
-      const num = m.id === 'reading' ? `прочитано ${RD.readCount(RD.readProgress())} из ${RD.total()}`
-        : (({ done, total, stars, maxStars }) => `пройдено ${done} из ${total} · звёзды ${stars} из ${maxStars}`)(lessonStats(progress, [m])[0]); // порядок — как в «Программе обучения»
-      return h('li', { class: 'pg-row' }, h('span', { class: 'pg-name' }, m.title), h('span', { class: 'pg-num' }, num));
-    }))),
-    topicsEl(state),
-    ...weakEl(state));
+    track('base', 'База',
+      sub(lessons('base', modulesOf('base').filter((m) => m.lessons.length))),
+      sub(section('pg-words', 'Слова', placementEl(), legend(), h('ul', { class: 'pg-list' }, ...words.map((x) => statRow(x.title, x.s))))),
+      sub(section('pg-depth', 'Глубина слов', h('ul', { class: 'pg-list' }, ...depth.map((x) => statRow(x.title, x.s))))),
+      sub(section('pg-verbs', 'Неправильные глаголы', h('ul', { class: 'pg-list' }, statRow('Все глаголы', listStats(state, V.decks().flatMap((d) => d.ids)))))),
+      sub(section('pg-phrases', 'Разговорные фразы', h('ul', { class: 'pg-list' }, statRow('Все ситуации', listStats(state, G.decks().flatMap((d) => d.ids)))))),
+      sub(topicsEl(state))),
+    track('work', 'Профессия',
+      sub(lessons('work', modulesOf('work').filter((m) => m.lessons.length))),
+      sub(section('pg-idioms', 'Идиомы', h('ul', { class: 'pg-list' }, statRow('Все темы', all)),
+        h('details', { class: 'pg-themes' }, h('summary', {}, icon('chevron'), 'По темам'),
+          h('ul', { class: 'pg-list' }, ...themes.map((x) => statRow(x.title, x.s)))))),
+      sub(mistakes)),
+    track('adv', 'Продвинутый уровень',
+      sub(lessons('adv', modulesOf('adv').filter((m) => m.lessons.length || m.id === 'reading'))),
+      sub(pathEl())),
+    weak);
 }

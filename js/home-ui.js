@@ -3,6 +3,7 @@ import { h } from './dom.js';
 import { icon, moduleIcon } from './icons.js';
 import { read } from './lesson-resume.js';
 import { lessonSection } from './section-status.js';
+import { TRACKS, sphereLine } from './tracks.js';
 
 const rowIcon = (a) => (a.id === 'quick' ? icon('shuffle') : a.id === 'checkpoint' ? icon('progress') : moduleIcon(a.module)); // повторение всегда на главной кнопке, в списке его нет
 
@@ -38,15 +39,20 @@ function setSection(el, { text, bar: b }) {
   if (b) el.querySelector('.txt').append(bar(b));
 }
 
-/** Строки разделов. Уроки считаются сразу; «Слова», «Идиомы» и фразы дозаполняет fillProgram, когда загрузятся данные. */
-export function renderProgram(host, modules, progress) {
+/** Три направления: заголовок и строки модулей, ссылок и «Моя сфера». Уроки считаются сразу; «Слова», «Идиомы» и фразы дозаполняет fillProgram. */
+export function renderProgram(host, modules, progress, settingsRaw = null) {
   const resume = read()?.id;
-  host.replaceChildren(...modules.map((m) => {
-    const el = row({ href: `#/m/${m.id}`, 'data-module': m.id }, moduleIcon(m.id),
-      h('b', {}, m.title), h('small', { class: 'status', 'data-badge': m.id }, '…'));
+  const rowOf = (r) => {
+    if (r.type === 'sphere') return row({ href: r.href, 'data-track-row': 'sphere' }, icon('formal'), h('b', {}, sphereLine(settingsRaw)));
+    if (r.type === 'link') return row({ href: r.href, 'data-track-row': r.id, ...(r.tool ? { 'data-tool': r.tool } : {}) }, icon(r.icon), h('b', {}, r.title), h('small', {}, r.sub));
+    const m = modules.find((x) => x.id === r.id);
+    const href = typeof r.href === 'function' ? r.href() : `#/m/${m.id}`;
+    const el = row({ href, 'data-module': m.id }, moduleIcon(m.id), h('b', {}, r.title ?? m.title), h('small', { class: 'status', 'data-badge': m.id }, '…'));
     if (m.lessons.length) setSection(el, lessonSection(progress, m, resume));
     return el;
-  }));
+  };
+  host.replaceChildren(...TRACKS.map((t) => h('section', { class: 'track', id: `track-${t.id}`, 'aria-labelledby': `track-${t.id}-title` },
+    h('h2', { id: `track-${t.id}-title` }, t.title), h('div', { class: 'list' }, ...t.rows.map(rowOf)))));
 }
 
 export function fillProgram(host, { sections }) {

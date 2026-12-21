@@ -11,7 +11,7 @@ export default async function run({ newPage, URL0, phone }) {
   {
     const p = await newPage(view);
     await p.goto(URL0);
-    check((await p.locator('#tools .ico svg.i').count()) === 6, 'на главном значки из одного набора');
+    check((await p.locator('#tools .ico svg.i').count()) === 5, 'на главном значки из одного набора');
     await p.click('[data-tool="progress"]');
     await p.waitForSelector('#pg-activity');
     check((await p.textContent('#pg-weak')).includes('Здесь появятся') && (await p.textContent('#pg-mistakes')).includes('Появятся'), 'без данных — пояснения вместо пустых списков');
@@ -34,7 +34,7 @@ export default async function run({ newPage, URL0, phone }) {
     check((await p.locator('#pg-idioms summary').boundingBox()).height >= 44, 'раскрытие тем — цель ≥ 44px');
     await p.click('#pg-idioms summary');
     check(await theme.isVisible() && await noOverflow(p), 'по нажатию раскрывается список тем');
-    check((await p.locator('#pg-lessons .pg-row').count()) >= 2, 'уроки по модулям');
+    check((await p.locator('[id^="pg-lessons"] .pg-row').count()) >= 2, 'уроки по модулям');
     const weak = await p.locator('#pg-weak [data-weak]').evaluateAll((a) => a.map((x) => x.dataset.weak));
     check(weak.join() === 'i:touch-base,w:allocate,w:clarify', 'слабые места по числу ошибок');
     check((await p.locator('#pg-mistakes .pg-mistake').count()) === 1, 'частая ошибка из проверок');

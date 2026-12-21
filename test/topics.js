@@ -49,7 +49,7 @@ export default async function ({ check, fail, ok }) {
   check(getWord('w:allocate').ex === gen.ex && getWord('w:allocate').exRu === gen.exRu, 'без сфер — общий пример');
   T.saveSpheres(['hr']);
   await T.loadSpheres();
-  check(T.sphereFirst(), 'после выбора сферы «сначала слова сфер» включено');
+  check(!T.sphereFirst(), 'после выбора сферы «сначала слова сфер» остаётся выключенным');
   const hr = getWord('w:allocate');
   check(/recruiters/.test(hr.ex) && /рекрутер/.test(hr.exRu), 'с выбранной сферой hr слово берёт пример из hr-файла');
   check(!T.sphereExample('incur') && getWord('w:incur').ex === verbs.find((v) => v.w === 'incur').ex, 'слова нет в файле сферы — общий пример');
@@ -57,11 +57,19 @@ export default async function ({ check, fail, ok }) {
   check(T.selectedSpheres().join() === 'hr,life', 'неизвестные сферы отбрасываются');
   await T.loadSpheres();
   check(T.sphereExample('allocate').sphere === 'hr' && getWord('w:allocate').ex === hr.ex, 'нет файлов life — пример из hr, стабильно');
+  T.saveSphereFirst(true);
+  check(T.sphereFirst(), 'в коде порядок «сначала слова сфер» включается явно');
   T.saveSphereFirst(false);
-  check(!T.sphereFirst(), 'переключатель «сначала слова сфер» выключается');
+  check(!T.sphereFirst(), 'и выключается');
   T.saveSpheres(['hr']); T.saveSphereFirst(true);
   const items = [{ w: 'a', topic: 'tech' }, { w: 'b', topic: 'people' }, { w: 'c', topic: 'legal' }, { w: 'd', topic: 'people' }];
   check(T.orderForSpheres(items).map((x) => x.w).join('') === 'bdac', 'слова сферы идут первыми, порядок внутри групп сохраняется');
   check(T.orderForSpheres(items, ['hr'], false) === items && T.orderForSpheres(items, [], true) === items, 'выключено или нет сфер — порядок как есть');
+  // образец в выборе сфер: слово есть в каждой сфере
+  for (const id of ['hr', 'tech', 'life']) {
+    const f = (await import(`../js/data/ex/${id}-verbs.js`)).default;
+    check(!!f[T.SAMPLE_WORD], `слово образца «${T.SAMPLE_WORD}» есть в сфере ${id}`);
+  }
+  check(T.SPHERES.find((s) => s.id === 'life').title === 'Повседневная жизнь' && T.PICK_ORDER.join() === 'tech,hr,life', 'названия и порядок пунктов выбора сфер');
   delete globalThis.localStorage;
 }

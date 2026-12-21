@@ -55,7 +55,7 @@
 </head>
 <body>
   <main id="main">
-    <!-- Главный экран: цель дня, «Сегодня», программа, инструменты -->
+    <!-- Главный экран: цель дня, «Сегодня», три направления, инструменты -->
     <section id="home" class="screen">
       <header class="hero">
         <div class="hero-txt">
@@ -65,19 +65,10 @@
       </header>
       <div id="goal-slot"></div>
       <div id="today"></div>
-      <section aria-labelledby="program-title">
-        <h2 id="program-title">Программа обучения</h2>
-        <p class="note-line">Идите сверху вниз: от основы к продвинутому и чтению. Можно в любом порядке.</p>
-        <div id="modules" class="list"></div>
-      </section>
+      <div id="modules"></div>
       <section aria-labelledby="tools-title">
         <h2 id="tools-title">Инструменты</h2>
         <div id="tools" class="list tools">
-          <a class="row" href="#/check" data-tool="check">
-            <span class="ico" data-icon="edit"></span>
-            <span class="txt"><b>Проверить мой текст</b><small>Ошибки и стиль в вашем письме</small></span>
-            <span class="go" data-icon="chevron"></span>
-          </a>
           <a class="row" href="#/quick" data-tool="quick">
             <span class="ico" data-icon="shuffle"></span>
             <span class="txt"><b>Быстрое занятие</b><small>Карточки из всех разделов вперемешку</small></span>

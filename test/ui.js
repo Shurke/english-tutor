@@ -50,8 +50,10 @@ const fail = (m) => { failures++; console.log(`  ✗ ${m}`); };
 const check = (cond, m) => (cond ? ok(m) : fail(m));
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-async function newPage(opts = {}) {
+async function newPage({ onboarding = false, ...opts } = {}) {
   const ctx = await browser.newContext({ serviceWorkers: 'block', ...opts });
+  // экран «Ваша сфера» (первый запуск) по умолчанию отмечен показанным: остальные проверки начинают с главного экрана
+  if (!onboarding) await ctx.addInitScript(() => { try { localStorage.setItem('english-tutor-onboarded', '1'); } catch { /* нет хранилища */ } });
   const p = await ctx.newPage();
   p.errors = [];
   // главный экран и экраны слов дорисовываются после ленивой загрузки данных: после перехода ждём, пока всё готово
@@ -97,9 +99,9 @@ const phone = devices['iPhone 13'];
   const p = await newPage(phone);
   await p.goto(URL0);
   check(await visible(p, '#home'), 'открывается главный экран');
-  check((await p.locator('#modules .row').count()) === MODULES.length, `модулей на экране: ${MODULES.length}`);
+  check((await p.locator('#modules .row[data-module]').count()) === MODULES.length, `модулей на экране: ${MODULES.length}`);
   check((await p.locator('#modules .row.soon').count()) === 0, 'модулей «скоро» больше нет');
-  check((await p.locator('#modules a.row').count()) === MODULES.length, 'открываются все модули');
+  check((await p.locator('#modules a.row[data-module]').count()) === MODULES.length, 'открываются все модули');
   check(await noOverflow(p), 'нет горизонтальной прокрутки на iPhone');
   await p.setViewportSize({ width: 375, height: 667 });
   check(await noOverflow(p), 'нет горизонтальной прокрутки при 375px');
@@ -240,6 +242,7 @@ await (await import('./ui-checkpoint.js')).default({ newPage, URL0, check, noOve
 await (await import('./ui-reading.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-theme.js')).default({ newPage, URL0, check, noOverflow, stored });
 await (await import('./ui-topics.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
+await (await import('./ui-tracks.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 
 await browser.close();
 server.close();

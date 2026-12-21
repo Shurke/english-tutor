@@ -287,7 +287,7 @@ export async function run() {
   const assets = [...(sw.match(/const ASSETS = \[([\s\S]*?)\];/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
   for (const f of ['css/letters.css', 'js/letters-ui.js', 'js/writecheck.js', 'js/ai.js', 'js/store.js', 'js/data/letters.js']) check(assets.includes(f), `${f} есть в ASSETS`);
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-  check(html.includes('css/letters.css') && html.includes('id="check"') && html.includes('id="settings"') && html.includes('href="#/check"') && html.includes('href="#/settings"'), 'index.html: экраны проверки и настроек, пункты на главном экране, стили');
+  check(html.includes('css/letters.css') && html.includes('id="check"') && html.includes('id="settings"') && readFileSync(join(ROOT, 'js/tracks.js'), 'utf8').includes("'#/check'") && html.includes('href="#/settings"'), 'index.html: экраны проверки и настроек, пункты на главном экране, стили');
 
   return failures;
 }

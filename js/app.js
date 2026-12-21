@@ -14,7 +14,7 @@ import { renderToday, renderProgram, fillProgram } from './home-ui.js';
 import * as Resume from './lesson-resume.js';
 import { hasPre } from './precheck.js';
 import { renderPrecheck } from './precheck-ui.js';
-import { logActivity } from './activity-store.js';
+import { logActivity, getActivity } from './activity-store.js';
 import { confetti, buzz } from './fx.js';
 import { initPwa } from './pwa.js';
 import { icon, moduleIcon } from './icons.js';
@@ -33,6 +33,7 @@ const placementUi = () => import('./placement-ui.js');
 const myUi = () => import('./myphrases-ui.js');
 const dictUi = () => import('./dictation-ui.js');
 const checkpointUi = () => import('./checkpoint-ui.js');
+const topicsUi = () => import('./topics-ui.js');
 const readingUi = () => import('./reading-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
@@ -90,7 +91,7 @@ function renderHome() {
   const home = $('#home');
   delete home.dataset.ready;
   renderActivity($('#goal-slot'));
-  renderProgram($('#modules'), MODULES, progress);
+  renderProgram($('#modules'), MODULES, progress, localStorage.getItem('english-tutor-settings'));
   $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true' }));
   show('home');
   fillHome(token);
@@ -274,6 +275,7 @@ async function lazyScreen(load, draw) {
 
 function route() {
   const [, kind, id] = location.hash.split('/');
+  if (kind === 'spheres') return lazyScreen(topicsUi, (m, host, mode) => m.renderSpheres(host, mode));
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
   if (kind === 'checkpoint') return lazyScreen(checkpointUi, (m, host) => m.renderCheckpoint(host));
   if (kind === 'placement') return lazyScreen(placementUi, (m, host) => m.renderPlacement(host));
@@ -321,5 +323,17 @@ $('#wscreen').addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
 });
-loadSpheres().then(route, route); // примеры выбранных сфер подгружаются до первого экрана
+/** Первый запуск: ни прогресса, ни занятий — один раз показываем «Ваша сфера». */
+async function start() {
+  try {
+    const { isFirstRun, markOnboarded, wasOnboarded } = await import('./tracks.js');
+    const act = Object.keys(getActivity().days ?? {}).length;
+    if (!location.hash.replace('#', '').replace('/', '') && isFirstRun({ lessons: Object.keys(progress.lessons).length, cards: Object.keys(getState().cards).length, activeDays: act, shown: wasOnboarded() })) {
+      markOnboarded();
+      history.replaceState(null, '', '#/spheres/first');
+    }
+  } catch { /* без экрана первого запуска */ }
+  route();
+}
+loadSpheres().then(start, start); // примеры выбранных сфер подгружаются до первого экрана
 initPwa();

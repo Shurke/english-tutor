@@ -30,7 +30,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   }
 
   await p.goto(URL0);
-  check((await p.locator('#modules [data-module]').nth(3).getAttribute('data-module')) === 'advanced', 'на главном модуль идёт после «Грамматики»');
+  check((await p.locator('#modules [data-module]').nth(6).getAttribute('data-module')) === 'advanced', 'на главном модуль в «Продвинутом уровне»');
   await p.goto(URL0 + '#/m/advanced');
   check((await p.locator('#lessons [data-lesson]').count()) === 10, 'в модуле 10 уроков');
   check(await noOverflow(p), 'список уроков помещается по ширине');
