@@ -150,7 +150,7 @@ export default {
   "amend": ["I need to amend my booking; one of us can't come anymore.", "Мне нужно изменить бронь: один из нас больше не едет."],
   "attract": ["The new market attracts a lot of families on Sunday mornings.", "Новый рынок привлекает много семей по воскресным утрам."],
   "circulate": ["Priya circulated the photos from the trip to the whole group chat.", "Прия разослала фотографии из поездки по всему групповому чату."],
-  "defuse": ["Anna defused the argument by making everyone laugh.", "Анна разрядила обстановку, рассмешив всех, и спор угас."],
+  "defuse": ["Anna defused the argument by making everyone laugh.", "Анна разрядила обстановку, рассмешив всех."],
   "deal": ["Let's deal with the laundry first, then we can relax.", "Давай сначала разберёмся со стиркой, а потом отдохнём."],
   "encourage": ["My friends encouraged me to sign up for the half marathon.", "Друзья вдохновили меня записаться на полумарафон."],
   "apply": ["You can apply for a library card online in about five minutes.", "Заявку на читательский билет можно подать онлайн минут за пять."],
