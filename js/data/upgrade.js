@@ -137,7 +137,7 @@ export default {
   'adv-paragraph': [
     U('We held three workshops and interviewed twenty customers, and the main result is that customers want a simpler checkout.',
       'Перенесите главную мысль в начало предложения, а подробности оставьте в конце.',
-      ['The main finding is that customers want a simpler checkout, based on three workshops and twenty customer interviews.', 'The main result is that customers want a simpler checkout, which we learned from three workshops and twenty interviews.'],
+      ['The main finding from three workshops and twenty customer interviews is that customers want a simpler checkout.', 'The main result is that customers want a simpler checkout, which we learned from three workshops and twenty interviews.'],
       [/^\s*the main (finding|result|conclusion)\b/i],
       ['Главная мысль стоит первой', 'Подробности (три семинара, двадцать клиентов) вынесены в конец', 'Числа сохранены'],
       'Предложение должно начинаться с The main finding (result, conclusion).'),
@@ -176,7 +176,7 @@ export default {
   delay: [
     U('I am sorry, I am late with the report.',
       'Извинитесь без оправданий и назовите новую дату.',
-      ['I apologize for the delay with the report. You will have it by Thursday.', 'Sorry for the delay with the report. I will send it to you by Thursday.'],
+      ['I apologize for the delay in sending the report. You will have it by Thursday.', 'Sorry the report is late. I will send it to you by Thursday.'],
       [/\b(apologi[sz]e|sorry)\b/i, /\b(by|on) (monday|tuesday|wednesday|thursday|friday)\b/i],
       ['Извинение есть и короткое', 'Названа новая дата', 'Нет оправданий и лишних подробностей'],
       'Нужно извинение (apologize, sorry) и день недели, например by Thursday.'),
@@ -208,7 +208,7 @@ export default {
   escalate: [
     U('The supplier still has not fixed the problem, and it is getting worse.',
       'Опишите проблему по фактам и скажите, что передаёте её выше.',
-      ['The problem remains unresolved, and I would like to escalate it.', 'The supplier has not yet resolved the problem, which is now affecting our schedule; I would like to escalate this.'],
+      ['The problem remains unresolved, and I would like to escalate it.', 'The supplier has not yet resolved the problem, which is now affecting our schedule. I would like to escalate this.'],
       [/\b(escalat\w*|unresolved)\b/i],
       ['Есть escalate или unresolved', 'Только факты, без эмоций', 'Понятно, что вы хотите передать вопрос выше'],
       'Нужно escalate или unresolved.'),
@@ -232,7 +232,7 @@ export default {
   thanks: [
     U('Thanks for your help.',
       'Поблагодарите конкретно: за что и что это дало.',
-      ['Thank you for reviewing the draft so quickly; it allowed us to send it on time.', 'I really appreciate your help with the migration, which meant we met the deadline.'],
+      ['Thank you for reviewing the draft so quickly; it allowed us to send it on time.', 'I really appreciate your help with the migration, which helped us meet the deadline.'],
       [/\b(thank you|grateful|appreciate)\b/i, /\b(because|which|so that|made|helped|allowed|enabled|meant)\b/i],
       ['Названо, за что именно благодарите', 'Названо, что это дало', 'Нет общего «thanks for everything»'],
       'Нужна благодарность (thank you, appreciate) и результат: which meant, it allowed…'),
