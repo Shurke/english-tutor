@@ -1,6 +1,6 @@
 // Офлайн и мгновенный запуск: отвечаем из кэша сразу, а свежую версию тихо докачиваем в фоне
 // (stale-while-revalidate). Обновление видно со следующего открытия; после изменения файлов меняйте VERSION.
-const VERSION = 'english-tutor-v46';
+const VERSION = 'english-tutor-v47';
 const ASSETS = [
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
   'js/data/idioms.js',
@@ -30,6 +30,7 @@ const ASSETS = [
   'js/data/everyday/health.js',
   'js/data/everyday/social.js',
   'js/data/everyday/shopping.js',
+  'js/data/everyday/housing.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
