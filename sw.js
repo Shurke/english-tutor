@@ -37,7 +37,7 @@ const ASSETS = [
   'css/story.css', 'js/story.js', 'js/story-ui.js', 'js/story-audio.js', 'js/story-entry.js', 'js/data/story/index.js', 'js/data/story/lexicon.js',
   'js/normalize-en.js', 'js/answer-graph.js', 'js/answer-diag.js', 'js/word-forms.js', 'js/disputes.js',
   'js/pen.js', 'js/long-text.js', 'js/theory.js', 'js/home-preview.js', 'js/turnaround-ui.js',
-  'js/memory.js', 'js/mistakes.js', 'js/learner.js', 'js/learner-store.js', 'js/answer-log.js', 'js/turnarounds.js', 'js/coach-words.js',
+  'js/memory.js', 'js/mistakes.js', 'js/learner.js', 'js/learner-store.js', 'js/answer-log.js', 'js/turnarounds.js', 'js/coach-words.js', 'js/coach.js',
   'js/first-ui.js', 'css/firstrun.css', 'css/settings.css',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
