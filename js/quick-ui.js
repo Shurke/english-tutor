@@ -95,7 +95,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
     update();
     return { el, update, verdict: (j) => {
       update();
-      note.textContent = j.pace === 'late' ? 'Время вышло: засчитано как ошибка.' : j.pace === 'slow' ? 'Медленно: ответ засчитан, но коробка не повышена.' : '';
+      note.textContent = j.pace === 'late' ? 'Время вышло: засчитано как ошибка.' : j.pace === 'slow' ? 'Медленно: ответ засчитан, карточка вернётся раньше.' : '';
     } };
   }
 
