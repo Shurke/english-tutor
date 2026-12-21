@@ -64,7 +64,7 @@ export default {
   'negotiation': ["The negotiation dragged on because he wanted a signing bonus.", 'Переговоры затянулись, потому что он хотел бонус при подписании.'],
   'payment': ["The relocation payment will arrive with your first paycheck.", 'Выплата на переезд придёт вместе с первой зарплатой.'],
   'amendment': ["We need an amendment to the contract because her start date has changed.", 'Нужно внести поправку в договор, потому что дата её выхода изменилась.'],
-  'acquisition': ["Talent acquisition is now a separate team, and I'm its first hire.", 'Подбор талантов теперь выделен в отдельную команду, и я первая, кого в неё взяли.'],
+  'acquisition': ["After the acquisition, we had to move two hundred new employees into our HR system.", 'После приобретения компании нам пришлось перевести двести новых сотрудников в нашу HR-систему.'],
   'employer': ["Candidates told us that we're an attractive employer for working parents.", 'Кандидаты говорят, что мы привлекательный работодатель для родителей.'],
   'rapport': ["He built a good rapport with the whole panel in just forty minutes.", 'Он наладил хороший контакт со всей комиссией всего за сорок минут.'],
   'purview': ["Salary bands fall outside my purview, so you'll have to ask compensation.", 'Зарплатные вилки не входят в мою компетенцию, обратитесь в отдел компенсаций.'],
