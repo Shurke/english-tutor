@@ -3,12 +3,12 @@
 .path-table th, .path-table td { padding: 8px 4px; border-top: 1px solid var(--hair-2); text-align: right; font-weight: 400; font-size: 15px; }
 .path-table thead th { border-top: 0; color: var(--muted); font-size: 13px; }
 .path-table tbody th { text-align: left; width: 38%; padding-right: 8px; }
-.path-table td.ok { color: var(--accent); font-weight: 700; }
+.path-table td.ok { color: var(--good); font-weight: 700; }
 
 .cp-skills { margin: 0 0 12px; padding: 0; list-style: none; }
 .cp-skills li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--hair-2); }
 .cp-skills b { font-size: 20px; font-variant-numeric: tabular-nums; }
-.cp-skills b.cp-ok { color: var(--accent); }
+.cp-skills b.cp-ok { color: var(--good); }
 .cp-skills small { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
 .cp-h { margin: 22px 0 0; font-size: 20px; }
 .cp-review h4 { margin: 20px 0 6px; font-size: 17px; }
@@ -25,7 +25,7 @@
 .cp-text p { margin: 0 0 12px; white-space: pre-line; overflow-wrap: anywhere; }
 .cp-q { margin: 0 0 20px; padding: 0; border: 0; }
 .cp-q legend { padding: 0; margin: 0 0 10px; font-weight: 600; font-size: 17px; line-height: 1.4; }
-.opt.sel { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.opt.sel { background: var(--ink); color: var(--bg); }
 .cp-read + .actions { margin-bottom: 24px; }
 
 .today-cp { margin: 8px 0 0; }

@@ -1,14 +1,14 @@
 /* Шаги с вводом ответа: transform, cloze, wordform, translate. Только переменные темы. */
 .typed-step { gap: 12px; }
-.tf-text { margin: 0; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; }
-.tf-ru { margin: 0; font-size: 20px; line-height: 1.45; }
+.tf-text { margin: 0; font-size: 26px; line-height: 1.4; overflow-wrap: anywhere; }
+.tf-ru { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
 .tf-key { margin: 0; color: var(--muted); font-size: 15px; }
 .tf-key b { color: var(--ink); font-size: 17px; letter-spacing: .02em; padding: 2px 8px; border-radius: var(--r-sm); background: var(--accent-soft); }
 .tf-side { margin: 0; font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; }
 .tf-row { display: flex; align-items: baseline; gap: 4px; }
 .tf-row .typed { flex: 1; min-width: 0; }
 .tf-end { font-size: 20px; }
-.cloze-line .typed.gap-input { display: inline-block; width: 9em; max-width: 100%; min-height: 44px; padding: 6px 10px; margin: 0 4px; font-size: 20px; vertical-align: baseline; }
+.cloze-line .typed.gap-input { display: inline-block; width: 9em; max-width: 100%; min-height: 44px; padding: 4px 10px; margin: 0 4px; font-size: 22px; vertical-align: baseline; }
 .typing { padding-bottom: 45vh; }
 .diff .dw { overflow-wrap: anywhere; }
 .diff .dw-bad { color: var(--bad); text-decoration: line-through; }

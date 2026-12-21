@@ -1,18 +1,45 @@
-/* Полировка: компактная шапка, главный экран, привычка (цель, календарь), плашки, доступность.
+/* Полировка: шапка, «Сегодня», «Курс», «Практика», календарь, плашки, доступность.
    Цвета, радиусы и тени — только токены из style.css. */
 
-/* ---------- шапка главного экрана ---------- */
-.hero { display: flex; align-items: center; gap: 12px; text-align: left; padding: 4px 0 14px; }
+/* ---------- шапка корневых экранов ---------- */
+.hero { display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 2px 0 6px; }
 .hero-txt { flex: 1; min-width: 0; }
-.hero h1 { font-size: 22px; line-height: 1.15; }
-.hero .sub { margin: 0; font-size: 14px; }
-/* ---------- цель дня ---------- */
-.goal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; padding-bottom: 6px; font-size: 14px; }
-.goal p { margin: 0; }
-.goal-streak { color: var(--muted); }
-.goal .meter { flex-basis: 100%; height: 4px; margin: 6px 0 0; }
-.goal.reached #goal-text { color: var(--accent); font-weight: 600; }
-.goal .goal-unit { flex-basis: 100%; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.hero .sub { margin: 4px 0 0; font-size: 15px; }
+
+/* ---------- «Сегодня» ---------- */
+.back-line { margin: 26px 0 0; }
+.preview { display: block; margin-top: 30px; }
+.preview + .btn { margin-top: 24px; }
+.preview span { display: block; }
+.preview .pv-en { font-size: 29px; line-height: 1.28; overflow-wrap: anywhere; }
+.preview .pv-ru { margin-top: 12px; color: var(--muted); }
+.preview .pv-only { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+.preview .gap { display: inline-block; min-width: 3.6em; height: .95em; vertical-align: -.08em; border-bottom: 2.5px solid var(--ink); }
+.today > .btn { margin-top: 26px; }
+.today > .preview + .btn { margin-top: 24px; }
+.today-note, .today-why { margin: 12px 0 0; color: var(--muted); font-size: 15px; text-align: center; }
+.skeleton { min-height: 220px; }
+.plan { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--hair); }
+.plan li { min-width: 0; }
+.plan li + li { border-top: 1px solid var(--hair); }
+.plan .row { border-bottom: 0; min-height: 60px; padding: 10px 0; }
+
+/* неделя */
+.week-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 30px; }
+.week-head h2 { margin: 0; }
+.week-head span, .week-goal { color: var(--muted); font-size: 15px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 14px 0 0; padding: 0; list-style: none; text-align: center; font-size: 13px; color: var(--muted); }
+.week li > span { height: 34px; display: grid; place-items: center; }
+.week .dot::after { content: ""; width: 6px; height: 6px; border-radius: 9px; background: var(--card-2); }
+.week .is-today { color: var(--ink); font-weight: 600; }
+.week-goal { margin: 14px 0 0; }
+
+/* раньше с ошибкой, теперь верно */
+.turn h2 { margin: 36px 0 14px; }
+.turn p { margin: 6px 0 0; font-size: 21px; line-height: 1.5; overflow-wrap: anywhere; }
+.turn p > span { position: relative; }
+.turn p.turn-when { margin-top: 12px; color: var(--muted); font-size: 15px; }
+#today-foot { margin-top: 26px; }
 
 /* ---------- календарь (экран «Прогресс») ---------- */
 .cal { display: flex; gap: 3px; }
@@ -24,52 +51,45 @@
 .cal-cell.future { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); }
 .cal-cell.is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
 
-/* ---------- главный экран: «Сегодня», «Программа обучения», «Инструменты» ---------- */
-#home h2 { margin: 18px 0 8px; font-size: 20px; }
-#home h2 + .note-line { margin: -6px 0 2px; color: var(--muted); font-size: 13px; }
-.today-note { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
-.skeleton { min-height: 150px; }
-.plan { list-style: none; margin: 6px 0 0; padding: 0; }
-.plan li { min-width: 0; }
-.plan li + li { border-top: 1px solid var(--hair); }
-.plan .row { border-bottom: 0; }
-/* Все строки главного («Сегодня», проверка текста, программа, инструменты) — одна сетка .row: значок, текст, стрелка */
-#home .row { min-height: 56px; padding: 8px 4px; }
-#home .row .txt b { font-size: 16px; line-height: 1.3; }
-#home .row .txt small { font-size: 13px; line-height: 1.3; }
+/* ---------- строки ---------- */
 .row > .go { flex: none; display: grid; color: var(--muted); }
-#modules .row { min-height: 58px; }
-#tools .row { min-height: 48px; padding-block: 6px; }
-#today-go { flex-direction: column; gap: 2px; }
-#today-go small { font-size: 13px; font-weight: 400; line-height: 1.3; }
-.sec-bar { display: block; position: relative; height: 3px; margin-top: 5px; border-radius: var(--r-pill); background: var(--hair); overflow: hidden; }
-.sec-bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
-.sec-bar i.seen { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+/* «Курс»: название, объём и чёрточки по числу уроков (пройденные — ручкой) или сплошная линия */
+#course .track { margin-top: 28px; }
+#course .track h2 { margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--hair); }
+.dash { display: flex; gap: 3px; height: 3px; margin-top: 9px; max-width: 250px; }
+.dash i { flex: 1; border-radius: 3px; background: var(--card-2); }
+.dash i.done { background: var(--good); }
+.dash.line { display: block; position: relative; overflow: hidden; border-radius: 3px; background: var(--card-2); }
+.dash.line i { display: block; height: 100%; background: var(--good); }
+
+/* «Практика» */
+#tools .row { min-height: 88px; padding-block: 16px; }
+#tools .row .txt b { font-size: 20px; letter-spacing: -.015em; }
+#tools .row .txt small { font-size: 15px; margin-top: 3px; }
+#tools .row .end { font-size: 24px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* Сегментированный выбор (цель дня в настройках) */
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.seg-btn { min-height: 48px; border: 0; border-radius: var(--r-md); background: var(--card-2); box-shadow: inset 0 0 0 1px var(--hair-2); font-size: 18px; font-weight: 600; cursor: pointer; }
+.seg-btn { min-height: 48px; border: 0; border-radius: var(--r-md); background: var(--card); font-size: 18px; font-weight: 600; cursor: pointer; }
 .seg-theme .seg-btn { font-size: 15px; padding: 4px; }
-.seg-btn.on { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
-
-/* ---------- салют: урок без ошибок и дневная цель ---------- */
-.confetti { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 50; }
+.seg-btn.on { background: var(--ink); color: var(--bg); }
 
 /* ---------- плашки и сообщения ---------- */
 .banner {
   position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; max-width: 616px; margin: 0 auto;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: var(--radius);
-  background: var(--card); box-shadow: var(--e1);
+  background: var(--card-2);
 }
 .banner p { flex: 1 1 220px; margin: 0; font-size: 15px; }
-.banner-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-md); background: var(--card-2); font-weight: 600; cursor: pointer; }
+.banner-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-md); background: var(--bg); font-weight: 600; cursor: pointer; }
 .banner-btn.primary { background: var(--accent); color: var(--accent-ink); }
 body:has(.dock) #a2hs-banner, body:has(.dock) #update-banner { bottom: calc(84px + env(safe-area-inset-bottom)); }
 .toasts { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top)); z-index: 60; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 .toast { margin: 0; padding: 12px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); font-weight: 600; }
 
 /* ---------- доступность ---------- */
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-sm); }
 .btn:focus-visible, .row:focus-visible, .opt:focus-visible, .tok:focus-visible { outline-offset: 3px; }
 h1:focus, h2:focus { outline: none; }
 .back { min-width: 44px; justify-content: center; }
@@ -79,11 +99,7 @@ h1:focus, h2:focus { outline: none; }
 .text-input, select.text-input, input[type="text"] { min-height: 48px; }
 @media (forced-colors: active) { .btn, .row, .opt, .tok { border: 1px solid ButtonText; } }
 
-@media (min-width: 700px) {
-  .hero h1 { font-size: 26px; }
-}
-
-/* Без движения: никаких анимаций и конфетти (сам canvas не создаётся, см. fx.js) */
+/* Без движения */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
@@ -92,10 +108,6 @@ body:has(.dock) .banner { bottom: calc(88px + env(safe-area-inset-bottom)); }
 .card.hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--hair-2); }
 .hint p { flex: 1 1 220px; margin: 0; font-size: 14px; }
 body:has(.banner) main { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
-
-/* Три направления на главном экране: разделение заголовками и отступами */
-.track { margin-top: 28px; }
-.track h2 { margin: 0 0 4px; }
 
 /* Выбор сфер: «Примеры к словам» */
 .sphere-sample { margin: 14px 0 6px; }

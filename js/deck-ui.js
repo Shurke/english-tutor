@@ -8,10 +8,10 @@ import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
-import { confetti } from './fx.js';
 import { icon } from './icons.js';
 
-export const bar = (exitHref, withMeter = false, back = 'Главная') => h('header', { class: 'bar' },
+const BACK_TO = { '#/': 'Сегодня', '#/course': 'Курс', '#/practice': 'Практика' };
+export const bar = (exitHref, withMeter = false, back = BACK_TO[exitHref]) => h('header', { class: 'bar' },
   h('a', { class: 'back', href: exitHref, 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), back])),
   withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'w-meter' })) : null,
   withMeter ? h('span', { id: 'w-count', class: 'count' }) : null);
@@ -78,9 +78,8 @@ export function runDeck(host, spec) {
       h('div', { class: 'actions' },
         spec.next ? h('a', { class: 'btn primary', href: spec.next.href }, spec.next.label) : null,
         h('a', { class: spec.next ? 'btn' : 'btn primary', href: spec.backHref }, 'К спискам'),
-        h('a', { class: 'btn ghost', href: '#/' }, 'На главный экран'))));
+        h('a', { class: 'btn ghost', href: '#/' }, 'На «Сегодня»'))));
     window.scrollTo(0, 0);
-    if (mistakes === 0) confetti();
   }
 
   host.replaceChildren(bar(spec.backHref, true), h('h2', { class: 'lesson-title' }, spec.title), body);

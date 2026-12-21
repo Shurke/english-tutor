@@ -20,4 +20,4 @@ span.dlg-text { flex: 1; font-size: 17px; overflow-wrap: anywhere; padding: 6px 
 .dlg-ru { margin: 0 0 2px 4px; color: var(--muted); font-size: 15px; }
 
 /* Реплика собеседника в упражнении reply */
-.reply-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 14px; padding: 12px 8px 12px 14px; border-left: 3px solid var(--hair-2); font-size: 19px; overflow-wrap: anywhere; }
+.reply-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 18px; font-size: 26px; line-height: 1.3; overflow-wrap: anywhere; }

@@ -1,6 +1,6 @@
 /* Модуль «Идиомы»: пометка стиля (всегда заметна), замена для письма, подвох. */
 .style-badge { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 4px; font-weight: 700; font-size: 16px; }
-.style-badge.email { color: var(--good); }
+.style-badge.email { color: var(--ink); }
 .style-badge.spoken { color: var(--warn); }
 .style-badge.formal { color: var(--formal); }
 .wordcard .style-badge { justify-content: flex-start; font-size: 14px; margin: 8px 0; }
