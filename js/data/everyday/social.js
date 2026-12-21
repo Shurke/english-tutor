@@ -82,7 +82,7 @@ export default (s) => ({
         s.translate('Приятно наконец познакомиться.',
           ['Nice to finally meet you.', 'It’s nice to finally meet you.', 'Great to finally meet you.'],
           'Finally ставится между to и meet: Nice to finally meet you.',
-      { accept: ['[it is|] [so|really|] [nice|great|good|a pleasure|lovely] to [finally meet you|meet you at last|meet you finally]'] }),
+      { accept: ['[it is|] [[so|really|] [nice|great|good|lovely]|[really|] a pleasure] to [finally meet you|meet you at last|meet you finally]'] }),
       ],
     },
 
@@ -245,7 +245,7 @@ export default (s) => ({
         s.translate('По-моему, этот сериал переоценён.',
           ['In my book, that show is overrated.', 'I think that show is overrated.', 'In my opinion, that show is overrated.'],
           'Overrated — переоценённый. In my book — разговорное «по-моему».',
-      { accept: ['[I think|I feel|in my opinion|in my book|to me|if you ask me|in my view|personally I think] [that|] [that|this|the] [show|series|TV show] is [way|a bit|really|] overrated', 'I find [that|this|the] [show|series] overrated'],
+      { accept: ['[I think [that|]|I feel [that|]|personally I think|in my opinion[,]|in my book[,]|to me[,]|if you ask me[,]|in my view[,]] [that|this|the] [show|series|TV show] is [way|a bit|really|] overrated', 'I find [that|this|the] [show|series] overrated'],
         traps: [{ answers: ['[I think|in my opinion] [this|that] serial is overrated'], say: 'Serial — это обычно выпуск с продолжением, а сериал в разговоре называют иначе.' }] }),
         s.translate('Я понимаю твою точку зрения, но не согласна.',
           ['I see where you’re coming from, but I disagree.', 'I see where you are coming from, but I disagree.', 'I see your point, but I disagree.'],

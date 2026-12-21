@@ -84,7 +84,8 @@ export default (s) => ({
         s.translate('Мне нужно перенести приём на следующую неделю.',
           ['I need to reschedule my appointment for next week.', 'I have to reschedule my appointment for next week.', 'I need to push back my appointment to next week.'],
           'Reschedule my appointment for: перенести на какое-то время. Next week без предлога.',
-      { accept: ['[I need to|I have to|I would like to] [reschedule|move] my [appointment|visit] [for|to] next week', '[I need to|I have to|I would like to] [postpone|push|push back] my [appointment|visit] [to|until|till] next week', '[I need to|I have to] push my [appointment|visit] back [to|until] next week'] }),
+      { accept: ['[I need to|I have to|I would like to] reschedule my [appointment|visit] [for|to] next week',
+        '[I need to|I have to|I would like to] move my [appointment|visit] to next week', '[I need to|I have to|I would like to] [postpone|push|push back] my [appointment|visit] [to|until|till] next week', '[I need to|I have to] push my [appointment|visit] back [to|until] next week'] }),
       ],
     },
 
@@ -163,7 +164,7 @@ export default (s) => ({
           ['I’ve been feeling under the weather for three days.', 'I have been feeling under the weather for three days.', 'I’ve been under the weather for three days.'],
           'Under the weather: неважно себя чувствовать. Срок длится до сих пор: has been + for.',
       { accept: ['I have [been feeling|been|felt] [under the weather|unwell|sick|ill] for [the last|the past|] three days [now|]',
-        'I have [been feeling|felt] [not so great|poorly|bad|lousy] for [the last|the past|] three days [now|]', 'I have not [been feeling|felt] [well|great|very well|so good|so great] for [the last|the past|] three days'],
+        'I have [been feeling|felt] [poorly|bad|lousy] for [the last|the past|] three days [now|]', 'I have not [been feeling|felt] [well|great|very well|so good|so great] for [the last|the past|] three days'],
         traps: [{ answers: ['I [feel|am feeling] [bad|sick|unwell|under the weather] [for|already] three days'], say: 'Длится до сих пор: нужен Present Perfect.' }] }),
         s.translate('У меня температура, около 101 по Фаренгейту.',
           ['I’m running a fever, about 101 Fahrenheit.', 'I’ve been running a fever, about 101 degrees Fahrenheit.', 'I have a fever of about 101 degrees Fahrenheit.'],

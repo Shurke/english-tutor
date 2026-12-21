@@ -169,7 +169,7 @@ export default (s) => ({
         s.translate('Мы бы хотели разделить счёт между двумя картами.',
           ['We’d like to split the check between two cards.', 'We would like to split the check between two cards.', 'Could we split the check between two cards?'],
           'Split the check — поделить счёт, between — между двумя. Ответ с could we звучит мягче.',
-      { accept: ['we [would like|want] to split the [check|bill] [between|on|across] two cards', '[could|can|may] we [please|] split the [check|bill] [between|on|across] two cards [please|]'] }),
+      { accept: ['we [would like|want] to split the [check|bill] [between|on|across] two cards', '[could|can|may] we [please|] split the [check|bill] [between|on|across] two cards', '[could|can|may] we split the [check|bill] [between|on|across] two cards [please|]'] }),
         s.translate('У нас столик на семь часов на фамилию Рид.',
           ['We have a reservation for seven under Reed.', 'We have a reservation at seven under Reed.', 'We have a reservation for seven o’clock under Reed.'],
           'В ресторане говорят reservation, а under называет имя, на которое оформлена бронь.',
@@ -261,7 +261,7 @@ export default (s) => ({
         s.translate('Попросите курьера оставить заказ у двери.',
           ['Please ask the driver to leave the order at the door.', 'Could you ask the driver to leave it at the door?', 'Please ask the driver to leave it at the door.'],
           'Ask someone to + глагол: ask the driver to leave. Leave it at the door — оставить у двери.',
-      { accept: ['[please|could you|can you|could you please|can you please] [ask|tell] the [driver|courier|delivery person|delivery driver] to leave [the order|it|my order|the food] [at|by|outside] the door [please|]'] }),
+      { accept: ['[please|could you|can you|could you please|can you please] [ask|tell] the [driver|courier|delivery person|delivery driver] to leave [the order|it|my order|the food] [at|by|outside] the door', '[could you|can you] [ask|tell] the [driver|courier|delivery person|delivery driver] to leave [the order|it|my order|the food] [at|by|outside] the door [please|]'] }),
       ],
     },
 
