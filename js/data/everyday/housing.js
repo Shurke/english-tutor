@@ -171,7 +171,7 @@ export default (s) => ({
         s.translate('Первый счёт будет пропорциональным?',
           ['Will the first bill be prorated?', 'Is the first bill going to be prorated?'],
           'Prorated — рассчитанный пропорционально дням. Вопрос о будущем: will или is going to.',
-      { accept: ['[will the|is the|will my|is my] first bill [be|going to be] prorated'] }),
+      { accept: ['[will the|will my] first bill be prorated', '[is the|is my] first bill going to be prorated'] }),
       ],
     },
 
