@@ -11,6 +11,7 @@
 import homeBlock from './data/everyday/home.js';
 import foodBlock from './data/everyday/food.js';
 import travelBlock from './data/everyday/travel.js';
+import healthBlock from './data/everyday/health.js';
 import { read, order, choose, fix, arrange } from './lessons.js';
 import { cloze, translate, transform, wordform } from './data/input-kit.js';
 import { isExercise, correctText } from './check.js';
@@ -27,7 +28,7 @@ const LIST = [
   ['home', 'Быт и дом', 'Распорядок, домашние дела, поломки, соседи', homeBlock],
   ['food', 'Еда и рестораны', 'Продукты, магазин, ресторан, готовка', foodBlock],
   ['travel', 'Путешествия и транспорт', 'Аэропорт, отель, транспорт, навигация', travelBlock],
-  ['health', 'Здоровье', 'Врач, симптомы, аптека, страховка', null],
+  ['health', 'Здоровье', 'Врач, симптомы, аптека, страховка', healthBlock],
   ['social', 'Общение', 'Знакомство, small talk, приглашения, мнение', null],
   ['shopping', 'Покупки и услуги', 'Магазины, возвраты, банк, почта, ремонт', null],
   ['housing', 'Жильё и документы', 'Аренда, коммунальные услуги, госучреждения', null],

@@ -2,7 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scenarioById } from '../js/everyday.js';
+import { scenarioById, BLOCKS } from '../js/everyday.js';
 import { tokensOf, capFirst } from '../js/check.js';
 import { isTyped, playTyped } from './ui-input.js';
 
