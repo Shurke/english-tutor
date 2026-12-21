@@ -33,6 +33,7 @@ const ASSETS = [
   'js/data/everyday/housing.js',
   'js/data/everyday/leisure.js',
   'js/normalize-en.js', 'js/answer-graph.js', 'js/answer-diag.js', 'js/word-forms.js', 'js/disputes.js',
+  'js/pen.js', 'js/long-text.js', 'js/home-preview.js', 'js/turnaround-ui.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

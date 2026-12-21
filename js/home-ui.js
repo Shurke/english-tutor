@@ -1,60 +1,110 @@
-// Главный экран: блок «Сегодня» и разделы программы. Данные слов и идиом сюда не импортируются — только отрисовка.
-import { h } from './dom.js';
-import { icon, moduleIcon } from './icons.js';
+// «Сегодня» и «Курс»: только отрисовка. Данные слов и идиом сюда не импортируются.
+import { h, plural } from './dom.js';
+import { icon } from './icons.js';
+import { TRACKS } from './tracks.js';
+import * as P from './progress.js';
 import { read } from './lesson-resume.js';
 import { lessonSection } from './section-status.js';
-import { TRACKS, sphereLine } from './tracks.js';
 
-const rowIcon = (a) => (a.id === 'quick' ? icon('shuffle') : a.id === 'checkpoint' ? icon('progress') : moduleIcon(a.module)); // повторение всегда на главной кнопке, в списке его нет
-
-/** Общая строка главного экрана: значок фиксированной ширины, текст, стрелка. Так же устроены строки «Инструментов» в index.html. */
-const row = (attrs, ico, ...txt) => h('a', { class: 'row', ...attrs },
-  h('span', { class: 'ico' }, ico),
+/** Общая строка: название с пояснением, справа (необязательно) число и стрелка. */
+const row = (attrs, end, ...txt) => h('a', { class: 'row', ...attrs },
   h('span', { class: 'txt' }, ...txt),
+  end != null ? h('span', { class: 'end' }, end) : null,
   h('span', { class: 'go' }, icon('chevron')));
 
-/** Блок «Сегодня»: главная кнопка, пояснение и до двух второстепенных действий (plan — из plan.homePlan). */
-export function renderToday(host, plan) {
-  const { main, items, note, offer } = plan;
-  const box = h('section', { class: 'today', 'aria-labelledby': 'today-title', id: 'today-box' }, h('h2', { id: 'today-title' }, 'Сегодня'));
-  if (main) box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id },
-    h('span', {}, main.button), main.id === 'lesson' ? h('small', {}, main.sub) : null));
-  if (note) box.append(h('p', { class: 'today-note', id: 'today-note' }, note));
+/** Предложение первого задания: пропуск рисуется чертой. Всё предложение — ссылка на тот же шаг. */
+function previewEl({ en, gap, ru }, href) {
+  if (!en && !ru) return null;
+  const line = en && (gap
+    ? [en.slice(0, gap[0]), h('span', { class: 'gap', role: 'img', 'aria-label': 'пропуск' }), en.slice(gap[1])]
+    : [en]);
+  return h('a', { class: 'preview', id: 'today-preview', href },
+    line ? h('span', { class: 'pv-en', lang: 'en' }, ...line) : null,
+    ru ? h('span', { class: line ? 'pv-ru' : 'pv-only' }, ru) : null);
+}
+
+// «около 1 минуты», «около 2 минут», «около 21 минуты»: после «около» родительный падеж
+const minutesWord = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'минуты' : 'минут'}`;
+
+/** Подписи под главной кнопкой: сколько минут (из плана или из его пояснения), остаток пояснения и «почему». */
+export function underButton({ main, note }) {
+  const m = /^Около (\d+) мин\.\s*/.exec(note || '');
+  const minutes = main?.minutes ?? (m ? Number(m[1]) : null);
+  const rest = m ? note.slice(m[0].length) : note;
+  const time = minutes ? `Около ${minutesWord(minutes)}` : '';
+  return {
+    note: [time && (rest ? `${time}.` : time), rest].filter(Boolean).join(' '),
+    why: [main?.why ?? []].flat().filter(Boolean).slice(0, 3),
+  };
+}
+
+/** Блок главного шага: перерыв, предложение, кнопка, пояснение и второстепенные шаги (plan — из plan.homePlan). */
+export function renderToday(host, plan, preview) {
+  const { main, items, back } = plan;
+  const box = h('section', { class: 'today', 'aria-label': 'Что делать сейчас', id: 'today-box' });
+  const away = back?.days;
+  if (away) box.append(h('p', { class: 'back-line', id: 'today-back' }, `Вы не занимались ${away} ${plural(away, 'день', 'дня', 'дней')}. Всё, что вы выучили, на месте.`));
+  if (main) {
+    const pv = preview && previewEl(preview, main.href);
+    if (pv) box.append(pv);
+    box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id }, main.button));
+  }
+  const under = underButton(plan);
+  if (under.note) box.append(h('p', { class: 'today-note', id: 'today-note' }, under.note));
+  for (const line of under.why) box.append(h('p', { class: 'today-why' }, line));
   if (items.length) {
     box.append(h('ul', { class: 'plan', id: 'plan', 'aria-label': 'Другие занятия на сегодня' }, ...items.map((a) => h('li', {},
-      row({ href: a.href, 'data-plan': a.id }, rowIcon(a), h('b', {}, a.title), a.sub ? h('small', {}, a.sub) : null)))));
+      row({ href: a.href, 'data-plan': a.id }, null, h('b', {}, a.title), a.sub ? h('small', {}, a.sub) : null)))));
   }
-  if (offer) box.append(h('p', { class: 'today-cp', id: 'today-cp' }, offer.id === 'checkpoint'
-    ? h('a', { id: 'today-checkpoint', href: '#/checkpoint' }, offer.kind === 'continue' ? 'Продолжить контрольную' : 'Пора контрольную: 15–20 минут')
-    : h('a', { id: 'placement-offer', href: '#/placement' }, 'Знаете часть слов? Тест на 5–7 минут уберёт их из новых колод.')));
   host.replaceChildren(box);
 }
 
-const bar = ({ seen, learned }) => h('span', { class: 'sec-bar', 'aria-hidden': 'true' },
-  h('i', { class: 'seen', style: `width:${seen * 100}%` }), h('i', { style: `width:${learned * 100}%` }));
-
-function setSection(el, { text, bar: b }) {
-  el.querySelector('.status').textContent = text;
-  el.querySelector('.sec-bar')?.remove();
-  if (b) el.querySelector('.txt').append(bar(b));
+/** Последняя тихая строка: контрольная или тест слов. */
+export function renderOffer(host, offer) {
+  host.replaceChildren(...(offer ? [h('p', { class: 'today-cp', id: 'today-cp' }, offer.id === 'checkpoint'
+    ? h('a', { id: 'today-checkpoint', href: '#/checkpoint' }, offer.kind === 'continue' ? 'Продолжить контрольную' : 'Пора контрольную: 15–20 минут')
+    : h('a', { id: 'placement-offer', href: '#/placement' }, 'Знаете часть слов? Тест на 5–7 минут уберёт их из новых колод.'))] : []));
 }
 
-/** Три направления: заголовок и строки модулей, ссылок и «Моя сфера». Уроки считаются сразу; «Слова», «Идиомы» и фразы дозаполняет fillProgram. */
-export function renderProgram(host, modules, progress, settingsRaw = null) {
+/** Чёрточки по числу уроков; пройденные — зелёные. */
+const dashes = (done, total) => h('span', { class: 'dash', 'aria-hidden': 'true', style: `width:${Math.min(250, total * 20)}px` },
+  ...Array.from({ length: total }, (_, i) => h('i', { class: i < done ? 'done' : '' })));
+/** Большой раздел из карточек: сплошная линия, зелёная часть — выученное. */
+const solid = (share) => h('span', { class: 'dash line', 'aria-hidden': 'true' }, h('i', { style: `width:${share * 100}%` }));
+
+function setSection(el, { text, bar }) {
+  el.querySelector('.status').textContent = text;
+  if (el.dataset.lessons) return; // чёрточки уроков уже стоят
+  el.querySelector('.dash')?.remove();
+  el.querySelector('.txt').append(solid(bar?.learned ?? 0));
+}
+
+/** «Курс»: три направления. Уроки считаются сразу; карточные разделы дозаполняет fillProgram. */
+export function renderProgram(host, modules, progress) {
   const resume = read()?.id;
   const rowOf = (r) => {
-    if (r.type === 'sphere') return row({ href: r.href, 'data-track-row': 'sphere' }, icon('formal'), h('b', {}, r.title), h('small', {}, sphereLine(settingsRaw)));
-    if (r.type === 'link') return row({ href: r.href, 'data-track-row': r.id, ...(r.tool ? { 'data-tool': r.tool } : {}) }, icon(r.icon), h('b', {}, r.title), h('small', {}, r.sub));
+    if (r.type === 'link') {
+      const el = row({ href: r.href, 'data-track-row': r.id, ...(r.tool ? { 'data-tool': r.tool } : {}) }, null,
+        h('b', {}, r.title), h('small', { class: 'status' }, r.sub));
+      return el;
+    }
     const m = modules.find((x) => x.id === r.id);
     const href = typeof r.href === 'function' ? r.href() : `#/m/${m.id}`;
-    const el = row({ href, 'data-module': m.id }, moduleIcon(m.id), h('b', {}, r.title ?? m.title), h('small', { class: 'status', 'data-badge': m.id }, '…'));
-    if (m.lessons.length) setSection(el, lessonSection(progress, m, resume));
+    const el = row({ href, 'data-module': m.id }, null, h('b', {}, r.title ?? m.title), h('small', { class: 'status', 'data-badge': m.id }, '…'));
+    if (m.lessons.length) {
+      el.dataset.lessons = m.lessons.length;
+      setSection(el, lessonSection(progress, m, resume));
+      el.querySelector('.txt').append(dashes(P.moduleStats(progress, m.lessons.map((l) => l.id)).done, m.lessons.length));
+    }
     return el;
   };
   host.replaceChildren(...TRACKS.map((t) => h('section', { class: 'track', id: `track-${t.id}`, 'aria-labelledby': `track-${t.id}-title` },
     h('h2', { id: `track-${t.id}-title` }, t.title), h('div', { class: 'list' }, ...t.rows.map(rowOf)))));
 }
 
-export function fillProgram(host, { sections }) {
-  for (const [id, s] of Object.entries(sections)) setSection(host.querySelector(`[data-module="${id}"]`), s);
+export function fillProgram(host, sections) {
+  for (const [id, s] of Object.entries(sections)) {
+    const el = host.querySelector(`[data-module="${id}"], [data-track-row="${id}"]`);
+    if (el) setSection(el, s);
+  }
 }

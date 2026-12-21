@@ -68,7 +68,7 @@ function finish(host, hist, items, r) {
   saveState();
   const fresh = PL.readHistory(), { d } = PL.summary(fresh);
 
-  host.replaceChildren(bar('#/', false, 'Главная'), h('h2', {}, 'Результат'));
+  host.replaceChildren(bar('#/course'), h('h2', {}, 'Результат'));
   if (!result.reliable) {
     host.append(h('p', { class: 'pl-text', id: 'pl-unreliable' }, 'Результат ненадёжный: вы отметили много несуществующих слов. Знакомыми ничего не отмечено. Пройдите тест ещё раз, отмечая только слова, в значении которых уверены.'));
   } else {

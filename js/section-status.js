@@ -26,5 +26,5 @@ export function lessonSection(progress, module, resumeId, cards = null) {
     return { text: cards ? `${volume} · ${cards.total} ${plural(cards.total, ...cards.unit)}` : volume, bar: null };
   }
   // «из 1 урока», «из 8 уроков»
-  return { text: `В процессе · ${done} из ${total} ${plural(total, 'урока', 'уроков', 'уроков')}`, bar: { seen: done / total, learned: done / total } };
+  return { text: `${done} из ${total} ${plural(total, 'урока', 'уроков', 'уроков')}`, bar: { seen: done / total, learned: done / total } };
 }

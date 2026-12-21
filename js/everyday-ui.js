@@ -16,7 +16,7 @@ import { exampleEl, speakButton } from './exercise-ui.js';
 import { hasDialogAudio, playDialog, stopAudio, RATES } from './everyday-audio.js';
 import { shuffle } from './words.js';
 import { logActivity } from './activity-store.js';
-import { confetti } from './fx.js';
+import { tick } from './pen.js';
 import { icon } from './icons.js';
 
 const ROOT = '#/everyday';
@@ -124,15 +124,9 @@ function renderScenario(host, b, sc) {
     box.append(h('a', { class: `row${done[p.id] ? ' done' : ''}${p === nextPart ? ' next' : ''}`, href: href(b.id, sc.id, p.id), 'data-part': p.id },
       rowIco(done[p.id], i + 1),
       h('span', { class: 'txt' }, h('b', {}, p.title), h('small', {}, PART_SUB[p.id](sc))),
-      h('span', { class: 'end' }, p.id === 'practice' && prog.scenarios[sc.id]?.practice ? stars(prog.scenarios[sc.id].practice) : null)));
+      h('span', { class: 'end' }, p.id === 'practice' && prog.scenarios[sc.id]?.practice === 3 ? 'без ошибок' : null)));
   });
   host.append(box);
-}
-
-function stars(n) {
-  const el = h('span', { class: 'mini-stars', 'aria-label': `Звёзд: ${n} из 3` });
-  for (let i = 0; i < 3; i++) el.append(h('span', { class: i < n ? '' : 'off', 'aria-hidden': 'true' }, '★'));
-  return el;
 }
 
 /** Ссылка на следующую часть сценария (или к списку частей после последней). */
@@ -299,22 +293,22 @@ function renderPractice(host, b, sc) {
 
   function finish() {
     const prog = loadProg();
-    const n = session.mistakes, got = EP.markPractice(prog, sc.id, n);
+    const n = session.mistakes;
+    EP.markPractice(prog, sc.id, n);
     saveProg(prog);
     settle(prog, sc);
     logActivity({ lessons: 1 });
     document.getElementById('w-meter').style.width = '100%';
-    const box = h('div', { class: 'stars', role: 'img', 'aria-label': `Звёзд: ${got} из 3` }, ...[0, 1, 2].map((i) => h('span', { class: i < got ? '' : 'off', 'aria-hidden': 'true' }, '★')));
+    const box = h('div', {}, tick({ size: 56, animate: true }));
     const nxt = b.scenarios[b.scenarios.findIndex((x) => x.id === sc.id) + 1];
     host.replaceChildren(bar(href(b.id, sc.id)), h('div', { class: 'card result' }, box,
-      h('h2', { id: 'practice-done' }, n === 0 ? 'Без ошибок!' : 'Практика пройдена'),
+      h('h2', { id: 'practice-done' }, n === 0 ? 'Без ошибок' : 'Практика пройдена'),
       h('p', {}, n === 0 ? 'Всё с первого раза.' : `Ошибок с первого раза: ${n}. Эти упражнения вернутся в повторении.`),
       h('div', { class: 'actions' },
         nxt ? h('a', { class: 'btn primary', href: href(b.id, nxt.id) }, `Дальше: ${nxt.title}`) : null,
         h('a', { class: nxt ? 'btn' : 'btn primary', href: href(b.id, sc.id) }, 'К сценарию'),
         h('a', { class: 'btn ghost', href: href(b.id) }, `К блоку «${b.title}»`))));
     window.scrollTo(0, 0);
-    if (n === 0) confetti();
   }
   render();
 }

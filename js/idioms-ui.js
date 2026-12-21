@@ -14,7 +14,7 @@ const nUnits = (n) => `${n} ${plural(n, 'выражение', 'выражени�
 export function renderIdiomsModule(host) {
   const state = getState(), t = today();
   const st = S.stats(state, t, 'i:');
-  host.replaceChildren(bar('#/'), h('h2', {}, 'Идиомы'),
+  host.replaceChildren(bar('#/course'), h('h2', {}, 'Идиомы'),
     h('p', { class: 'sub' }, 'Идиомы, фразовые глаголы и устойчивые фразы деловой переписки. У каждой — пометка, уместна ли она в письме.'));
   host.append(h('div', { class: 'wstats card' },
     h('div', {}, h('b', {}, st.learned), h('small', {}, 'выучено')),

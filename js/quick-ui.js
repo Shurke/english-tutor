@@ -18,7 +18,7 @@ const BLOCKS = [...MODULES.map((m) => ({ id: m.id, title: m.title, href: `#/m/${
   { id: 'depth', title: 'Глубина слов', href: '#/m/words' }];
 
 const bar = (withMeter) => h('header', { class: 'bar' },
-  h('a', { class: 'back', href: '#/', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Главная'])),
+  h('a', { class: 'back', href: '#/practice', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Практика'])),
   withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'q-meter' })) : null,
   withMeter ? h('span', { id: 'q-count', class: 'count' }) : null);
 
@@ -128,7 +128,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
       wrong.length ? h('ul', { class: 'q-blocks' }, ...BLOCKS.map(blockEl)) : null,
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'btn primary', id: 'quick-again', onclick: () => startQuick(host, Date.now(), now) }, 'Ещё занятие'),
-        h('a', { class: 'btn', href: '#/' }, 'На главный экран'))));
+        h('a', { class: 'btn', href: '#/practice' }, 'К практике'))));
     window.scrollTo(0, 0);
   }
   render();

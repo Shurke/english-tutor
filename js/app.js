@@ -11,14 +11,18 @@ import * as P from './progress.js';
 import * as EP from './everyday-progress.js';
 import { renderWriteStep, renderCheck, renderSettings } from './letters-ui.js';
 import { renderActivity } from './activity-ui.js';
-import { renderToday, renderProgram, fillProgram } from './home-ui.js';
+import { renderToday, renderOffer, renderProgram, fillProgram } from './home-ui.js';
+import { renderTurnaround } from './turnaround-ui.js';
+import { cardSection } from './section-status.js';
+import { tick } from './pen.js';
+import { watchLongText } from './long-text.js';
 import * as Resume from './lesson-resume.js';
 import { hasPre } from './precheck.js';
 import { renderPrecheck } from './precheck-ui.js';
 import { logActivity, getActivity } from './activity-store.js';
-import { confetti, buzz } from './fx.js';
+import { buzz } from './fx.js';
 import { initPwa } from './pwa.js';
-import { icon, moduleIcon } from './icons.js';
+import { icon } from './icons.js';
 import { backupSettingsCard } from './backup-ui.js';
 import { disputesCard } from './disputes.js';
 import { loadSpheres } from './topics.js';
@@ -61,11 +65,6 @@ let progress = P.fresh();
 try { progress = P.load(localStorage.getItem(P.KEY)); } catch { /* localStorage недоступен — работаем без сохранения */ }
 const save = () => { try { localStorage.setItem(P.KEY, JSON.stringify(progress)); } catch { /* ignore */ } };
 
-const starsEl = (n) => {
-  const el = h('span', { class: 'mini-stars', 'aria-label': `Звёзд: ${n} из 3` });
-  for (let i = 0; i < 3; i++) el.append(h('span', { class: i < n ? '' : 'off', 'aria-hidden': 'true' }, '★'));
-  return el;
-};
 const plural = (n, one, few, many) => {
   const m = n % 100, d = n % 10;
   return m > 10 && m < 15 ? many : d === 1 ? one : d >= 2 && d <= 4 ? few : many;
@@ -73,10 +72,19 @@ const plural = (n, one, few, many) => {
 
 // ---------- экраны ----------
 const SCREENS = ['home', 'course', 'practice', 'module', 'lesson', 'result', 'wscreen', 'check', 'settings'];
-function show(name) {
+function show(name, y = 0) {
   for (const s of SCREENS) $('#' + s).hidden = s !== name;
-  window.scrollTo(0, 0);
+  window.scrollTo(0, y);
   focusHeading(name);
+}
+
+// Корневые вкладки помнят прокрутку: при возврате ученик видит то же место.
+const kept = {};
+let onTab = null; // вкладка, которая сейчас на экране
+history.scrollRestoration = 'manual';
+function keepScroll() {
+  if (onTab) kept[onTab] = window.scrollY;
+  onTab = null;
 }
 
 /** Порядок фокуса и VoiceOver: на новом экране фокус переходит к заголовку, если его никто не занял (поле ввода, кнопка). */
@@ -104,28 +112,40 @@ function setNav(tab) {
 function renderRoot(tab = 'home') {
   const token = ++homeToken;
   for (const id of ROOTS) delete $('#' + id).dataset.ready;
-  renderActivity($('#goal-slot'));
-  renderProgram($('#modules'), MODULES, progress, localStorage.getItem('english-tutor-settings'));
-  $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true' }));
+  $('#today-date').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  renderProgram($('#modules'), MODULES, progress);
+  if (!$('#today').firstChild) $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true' }));
   setNav(tab);
-  show(tab);
-  fillHome(token);
+  show(tab, kept[tab]);
+  onTab = tab;
+  renderActivity($('#goal-slot'), tab === 'home');
+  renderTurnaround($('#turnaround'));
+  fillHome(token, tab);
 }
 
 /** Вторая фаза главного экрана: подгружаем данные слов и идиом, рисуем «На сегодня», план и подписи модулей. */
-async function fillHome(token) {
+async function fillHome(token, tab) {
   try {
     const { homePlan } = await import('./plan.js');
     const My = await import('./myphrases.js');
     if (token !== homeToken) return;
     My.syncNow();
     const due = S.dueCount(getState(), today());
-    $('#review-summary').textContent = due ? `К повторению: ${due}` : 'Всё повторено';
-    $('#my-summary').textContent = My.getCards().length ? My.countText(My.counts(My.getCards(), getState(), today())) : 'Фразы из ваших писем';
+    $('#review-summary').textContent = due ? 'Слова и фразы, которые пора вспомнить' : 'Всё повторено';
+    $('#review-count').textContent = due || '';
+    const mine = My.getCards().length;
+    $('#my-summary').textContent = mine ? 'Фразы из ваших писем и чатов' : 'Добавьте фразы из своих писем';
+    $('#my-count').textContent = mine || '';
     const plan = homePlan(progress);
-    renderToday($('#today'), plan);
-    fillProgram($('#modules'), plan);
-  } catch { $('#today').replaceChildren(); }
+    const preview = plan.main && (plan.main.preview ?? (await import('./home-preview.js')).previewFor(plan.main));
+    const V = await import('./irregular.js');
+    if (token !== homeToken) return;
+    renderToday($('#today'), plan, preview);
+    renderOffer($('#today-foot'), plan.offer);
+    const verbs = V.totalVerbs(), forms = ['глагол', 'глагола', 'глаголов'];
+    fillProgram($('#modules'), { ...plan.sections, verbs: cardSection(S.stats(getState(), today(), 'g:'), verbs, forms) });
+  } catch (e) { console.error(e); $('#today').replaceChildren(); }
+  if (token === homeToken && onTab === tab && kept[tab]) window.scrollTo(0, kept[tab]);
   if (token === homeToken) for (const id of ROOTS) $('#' + id).dataset.ready = '1';
 }
 
@@ -134,7 +154,7 @@ function renderModule(m) {
   $('#module-sub').textContent = m.summary;
   const st = P.moduleStats(progress, m.lessons.map((l) => l.id));
   $('#module-meter').style.width = `${(st.done / st.total) * 100}%`;
-  $('#module-stats').textContent = `Пройдено ${st.done} из ${st.total} ${plural(st.total, 'урока', 'уроков', 'уроков')} · звёзды ${st.stars} из ${st.maxStars}`;
+  $('#module-stats').textContent = `Пройдено ${st.done} из ${st.total} ${plural(st.total, 'урока', 'уроков', 'уроков')}`;
   const box = $('#lessons');
   box.replaceChildren();
   for (const [n, l] of m.lessons.entries()) {
@@ -142,7 +162,7 @@ function renderModule(m) {
     box.append(h('a', { class: `row${done ? ' done' : ''}`, href: `#/l/${l.id}`, 'data-lesson': l.id },
       h('span', { class: 'ico', 'aria-hidden': 'true' }, done ? icon('check') : String(n + 1)),
       h('span', { class: 'txt' }, h('b', {}, l.title), h('small', {}, l.summary)),
-      h('span', { class: 'end' }, done ? starsEl(P.starsOf(progress, l.id)) : `${l.steps.length} шагов`)));
+      h('span', { class: 'end' }, !done ? `${l.steps.length} шагов` : P.starsOf(progress, l.id) === 3 ? 'без ошибок' : null)));
   }
   if (m.id === 'grammar') box.prepend(h('a', { class: 'row', href: '#/irregular', id: 'verbs-link' },
     h('span', { class: 'ico', 'aria-hidden': 'true' }, icon('words')),
@@ -208,11 +228,9 @@ function startPrecheck(lesson) {
 
 function finishKnown(lesson) {
   const m = moduleById(lesson.module);
-  const stars = P.markKnown(progress, lesson.id);
+  P.markKnown(progress, lesson.id);
   save();
-  const box = $('#result-stars');
-  box.replaceChildren(...[0, 1, 2].map((i) => h('span', { class: i < stars ? '' : 'off', 'aria-hidden': 'true' }, '★')));
-  box.setAttribute('aria-label', `Звёзд: ${stars} из 3`);
+  $('#result-mark').replaceChildren(tick({ size: 56, animate: true }));
   $('#result-title').textContent = 'Урок отмечен пройденным';
   $('#result-text').textContent = `«${lesson.title}»: проверка без ошибок. Если захотите, пройдите урок с теорией ещё раз.`;
   showResultLinks(lesson, m);
@@ -259,21 +277,19 @@ function renderStep() {
 function finishSession() {
   const lesson = session.lesson, m = moduleById(lesson.module);
   Resume.clear(lesson.id);
-  const stars = P.finishLesson(progress, lesson.id, session.mistakes);
+  P.finishLesson(progress, lesson.id, session.mistakes);
   save();
   logActivity({ lessons: 1 });
   const n = session.mistakes;
-  const box = $('#result-stars');
-  box.replaceChildren(...[0, 1, 2].map((i) => h('span', { class: i < stars ? '' : 'off', 'aria-hidden': 'true' }, '★')));
-  box.setAttribute('aria-label', `Звёзд: ${stars} из 3`);
-  $('#result-title').textContent = n === 0 ? 'Без ошибок!' : 'Урок пройден';
+  $('#result-mark').replaceChildren(tick({ size: 56, animate: true }));
+  $('#result-title').textContent = n === 0 ? 'Без ошибок' : 'Урок пройден';
   $('#result-text').textContent = n === 0
     ? `«${lesson.title}»: всё с первого раза.`
-    : `«${lesson.title}»: ${n} ${plural(n, 'ошибка', 'ошибки', 'ошибок')} с первого раза. Можно пройти ещё раз и получить больше звёзд.`;
+    : `«${lesson.title}»: ${n} ${plural(n, 'ошибка', 'ошибки', 'ошибок')} с первого раза. Эти упражнения вернутся в повторении.`;
   showResultLinks(lesson, m);
   $('#lesson-meter').style.width = '100%';
   show('result');
-  if (n === 0) { confetti(); buzz([15, 30, 15]); }
+  if (n === 0) buzz([15, 30, 15]);
 }
 
 /** Кнопки итога: следующий урок модуля, пройти заново, к списку. */
@@ -300,9 +316,17 @@ async function lazyScreen(load, draw) {
 
 function route() {
   const [, kind, id] = location.hash.split('/');
+  keepScroll();
   setNav(null);
   if (kind === 'course' || kind === 'practice') return renderRoot(kind);
-  if (kind === 'progress' && !id) { setNav('progress'); return lazyScreen(progressUi, (m, host) => m.renderProgress(host)); }
+  if (kind === 'progress' && !id) {
+    setNav('progress');
+    return lazyScreen(progressUi, async (m, host) => {
+      await m.renderProgress(host);
+      window.scrollTo(0, kept.progress || 0);
+      onTab = 'progress';
+    });
+  }
   if (kind === 'spheres') return lazyScreen(topicsUi, (m, host, mode) => m.renderSpheres(host, mode));
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
   if (kind === 'checkpoint') return lazyScreen(checkpointUi, (m, host) => m.renderCheckpoint(host));
@@ -344,6 +368,14 @@ function route() {
   renderRoot('home');
 }
 for (const el of document.querySelectorAll('[data-icon]')) el.replaceChildren(icon(el.dataset.icon));
+watchLongText($('#main'));
+// повторное нажатие активной вкладки — наверх
+$('#tabs').addEventListener('click', (e) => {
+  const a = e.target.closest('a[aria-current="page"]');
+  if (!a) return;
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 window.addEventListener('hashchange', route);
 // «Пройти заново»: адрес тот же, hashchange не сработает — запускаем вручную
 $('#result').addEventListener('click', (e) => {

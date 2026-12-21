@@ -20,7 +20,7 @@ const save = () => R.saveProgress(progress);
 // ---------- список ----------
 export function renderReading(host) {
   progress = R.readProgress();
-  host.replaceChildren(back('#/', 'Главная'), h('h2', {}, 'Чтение'),
+  host.replaceChildren(back('#/course', 'Курс'), h('h2', {}, 'Чтение'),
     h('p', { class: 'sub', id: 'rd-lead' }, 'Деловые тексты: письма, отчёты, записки. После каждого — вопросы и резюме своими словами.'));
   for (const level of R.LEVELS) {
     const s = R.levelStats(progress, level.id);
