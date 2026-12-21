@@ -34,7 +34,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
 
     // переключение
     await p.goto(URL0);
-    for (const [tab, h] of [['course', 'Курс'], ['practice', 'Практика'], ['progress', 'Прогресс'], ['home', 'Английский']]) {
+    for (const [tab, h] of [['course', 'Курс'], ['practice', 'Практика'], ['progress', 'Прогресс'], ['home', 'Сегодня']]) {
       await p.click(`#tabs [data-tab="${tab}"]`);
       await p.waitForFunction((t) => document.querySelector(`#tabs [data-tab="${t}"]`).getAttribute('aria-current') === 'page' && !document.querySelector('#wscreen').textContent.includes('Загрузка…'), tab);
       const visibleH = await p.evaluate(() => [...document.querySelectorAll('.screen:not([hidden]) h1, .screen:not([hidden]) h2')][0]?.textContent);
@@ -46,7 +46,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
       const c = (s) => getComputedStyle(document.querySelector(s)).color;
       return { on: c('#tabs [aria-current="page"]'), off: c('#tabs [data-tab="course"]'), accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), emoji: /\p{Extended_Pictographic}/u.test(document.querySelector('#tabs').textContent) };
     });
-    check(col.on !== col.off && !col.emoji, `активная вкладка выделена цветом (${col.on} против ${col.off}), эмодзи нет`);
+    check(col.on !== col.off && !col.emoji, `активная вкладка чернильная (${col.on} против ${col.off}), эмодзи нет`);
 
     // safe-area и размеры
     const sa = await p.evaluate(() => {

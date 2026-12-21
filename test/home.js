@@ -48,7 +48,7 @@ export default function run({ check }) {
 
   const order = MODULES.find((m) => m.id === 'order');
   const one = lessonSection({ lessons: { [order.lessons[0].id]: { stars: 3 } } }, order, null);
-  check(one.text === 'В процессе · 1 из 8 уроков' && one.bar.learned === 1 / 8, 'начатый раздел: статус и полоска');
+  check(one.text === '1 из 8 уроков' && one.bar.learned === 1 / 8, 'начатый раздел: статус и полоска');
   check(lessonSection({ lessons: Object.fromEntries(order.lessons.map((x) => [x.id, { stars: 1 }])) }, order, null).text === 'Завершено', 'пройденный раздел — «Завершено»');
   check(cardSection({ total: 3, learned: 1 }, 1500, ['слово', 'слова', 'слов']).text === 'Выучено 1 из 1500', 'начатые слова: «Выучено N из …»');
 

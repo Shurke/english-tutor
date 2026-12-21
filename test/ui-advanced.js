@@ -62,7 +62,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.click('#pre-known');
   await p.waitForSelector('#result:not([hidden])');
   const prog = await stored(p);
-  check(prog.lessons[par.id]?.stars === 2 && (await p.textContent('#result-title')) === 'Урок отмечен пройденным', 'всё верно: урок пройден, две звезды');
+  check(prog.lessons[par.id]?.stars === 2 && (await p.textContent('#result-title')) === 'Урок отмечен пройденным', 'всё верно: урок пройден');
   await p.goto(URL0 + '#/m/advanced');
   await p.goto(URL0 + '#/l/' + par.id);
   await p.waitForSelector('.theory');

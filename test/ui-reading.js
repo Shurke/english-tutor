@@ -25,7 +25,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   // ---- главный и список ----
   await p.goto(URL0 + '#/course');
   await p.waitForSelector('#course[data-ready]');
-  check((await text('[data-module="reading"] b')) === 'Чтение' && (await text('[data-module="reading"] .status')) === '24 текста' && (await p.locator('[data-module="reading"] .sec-bar').count()) === 0, 'в программе есть «Чтение»: «24 текста», полоски нет');
+  check((await text('[data-module="reading"] b')) === 'Чтение' && (await text('[data-module="reading"] .status')) === '24 текста' && (await p.locator('[data-module="reading"] .dash.line i').evaluate((e) => e.getBoundingClientRect().width)) === 0, 'в программе есть «Чтение»: «24 текста», линия пустая');
   check((await p.locator('[data-module="reading"] .ico svg').getAttribute('data-name')) === 'reading', 'у модуля своя иконка');
   await p.click('[data-module="reading"]');
   await p.waitForSelector('[data-list="b2"] .row');
@@ -139,7 +139,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   check((await text('.rd-level[data-level="c1"]')).includes('прочитано 1 из 16'), 'счётчик по уровню');
   await p.goto(URL0 + '#/course');
   await p.waitForSelector('#course[data-ready]');
-  check((await text('[data-module="reading"] .status')) === 'В процессе · 1 из 24 текстов' && (await p.locator('[data-module="reading"] .sec-bar').count()) === 1, 'на главном: «В процессе · 1 из 24 текстов» и полоска');
+  check((await text('[data-module="reading"] .status')) === 'В процессе · 1 из 24 текстов' && (await p.locator('[data-module="reading"] .dash.line i').evaluate((e) => e.getBoundingClientRect().width)) > 0, 'на «Курсе»: «В процессе · 1 из 24 текстов» и зелёная часть линии');
 
   // ---- повторение ошибки ----
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('english-tutor-srs')); for (const id of Object.keys(s.cards)) { if (!id.startsWith('r:')) delete s.cards[id]; else s.cards[id].due = 0; } localStorage.setItem('english-tutor-srs', JSON.stringify(s)); localStorage.removeItem('english-tutor-my'); });

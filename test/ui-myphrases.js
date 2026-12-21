@@ -16,7 +16,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
 
   // пустое состояние и пункт на главном экране
   await p.goto(URL0 + '#/practice');
-  check((await text('[data-tool="my"] b')) === 'Мои фразы' && (await p.locator('#tools [data-tool="my"] .ico svg').getAttribute('data-name')) === 'bookmark', 'на главном экране в «Инструментах» есть «Мои фразы»');
+  check((await text('[data-tool="my"] b')) === 'Мои фразы', 'в «Практике» есть «Мои фразы»');
   await p.click('[data-tool="my"]');
   await p.waitForSelector('#my-empty');
   check((await p.locator('#my-add').textContent()) === 'Добавить фразу' && (await p.locator('#my-empty p').count()) === 1, 'пусто: одна строка и кнопка «Добавить фразу»');

@@ -3,8 +3,8 @@
 import { existsSync } from 'node:fs';
 import { LESSONS } from '../js/lessons.js';
 
-const LIGHT = { bg: 'rgb(244, 244, 245)', hex: '#f4f4f5' };
-const DARK = { bg: 'rgb(18, 19, 21)', hex: '#121315' };
+const LIGHT = { bg: 'rgb(255, 255, 255)', hex: '#ffffff' };
+const DARK = { bg: 'rgb(14, 17, 15)', hex: '#0e110f' };
 
 export default async function ({ newPage, URL0, check, noOverflow, stored }) {
   const view = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce' };

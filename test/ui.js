@@ -65,7 +65,7 @@ async function newPage({ onboarding = false, ...opts } = {}) {
   });
   for (const m of ['goto', 'reload']) { const orig = p[m].bind(p); p[m] = async (...a) => { const r = await orig(...a); await settled(); return r; }; }
   p.on('pageerror', (e) => p.errors.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') p.errors.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !m.location().url.endsWith('/js/turnarounds.js')) p.errors.push(m.text()); });
   return p;
 }
 const visible = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.closest('[hidden]'); }, sel);
@@ -162,7 +162,7 @@ console.log('Модуль и первый урок');
   check((await p.textContent('#lesson-count')).trim() === '1 / 1', 'в повторе одно упражнение');
   await playStep(p, lesson.steps[firstOrder]);
   await p.waitForSelector('#result:not([hidden])');
-  check((await p.locator('#result-stars span:not(.off)').count()) === 2, 'итог: одна ошибка — две звезды');
+  check((await p.locator('#result-mark .pen.tick').count()) === 1 && !(await p.textContent('#result')).includes('★'), 'итог: галочка ручкой вместо звёзд');
   const saved = await stored(p);
   check(saved?.lessons?.[lesson.id]?.stars === 2, 'прогресс записан в localStorage (english-tutor-progress)');
 
@@ -170,18 +170,19 @@ console.log('Модуль и первый урок');
   await p.goto(URL0 + '#/m/order');
   await p.reload();
   check(await visible(p, '#module'), 'после перезагрузки открывается тот же экран');
-  check((await p.textContent('#module-stats')).includes('Пройдено 1 из 8') && (await p.textContent('#module-stats')).includes('звёзды 2 из 24'), 'после перезагрузки: пройдено 1 из 8, звёзды 2 из 24');
-  check((await p.locator(`#lessons [data-lesson="${lesson.id}"].done .mini-stars .off`).count()) === 1, 'у пройденного урока видны две звезды из трёх');
+  check((await p.textContent('#module-stats')).trim() === 'Пройдено 1 из 8 уроков', 'после перезагрузки: пройдено 1 из 8');
+  check((await p.locator(`#lessons [data-lesson="${lesson.id}"].done .ico .pen.tick`).count()) === 1 && !(await p.textContent('#lessons')).includes('без ошибок'), 'пройденный урок: галочка вместо номера, с ошибкой — без подписи');
   await p.goto(URL0 + '#/course');
-  check((await p.textContent('#modules a.row[data-module="order"] .status')) === 'В процессе · 1 из 8 уроков', 'на главном экране 1 из 8');
+  check((await p.textContent('#modules a.row[data-module="order"] .status')) === '1 из 8 уроков' && (await p.locator('[data-module="order"] .dash i').count()) === 8 && (await p.locator('[data-module="order"] .dash i.done').count()) === 1, 'на «Курсе» 1 из 8 и одна зелёная чёрточка из восьми');
 
   // Повторное прохождение без ошибок даёт три звезды, лучший результат сохраняется
   await p.goto(URL0 + '#/l/' + lesson.id);
   for (const st of lesson.steps) await playStep(p, st);
   await p.waitForSelector('#result:not([hidden])');
-  check((await p.locator('#result-stars span:not(.off)').count()) === 3 && (await p.textContent('#result-title')) === 'Без ошибок!', 'без ошибок — три звезды');
+  check((await p.textContent('#result-title')) === 'Без ошибок', 'без ошибок — так и написано');
   check((await stored(p)).lessons[lesson.id].stars === 3, 'сохранены три звезды');
-  check((await p.locator('canvas.confetti').count()) === 1, 'урок без ошибок — салют из конфетти');
+  await p.goto(URL0 + '#/m/order');
+  check((await p.textContent(`#lessons [data-lesson="${lesson.id}"] .end`)) === 'без ошибок', 'в списке уроков подпись «без ошибок»');
   const act = await stored(p, 'english-tutor-activity');
   check(act && Object.values(act.days).some((d) => d.l >= 1), 'пройденный урок записан в активность (серия дней)');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);

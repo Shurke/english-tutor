@@ -38,13 +38,11 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const p = await newPage(view);
     await seed(p, 'english-tutor-activity', { goal: 20, celebrated: 0, days: { [t]: { c: 12, l: 0 }, [t - 1]: { c: 5, l: 0 }, [t - 2]: { c: 0, l: 1 } } });
     await p.goto(URL0);
-    check((await p.textContent('#streak-text')) === 'Серия: 3 дня', 'серия: 3 дня');
-    check((await p.textContent('#goal-text')).includes('12 из 20'), 'цель дня: 12 из 20');
+    check((await p.locator('.week li').count()) === 7 && (await p.textContent('#goal-text')).includes('12 из 20'), 'неделя и счёт за сегодня: 12 из 20');
     check((await p.locator('#home .cal').count()) === 0, 'календаря на главном нет');
-    const top = await p.evaluate(() => ({ hero: document.querySelector('.hero').getBoundingClientRect().bottom, plan: document.querySelector('#plan')?.getBoundingClientRect().bottom, goal: document.querySelector('#goal-card').getBoundingClientRect().height }));
-    check(top.hero < 90, `шапка компактная (${Math.round(top.hero)}px)`);
-    check(top.goal < 60, `цель дня компактная (${Math.round(top.goal)}px)`);
-    check(top.plan && top.plan < 844, 'блок «Сегодня» виден над сгибом');
+    const top = await p.evaluate(() => ({ hero: document.querySelector('#home .hero').getBoundingClientRect().bottom, go: document.querySelector('#today-go').getBoundingClientRect().bottom }));
+    check(top.hero < 100, `шапка компактная (${Math.round(top.hero)}px)`);
+    check(top.go < 600, `главная кнопка в первом экране (${Math.round(top.go)}px)`);
     check(await visible(p, '#plan') && (await p.locator('#plan a').count()) === 2 && (await p.locator('#plan [data-plan="quick"]').count()) === 0, 'под главной кнопкой — урок и чтение; тренировать пока нечего, быстрого занятия в списке нет');
     check(await noOverflow(p), 'нет горизонтальной прокрутки');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
@@ -56,11 +54,11 @@ export default async function run({ newPage, URL0, phone, browser }) {
     await p.goto(URL0);
     check((await p.textContent('#today-go')) === 'Повторить 2 карточки', 'при повторениях: кнопка «Повторить 2 карточки»');
     check((await p.locator('#plan a').count()) === 2, 'повторение вверху, ниже два второстепенных');
-    check((await p.locator('#streak-text').count()) === 0, 'без занятий серии нет');
+    check((await p.locator('.week .pen').count()) === 0, 'без занятий галочек нет');
     await p.context().close();
   }
 
-  console.log('Дневная цель: настройка, салют, сообщение');
+  console.log('Дневная цель: настройка и сообщение');
   {
     const p = await newPage(view);
     await p.goto(URL0 + '#/settings');
@@ -70,26 +68,19 @@ export default async function run({ newPage, URL0, phone, browser }) {
     check((await p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-activity')).goal)) === 30, 'выбор цели сохраняется');
     check((await p.locator('[data-goal="30"]').getAttribute('aria-checked')) === 'true' && (await p.textContent('#goal-status')).includes('30'), 'выбранная цель отмечена, статус озвучивается');
     await p.goto(URL0);
-    check((await p.textContent('#goal-text')).includes('из 30 карточек'), 'на главном новая цель: 30');
-    // выполнение цели: салют (canvas) и сообщение; на 29 карточках ещё рано
+    check((await p.textContent('#goal-text')).includes('из 30 заданий'), 'на главном новая цель: 30');
     const r1 = await p.evaluate(async () => (await import('./js/activity-store.js')).logActivity({ cards: 29 }).reachedGoal);
-    check(r1 === false && !(await p.locator('canvas.confetti').count()), '29 из 30 — салюта ещё нет');
+    check(r1 === false && !(await p.locator('#toasts .toast').count()), '29 из 30 — сообщения ещё нет');
     const r2 = await p.evaluate(async () => (await import('./js/activity-store.js')).logActivity({ cards: 1 }).reachedGoal);
-    check(r2 === true && (await p.locator('canvas.confetti').count()) === 1, 'на 30-й карточке — салют');
-    check((await p.textContent('#toasts')).includes('Дневная цель выполнена'), 'и сообщение о цели (role=status)');
-    check((await p.locator('canvas.confetti').getAttribute('aria-hidden')) === 'true', 'canvas скрыт от скринридера');
-    await p.waitForSelector('canvas.confetti', { state: 'detached', timeout: 5000 });
-    check(true, 'салют убирает за собой canvas');
+    check(r2 === true && (await p.textContent('#toasts')) === 'Дневная цель выполнена' && !(await p.locator('canvas').count()), 'на 30-й — короткое сообщение, без салюта');
     await p.context().close();
   }
   {
     const p = await newPage({ ...view, reducedMotion: 'reduce' });
     await p.goto(URL0);
-    const r = await p.evaluate(async () => (await import('./js/activity-store.js')).logActivity({ cards: 20 }).reachedGoal);
-    check(r === true && !(await p.locator('canvas.confetti').count()), 'reduced-motion: цель засчитана, салюта нет');
     const anim = await p.evaluate(() => getComputedStyle(document.querySelector('#home')).animationName);
     check(anim === 'none', 'reduced-motion: анимации экранов отключены');
-    check(await p.evaluate(async () => { const f = await import('./js/fx.js'); return f.confetti() === false && f.buzz() === false; }), 'reduced-motion: confetti() и buzz() ничего не делают');
+    check(await p.evaluate(async () => (await import('./js/fx.js')).buzz() === false), 'reduced-motion: buzz() ничего не делает');
     await p.context().close();
   }
 
@@ -111,15 +102,6 @@ export default async function run({ newPage, URL0, phone, browser }) {
       check((await p.evaluate(() => window.__buzz.length)) >= 1, 'навигатор получил вибрацию');
       check((await p.locator('#feedback').getAttribute('aria-live')) === 'polite' && (await p.locator('#feedback').getAttribute('role')) === 'status', 'результат ответа озвучивается (aria-live)');
     } else check(true, 'в первых шагах нет выбора — проверка пропущена');
-    await p.context().close();
-  }
-
-  console.log('Конфетти за урок без ошибок');
-  {
-    const p = await newPage(view);
-    await p.goto(URL0);
-    await p.evaluate(async () => { const f = await import('./js/fx.js'); window.__c = f.confetti(); });
-    check((await p.locator('canvas.confetti').count()) === 1 && (await p.evaluate(() => getComputedStyle(document.querySelector('canvas.confetti')).pointerEvents)) === 'none', 'canvas поверх экрана не перехватывает нажатия');
     await p.context().close();
   }
 
@@ -157,10 +139,10 @@ export default async function run({ newPage, URL0, phone, browser }) {
   {
     const p = await newPage({ ...view, colorScheme: 'dark' });
     await p.goto(URL0);
-    check((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(18, 19, 21)', 'тёмный фон');
+    check((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(14, 17, 15)', 'тёмный фон');
     check((await p.evaluate(() => getComputedStyle(document.querySelector('.btn.primary, .plan-ico')).color)) !== '', 'акценты читаются');
     const metas = await p.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => [m.media, m.content]));
-    check(metas.length === 2 && metas.some(([m, c]) => /dark/.test(m) && c === '#121315') && metas.some(([m, c]) => /light/.test(m) && c === '#f4f4f5'), 'theme-color для светлой и тёмной темы');
+    check(metas.length === 2 && metas.some(([m, c]) => /dark/.test(m) && c === '#0e110f') && metas.some(([m, c]) => /light/.test(m) && c === '#ffffff'), 'theme-color для светлой и тёмной темы');
     check(await noOverflow(p), 'тёмная тема: нет горизонтальной прокрутки');
     await p.context().close();
   }

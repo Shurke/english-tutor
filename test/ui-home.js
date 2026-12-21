@@ -22,15 +22,16 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
     tabs: document.querySelector('#tabs').getBoundingClientRect().top,
   }));
   check(fold.today < fold.tabs, `новый ученик: «Сегодня» целиком выше нижнего меню (${Math.round(fold.today)} < ${Math.round(fold.tabs)})`);
-  check((await p.locator('#home h2').allTextContents()).join() === 'Сегодня', 'на «Сегодня» один заголовок');
-  check((await text('#goal-text')) === 'Сегодня 0 из 20 карточек' && (await p.locator('#goal-card .meter').count()) === 1, 'у нового ученика: 0 из 20 и полоска');
-  check((await p.locator('#home', { hasText: 'Карточки — слова' }).count()) === 1 && (await p.locator('.goal-unit').count()) === 1, 'что такое карточки — сказано один раз');
+  check((await p.textContent('#home h1')) === 'Сегодня' && /^[а-я]+, \d{1,2} [а-я]+$/.test(await text('#today-date')), 'заголовок «Сегодня» и дата');
+  check((await p.locator('#home h2').allTextContents()).join() === 'Эта неделя', 'у нового ученика один раздел — «Эта неделя»');
+  check((await text('#goal-text')) === 'Сегодня: 0 из 20 заданий' && (await p.locator('.week li').count()) === 7 && !(await p.locator('.week .pen').count()) && !(await p.locator('#week-days').count()), 'у нового ученика: семь точек и 0 из 20');
+  check((await p.locator('#today-preview [lang="en"]').count()) === 1 && (await p.getAttribute('#today-preview', 'href')) === (await p.getAttribute('#today-go', 'href')), 'над кнопкой предложение из первого задания, ссылка на тот же шаг');
   await tab('course');
   check((await p.locator('#course h2').allTextContents()).join() === 'База,Профессия,Продвинутый уровень', 'на «Курсе» три направления');
   const rows = await p.evaluate(() => [...document.querySelectorAll('#modules .row')].filter((r) => r.getBoundingClientRect().bottom <= document.querySelector('#tabs').getBoundingClientRect().top).length);
   check(rows >= 3, `на «Курсе» выше меню видно строк: ${rows}`);
-  check((await p.locator('#modules .sec-bar').count()) === 0 && (await p.locator('#modules .status').allTextContents()).every((s) => /^\d+ (урок|слов|выражени|текст)[а-я]*( · 120 фраз)?$/.test(s))
-    && (await text('[data-module="general"] .status')) === '12 уроков · 120 фраз', 'неначатые разделы: объём без полоски и без «Не начато»');
+  check((await p.locator('#modules .status').allTextContents()).every((s) => /\d/.test(s) || s.startsWith('Три формы')) && (await text('[data-module="general"] .status')) === '12 уроков · 120 фраз'
+    && !(await p.locator('#modules .dash i.done').count()) && !(await p.locator('#modules .row svg:not([data-name="chevron"])').count()), 'неначатые разделы: объём, серые чёрточки, без значков');
   await tab('practice');
   check((await p.locator('#tools [data-tool]').evaluateAll((els) => els.map((e) => e.dataset.tool))).join() === 'quick,review,dictation,my', '«Практика»: быстрое занятие, повторение, диктант, мои фразы (проверка текста — в «Профессии»)');
   await aligned('практика');
@@ -69,7 +70,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check(go.startsWith('Продолжить: Порядок слов') && go.includes('Урок 1 из 8 · '), `после первого шага кнопка: ${go}`);
   await oneStep('начатый урок');
   await tab('course');
-  check((await text('[data-module="order"] .status')) === 'В процессе · 0 из 8 уроков', 'раздел в процессе');
+  check((await text('[data-module="order"] .status')) === '0 из 8 уроков', 'раздел в процессе');
   await tab('home');
   await p.click('#today-go');
   await p.waitForSelector('#step');
@@ -81,17 +82,43 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
     localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:allocate': { box: 1, due: t, seen: 1, lapses: 0, last: t - 1 } }, newDay: 0, newCount: 0 }));
   }, t);
   await home();
-  check((await text('#streak-text')) === 'Серия: 2 дня' && (await p.locator('#goal-card .meter').count()) === 1, 'с историей: серия и полоска цели');
+  check((await p.locator('.week .pen.tick').count()) >= 1 && /с занятиями$/.test(await text('#week-days')) && !(await p.textContent('#home')).includes('Серия'), 'с историей: галочки за дни, серии нет');
+  check((await text('#goal-text')) === 'Сегодня: 8 из 20 заданий', 'сегодня: 8 из 20 заданий');
+  const pv = await p.evaluate(() => ({ text: document.querySelector('#today-preview')?.textContent, gap: !!document.querySelector('#today-preview .gap') }));
+  check(pv.gap && !/allocate/i.test(pv.text), `повторение: предложение с пропуском, ответ не раскрыт (${pv.text})`);
   check((await text('#today-go')) === 'Повторить 1 карточку', 'кнопка называет число повторений');
   await oneStep('есть повторения');
   await tab('course');
   check((await text('[data-module="words"] .status')) === 'Выучено 0 из 1500', 'статус слов');
-  check((await p.locator('#modules .sec-bar').count()) === 2, 'полоска только у начатых разделов');
-  const icons = await p.locator('#modules .ico svg, #tools .ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
-  check(icons.length === 16 && new Set(icons).size === 16, `значки разделов и инструментов не повторяются: ${icons.join(', ')}`);
+  check((await p.locator('[data-module="words"] .dash.line').count()) === 1 && (await p.locator('[data-module="order"] .dash i').count()) === 8, 'у карточного раздела сплошная линия, у уроков — чёрточки');
   await p.evaluate((t) => localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 20, celebrated: t, days: { [t]: { c: 24, l: 0 }, [t - 1]: { c: 5, l: 0 } } })), t);
   await home();
-  check((await text('#goal-text')) === 'Цель на сегодня выполнена · серия 2 дня' && !(await p.locator('#streak-text').count()), 'цель выполнена: серия в той же строке');
+  check((await text('#goal-text')) === 'Сегодня: 24 задания, цель выполнена', 'цель выполнена — сказано словами');
+
+  // перерыв, «почему», перелом
+  await p.route('**/js/turnarounds.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const list = () => [{ id: 'a', wrong: 'We need to discuss about the plan.', right: 'We need to discuss the plan.', ru: 'Нужно обсудить план.', wrongDay: ${t - 18}, rightDay: ${t - 1} }];` }));
+  await home();
+  await p.waitForSelector('#turn .pen');
+  check((await p.locator('#turn .pen.strike').count()) >= 1 && (await p.locator('#turn .pen.under').count()) >= 1 && (await text('.turn-when')).endsWith('верный ответ вчера'), '«Раньше с ошибкой, теперь верно»: зачёркнуто, подчёркнуто, даты словами');
+  await p.setViewportSize({ width: 375, height: 844 });
+  await p.waitForTimeout(150);
+  check(await p.evaluate(() => [...document.querySelectorAll('#turn p > span[lang]')].every((s) => [...s.querySelectorAll(':scope > .pen')].every((x) => x.getBoundingClientRect().right <= innerWidth))) && await noOverflow(p), 'при другой ширине штрих перерисован и не выходит за экран');
+  // прокрутка вкладки сохраняется, повторное нажатие — наверх
+  await p.setViewportSize({ width: 390, height: 600 });
+  await tab('course');
+  await p.evaluate(() => window.scrollTo(0, 300));
+  await tab('practice');
+  await tab('course');
+  await p.waitForFunction(() => Math.abs(window.scrollY - 300) < 2);
+  await p.click('#modules [data-module="order"]');
+  await p.waitForSelector('#module:not([hidden])');
+  check((await text('#module .back')) === 'Курс', '«назад» из модуля называется «Курс»');
+  await p.click('#module .back');
+  await p.waitForFunction(() => !document.querySelector('#course').hidden && Math.abs(window.scrollY - 300) < 2);
+  check(true, 'возврат на «Курс» восстанавливает прокрутку');
+  await p.click('#tabs [data-tab="course"]');
+  await p.waitForFunction(() => window.scrollY === 0);
+  check(true, 'повторное нажатие активной вкладки прокручивает наверх');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
 }
