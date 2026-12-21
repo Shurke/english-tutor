@@ -103,11 +103,12 @@ export function isKnownWord(w) {
 }
 setLexicon(isKnownWord);
 
-/** Три отвлекающих слова из того же списка: перевод у них не должен пересекаться с верным (иначе вариантов два). */
+/** Три отвлекающих слова из того же списка: ни с верным, ни между собой они не взаимозаменяемы (иначе вариантов два). */
 function distractors(it, rng, n = 3, byRu = false) {
   const pool = shuffle(listById(it.list).items.filter((x) => x.w !== it.w), rng);
   const out = [];
   for (const x of pool) {
+    if (interchangeable(it, x) || out.some((o) => interchangeable(o, x))) continue;
     if (byRu && (overlaps(it.ru, x.ru) || out.some((o) => overlaps(o.ru, x.ru)))) continue;
     out.push(x);
     if (out.length === n) break;

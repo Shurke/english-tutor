@@ -55,6 +55,22 @@ export default async function run({ check }) {
 
   const W = await import('../js/words.js');
 
+  // ---- отвлекающие слова: во всех трёх видах ровно один верный вариант ----
+  const { rngFrom } = await import('../js/quick.js');
+  const bad = [], noRu = [];
+  let n = 0;
+  for (const l of W.LISTS) for (const it of l.items) {
+    if (!it.exRu) noRu.push(it.w);
+    for (const kind of ['en-ru', 'ru-en', 'cloze']) for (const seed of [1, 2, 3]) {
+      const ex = W.makeExercise(W.wid(it.w), kind, rngFrom(seed + n++));
+      const chosen = ex.options.map((o) => l.items.find((x) => (ex.optLang === 'ru' ? x.ru : x.w) === o));
+      if (chosen.length !== 4 || chosen.some((a, i) => chosen.some((b, j) => i < j && W.interchangeable(a, b)))) bad.push(`${it.w}/${ex.kind}`);
+      if (ex.sentence && !ex.sentenceRu) noRu.push(it.w);
+    }
+  }
+  rep(`ни один вариант не взаимозаменяем с другим (${W.totalWords()} слов)`, bad.slice(0, 5));
+  rep('перевод есть у каждого примера', noRu.slice(0, 5));
+
   // ---- настоящее слово — не опечатка ----
   const t = (answer, input) => A.checkAnswer({ goal: 'translate', ru: 'x', answers: [answer] }, input);
   rep('настоящее слово не засчитывается как опечатка', [['Please advise me.', 'Please advice me'], ['Please accept it.', 'Please except it'], ['I met the principal.', 'I met the principle'],
