@@ -263,7 +263,7 @@ export default (s) => ({
         { id: 'light-drizzle', en: 'light drizzle', ru: 'моросящий дождь', ex: 'It’s only a light drizzle, we can still go.', exRu: 'Это лишь лёгкая морось, ехать всё ещё можно.' },
         { id: 'chance-of-showers', en: 'chance of showers', ru: 'возможны кратковременные дожди', ex: 'The forecast says there’s a chance of showers after lunch.', exRu: 'По прогнозу, после обеда возможны дожди.' },
         { id: 'overcast', en: 'overcast', ru: 'пасмурный', ex: 'It’s overcast today, but it should clear up.', exRu: 'Сегодня пасмурно, но должно проясниться.' },
-        { id: 'clear-up', en: 'clear up', ru: 'проясниться', ex: 'I hope it clears up by the afternoon.', exRu: 'Надеюсь, к вечеру прояснится.' },
+        { id: 'brighten-up', en: 'brighten up', ru: 'проясниться (о небе)', ex: 'I hope it brightens up by the afternoon.', exRu: 'Надеюсь, к вечеру прояснится.' },
         { id: 'muggy', en: 'muggy', ru: 'душный и влажный', ex: 'It’s too muggy to hike today.', exRu: 'Сегодня слишком душно для похода.' },
         { id: 'heat-wave', en: 'heat wave', ru: 'волна жары', ex: 'The heat wave is supposed to last all week.', exRu: 'Волна жары, как ожидается, продлится всю неделю.' },
         { id: 'get-rained-out', en: 'get rained out', ru: 'сорваться из-за дождя', ex: 'Our picnic got rained out again.', exRu: 'Наш пикник снова сорвался из-за дождя.' },
