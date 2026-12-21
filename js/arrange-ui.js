@@ -2,8 +2,9 @@
 // нажатие по пронумерованному снимает номер (следующие сдвигаются). Проверка — check.checkArrange.
 import { h } from './dom.js';
 import { checkArrange } from './check.js';
+import { answerInfo } from './answer-info.js';
 
-/** Нарисовать шаг в конец host. answered(ok) — после «Проверить». */
+/** Нарисовать шаг в конец host. answered(ok, info) — после «Проверить». */
 export function renderArrange(host, step, answered) {
   const picked = []; // индексы из step.items в порядке ученика
   let locked = false;
@@ -28,7 +29,7 @@ export function renderArrange(host, step, answered) {
     list.classList.add(ok ? 'right' : 'wrong');
     draw();
     dockEl.remove();
-    answered(ok);
+    answered(ok, answerInfo(picked.map((i) => step.items[i]).join(' '), step.sentences.join(' ')));
   }
 
   host.append(h('p', { class: 'task' }, step.task, h('span', { class: 'hint' }, 'Нажимайте предложения в том порядке, в котором они идут в абзаце')), list, dockEl);

@@ -9,6 +9,7 @@ import { formsForm } from './forms-input.js';
 import { renderStepExercise } from './step-ui.js';
 import { checkWord, letterHint } from './synonyms.js';
 import { record } from './disputes.js';
+import { answerInfo } from './answer-info.js';
 
 export function speakButton(text, label = 'Произнести') {
   if (!canSpeak()) return null;
@@ -41,7 +42,7 @@ function revealCard(r) {
  * Показать упражнение в host. onAnswer(ok, info) — когда результат окончательный (здесь сохраняют прогресс): сразу после ответа,
  * а после неверного ввода — по «Дальше» или «Мой ответ тоже верный». onNext() — по «Дальше».
  * ok=false и при верном вводе с подсказкой: подсказка — это не «вспомнил».
- * info: hinted, synonym, typo: { got, want }, disputed, near, kind — при synonym, typo, disputed и near карточка остаётся на месте (hold).
+ * info: given, expected (js/answer-info.js; при «Помню / Не помню» given нет), hinted, synonym, typo: { got, want }, disputed, near, kind — при synonym, typo, disputed и near карточка остаётся на месте (hold).
  */
 export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   host.replaceChildren();
@@ -60,7 +61,8 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   if (sentenceRu) card.append(h('p', { class: 'stem-sub' }, sentenceRu));
   const reveal = sentenceRu ? { ...ex.reveal, exRu: null } : ex.reveal; // перевод второй раз не повторяем
 
-  const done = (ok, info = {}, answer = '') => {
+  const done = (ok, extra = {}, answer = '') => {
+    const info = { ...answerInfo(answer, ex.type === 'type' ? ex.answer : ex.type === 'forms' ? ex.fields.map((f) => f.accept[0]).join(', ') : ex.options[ex.answer]), ...extra };
     // неверный ввод: результат окончательный только по «Дальше» — ученик может настоять на своём
     let pending = !ok && (ex.type === 'type' || ex.type === 'forms') && !info.hinted && !info.synonym;
     if (!pending) onAnswer(ok, info);
@@ -93,7 +95,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   };
 
   if (ex.type === 'recall') { // сначала вспомнить самому, потом сверить и оценить
-    const grade = (ok) => { onAnswer(ok, {}); buzz(ok ? 10 : [30, 40, 30]); onNext(); };
+    const grade = (ok) => { onAnswer(ok, answerInfo(null, ex.reveal.title)); buzz(ok ? 10 : [30, 40, 30]); onNext(); };
     const dock = h('div', { class: 'dock' }, h('button', { type: 'button', class: 'btn primary', id: 'btn-show', onclick: () => {
       card.append(revealCard(ex.reveal));
       dock.classList.add('two');
@@ -116,7 +118,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
             const bi = Number(b.dataset.i);
             if (bi === ex.answer) b.classList.add('right'); else if (bi === i) b.classList.add('wrong');
           }
-          done(i === ex.answer);
+          done(i === ex.answer, {}, text);
         },
       }, ...(isMixed(text) ? mixed(text) : [text])));
     });
@@ -125,7 +127,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   }
 
   if (ex.type === 'forms') { // неправильные глаголы: два поля
-    card.append(formsForm(ex, done));
+    card.append(formsForm(ex, (ok, given) => done(ok, {}, given)));
     card.querySelector('input').focus({ preventScroll: true });
     return;
   }

@@ -2,11 +2,12 @@
 // Ошибка — непройденный must или «Нет». Замечания js/writecheck.js показываются как справка и на результат не влияют.
 import { h } from './dom.js';
 import { checkMust, shownIssues } from './upgrade.js';
+import { answerInfo } from './answer-info.js';
 import { analyze, LEVELS } from './writecheck.js';
 import { buzz } from './fx.js';
 
 /**
- * Нарисовать шаг в конец host. onAnswer(ok) вызывается один раз: сразу, если нет нужной конструкции,
+ * Нарисовать шаг в конец host. onAnswer(ok, info) вызывается один раз: сразу, если нет нужной конструкции,
  * или по кнопке самопроверки. onNext() — «Дальше».
  */
 export function renderUpgrade(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
@@ -36,6 +37,7 @@ export function renderUpgrade(host, step, { onAnswer, onNext, wrongNote = null, 
 
   function show(value) {
     const res = checkMust(step, value);
+    const info = answerInfo(value.trim(), step.models[0]);
     const fb = h('div', { class: `feedback ${res.ok ? '' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' });
     const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: onNext }, last ? 'Готово' : 'Дальше');
     const dock = h('div', { class: 'dock' });
@@ -44,7 +46,7 @@ export function renderUpgrade(host, step, { onAnswer, onNext, wrongNote = null, 
 
     if (!res.ok) {
       area.classList.add('wrong');
-      onAnswer(false);
+      onAnswer(false, info);
       buzz([30, 40, 30]);
       fb.append(h('p', { class: 'verdict' }, 'Не совсем.'),
         h('p', { id: 'upgrade-hint' }, 'В ответе нет нужной конструкции. ', step.hint ?? step.task), ...models(), ...checklist());
@@ -59,7 +61,7 @@ export function renderUpgrade(host, step, { onAnswer, onNext, wrongNote = null, 
         ...models(), ...checklist());
       dock.classList.add('two');
       const decide = (ok) => {
-        onAnswer(ok);
+        onAnswer(ok, info);
         buzz(ok ? 10 : [30, 40, 30]);
         fb.classList.add(ok ? 'right' : 'wrong');
         const verdict = fb.querySelector('.verdict');

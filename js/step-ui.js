@@ -1,6 +1,8 @@
 // Показ упражнения урока (order / choose / fix / arrange): общий код для урока, повторения и быстрого занятия.
 import { h, mixed, isMixed } from './dom.js';
-import { checkOrder, checkChoice, correctText, capFirst, TYPED } from './check.js';
+import { checkOrder, checkChoice, correctText, capFirst, assemble, TYPED } from './check.js';
+import { answerInfo } from './answer-info.js';
+import { nearest } from './answer-check.js';
 import { renderTyped } from './typed-ui.js';
 import { buzz } from './fx.js';
 import { renderArrange } from './arrange-ui.js';
@@ -9,14 +11,15 @@ import { canSpeak, speak } from './speak.js';
 import { icon } from './icons.js';
 
 /**
- * Нарисовать упражнение в конец host. onAnswer(ok) — сразу после ответа, onNext() — по кнопке «Дальше».
+ * Нарисовать упражнение в конец host. onAnswer(ok, info) — сразу после ответа (info.given, info.expected — js/answer-info.js),
+ * onNext() — по кнопке «Дальше».
  * wrongNote — фраза под разбором неверного ответа, last — подписать кнопку «Готово».
  */
 export function renderStepExercise(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
   if (TYPED.includes(step.goal)) return renderTyped(host, step, { onAnswer, onNext, wrongNote, last }); // ответ набирают с клавиатуры
   if (step.goal === 'upgrade') return renderUpgrade(host, step, { onAnswer, onNext, wrongNote, last }); // своё предложение и самопроверка
-  function answered(ok) {
-    onAnswer(ok);
+  function answered(ok, info) {
+    onAnswer(ok, info);
     buzz(ok ? 10 : [30, 40, 30]);
     const fb = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
       h('p', { class: 'verdict' }, ok ? 'Верно!' : 'Не совсем.'));
@@ -56,7 +59,7 @@ function renderChoice(host, step, answered) {
           if (bi === step.answer) b.classList.add('right');
           else if (bi === i) b.classList.add('wrong');
         }
-        answered(ok);
+        answered(ok, answerInfo(text, step.options[step.answer]));
       },
     }, ...(isMixed(text) ? mixed(text) : [text])));
   });
@@ -85,11 +88,14 @@ function renderOrder(host, step, answered) {
   }
   function onCheck() {
     locked = true;
-    const ok = checkOrder(step, picked.map((wi) => step.words[wi]));
+    const words = picked.map((wi) => step.words[wi]);
+    const ok = checkOrder(step, words);
+    const given = assemble(words, step.end ?? step.answers[0].match(/[.?!]$/)?.[0] ?? '');
+    const expected = ok ? given : step.answers.length > 1 ? nearest(given, step.answers).answer : step.answers[0];
     answer.classList.add(ok ? 'right' : 'wrong');
     draw();
     dockEl.remove();
-    answered(ok);
+    answered(ok, answerInfo(given, expected));
   }
 
   host.append(

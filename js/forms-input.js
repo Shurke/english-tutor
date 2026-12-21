@@ -15,7 +15,7 @@ export function formsForm(ex, done) {
     const right = ex.fields.map((f, i) => isFormCorrect(f.accept, inputs[i].value));
     inputs.forEach((x, i) => { x.disabled = true; x.classList.add(right[i] ? 'right' : 'wrong'); });
     check.hidden = true;
-    done(right.every(Boolean));
+    done(right.every(Boolean), inputs.map((x) => x.value.trim()).join(', '));
   } }, ...ex.fields.map((f, i) => h('label', { class: 'form-field' }, h('span', { lang: 'en' }, f.label), inputs[i])),
   h('div', { class: 'typeactions' }, check));
 }
