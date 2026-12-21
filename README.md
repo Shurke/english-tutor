@@ -20,6 +20,7 @@
 - Модуль «Грамматика»: `js/data/grammar.js` (уроки), `js/data/irregular.js`, `js/irregular.js`, `js/irregular-ui.js`, `js/forms-input.js`, `css/grammar.css` (неправильные глаголы)
 - `js/data/letters.js` — уроки модуля «Письма»; `js/writecheck.js` — офлайн-правила; `js/ai.js` — разбор с ИИ (выключен; включается `aiReview: true` в `js/features.js`, после чего нужен ключ API в «Настройках»); `js/store.js` — история и черновики; `js/letters-ui.js` и `css/letters.css` — их интерфейс
 - Модуль «Продвинутая грамматика»: `js/data/advanced.js`, `js/data/advanced2.js` (уроки), `js/arrange-ui.js` (шаг arrange), `js/precheck.js`, `js/precheck-ui.js` (входная проверка урока), `css/advanced.css`
+- Чтение (24 делового текста B2+ и C1, перевод по нажатию, вопросы, резюме): `js/data/reading*.js` (свои тексты, без внешних источников и лицензий), `js/reading.js` (источник ошибок `r:`), `js/reading-ui.js`, `css/reading.css`; тесты `test/reading.js`, `test/ui-reading.js`.
 - Глубина слов (коллокации, формы слова, похожие слова, официальный стиль): `js/data/depth.js` (данные), `js/depth.js` (источник `d:`, упражнения), `js/depth-ui.js`, `css/depth.css`; тесты `test/depth.js`, `test/ui-depth.js`.
 - Модуль «Идиомы»: `js/data/idioms.js` (данные), `js/idioms.js` (темы, упражнения, поиск выражения в примере), `js/idioms-ui.js`,
   `js/deck-ui.js` (общий ход колоды), `css/idioms.css`

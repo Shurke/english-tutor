@@ -237,6 +237,7 @@ await (await import('./ui-home.js')).default({ newPage, URL0, check, noOverflow 
 await (await import('./ui-placement.js')).default({ newPage, URL0, check, noOverflow });
 await (await import('./ui-depth.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-checkpoint.js')).default({ newPage, URL0, check, noOverflow });
+await (await import('./ui-reading.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-theme.js')).default({ newPage, URL0, check, noOverflow, stored });
 
 await browser.close();

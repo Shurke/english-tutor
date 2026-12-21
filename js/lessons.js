@@ -372,6 +372,7 @@ export const MODULES = [
   { id: 'advanced', title: 'Продвинутая грамматика', icon: 'Adv', summary: 'Точность, регистр и связность текста: C1', lessons: ADVANCED },
   { id: 'words', title: 'Слова', icon: 'Aa', summary: 'Глаголы, существительные, прилагательные B2–C1 с повторением', lessons: [] /* колоды — js/words.js, экраны — js/words-ui.js */ },
   { id: 'idioms', title: 'Идиомы', icon: '“”', summary: 'Идиомы и фразовые глаголы деловой переписки: что уместно в письме', lessons: [] /* темы — js/idioms.js, экраны — js/idioms-ui.js */ },
+  { id: 'reading', title: 'Чтение', icon: 'Rd', summary: 'Деловые тексты B2+ и C1: вопросы на скрытый смысл и резюме', lessons: [] /* тексты — js/reading.js, экраны — js/reading-ui.js */ },
   { id: 'general', title: 'Общий английский', icon: '☕', summary: 'Small talk, быт и поездки: 12 ситуаций и разговорные фразы', lessons: GENERAL },
 ];
 

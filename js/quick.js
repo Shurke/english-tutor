@@ -11,6 +11,7 @@ import * as V from './irregular.js';
 import * as G from './phrases.js';
 import * as U from './myphrases.js'; // источник «u:» — «Мои фразы»
 import * as DP from './depth.js'; // источник «d:» — глубина слов
+import * as RD from './reading.js'; // источник «r:» — вопросы по текстам
 import { xid, getStep } from './lesson-cards.js';
 
 export const NEW_SHARE = 0.2;
@@ -36,6 +37,7 @@ export function describe(id) {
   if (id.startsWith('i:')) { const it = I.getIdiom(id); return it ? { id, type: 'idiom', module: 'idioms', text: it.en } : null; }
   if (id.startsWith('p:')) { const it = G.getPhrase(id); return it ? { id, type: 'phrase', module: 'phrases', text: it.en } : null; }
   if (id.startsWith('u:')) { const it = U.getCard(id); return it ? { id, type: 'myphrase', module: 'my', text: it.en } : null; }
+  if (id.startsWith('r:')) { const it = RD.getItem(id); return it ? { id, type: 'reading', module: 'reading', text: it.question.q } : null; }
   if (id.startsWith('d:')) { const it = DP.getItem(id); return it ? { id, type: 'depth', module: 'depth', text: DP.describeText(it) } : null; }
   if (id.startsWith('g:')) { const v = V.getVerb(id); return v ? { id, type: 'verb', module: 'verbs', text: v.base } : null; }
   return null;

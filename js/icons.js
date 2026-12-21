@@ -20,6 +20,7 @@ const PATHS = {
   progress: 'M5 20v-6M12 20V5M19 20v-10M3 20h18',
   layers: 'M12 4l9 4.500-9 4.500-9-4.500zM3 12.500l9 4.500 9-4.500M3 16.500l9 4.500 9-4.500',
   dictation: 'M4 11v2M8 7v10M12 4v16M16 8v8M20 10v4',
+  reading: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 15.500h7M9 19h4',
   bookmark: 'M6 4h12v16l-6-4-6 4zM9.500 8.500h5',
 };
 export const ICON_NAMES = Object.keys(PATHS);
@@ -39,4 +40,4 @@ export function icon(name) {
 }
 
 /** Значок модуля по его id; у нового модуля без своего значка — «список». */
-export const moduleIcon = (id) => icon({ order: 'order', letters: 'letter', words: 'words', idioms: 'idioms', grammar: 'book', advanced: 'layers', general: 'talk' }[id] ?? 'words');
+export const moduleIcon = (id) => icon({ order: 'order', letters: 'letter', words: 'words', idioms: 'idioms', grammar: 'book', advanced: 'layers', general: 'talk', reading: 'reading' }[id] ?? 'words');

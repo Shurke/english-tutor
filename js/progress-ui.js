@@ -72,7 +72,7 @@ function weakEl(state) {
       weak.length
         ? h('ul', { class: 'pg-list' }, ...weak.map((w) => {
           const l = S.sourceOf(w.id).label(w.id);
-          const href = w.id.startsWith('x:') ? `#/l/${w.id.split(':')[1]}` : `#/progress/${encodeURIComponent(w.id)}`; // упражнение — ведём в урок
+          const href = w.id.startsWith('x:') ? `#/l/${w.id.split(':')[1]}` : w.id.startsWith('r:') ? `#/r/${w.id.split(':')[1]}` : `#/progress/${encodeURIComponent(w.id)}`; // упражнение — ведём в урок
           return h('li', {}, h('a', { class: 'row', href, 'data-weak': w.id },
             h('span', { class: 'txt' }, h('b', { lang: 'en' }, l.text), h('small', {}, l.sub)),
             h('span', { class: 'end' }, `${w.lapses} ${plural(w.lapses, 'ошибка', 'ошибки', 'ошибок')}`), icon('chevron')));

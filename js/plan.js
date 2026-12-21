@@ -12,6 +12,7 @@ import { quickSize } from './quick-settings.js';
 import { isBlank } from './quick.js'; // здесь же подключаются «x:» — ошибки уроков
 import * as R from './lesson-resume.js';
 import * as G from './phrases.js';
+import * as RD from './reading.js'; // источник «r:» (вопросы по текстам) и статус раздела «Чтение»
 import './depth.js'; // источник «d:»: глубина слов входит в счёт «к повторению»
 import './myphrases.js'; // источник карточек «u:»: свои фразы входят в счёт «к повторению»
 import { cardSection, lessonSection } from './section-status.js';
@@ -126,6 +127,7 @@ export function homePlan(progress) {
     sections: {
       words: cardSection(S.stats(state, t, 'w:'), W.totalWords(), ['слово', 'слова', 'слов']),
       idioms: cardSection(S.stats(state, t, 'i:'), I.totalIdioms(), ['выражение', 'выражения', 'выражений']),
+      reading: RD.sectionOf(RD.readProgress()),
       general: lessonSection(progress, general, R.read()?.id, { seen: S.stats(state, t, 'p:').total, total: G.totalPhrases(), unit: ['фраза', 'фразы', 'фраз'] }),
     },
   };

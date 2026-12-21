@@ -52,7 +52,7 @@ function myButton(text, it) {
 }
 
 /** Блок с результатом проверки по правилам: сводка, текст с подсветкой, карточки замечаний. */
-function analysisView(text, analysis) {
+export function analysisView(text, analysis) {
   const { issues } = analysis;
   const c = countByLevel(issues);
   const box = h('div', { class: 'analysis', id: 'analysis' });

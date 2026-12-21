@@ -16,7 +16,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await p.locator('#home h2').allTextContents()).join() === 'Сегодня,Программа обучения,Инструменты', 'три уровня с заголовками');
   check((await text('#goal-text')) === 'Сегодня 0 из 20 карточек' && (await p.locator('#goal-card .meter').count()) === 1, 'у нового ученика: 0 из 20 и полоска');
   check((await p.locator('#home', { hasText: 'Карточки — слова' }).count()) === 1 && (await p.locator('.goal-unit').count()) === 1, 'что такое карточки — сказано один раз');
-  check((await p.locator('#modules .sec-bar').count()) === 0 && (await p.locator('#modules .status').allTextContents()).every((s) => /^\d+ (урок|слов|выражени)[а-я]*( · 120 фраз)?$/.test(s))
+  check((await p.locator('#modules .sec-bar').count()) === 0 && (await p.locator('#modules .status').allTextContents()).every((s) => /^\d+ (урок|слов|выражени|текст)[а-я]*( · 120 фраз)?$/.test(s))
     && (await text('[data-module="general"] .status')) === '12 уроков · 120 фраз', 'неначатые разделы: объём без полоски и без «Не начато»');
   check(await p.evaluate(() => document.querySelector('#today').nextElementSibling.querySelector('[data-tool="check"]') !== null
     && !document.querySelector('#tools [data-tool="check"]')), '«Проверить мой текст» — сразу после «Сегодня», выше программы');
@@ -76,7 +76,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await oneStep('есть повторения');
   await aligned('есть повторения');
   const icons = await p.locator('#modules .ico svg, #check-row .ico svg, #tools .ico svg, [data-plan="quick"] .ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
-  check(icons.length === 13 && new Set(icons).size === 13, `значки разделов, инструментов и быстрого занятия не повторяются: ${icons.join(', ')}`);
+  check(icons.length === 14 && new Set(icons).size === 14, `значки разделов, инструментов и быстрого занятия не повторяются: ${icons.join(', ')}`);
   await p.evaluate((t) => localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 20, celebrated: t, days: { [t]: { c: 24, l: 0 }, [t - 1]: { c: 5, l: 0 } } })), t);
   await home();
   check((await text('#goal-text')) === 'Цель на сегодня выполнена · серия 2 дня' && !(await p.locator('#streak-text').count()), 'цель выполнена: серия в той же строке');

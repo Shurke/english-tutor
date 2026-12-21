@@ -1,0 +1,28 @@
+/* Чтение: крупный текст для iPhone, слова нажимаются, выражения с переводом подчёркнуты. Цвета и радиусы — токены style.css. */
+.rd-level { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.rd-done { color: var(--good); font-size: 14px; white-space: nowrap; }
+.rd-text { margin-top: 12px; font-size: 19px; line-height: 1.6; max-width: 38em; }
+.rd-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; column-gap: 4px; margin-bottom: 14px; }
+.rd-row:has(.rd-head) { margin-bottom: 8px; }
+.rd-p { white-space: pre-line; overflow-wrap: anywhere; }
+.rd-head { font-weight: 600; color: var(--muted); font-size: 16px; line-height: 1.45; }
+.rd-speak { align-self: start; width: 44px; height: 44px; }
+.rd-w { display: inline; padding: 0; margin: 0; border: 0; border-radius: 4px; background: none; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.rd-w.gl { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.rd-w.sel { background: var(--accent-soft); }
+.rd-w:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rd-gloss { margin: 8px 0 0; }
+#rd-gloss { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+.rd-gloss summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.rd-gloss ul { margin: 0; padding-left: 20px; }
+.rd-gloss li { padding: 4px 0; }
+#rd-again { margin: 4px 0 12px; }
+.rd-plain { font-size: 16px; line-height: 1.55; white-space: pre-line; color: var(--muted); }
+.rd-plain p { margin: 0 0 10px; }
+.rd-pop { position: fixed; left: 0; right: 0; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 6; padding: 12px 16px; background: var(--card); box-shadow: 0 -1px 0 var(--hair-2); }
+.rd-pop-line { margin: 0 0 10px; font-size: 17px; overflow-wrap: anywhere; }
+.rd-pop-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rd-pop .btn { min-height: 48px; max-width: none; }
+#rd-step { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+#rd-sum-out { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.rd-model { margin: 0 0 12px; padding: 2px 0 2px 14px; border-left: 3px solid var(--hair-2); font-size: 17px; line-height: 1.5; }
