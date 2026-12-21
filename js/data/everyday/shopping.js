@@ -332,7 +332,7 @@ export default (s) => ({
         s.translate('Ноутбук ещё на гарантии, поэтому ремонт должен быть бесплатным.',
           ['The laptop is still under warranty, so the repair should be free.', 'My laptop is still under warranty, so the repair should be free.', 'The laptop is still under warranty, so the repair should be free of charge.'],
           'Under warranty — на гарантии; so — поэтому; should be free — должен быть бесплатным.',
-      { accept: ['[the|my] laptop is still [under warranty|covered by the warranty|under guarantee][,] so the [repair|repairs] [should|must|has to|ought to] be [free|free of charge|at no cost]'] }),
+      { accept: ['[the|my] laptop is still [under warranty|covered by the warranty|under guarantee][,] so [the repair [should|must|has to|ought to]|the repairs [should|must|have to|ought to]] be [free|free of charge|at no cost]'] }),
       ],
     },
   ],
