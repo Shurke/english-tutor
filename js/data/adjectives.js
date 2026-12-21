@@ -663,7 +663,7 @@ export default [
     exRu: 'Компания приняла радикальные меры для сокращения расходов.', col: ['drastic measures', 'a drastic change', 'drastic action'], lvl: 'C1', topic: 'general' },
   { w: 'contemporary', ru: 'современный, нынешний', ex: 'The new office has a contemporary, open design.',
     exRu: 'У нового офиса современный открытый дизайн.', col: ['contemporary design', 'a contemporary style', 'contemporary society'], lvl: 'C1', topic: 'general' },
-  { w: 'senior', ru: 'старший, руководящий; senior year — выпускной год', ex: 'The decision must be approved by senior management.',
+  { w: 'senior', ru: 'старший, руководящий; выпускной (о курсе, классе)', ex: 'The decision must be approved by senior management.',
     exRu: 'Решение должно быть одобрено высшим руководством.', col: ['a senior manager', 'senior staff', 'a senior position'], lvl: 'B2', topic: 'people' },
   { w: 'immense', ru: 'огромный, неизмеримый', ex: 'The company is under immense pressure to cut costs.',
     exRu: 'Компания находится под огромным давлением, требующим сократить расходы.', col: ['immense pressure', 'immense value', 'an immense amount'], lvl: 'C1', topic: 'general' },
