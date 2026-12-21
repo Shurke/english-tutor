@@ -58,9 +58,10 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   check((await p.locator('[data-scenario]').count()) === 4, 'в блоке «Быт и дом» четыре сценария');
   await shot('block');
   await p.goto(URL0 + '#/everyday/leisure');
-  await p.waitForSelector('#soon');
-  check((await p.locator('#wscreen [data-lesson="g-weekend"]').count()) === 1 && (await p.locator('#wscreen [data-deck="plans"]').count()) === 1, 'в пустом блоке «Досуг» есть заглушка, старый урок и фразы');
-  check(await noOverflow(p), 'блок-заглушка без горизонтальной прокрутки');
+  await p.waitForSelector('[data-scenario]');
+  check((await p.locator('[data-scenario]').count()) === 4 && (await p.locator('#soon').count()) === 0, 'в блоке «Досуг» четыре сценария, без заглушки');
+  check((await p.locator('#wscreen [data-lesson="g-weekend"]').count()) === 1 && (await p.locator('#wscreen [data-deck="plans"]').count()) === 1, 'в блоке «Досуг» есть старый урок и фразы');
+  check(await noOverflow(p), 'блок «Досуг» без горизонтальной прокрутки');
 
   // ---------- слова ----------
   await p.goto(URL0 + `#/everyday/home/${sc.id}`);
