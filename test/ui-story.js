@@ -21,7 +21,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   const open = async (opts) => {
     const p = await newPage(opts);
     await p.addInitScript(MOCK);
-    // модуля тренера в приложении ещё нет: отдаём заглушку и смотрим, что ему передали
+    // вместо модуля тренера — заглушка: смотрим, что ему передали
     await p.route('**/js/coach-words.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export const noteSeen = (ids) => { window.__seen = ids; };' }));
     return p;
   };

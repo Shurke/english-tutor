@@ -334,10 +334,9 @@ export async function renderEpisode(host, id) {
     }
     return [...ids];
   }
-  /** Отдать слова «личному тренеру»; модуля может ещё не быть в приложении. */
+  /** Отдать слова «личному тренеру»; его сбой не должен мешать чтению. */
   async function tellCoach(ids) {
-    const name = 'words';
-    try { (await import(`./coach-${name}.js`)).noteSeen(ids); } catch { /* тренера нет */ }
+    try { (await import('./coach-words.js')).noteSeen(ids); } catch { /* тренер недоступен */ }
   }
   function appWordsInEpisode() {
     const cards = getState().cards;
