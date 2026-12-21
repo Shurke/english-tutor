@@ -125,7 +125,7 @@ export default (s) => ({
           ['B', 'Got it. Would you like an appetizer to start?', 'Поняла. Хотите закуску для начала?'],
           ['A', 'Yes, we’ll share the spinach dip.', 'Да, возьмём на всех шпинатный соус.'],
           ['B', 'Perfect. I’ll bring that right out.', 'Отлично. Сейчас принесу.'],
-          ['A', 'Could we get the check, please? And a to-go box for the leftovers.', 'Можно нам счёт, пожалуйста? И контейнер для недоеденного.'],
+          ['A', 'That was delicious, thank you. Could we get the check, please? And a to-go box for the leftovers.', 'Было очень вкусно, спасибо. Можно нам счёт, пожалуйста? И контейнер для недоеденного.'],
           ['B', 'Of course. Do you want to split the check?', 'Конечно. Вы хотите оплатить раздельно?'],
           ['A', 'Yes, between two cards, please. Everything was great, so I added a twenty percent tip.', 'Да, двумя картами, пожалуйста. Всё было прекрасно, поэтому я добавила чаевые в двадцать процентов.'],
           ['B', 'That’s very kind of you. Have a great night!', 'Очень любезно с вашей стороны. Хорошего вечера!'],
