@@ -1,0 +1,23 @@
+/* «Повседневный английский»: диалоги и экраны сценариев. Общие строки и кнопки — css/style.css. */
+.soon-note { margin: 24px 0 8px; color: var(--muted); }
+.sec-box > .sec { margin-top: 28px; }
+.row.next .txt b { color: var(--accent); }
+.note-line { margin: 4px 0 8px; color: var(--muted); font-size: 14px; }
+
+#dlg-body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.dlg-hint { margin: 4px 0 12px; color: var(--muted); font-size: 15px; }
+.dlg-audio { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.dlg-audio .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+
+/* Текст диалога: реплика собеседника B сдвинута вправо, переводы открываются нажатием */
+.dlg { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dlg-line { padding: 6px 0 8px 12px; border-left: 3px solid var(--hair-2); }
+.dlg-line.who-b { margin-left: 20px; }
+.dlg-line.playing { border-left-color: var(--accent); background: var(--accent-soft); }
+.dlg-main { display: flex; align-items: center; gap: 4px; }
+button.dlg-text { flex: 1; min-height: 44px; padding: 6px 4px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 17px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+span.dlg-text { flex: 1; font-size: 17px; overflow-wrap: anywhere; padding: 6px 4px; }
+.dlg-ru { margin: 0 0 2px 4px; color: var(--muted); font-size: 15px; }
+
+/* Реплика собеседника в упражнении reply */
+.reply-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 14px; padding: 12px 8px 12px 14px; border-left: 3px solid var(--hair-2); font-size: 19px; overflow-wrap: anywhere; }

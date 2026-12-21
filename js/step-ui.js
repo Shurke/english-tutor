@@ -5,6 +5,8 @@ import { renderTyped } from './typed-ui.js';
 import { buzz } from './fx.js';
 import { renderArrange } from './arrange-ui.js';
 import { renderUpgrade } from './upgrade-ui.js';
+import { canSpeak, speak } from './speak.js';
+import { icon } from './icons.js';
 
 /**
  * Нарисовать упражнение в конец host. onAnswer(ok) — сразу после ответа, onNext() — по кнопке «Дальше».
@@ -32,7 +34,11 @@ export function renderStepExercise(host, step, { onAnswer, onNext, wrongNote = n
 }
 
 function renderChoice(host, step, answered) {
-  if (step.goal === 'fix') {
+  if (step.goal === 'reply') {
+    host.append(h('p', { class: 'task' }, 'Что ответить?'),
+      h('p', { class: 'reply-line', lang: 'en' }, step.line,
+        canSpeak() ? h('button', { type: 'button', class: 'speak', 'aria-label': 'Прослушать реплику', onclick: () => speak(step.line) }, icon('sound')) : null));
+  } else if (step.goal === 'fix') {
     host.append(h('p', { class: 'task' }, 'Найдите ошибку и выберите исправленное предложение'),
       h('p', { class: 'wrong-sentence', lang: 'en' }, step.bad));
   } else {

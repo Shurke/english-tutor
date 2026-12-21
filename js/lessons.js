@@ -65,6 +65,8 @@ const arrange = (task, sentences, explain) => ({ goal: 'arrange', task, sentence
 const choose = (text, right, wrong, explain) => withAnswer('choose', { text }, right, wrong, explain);
 const fix = (bad, right, wrong, explain) => withAnswer('fix', { bad }, right, wrong, explain);
 
+export { read, order, choose, fix, arrange }; // помощники шагов нужны и «Повседневному английскому» (js/everyday.js)
+
 const L = []; // уроки модуля «Порядок слов»
 
 // ---------- 1. Базовый порядок и подлежащее ----------
