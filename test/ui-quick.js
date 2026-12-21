@@ -85,8 +85,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   check(Object.values(act.days).some((d) => d.c >= 10), 'занятие засчитано в цель дня и серию');
 
   await p.goto(URL0 + '#/progress');
-  await p.waitForSelector('#pg-quick');
-  check((await p.locator('#pg-topics').count()) === 1, 'в «Прогрессе» — кнопка занятия и ошибки по темам');
+  await p.waitForSelector('#pg-topics');
+  check((await p.locator('#pg-quick').count()) === 0, 'в «Прогрессе» нет дубля кнопки занятия');
   await p.goto(URL0 + '#/m/words');
   await p.waitForSelector('#topic');
   await p.selectOption('#topic', 'finance');

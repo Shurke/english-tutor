@@ -120,7 +120,6 @@ export function renderProgress(host, id) {
   const themes = I.decks().map((d) => ({ title: d.title, s: listStats(state, d.ids) }));
   const all = sumStats(themes.map((x) => x.s));
   host.replaceChildren(back('#/', 'Главная'), h('h2', {}, 'Прогресс'),
-    h('a', { class: 'btn primary', href: '#/quick', id: 'pg-quick' }, 'Быстрое занятие'),
     pathEl(),
     habit(),
     forecastEl(state, t),
