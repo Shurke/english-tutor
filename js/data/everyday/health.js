@@ -23,7 +23,7 @@ export default (s) => ({
         { id: 'referral', en: 'referral', ru: 'направление к специалисту', ex: 'My insurance requires a referral to see a specialist.', exRu: 'Моя страховка требует направление к специалисту.' },
         { id: 'insurance-card', en: 'insurance card', ru: 'карточка страхового полиса', ex: 'Please bring your insurance card and a photo ID.', exRu: 'Принесите карточку страховки и удостоверение с фото.' },
         { id: 'fill-out', en: 'fill out', ru: 'заполнить (анкету)', ex: 'Please fill out these forms before the visit.', exRu: 'Пожалуйста, заполните эти анкеты до приёма.' },
-        { id: 'run-late', en: 'run late', ru: 'опаздывать', ex: 'Sorry, I’m running late and will be there in ten minutes.', exRu: 'Простите, я опаздываю, буду через десять минут.' },
+        { id: 'run-behind', en: 'run behind', ru: 'задерживаться с приёмом', ex: 'The doctor is running behind, so expect a short wait.', exRu: 'Врач задерживается, так что придётся немного подождать.' },
         { id: 'no-show-fee', en: 'late cancellation fee', ru: 'штраф за позднюю отмену', ex: 'There’s a late cancellation fee if you cancel the same day.', exRu: 'Если отменить в тот же день, берут штраф за позднюю отмену.' },
       ],
       dialog: {
@@ -184,7 +184,7 @@ export default (s) => ({
         { id: 'pain-reliever', en: 'pain reliever', ru: 'обезболивающее', ex: 'I took a pain reliever, but it didn’t help.', exRu: 'Я приняла обезболивающее, но оно не помогло.' },
         { id: 'ointment', en: 'ointment', ru: 'мазь', ex: 'Apply the ointment twice a day.', exRu: 'Наносите мазь два раза в день.' },
         { id: 'run-low-on', en: 'run low on', ru: 'почти израсходовать запас', ex: 'I’m running low on my allergy pills.', exRu: 'Таблетки от аллергии у меня почти закончились.' },
-        { id: 'out-of-stock', en: 'out of stock', ru: 'нет в наличии', ex: 'That brand is out of stock until Friday.', exRu: 'Эта марка закончилась до пятницы.' },
+        { id: 'backorder', en: 'on backorder', ru: 'ожидается поставка', ex: 'That brand is on backorder until Friday.', exRu: 'Эту марку ждут с поставкой до пятницы.' },
         { id: 'expiration-date', en: 'expiration date', ru: 'срок годности', ex: 'Check the expiration date on the bottle.', exRu: 'Проверьте срок годности на флаконе.' },
       ],
       dialog: {
@@ -249,7 +249,7 @@ export default (s) => ({
       id: 'health-insurance', title: 'Страховка и счета', summary: 'Разобраться с франшизой и сетью, найти ошибку в счёте',
       vocab: [
         { id: 'copay', en: 'copay', ru: 'доплата за визит', ex: 'My copay is thirty dollars per visit.', exRu: 'Моя доплата за визит — тридцать долларов.' },
-        { id: 'deductible', en: 'deductible', ru: 'франшиза (сумма, которую платишь сам)', ex: 'I haven’t met my deductible yet this year.', exRu: 'В этом году я ещё не выплатил франшизу.' },
+        { id: 'oop-max', en: 'out-of-pocket maximum', ru: 'годовой предел ваших расходов', ex: 'Once I hit my out-of-pocket maximum, the plan pays everything.', exRu: 'Когда я дойду до годового предела расходов, страховка платит всё.' },
         { id: 'in-network', en: 'in-network', ru: 'в сети страховой', ex: 'Make sure the lab is in-network.', exRu: 'Убедитесь, что лаборатория в сети страховой.' },
         { id: 'out-of-network', en: 'out-of-network', ru: 'вне сети страховой', ex: 'Out-of-network doctors cost a lot more.', exRu: 'Врачи вне сети стоят намного дороже.' },
         { id: 'premium', en: 'premium', ru: 'ежемесячный взнос за страховку', ex: 'My premium goes up every January.', exRu: 'Мой страховой взнос растёт каждый январь.' },
@@ -263,9 +263,9 @@ export default (s) => ({
         { id: 'overcharge', en: 'overcharge', ru: 'завышенный платёж', ex: 'That looks like an overcharge to me.', exRu: 'По-моему, это завышенный платёж.' },
         { id: 'dispute', en: 'dispute', ru: 'оспорить', ex: 'I’d like to dispute this charge.', exRu: 'Я хочу оспорить этот платёж.' },
         { id: 'on-the-hook', en: 'on the hook', ru: 'обязанный заплатить', ex: 'Am I still on the hook for the full amount?', exRu: 'Я всё ещё должен заплатить всю сумму?' },
-        { id: 'reimburse', en: 'reimburse', ru: 'возместить расходы', ex: 'Will my insurance reimburse me for this?', exRu: 'Страховка возместит мне это?' },
+        { id: 'write-off', en: 'write off', ru: 'списать (долг, сбор)', ex: 'The hospital agreed to write off the late fee.', exRu: 'Больница согласилась списать штраф за просрочку.' },
         { id: 'look-into', en: 'look into', ru: 'разобраться, изучить вопрос', ex: 'I’ll look into it and call you back.', exRu: 'Я разберусь и перезвоню вам.' },
-        { id: 'straighten-out', en: 'straighten out', ru: 'уладить, разгрести', ex: 'We’ll straighten out the mistake by Friday.', exRu: 'Мы уладим эту ошибку к пятнице.' },
+        { id: 'iron-out', en: 'iron out', ru: 'уладить, разгрести', ex: 'We’ll iron out the billing mistake by Friday.', exRu: 'Мы уладим ошибку в счёте к пятнице.' },
         { id: 'payment-plan', en: 'payment plan', ru: 'рассрочка', ex: 'Can we set up a payment plan?', exRu: 'Можно оформить рассрочку?' },
         { id: 'balance-due', en: 'balance due', ru: 'остаток к оплате', ex: 'The statement shows a balance due of two hundred dollars.', exRu: 'В выписке остаток к оплате — двести долларов.' },
       ],
