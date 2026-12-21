@@ -13,8 +13,9 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
   console.log('Письма: главный экран и модуль');
   {
     const p = await newPage(small);
-    await p.goto(URL0);
-    check((await p.locator('#tools .row').count()) === 5, 'на главном в «Инструментах»: быстрое занятие, мои фразы, диктант, прогресс, настройки');
+    await p.goto(URL0 + '#/practice');
+    check((await p.locator('#tools .row').count()) === 4, 'в «Практике»: быстрое занятие, повторение, диктант, мои фразы');
+    await p.goto(URL0 + '#/course');
     check((await p.locator('#modules a.row[data-module="letters"]').count()) === 1, 'модуль «Письма» открывается с главного экрана');
     check(await noOverflow(p), 'главный экран помещается в 375px');
     await p.click('#modules a.row[data-module="letters"]');
@@ -128,8 +129,8 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
   console.log('Письма: экран «Проверить мой текст»');
   {
     const p = await newPage(small);
-    await p.goto(URL0);
-    await p.click('#home a[data-tool="check"]');
+    await p.goto(URL0 + '#/course');
+    await p.click('#course a[data-tool="check"]');
     await p.waitForSelector('#check:not([hidden])');
     check(await p.isDisabled('#btn-analyze'), '«Проверить» ждёт текста');
     check((await p.locator('#btn-ai, #check-ai, #check-audience').count()) === 0 && !AI_WORDS.test(await p.textContent('#check')), 'разбор с ИИ выключен: нет кнопки, поля адресата и упоминаний');

@@ -1,0 +1,27 @@
+/* Нижнее меню: четыре корневых экрана. Плоская панель, активная вкладка — акцентный цвет.
+   Отступ снизу учитывает safe-area (домашняя полоса iPhone). Скрыта на уроках и внутренних экранах (атрибут hidden). */
+#tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, minmax(0, 160px)); justify-content: center;
+  padding: 4px max(6px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  background: var(--bg); box-shadow: 0 -1px 0 var(--hair-2); }
+#tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 0; border-radius: var(--r-sm);
+  font-size: 12px; font-weight: 600; color: var(--muted); }
+#tabs a:active { background: var(--card-2); }
+#tabs a[aria-current="page"] { color: var(--accent); }
+#tabs [data-icon] { display: grid; place-items: center; }
+body.has-tabs { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+
+/* значок «Настройки» в шапке «Сегодня» */
+.hero-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; color: var(--muted); border-radius: var(--r-sm); }
+.hero-btn:active { background: var(--card-2); }
+
+/* сводка «Сегодня»: три числа в строку, без рамок */
+.summary { display: flex; gap: 8px 24px; margin: 24px 0 0; padding-top: 14px; border-top: 1px solid var(--hair); }
+.summary div { display: flex; flex-direction: column; min-width: 0; }
+.summary dd { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.summary dt { color: var(--muted); font-size: 13px; }
+
+#course .hero, #practice .hero { padding-bottom: 6px; }
+#course .track:first-child { margin-top: 8px; }
+
+/* плашки «Установить» и «Обновление» стоят над меню, а не под ним */
+body.has-tabs .banner { bottom: calc(68px + env(safe-area-inset-bottom)); }

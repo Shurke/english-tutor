@@ -61,6 +61,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.goto(URL0);
     check(await visible(p, '#today-box'), 'блок «На сегодня» есть на главном экране');
     check((await p.textContent('#today-go')) === 'Изучить первые 20 слов', 'без карточек — кнопка первой колоды');
+    await p.goto(URL0 + '#/course');
     check((await p.locator('#modules a.row[data-module="words"] .status').textContent()) === '1500 слов', 'модуль «Слова» не начат: объём');
     // карточки: две просрочены, одна на завтра
     const t = today();
@@ -83,7 +84,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
   console.log('Экран модуля «Слова»');
   {
     const p = await newPage(view);
-    await p.goto(URL0);
+    await p.goto(URL0 + '#/course');
     await p.click('#modules a.row[data-module="words"]');
     await p.waitForSelector('.wlist-title'); // экран «Слова» грузится по требованию
     check((await p.locator('.wlist-title').count()) === 3, 'три списка: глаголы, существительные, прилагательные');

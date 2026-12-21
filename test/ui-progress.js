@@ -10,9 +10,9 @@ export default async function run({ newPage, URL0, phone }) {
 
   {
     const p = await newPage(view);
-    await p.goto(URL0);
-    check((await p.locator('#tools .ico svg.i').count()) === 5, 'на главном значки из одного набора');
-    await p.click('[data-tool="progress"]');
+    await p.goto(URL0 + '#/practice');
+    check((await p.locator('#tools .ico svg.i').count()) === 4, 'в «Практике» значки из одного набора');
+    await p.click('#tabs [data-tab="progress"]');
     await p.waitForSelector('#pg-activity');
     check((await p.textContent('#pg-weak')).includes('Здесь появятся') && (await p.textContent('#pg-mistakes')).includes('Появятся'), 'без данных — пояснения вместо пустых списков');
     check((await p.locator('#pg-load .pg-chart li').count()) === 7, 'нагрузка на 7 дней');

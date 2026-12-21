@@ -29,7 +29,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await p.click('#btn-next');
   }
 
-  await p.goto(URL0);
+  await p.goto(URL0 + '#/course');
   check((await p.locator('#modules [data-module]').nth(6).getAttribute('data-module')) === 'advanced', 'на главном модуль в «Продвинутом уровне»');
   await p.goto(URL0 + '#/m/advanced');
   check((await p.locator('#lessons [data-lesson]').count()) === 10, 'в модуле 10 уроков');

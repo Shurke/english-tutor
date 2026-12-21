@@ -5,14 +5,14 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
   const texts = (p, sel) => p.locator(sel).allTextContents().then((a) => a.map((t) => t.trim()));
   {
     const p = await newPage(view);
-    await p.goto(URL0);
-    check((await texts(p, '#home h2')).join() === 'Сегодня,База,Профессия,Продвинутый уровень,Инструменты', 'заголовки: Сегодня, три направления, Инструменты');
+    await p.goto(URL0 + '#/course');
+    check((await texts(p, '#course h2')).join() === 'База,Профессия,Продвинутый уровень', 'заголовки «Курса»: три направления');
     const rows = (id) => p.locator(`#track-${id} .row`).evaluateAll((els) => els.map((e) => e.dataset.module ?? e.dataset.trackRow));
     check((await rows('base')).join() === 'order,grammar,verbs,general,words', 'База: порядок слов, грамматика, неправильные глаголы, повседневный английский, слова');
     check((await rows('work')).join() === 'letters,idioms,check,sphere', 'Профессия: письма, идиомы, проверка текста, сфера');
     check((await rows('adv')).join() === 'advanced,reading,checkpoint', 'Продвинутый уровень: грамматика, чтение, контрольная');
-    check((await p.locator('#tools [data-tool]').evaluateAll((e) => e.map((x) => x.dataset.tool))).join() === 'quick,my,dictation,progress,settings', 'в «Инструментах» нет того, что есть в направлениях');
-    check((await p.locator('#home .card .card, #home .track .card').count()) === 0 && (await p.locator('.track').evaluateAll((e) => e.every((x) => getComputedStyle(x).borderTopWidth === '0px'))), 'направления разделены отступами, без рамок');
+    check((await p.locator('#tools [data-tool]').evaluateAll((e) => e.map((x) => x.dataset.tool))).join() === 'quick,review,dictation,my', 'в «Практике» нет того, что есть в направлениях');
+    check((await p.locator('#course .card .card, #course .track .card').count()) === 0 && (await p.locator('.track').evaluateAll((e) => e.every((x) => getComputedStyle(x).borderTopWidth === '0px'))), 'направления разделены отступами, без рамок');
     check((await p.locator('[data-module="general"] b').textContent()) === 'Повседневный английский' && (await p.getAttribute('[data-module="general"]', 'href')) === '#/m/general', 'строка «Повседневный английский» ведёт на модуль общего английского');
     check((await p.locator('[data-track-row="sphere"] b').textContent()) === 'Примеры к словам' && (await p.locator('[data-track-row="sphere"] small').textContent()) === 'нейтральные деловые', 'строка «Примеры к словам», мелко: нейтральные деловые');
     check((await p.locator('#home .sub').first().textContent()) === 'Курс B2 → C1', 'подзаголовок главного: «Курс B2 → C1»');
@@ -31,7 +31,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     check(sample.includes('escalate') && sample.includes('Повседневная жизнь') && !sample.includes('Без выбора'), 'образец: по строке на каждую отмеченную сферу, слово escalate');
     check((await p.textContent('#spheres-note')) === 'Если отмечено несколько, у каждого слова будет пример из одной из сфер' + '.' && !(await p.locator('#spheres-first, #spheres-status').count()), 'пояснение про несколько сфер; нет «Сохранено» и «Сначала слова»');
     check((await stored(p, 'english-tutor-settings')).spheres?.join() === 'tech,life' && await noOverflow(p), 'выбор применяется сразу');
-    await p.goto(URL0);
+    await p.goto(URL0 + '#/course');
     check((await p.locator('[data-track-row="sphere"] small').textContent()) === 'Разработка и IT, Повседневная жизнь', 'в строке «Примеры к словам» все выбранные сферы, и повседневная жизнь тоже');
     await p.goto(URL0 + '#/settings');
     check((await p.locator('#settings #spheres input').count()) === 3 && (await p.locator('#settings h3', { hasText: 'Примеры к словам' }).count()) === 1 && await p.isChecked('#sphere-tech'), '«Настройки»: тот же выбор сфер');

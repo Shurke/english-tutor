@@ -19,7 +19,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   {
     const p = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
     await p.addInitScript(() => { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); });
-    await p.goto(URL0);
+    await p.goto(URL0 + '#/practice');
     check((await p.locator('#tools [data-tool="dictation"] b').textContent()) === 'Диктант' && (await p.locator('#tools [data-tool="dictation"] .ico svg').getAttribute('data-name')) === 'dictation', 'на главном экране в «Инструментах» есть «Диктант» со своей иконкой');
     await p.click('[data-tool="dictation"]');
     await p.waitForSelector('#dict-novoice');
@@ -31,7 +31,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.addInitScript(MOCK);
   const shot = async (name) => { await p.waitForTimeout(300); await p.screenshot({ path: join(SHOTS, `dictation-${name}.png`) }); };
   const spoken = () => p.evaluate(() => window.__spoken);
-  await p.goto(URL0);
+  await p.goto(URL0 + '#/practice');
   await p.click('[data-tool="dictation"]');
   await p.waitForSelector('#dict-start');
   check((await p.locator('.dict-seg .seg-btn').count()) === 2 && (await p.locator('.dict-seg .seg-btn.on').getAttribute('data-level')) === 'short', 'старт: переключатель «Короткие / Длинные», по умолчанию короткие');
@@ -46,6 +46,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   check(sp.length === 1 && sp[0].text.split(/\s+/).length >= 13, 'длинные: предложение от 13 слов озвучено сразу');
   await p.click('.back[aria-label="Закрыть"]');
   await p.waitForSelector('#home:not([hidden])');
+  await p.click('#tabs [data-tab="practice"]');
   await p.click('[data-tool="dictation"]');
   await p.waitForSelector('#dict-start');
   check((await p.locator('.dict-seg .seg-btn.on').getAttribute('data-level')) === 'long', 'уровень сохранён между входами');

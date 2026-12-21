@@ -55,7 +55,7 @@ export default async function run({ newPage, URL0, phone }) {
   console.log('Модуль «Идиомы»: экран тем');
   {
     const p = await newPage(view);
-    await p.goto(URL0);
+    await p.goto(URL0 + '#/course');
     check((await p.locator('#modules a.row[data-module="idioms"] .status').textContent()) === '190 выражений', 'на главном «Идиомы» не начаты: объём');
     await p.click('#modules a.row[data-module="idioms"]');
     await p.waitForSelector('#wscreen:not([hidden])');

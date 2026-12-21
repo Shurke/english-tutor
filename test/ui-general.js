@@ -14,7 +14,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   const p = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
   const shot = async (name) => { await p.waitForTimeout(300); await p.screenshot({ path: join(SHOTS, `general-${name}.png`) }); };
 
-  await p.goto(URL0);
+  await p.goto(URL0 + '#/course');
   await p.click('#modules a.row[data-module="general"]');
   await p.waitForSelector('#phrases-link');
   const lessons = LESSONS.filter((l) => l.module === 'general');

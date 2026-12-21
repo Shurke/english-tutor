@@ -23,8 +23,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   const text = async (sel) => (await p.textContent(sel)).trim();
 
   // ---- главный и список ----
-  await p.goto(URL0);
-  await p.waitForSelector('#home[data-ready]');
+  await p.goto(URL0 + '#/course');
+  await p.waitForSelector('#course[data-ready]');
   check((await text('[data-module="reading"] b')) === 'Чтение' && (await text('[data-module="reading"] .status')) === '24 текста' && (await p.locator('[data-module="reading"] .sec-bar').count()) === 0, 'в программе есть «Чтение»: «24 текста», полоски нет');
   check((await p.locator('[data-module="reading"] .ico svg').getAttribute('data-name')) === 'reading', 'у модуля своя иконка');
   await p.click('[data-module="reading"]');
@@ -137,8 +137,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   check((await text(`[data-text="${T.id}"] .rd-done`)) === `прочитан, ${n} из ${n}`, 'в списке: «прочитан, N из M»');
   check((await stored(p, 'english-tutor-reading')).done[T.id].summary === true && !(await stored(p, 'english-tutor-reading')).drafts[T.id], 'резюме отмечено, черновик убран');
   check((await text('.rd-level[data-level="c1"]')).includes('прочитано 1 из 16'), 'счётчик по уровню');
-  await p.goto(URL0);
-  await p.waitForSelector('#home[data-ready]');
+  await p.goto(URL0 + '#/course');
+  await p.waitForSelector('#course[data-ready]');
   check((await text('[data-module="reading"] .status')) === 'В процессе · 1 из 24 текстов' && (await p.locator('[data-module="reading"] .sec-bar').count()) === 1, 'на главном: «В процессе · 1 из 24 текстов» и полоска');
 
   // ---- повторение ошибки ----

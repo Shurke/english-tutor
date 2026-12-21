@@ -128,7 +128,7 @@ export function renderProgress(host, id) {
     return h('li', { class: 'pg-row' }, h('span', { class: 'pg-name' }, m.title), h('span', { class: 'pg-num' }, num));
   })));
   const [weak, mistakes] = weakEl(state);
-  host.replaceChildren(back('#/', 'Главная'), h('h2', {}, 'Прогресс'),
+  host.replaceChildren(h('h2', {}, 'Прогресс'),
     habit(),
     forecastEl(state, t),
     track('base', 'База',

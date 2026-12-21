@@ -21,6 +21,9 @@ const PATHS = {
   layers: 'M12 4l9 4.500-9 4.500-9-4.500zM3 12.500l9 4.500 9-4.500M3 16.500l9 4.500 9-4.500',
   dictation: 'M4 11v2M8 7v10M12 4v16M16 8v8M20 10v4',
   reading: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 15.500h7M9 19h4',
+  home: 'M3 11l9-8 9 8M5 9.500V21h5v-6h4v6h5V9.500',
+  target: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 12h.01',
+  repeat: 'M4 11a7 7 0 0112-4l3 3M20 4v6h-6M20 13a7 7 0 01-12 4l-3-3M4 20v-6h6',
   bookmark: 'M6 4h12v16l-6-4-6 4zM9.500 8.500h5',
 };
 export const ICON_NAMES = Object.keys(PATHS);

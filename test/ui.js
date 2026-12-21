@@ -58,9 +58,10 @@ async function newPage({ onboarding = false, ...opts } = {}) {
   p.errors = [];
   // главный экран и экраны слов дорисовываются после ленивой загрузки данных: после перехода ждём, пока всё готово
   const settled = () => p.waitForFunction(() => {
-    const home = document.querySelector('#home'), ws = document.querySelector('#wscreen');
-    if (!home) return true;
-    return home.hidden ? ws.hidden || !ws.textContent.includes('Загрузка…') : !!home.dataset.ready;
+    const root = ['#home', '#course', '#practice'].map((q) => document.querySelector(q)).find((e) => e && !e.hidden), ws = document.querySelector('#wscreen');
+    if (!ws) return true;
+    if (!root) return ws.hidden || !ws.textContent.includes('Загрузка…');
+    return !!root.dataset.ready;
   });
   for (const m of ['goto', 'reload']) { const orig = p[m].bind(p); p[m] = async (...a) => { const r = await orig(...a); await settled(); return r; }; }
   p.on('pageerror', (e) => p.errors.push(e.message));
@@ -99,6 +100,7 @@ const phone = devices['iPhone 13'];
   const p = await newPage(phone);
   await p.goto(URL0);
   check(await visible(p, '#home'), 'открывается главный экран');
+  await p.goto(URL0 + '#/course');
   check((await p.locator('#modules .row[data-module]').count()) === MODULES.length, `модулей на экране: ${MODULES.length}`);
   check((await p.locator('#modules .row.soon').count()) === 0, 'модулей «скоро» больше нет');
   check((await p.locator('#modules a.row[data-module]').count()) === MODULES.length, 'открываются все модули');
@@ -112,7 +114,7 @@ const phone = devices['iPhone 13'];
 console.log('Модуль и первый урок');
 {
   const p = await newPage({ ...phone, viewport: { width: 375, height: 667 } });
-  await p.goto(URL0);
+  await p.goto(URL0 + '#/course');
   await p.click('#modules a.row[data-module="order"]');
   await p.waitForSelector('#module:not([hidden])');
   check(await visible(p, '#module'), 'модуль открывается');
@@ -170,7 +172,7 @@ console.log('Модуль и первый урок');
   check(await visible(p, '#module'), 'после перезагрузки открывается тот же экран');
   check((await p.textContent('#module-stats')).includes('Пройдено 1 из 8') && (await p.textContent('#module-stats')).includes('звёзды 2 из 24'), 'после перезагрузки: пройдено 1 из 8, звёзды 2 из 24');
   check((await p.locator(`#lessons [data-lesson="${lesson.id}"].done .mini-stars .off`).count()) === 1, 'у пройденного урока видны две звезды из трёх');
-  await p.goto(URL0);
+  await p.goto(URL0 + '#/course');
   check((await p.textContent('#modules a.row[data-module="order"] .status')) === 'В процессе · 1 из 8 уроков', 'на главном экране 1 из 8');
 
   // Повторное прохождение без ошибок даёт три звезды, лучший результат сохраняется
@@ -246,6 +248,7 @@ await (await import('./ui-theme.js')).default({ newPage, URL0, check, noOverflow
 await (await import('./ui-topics.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-tracks.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-everyday.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
+await (await import('./ui-tabs.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 
 await browser.close();
 server.close();

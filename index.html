@@ -53,50 +53,53 @@
   <link rel="stylesheet" href="css/depth.css">
   <link rel="stylesheet" href="css/checkpoint.css">
   <link rel="stylesheet" href="css/everyday.css">
+  <link rel="stylesheet" href="css/tabs.css">
 </head>
 <body>
   <main id="main">
-    <!-- Главный экран: цель дня, «Сегодня», три направления, инструменты -->
+    <!-- Корневые экраны с нижним меню: «Сегодня», «Курс», «Практика» (четвёртый, «Прогресс», рисует js/progress-ui.js в #wscreen) -->
     <section id="home" class="screen">
       <header class="hero">
         <div class="hero-txt">
           <h1>Английский</h1>
           <p class="sub">Курс B2 → C1</p>
         </div>
+        <a class="hero-btn" id="open-settings" href="#/settings" aria-label="Настройки" data-icon="settings"></a>
       </header>
       <div id="goal-slot"></div>
       <div id="today"></div>
+      <dl id="summary" class="summary" hidden></dl>
+    </section>
+
+    <section id="course" class="screen" hidden>
+      <header class="hero"><div class="hero-txt"><h1>Курс</h1></div></header>
       <div id="modules"></div>
-      <section aria-labelledby="tools-title">
-        <h2 id="tools-title">Инструменты</h2>
-        <div id="tools" class="list tools">
-          <a class="row" href="#/quick" data-tool="quick">
-            <span class="ico" data-icon="shuffle"></span>
-            <span class="txt"><b>Быстрое занятие</b><small>Карточки из всех разделов вперемешку</small></span>
-            <span class="go" data-icon="chevron"></span>
-          </a>
-          <a class="row" href="#/my" data-tool="my">
-            <span class="ico" data-icon="bookmark"></span>
-            <span class="txt"><b>Мои фразы</b><small id="my-summary"></small></span>
-            <span class="go" data-icon="chevron"></span>
-          </a>
-          <a class="row" href="#/dictation" data-tool="dictation">
-            <span class="ico" data-icon="dictation"></span>
-            <span class="txt"><b>Диктант</b><small>Предложения на слух</small></span>
-            <span class="go" data-icon="chevron"></span>
-          </a>
-          <a class="row" href="#/progress" data-tool="progress">
-            <span class="ico" data-icon="progress"></span>
-            <span class="txt"><b>Прогресс</b></span>
-            <span class="go" data-icon="chevron"></span>
-          </a>
-          <a class="row" href="#/settings" data-tool="settings">
-            <span class="ico" data-icon="settings"></span>
-            <span class="txt"><b>Настройки</b></span>
-            <span class="go" data-icon="chevron"></span>
-          </a>
-        </div>
-      </section>
+    </section>
+
+    <section id="practice" class="screen" hidden>
+      <header class="hero"><div class="hero-txt"><h1>Практика</h1></div></header>
+      <div id="tools" class="list tools">
+        <a class="row" href="#/quick" data-tool="quick">
+          <span class="ico" data-icon="shuffle"></span>
+          <span class="txt"><b>Быстрое занятие</b><small>Карточки из всех разделов вперемешку</small></span>
+          <span class="go" data-icon="chevron"></span>
+        </a>
+        <a class="row" href="#/review" data-tool="review">
+          <span class="ico" data-icon="repeat"></span>
+          <span class="txt"><b>Повторение</b><small id="review-summary">Слова, идиомы и фразы, которые пора повторить</small></span>
+          <span class="go" data-icon="chevron"></span>
+        </a>
+        <a class="row" href="#/dictation" data-tool="dictation">
+          <span class="ico" data-icon="dictation"></span>
+          <span class="txt"><b>Диктант</b><small>Предложения на слух</small></span>
+          <span class="go" data-icon="chevron"></span>
+        </a>
+        <a class="row" href="#/my" data-tool="my">
+          <span class="ico" data-icon="bookmark"></span>
+          <span class="txt"><b>Мои фразы</b><small id="my-summary"></small></span>
+          <span class="go" data-icon="chevron"></span>
+        </a>
+      </div>
     </section>
 
     <!-- Экран модуля: список уроков -->
@@ -144,6 +147,12 @@
       </div>
     </section>
   </main>
+  <nav id="tabs" aria-label="Разделы" hidden>
+    <a data-tab="home" href="#/"><span data-icon="home"></span><span>Сегодня</span></a>
+    <a data-tab="course" href="#/course"><span data-icon="book"></span><span>Курс</span></a>
+    <a data-tab="practice" href="#/practice"><span data-icon="target"></span><span>Практика</span></a>
+    <a data-tab="progress" href="#/progress"><span data-icon="progress"></span><span>Прогресс</span></a>
+  </nav>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

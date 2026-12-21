@@ -42,7 +42,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   const shot = async (name) => { await p.waitForTimeout(300); await p.screenshot({ path: join(SHOTS, `everyday-${name}.png`) }); };
 
   // ---------- блоки ----------
-  await p.goto(URL0);
+  await p.goto(URL0 + '#/course');
   await p.click('#modules a.row[data-module="general"]');
   await p.waitForSelector('#everyday-link');
   check((await p.textContent('#everyday-link b')) === 'Повседневный английский', 'в «Общем английском» есть строка «Повседневный английский»');

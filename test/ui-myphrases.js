@@ -15,7 +15,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   const my = () => stored(p, 'english-tutor-my');
 
   // пустое состояние и пункт на главном экране
-  await p.goto(URL0);
+  await p.goto(URL0 + '#/practice');
   check((await text('[data-tool="my"] b')) === 'Мои фразы' && (await p.locator('#tools [data-tool="my"] .ico svg').getAttribute('data-name')) === 'bookmark', 'на главном экране в «Инструментах» есть «Мои фразы»');
   await p.click('[data-tool="my"]');
   await p.waitForSelector('#my-empty');
@@ -142,6 +142,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.waitForFunction(() => document.querySelector('#home') && !document.querySelector('#home').hidden && document.querySelector('#home').dataset.ready);
   check(JSON.stringify(await my()) === JSON.stringify(before) && Object.keys((await stored(p, 'english-tutor-srs')).cards).length >= 2, 'после восстановления фразы и повторения на месте');
   check(await p.evaluate(() => localStorage.getItem('english-tutor-extra')) === null, 'лишние ключи, которых нет в копии, убраны');
+  await p.click('#tabs [data-tab="practice"]');
+  await p.waitForSelector('#practice[data-ready]:not([hidden])');
   check((await text('[data-tool="my"] small')) === '2 фразы, 0 к повторению', 'на главном экране счётчик «2 фразы, 0 к повторению»');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();

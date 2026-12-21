@@ -15,12 +15,14 @@ import { renderToday, renderProgram, fillProgram } from './home-ui.js';
 import * as Resume from './lesson-resume.js';
 import { hasPre } from './precheck.js';
 import { renderPrecheck } from './precheck-ui.js';
-import { logActivity, getActivity } from './activity-store.js';
+import { logActivity, getActivity, todayDay } from './activity-store.js';
+import * as A from './activity.js';
 import { confetti, buzz } from './fx.js';
 import { initPwa } from './pwa.js';
 import { icon, moduleIcon } from './icons.js';
 import { backupSettingsCard } from './backup-ui.js';
 import { loadSpheres } from './topics.js';
+import { tabOf, summaryItems } from './tabs.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
@@ -70,7 +72,7 @@ const plural = (n, one, few, many) => {
 };
 
 // ---------- экраны ----------
-const SCREENS = ['home', 'module', 'lesson', 'result', 'wscreen', 'check', 'settings'];
+const SCREENS = ['home', 'course', 'practice', 'module', 'lesson', 'result', 'wscreen', 'check', 'settings'];
 function show(name) {
   for (const s of SCREENS) $('#' + s).hidden = s !== name;
   window.scrollTo(0, 0);
@@ -88,15 +90,36 @@ function focusHeading(name) {
 }
 
 let homeToken = 0;
-function renderHome() {
+const ROOTS = ['home', 'course', 'practice'];
+/** Нижнее меню видно только на корневых экранах; на остальных (урок, сценарий, карточки, тест) его нет, там есть «назад». */
+function setNav(tab) {
+  $('#tabs').hidden = !tab;
+  document.body.classList.toggle('has-tabs', !!tab);
+  for (const a of document.querySelectorAll('#tabs a')) {
+    if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+}
+
+/** Экраны «Сегодня», «Курс» и «Практика» рисуются одним проходом, показывается выбранный. */
+function renderRoot(tab = 'home') {
   const token = ++homeToken;
-  const home = $('#home');
-  delete home.dataset.ready;
+  for (const id of ROOTS) delete $('#' + id).dataset.ready;
   renderActivity($('#goal-slot'));
   renderProgram($('#modules'), MODULES, progress, localStorage.getItem('english-tutor-settings'));
   $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true' }));
-  show('home');
+  renderSummary();
+  setNav(tab);
+  show(tab);
   fillHome(token);
+}
+
+/** Сводка под «Сегодня»: карточек сегодня, уроков пройдено, дней подряд (только то, что не ноль). */
+function renderSummary() {
+  const box = $('#summary');
+  const { goal, streak } = A.homeHabit(getActivity(), todayDay());
+  const items = summaryItems({ cards: goal.done, lessons: Object.keys(progress.lessons).filter(lessonById).length, streak });
+  box.replaceChildren(...items.map((x) => h('div', { 'data-sum': x.id }, h('dd', {}, String(x.n)), h('dt', {}, x.label))));
+  box.hidden = !items.length;
 }
 
 /** Вторая фаза главного экрана: подгружаем данные слов и идиом, рисуем «На сегодня», план и подписи модулей. */
@@ -106,12 +129,14 @@ async function fillHome(token) {
     const My = await import('./myphrases.js');
     if (token !== homeToken) return;
     My.syncNow();
+    const due = S.dueCount(getState(), today());
+    $('#review-summary').textContent = due ? `К повторению: ${due}` : 'Всё повторено';
     $('#my-summary').textContent = My.getCards().length ? My.countText(My.counts(My.getCards(), getState(), today())) : 'Фразы из ваших писем';
     const plan = homePlan(progress);
     renderToday($('#today'), plan);
     fillProgram($('#modules'), plan);
   } catch { $('#today').replaceChildren(); }
-  if (token === homeToken) $('#home').dataset.ready = '1';
+  if (token === homeToken) for (const id of ROOTS) $('#' + id).dataset.ready = '1';
 }
 
 function renderModule(m) {
@@ -285,6 +310,9 @@ async function lazyScreen(load, draw) {
 
 function route() {
   const [, kind, id] = location.hash.split('/');
+  setNav(null);
+  if (kind === 'course' || kind === 'practice') return renderRoot(kind);
+  if (kind === 'progress' && !id) { setNav('progress'); return lazyScreen(progressUi, (m, host) => m.renderProgress(host)); }
   if (kind === 'spheres') return lazyScreen(topicsUi, (m, host, mode) => m.renderSpheres(host, mode));
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
   if (kind === 'checkpoint') return lazyScreen(checkpointUi, (m, host) => m.renderCheckpoint(host));
@@ -321,7 +349,7 @@ function route() {
     $('#settings').append(backupSettingsCard());
     return show('settings');
   }
-  renderHome();
+  renderRoot('home');
 }
 for (const el of document.querySelectorAll('[data-icon]')) el.replaceChildren(icon(el.dataset.icon));
 window.addEventListener('hashchange', route);
