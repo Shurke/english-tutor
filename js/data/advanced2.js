@@ -29,7 +29,7 @@ ${ex('If you need to cancel the order, please <b>do so</b> before noon.', 'Anyon
     pre(fix('Will the budget be cut? I hope no.', 'Will the budget be cut? I hope not.',
       ['Will the budget be cut? I hope not so.', 'Will the budget be cut? I don’t hope so.'],
       'Отрицательный ответ после hope — только hope not. Hope no, hope not so и don’t hope so не говорят.')),
-    read(`<p><b>one / ones</b> заменяют исчисляемое существительное, обычно после прилагательного или the: <i>the new template and the old one; the red folders and the blue ones</i>. Перед of-фразой one не ставят: нужны <b>that of</b> (единственное число) и <b>those of</b> (множественное).</p>
+    read(`<p><b>one / ones</b> заменяют исчисляемое существительное, обычно после прилагательного или the: <i>the new template and the old one; the red folders and the blue ones</i>. В сравнениях перед of-фразой вместо <i>the one</i> ставят <b>that of</b> (единственное число) и <b>those of</b> (множественное).</p>
 ${ex('We reviewed two offers and chose the cheaper <b>one</b>.', 'Our delivery times are shorter than <b>those of</b> our competitors.', 'The climate in Lisbon is milder than <b>that of</b> Prague.', '*The salary in Germany is higher than the one of Poland.')}
 <p>Вместо повтора существительного в сравнении используйте <i>that / those</i>, а не <i>the one of / the ones of</i>.</p>`),
     pre(cloze('Our delivery times are shorter than ___ of our competitors.', ['those'],
@@ -60,7 +60,7 @@ ${ex('We reviewed two offers and chose the cheaper <b>one</b>.', 'Our delivery t
   lesson('adv-subjunctive', 'Сослагательное и формальные конструкции', 'I suggest that he be…, It is essential that…, were it not for…', [
     read(`<p>После глаголов, выражающих пожелание или требование (<i>suggest, recommend, insist, demand, propose, require, request</i>), и после <i>It is essential / vital / important / necessary that</i> в придаточном стоит <b>голая форма глагола</b> — без -s и без времени. Это сослагательное наклонение (subjunctive); в американском английском оно живее, чем в британском (где часто пишут <i>should be</i>).</p>
 ${ex('I suggest that he <b>be</b> present at the meeting.', 'It is essential that every invoice <b>be</b> approved before payment.', 'The manager insisted that everyone <b>attend</b> the training.', 'We recommend that the team <b>not</b> use the old template.')}
-<p>Отрицание — <i>not</i> перед глаголом, без do. В этой конструкции избегайте: <i class="en">I suggest that he is present</i> и <i class="en">requires that the payment will be made</i>.</p>`),
+<p>Отрицание — <i>not</i> перед глаголом, без do. Британцы нередко говорят и <i>I suggest that he is present</i>; в американском деловом тексте так лучше не писать. А <i class="en">requires that the payment will be made</i> — ошибка.</p>`),
     pre(cloze('I suggest that he ___ present at the meeting.', ['be'],
       'После suggest в придаточном нужна форма be (не is, не should be в этом пропуске).',
       { traps: [{ answers: ['is'], say: 'После suggest в значении «предлагаю» глагол стоит в начальной форме.' }] })),
@@ -73,9 +73,9 @@ ${ex('I suggest that he <b>be</b> present at the meeting.', 'It is essential tha
       { accept: ['insisted [that|] everybody [should|] attend', 'insisted everyone [should|] attend', 'insisted that all staff [should|] attend'],
         near: [{ answers: ['insisted on [everyone|everybody|all staff|everyone’s] attending'], say: 'Это верно, но здесь тренируем придаточное с that.' }, { answers: ['insisted [that|] [everyone|everybody] [attends|attended|must attend|had to attend]'], say: 'Так говорят, особенно в Британии, но здесь тренируем голую форму без модального глагола.' }],
         traps: [{ answers: ['insisted [everyone|everybody] to attend'], say: 'После insist не бывает «кого-то + to».' }] }),
-    pre(fix('The contract requires that the payment is made within 30 days.', 'The contract requires that the payment be made within 30 days.',
-      ['The contract requires that the payment will be made within 30 days.', 'The contract requires that the payment would be made within 30 days.'],
-      'После require, как и после suggest, нужна форма be: that the payment be made. Will и would не используются.')),
+    pre(fix('The contract requires that the payment will be made within 30 days.', 'The contract requires that the payment be made within 30 days.',
+      ['The contract requires that the payment would be made within 30 days.', 'The contract requires that the payment to be made within 30 days.'],
+      'После require, как и после suggest, нужна форма be: that the payment be made. Требование уже выражено глаголом requires, поэтому will и would не нужны. Британцы пишут и that the payment is made.')),
     cloze('The old template has errors, so we recommend that the team ___ use it.', ['not', 'never'],
       'В сослагательном наклонении отрицание — not (или never) перед глаголом, без do.',
       { near: [{ answers: ['doesn’t', 'don’t'], say: 'Так скажет британец в разговоре, но в этой конструкции отрицание строят без do.' }],
@@ -147,7 +147,7 @@ ${ex('We introduced a new expense policy in January. <b>The policy</b> has alrea
       { accept: ['reason [why|that|] we [were|arrived] late', 'reason [for|behind] [our|the] [delay|lateness]', 'reason for [our|] being late'],
         traps: [{ answers: ['reason of [our|the] delay'], say: '«Причина чего-то» — reason с другим предлогом.' }] }),
     pre(cloze('It was not ___ the client called that we realized the problem.', ['until'],
-      'It was not until … that … — «только когда». Иначе можно сказать: Only when…',
+      'It was not until … that … — «только когда». Другой способ — Only when the client called did we realize the problem (с инверсией).',
       { accept: ['till'],
         near: [{ answers: ['before'], say: 'Так можно, но устойчивый оборот строится с другим словом.' }],
         traps: [{ answers: ['when'], say: 'It was not when… значит другое. Нужно «только после того как».' }] })),
@@ -217,7 +217,7 @@ ${ex('The CEO <b>is to</b> announce the results on Monday. (так решено)
       { near: [{ answers: ['going', 'supposed', 'scheduled', 'ready', 'set', 'waiting'], say: 'По-английски верно, но это о плане или готовности. Нужно «вот-вот» или «по расписанию».' }] }),
     choose('Как сказать, что компания почти подписала контракт, но клиент отказался?', 'We were on the verge of signing the contract when the client withdrew.',
       ['We were to signing the contract when the client withdrew.', 'We were due sign the contract when the client withdrew.', 'We were on verge to sign the contract when the client withdrew.'],
-      'On the verge of + -ing, с артиклем the. Остальные варианты ошибочны.'),
+      'On the verge of + -ing, с артиклем the и предлогом of. Were to и were due требуют инфинитива с to: were to sign, were due to sign.'),
   ]);
 
   // ---------- 10. Абзац и текст ----------
