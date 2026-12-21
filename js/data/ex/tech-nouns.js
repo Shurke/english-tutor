@@ -165,7 +165,7 @@ export default {
   'login': ["The login fails with a blank screen if the user's password has a special character.", 'Вход завершается пустым экраном, если в пароле пользователя есть специальный символ.'],
   'analysis': ["The root cause analysis shows the outage started with a bad config change.", 'Анализ первопричины показывает, что сбой начался с неудачного изменения конфигурации.'],
   'ratio': ["The ratio of unit tests to integration tests is way off, so builds are slow.", 'Соотношение юнит-тестов и интеграционных сильно перекошено, поэтому сборки медленные.'],
-  'economy': ["The slow economy means customers are cancelling subscriptions, so churn is up.", 'Слабая экономика означает, что клиенты отменяют подписки, и отток растёт.'],
+  'economy': ["The slow economy means customers are canceling subscriptions, so churn is up.", 'Слабая экономика означает, что клиенты отменяют подписки, и отток растёт.'],
   'legislation': ["New legislation on data protection will force us to rebuild the consent flow.", 'Новое законодательство о защите данных заставит нас переделать процесс получения согласия.'],
   'permission': ["I don't have permission to access the production database, can you grant it?", 'У меня нет разрешения на доступ к продакшен-базе, можешь выдать?'],
   'breakthrough': ["We had a breakthrough: the memory leak comes from the image resizing library.", 'У нас прорыв: утечка памяти происходит из библиотеки изменения размера изображений.'],

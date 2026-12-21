@@ -6,6 +6,8 @@ import * as T from '../js/topics.js';
 import { forms } from './vocab.js';
 
 const dir = fileURLToPath(new URL('../js/data/ex/', import.meta.url));
+// американский английский: типичные британские написания и слова
+const BRIT = /\b(colour\w*|favour\w*|neighbour\w*|behaviour\w*|honour\w*|labour|cancell(ed|ing)|travell(ed|ing|er)|fuell(ed|ing)|centres?|grey|jeweller|manoeuvre\w*|mould\w*|burnt|learnt|spelt|mum|flatmates?|whilst|amongst|towards|programme|organis(e|ed|es|ing|ation)|realis(e|ed|es|ing|ation)|recognis(e|ed|es|ing)|prioritis(e|ed|es|ing)|analyse\w*|kilometres?|metres?|litres?|cheque|tyres?|trousers|petrol|autumn|rubbish)\b/i;
 const nWords = (s) => s.trim().split(/\s+/).length;
 
 export default async function ({ check, fail, ok }) {
@@ -30,6 +32,7 @@ export default async function ({ check, fail, ok }) {
       if (!/[.?!]$/.test(ex)) err(w, 'пример без точки в конце');
       if (!/[а-яё]/i.test(exRu)) err(w, 'нет русского перевода');
       if (!new RegExp('\\b(' + forms(kind, w).join('|').replace(/-/g, '\\-') + ')\\b', 'i').test(ex)) err(w, 'пример не содержит слово: ' + ex);
+      if (BRIT.test(ex)) err(w, 'британское написание: ' + ex);
       if (ex === it.ex) err(w, 'совпадает с общим примером');
       const n = nWords(ex);
       if (n < 6 || n > 25) err(w, `длина ${n} слов (нужно 6–25)`);

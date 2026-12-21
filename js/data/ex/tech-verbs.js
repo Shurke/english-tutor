@@ -184,7 +184,7 @@ export default {
   'hone': ["The sprint gave us time to hone the search algorithm.", 'Спринт дал нам время, чтобы довести алгоритм поиска до ума.'],
   'distinguish': ["The logs don't distinguish between user errors and server errors.", 'Логи не различают ошибки пользователей и ошибки сервера.'],
   'employ': ["The app employs end-to-end encryption for all messages.", 'Приложение использует сквозное шифрование для всех сообщений.'],
-  'appeal': ["The vendor appealed the decision, but the contract was already cancelled.", 'Вендор оспорил решение, но договор уже был расторгнут.'],
+  'appeal': ["The vendor appealed the decision, but the contract was already canceled.", 'Вендор оспорил решение, но договор уже был расторгнут.'],
   'boost': ["Lazy loading boosted our page speed score by twenty points.", 'Ленивая загрузка подняла наш показатель скорости страницы на двадцать пунктов.'],
   'collapse': ["The whole cluster collapsed when one node ran out of memory.", 'Весь кластер рухнул, когда на одном узле закончилась память.'],
   'concentrate': ["Let's concentrate on the checkout bugs and leave the redesign for later.", 'Давайте сосредоточимся на багах оформления заказа, а редизайн оставим на потом.'],

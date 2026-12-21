@@ -266,7 +266,7 @@ export default {
   "examine": ["We examined the reasons behind last year's turnover.", "Мы изучили причины прошлогодней текучести."],
   "convene": ["The panel will convene at ten to review the finalists.", "Панель соберётся в десять, чтобы обсудить финалистов."],
   "freeze": ["The company froze hiring in the third quarter.", "Компания заморозила найм в третьем квартале."],
-  "halt": ["We halted the search when the role was cancelled.", "Мы прекратили поиск, когда позицию отменили."],
+  "halt": ["We halted the search when the role was canceled.", "Мы прекратили поиск, когда позицию отменили."],
   "influence": ["Your questions can influence how candidates see us.", "Ваши вопросы могут влиять на то, как кандидаты видят нас."],
   "introduce": ["I'd like to introduce our new head of recruiting.", "Хочу представить нашего нового главу рекрутинга."],
   "mislead": ["Vague job ads can mislead applicants.", "Расплывчатые объявления могут ввести соискателей в заблуждение."],
