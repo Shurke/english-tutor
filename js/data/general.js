@@ -11,19 +11,19 @@ export function buildGeneral({ read, order, choose, fix }) {
 
   // ---------- 1 ----------
   lesson('g-smalltalk-start', 'Small talk: начать разговор', 'Погода, место, общий повод и безопасные темы', [
-    read(`<p>Small talk — не пустая болтовня, а способ сделать паузу перед делом тёплой. Начинайте с того, что у вас обоих <b>прямо сейчас перед глазами</b>: погода, место, событие, еда.</p>
+    read(`<p>Small talk — не пустая болтовня, а тёплое начало разговора, прежде чем перейти к делу. Начинайте с того, что у вас обоих <b>прямо сейчас перед глазами</b>: погода, место, событие, еда.</p>
 <ul class="ex"><li class="good">Crazy weather today, huh?</li><li class="good">Have you been here before?</li><li class="good">How’s your week going?</li><li class="good">So, how do you know Sam?</li></ul>
 <p>Хвостики <i>huh?</i> и <i>right?</i> превращают замечание в приглашение ответить.</p>`),
     read(`<p><b>Безопасные темы:</b> погода, выходные и отпуск, еда, город, поездки, сериалы, питомцы, общее мероприятие.</p>
 <p><b>Лучше не начинать:</b> зарплата, политика, религия, возраст, вес и внешность, «почему у вас нет детей».</p>
 <ul class="ex"><li class="good">Are you watching anything good these days?</li><li class="bad">How much do you make?</li><li class="bad">You look tired. Did you gain weight?</li></ul>`),
     choose('Вы вместе ждёте начала конференции. Что естественно сказать незнакомому человеку?', 'Pretty packed in here, huh?',
-      ['How old are you?', 'Tell me about yourself and your salary.'],
+      ['How old are you?', 'So, how much do you make here?'],
       'Замечание о том, что вокруг, с хвостиком huh? — самый лёгкий старт. Вопросы о возрасте и зарплате неуместны.'),
     order('Как проходит твоя неделя?', ['How is your week going?'],
       'How is your week going? — стандартное начало. В речи обычно How’s.'),
     fix('How do you like here?', 'How do you like it here?',
-      ['How you like it here?', 'How do you like in here it?'],
+      ['How you like it here?', 'How do you like here it?'],
       'Like требует дополнения: How do you like it here? Русское «Как вам здесь?» дополнения не имеет, отсюда ошибка.'),
     choose('Как спросить «Вы уже бывали здесь раньше?»', 'Have you been here before?',
       ['Did you be here before?', 'Are you been here before?'],
@@ -32,7 +32,7 @@ export function buildGeneral({ read, order, choose, fix }) {
       ['What the nice weather!', 'What a nice weathers!'],
       'Weather неисчисляемое: без артикля a и без множественного числа.'),
     order('Ты смотришь сейчас что-нибудь хорошее?', ['Are you watching anything good these days?'],
-      'These days — «в последнее время». Anything в вопросе, прилагательное good стоит после него.'),
+      'These days — «сейчас, в последнее время». Anything в вопросе, прилагательное good стоит после него.'),
     choose('Какая тема безопасна для разговора с новым коллегой?', 'Any fun plans for the weekend?',
       ['So who did you vote for?', 'Why don’t you have kids yet?'],
       'Планы на выходные — классическая нейтральная тема. Политика и дети — личное.'),
@@ -53,8 +53,8 @@ export function buildGeneral({ read, order, choose, fix }) {
 <ul class="ex"><li class="good">Anyway, I should get back to work. It was great chatting with you!</li><li class="good">I’ll let you get back to it. See you around!</li><li class="bad">I have to go. Bye.</li></ul>
 <p><i>Anyway</i> и <i>well</i> — сигнал «пора закругляться».</p>`),
     choose('Вас спросили: «How was your weekend?» Какой ответ поддержит разговор?', 'Really good, thanks. We visited my parents. How about yours?',
-      ['Fine.', 'Yes, it was.'],
-      'Оценка, деталь и встречный вопрос — разговор продолжается. Fine и Yes, it was обрывают его.'),
+      ['Fine.', 'It was normal.'],
+      'Оценка, деталь и встречный вопрос — разговор продолжается. Fine и It was normal обрывают его, а normal вместо «нормально» ещё и калька.'),
     order('Звучит здорово. Как всё прошло?', ['That sounds great, how did it go?'],
       'That sounds great — реакция, how did it go? — вопрос «как прошло».'),
     fix('It sounds interestingly.', 'That sounds interesting.',
@@ -69,7 +69,7 @@ export function buildGeneral({ read, order, choose, fix }) {
       ['It was nice talk with you.', 'It was nice to talked with you.'],
       'Либо It was nice talking with you, либо It was nice to talk with you. Смешивать нельзя.'),
     choose('Собеседник рассказывает, что недавно переехал. Какая реакция покажет интерес?', 'Oh, nice! How are you liking the new place?',
-      ['Okay. Moving is moving.', 'I see. Anyway, bye.'],
+      ['Congratulations with moving!', 'I see. Anyway, bye.'],
       'Реакция плюс вопрос о новом месте. How are you liking…? — живой разговорный оборот.'),
     fix('I must to go now, see you.', 'I have to go now, see you.',
       ['I have go now, see you.', 'I must going now, see you.'],
@@ -91,7 +91,7 @@ export function buildGeneral({ read, order, choose, fix }) {
       ['I’m going at vacation next week.', 'I’m going to the vacation next week.'],
       'Устойчивое выражение go on vacation.'),
     choose('«Что-нибудь интересное на выходных?» — планы на будущее.', 'Do you have any plans for the weekend?',
-      ['Do you have any plans on the weekend yesterday?', 'Are you have any plans for the weekend?'],
+      ['Do you have some plans on weekend?', 'Are you have any plans for the weekend?'],
       'Plans for the weekend — вопрос о планах. Have в значении «иметь» не требует are.'),
     order('Мы весь выходной просто отдыхали дома.', ['We just chilled at home all weekend.', 'We just chilled all weekend at home.', 'All weekend we just chilled at home.'],
       'Just перед глаголом, all weekend — без предлога и артикля.'),
@@ -110,7 +110,7 @@ export function buildGeneral({ read, order, choose, fix }) {
       ['How is your trip was?', 'How did your trip?'],
       'How was…? — стандартный вопрос о впечатлении.'),
     write('Друг из команды спросил: «Any plans for the weekend?» Ответьте, что собираетесь делать, и спросите о его планах.',
-      ['Планы описаны в будущем времени', 'Нет слова rest on the nature и go to vacation', 'Есть встречный вопрос'],
+      ['Планы описаны в будущем времени', 'Нет калек rest on the nature и go to vacation', 'Есть встречный вопрос'],
       'Not much yet. I’m going to meet some friends on Saturday and take it easy on Sunday. How about you?'),
   ]);
 
@@ -128,8 +128,8 @@ export function buildGeneral({ read, order, choose, fix }) {
     order('Очень приятно познакомиться.', ['It is really nice to meet you.'],
       'Первое знакомство — meet, а не see.'),
     fix('Nice to meet you again!', 'Nice to see you again!',
-      ['Nice to meet with you again time!', 'Nice see you again!'],
-      'При повторной встрече — see: Nice to see you again.'),
+      ['Nice to see with you again!', 'Nice see you again!'],
+      'При повторной встрече обычно говорят see: Nice to see you again. Meet — для первого знакомства.'),
     choose('Вы хотите позвать коллегу пообедать.', 'Do you want to grab lunch?',
       ['Do you want to grab a lunch with me to eat it?', 'You will eat with me.'],
       'Grab lunch — без артикля: естественно и ненавязчиво.'),
@@ -170,7 +170,7 @@ export function buildGeneral({ read, order, choose, fix }) {
       'Сочувствие и поддержка; расспросы и бодрые призывы неуместны.'),
     fix('I hope you will get well soon to you.', 'I hope you get well soon.',
       ['I hope you are getting well soon to you.', 'I hope you to get well soon.'],
-      'После hope — простое настоящее, без лишнего to you.'),
+      'После hope о будущем обычно ставят настоящее: I hope you get well. To you не нужно: пожелание и так обращено к собеседнику.'),
     order('Бери столько времени, сколько нужно.', ['Please take all the time you need.'],
       'All the time you need — «всё нужное время».'),
     choose('Коллега выходит в отпуск на праздники. Что пожелать?', 'Have a great break, and happy holidays!',
@@ -234,8 +234,8 @@ export function buildGeneral({ read, order, choose, fix }) {
       ['Is breakfast include it?', 'Does breakfast included?'],
       'Include в пассиве: is breakfast included. Артикль не нужен, речь о завтраке вообще.'),
     choose('Ваш чемодан не прилетел. Что сказать?', 'My suitcase didn’t arrive.',
-      ['My suitcase didn’t come in with the flying.', 'I have lost my luggages.'],
-      'Luggage неисчисляемое; didn’t arrive — просто и точно.'),
+      ['My baggages didn’t arrive.', 'I have lost my luggages.'],
+      'Luggage и baggage неисчисляемые, без -s; didn’t arrive — просто и точно.'),
     order('Не могли бы вы отвезти меня по этому адресу?', ['Could you take me to this address?'],
       'Take someone to — «отвезти».'),
     fix('Can you drop me here off, please?', 'Can you drop me off here, please?',
@@ -249,7 +249,7 @@ export function buildGeneral({ read, order, choose, fix }) {
       'Бронь «на имя» — under the name; in the name of тоже верно.'),
     write('Напишите хозяину отеля в мессенджере: вы приедете поздно, около полуночи, и спросите, как заселиться.',
       ['Есть приветствие', 'Указано время', 'Задан конкретный вопрос о заселении'],
-      'Hi there, I have a reservation for tonight, but my flight lands late, so I’ll get in around midnight. How do I check in at that time?'),
+      'Hi there, I have a reservation for tonight, but my flight lands late, so I’ll get in around midnight. How do I check in that late?'),
   ]);
 
   // ---------- 8 ----------
@@ -264,12 +264,12 @@ export function buildGeneral({ read, order, choose, fix }) {
       'I’ll have… — обычный способ сделать заказ.'),
     order('Можно нам счёт, пожалуйста?', ['Could we get the check, please?'],
       'Get the check — по-американски «получить счёт».'),
-    fix('I’m only looking, thank. ', 'I’m just looking, thanks.',
+    fix('I’m just looking, thank.', 'I’m just looking, thanks.',
       ['I only look, thank you.', 'I just see, thanks.'],
-      'Устойчиво: I’m just looking, thanks.'),
+      '«Спасибо» — thanks или thank you, но не thank. Вся фраза устойчивая: I’m just looking, thanks.'),
     choose('Вы хотите примерить куртку.', 'Can I try this on?',
       ['Can I measure this on me?', 'Can I try on it this?'],
-      'Try on — «примерить»; this ставится между try и on.'),
+      'Try on — «примерить». Местоимение ставят между try и on: try it on; try this on — так же.'),
     order('У вас есть это на размер меньше?', ['Do you have this in a smaller size?'],
       'In a smaller size — «в меньшем размере».'),
     fix('I want to give back this shoes.', 'I’d like to return these shoes.',
@@ -348,7 +348,7 @@ export function buildGeneral({ read, order, choose, fix }) {
       ['You must repair the heating, it is your duty.', 'Make the heating work, quickly.'],
       'Просьба с Could you please, без приказного тона.'),
     fix('Can I speak with a supervisor of you?', 'Could I speak to your supervisor?',
-      ['Could I speak your supervisor?', 'Could I speak to supervisor of yours please a?'],
+      ['Could I speak your supervisor?', 'Could I speak to the your supervisor?'],
       'Speak to someone; «ваш» — your.'),
     write('Напишите арендодателю: горячей воды нет со вчерашнего дня. Попросите прислать мастера.',
       ['Ясно описана проблема и с какого времени', 'Вежливая просьба', 'Указано, когда вы дома'],
@@ -360,7 +360,7 @@ export function buildGeneral({ read, order, choose, fix }) {
     read(`<p>Связки делают речь живой и дают время подумать.</p>
 <ul class="ex"><li class="good"><b>To be honest</b>, I didn’t love it. — честно говоря</li><li class="good"><b>I mean</b>, it’s not perfect. — в смысле, то есть</li><li class="good"><b>By the way</b>, did you call Tom? — кстати (новая тема)</li><li class="good"><b>Anyway</b>, where were we? — ладно, вернёмся</li></ul>`),
     read(`<p>Ещё:</p>
-<ul class="ex"><li class="good"><b>Actually</b>, I’m from Kazan. — вообще-то (поправка)</li><li class="good"><b>Basically</b>, we need more time. — по сути</li><li class="good">It was <b>kind of</b> weird. — вроде как, немного</li><li class="good"><b>You know</b>, it’s funny you ask.</li></ul>
+<ul class="ex"><li class="good"><b>Actually</b>, I’m from Kazan. — вообще-то (поправка)</li><li class="good"><b>Basically</b>, we need more time. — по сути</li><li class="good">It was <b>kind of</b> weird. — вроде как, немного</li><li class="good"><b>You know</b>, it’s funny you ask. — знаешь, забавно, что ты спрашиваешь</li></ul>
 <p><i>Actually</i> ≠ «актуально» (<i>relevant</i>, <i>current</i>).</p>`),
     choose('Вы меняете тему: «___, did you hear about Kate?»', 'By the way',
       ['At the end', 'On the way'],
@@ -374,7 +374,7 @@ export function buildGeneral({ read, order, choose, fix }) {
       ['By the way', 'Anyway'],
       'I mean исправляет только что сказанное.'),
     choose('После отступления вы возвращаетесь к делу: «___, as I was saying…»', 'Anyway',
-      ['Besides of it', 'However way'],
+      ['At last', 'In the end'],
       'Anyway, as I was saying — вернуться к теме.'),
     fix('This question is very actual now.', 'This question is very relevant now.',
       ['This question is very actually now.', 'This question has a very actual now.'],
@@ -409,12 +409,12 @@ export function buildGeneral({ read, order, choose, fix }) {
       'Мягкий способ не согласиться.'),
     choose('Вас спросили мнение об идее, которая вам не нравится.', 'That’s one way to look at it. Could we also try another option?',
       ['It is a stupid idea.', 'No. Obviously not.'],
-      'Преуменьшение и предложение альтернативы.'),
-    fix('How are you? — I am doing business, thank you for asking.', 'How are you? — I’m good, thanks. You?',
+      'Вместо оценки — нейтральная фраза и предложение другого варианта.'),
+    fix('How are you? — My affairs are normal, thank you.', 'How are you? — I’m good, thanks. You?',
       ['How are you? — I am having good, thanks. You?', 'How are you? — Yes, I am.'],
       'Отвечаем на приветствие коротко: I’m good, thanks. You?'),
     order('Это могло бы сработать, но как насчёт стоимости?', ['That could work, but what about the cost?'],
-      'Could work смягчает, what about — мягкое замечание.'),
+      'Could вместо will смягчает оценку, а what about превращает возражение в вопрос.'),
     choose('Как вежливо отказаться от идеи друга сходить куда-то вечером?', 'That sounds fun, but I think I’ll pass tonight.',
       ['No, I don’t want it.', 'It is not interesting for me.'],
       'I’ll pass — мягкий отказ, перед ним что-то позитивное.'),
