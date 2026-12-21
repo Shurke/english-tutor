@@ -6,7 +6,7 @@ export default function ({ check }) {
   console.log('Части UI-прогона (test/parts.js)');
   const src = readFileSync(new URL('ui.js', import.meta.url), 'utf8');
   const files = [...src.matchAll(/\{ name: '([\w-]+)', weight: (\d+)/g)].map((m) => ({ name: m[1], weight: +m[2] }));
-  const onDisk = readdirSync(new URL('.', import.meta.url)).filter((f) => /^ui-.+\.js$|-ui\.js$/.test(f) && !['ui-parts.js', 'idioms-ui.js'].includes(f)).map((f) => f.slice(0, -3));
+  const onDisk = readdirSync(new URL('.', import.meta.url)).filter((f) => /^ui-.+\.js$|-ui\.js$/.test(f) && !['ui-parts.js', 'idioms-ui.js', 'ui-plain.js'].includes(f)).map((f) => f.slice(0, -3));
   check(['core', ...onDisk].sort().join() === files.map((f) => f.name).sort().join(), `в ui.js перечислены все файлы проверок (${onDisk.length})`);
   let ok = true;
   for (let n = 1; n <= 5; n++) {

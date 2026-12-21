@@ -27,7 +27,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
 
   async function answer(p, kind, wrong = false) {
     if (await p.locator('#typed').count()) { // ввод: слово или официальный вариант
-      const [before, after] = await p.evaluate(() => { const l = document.querySelector('.cloze-line'); return [l.firstChild.textContent, l.lastChild.textContent]; });
+      const [before, after] = await p.evaluate(() => { const l = document.querySelector('.cloze-line'); return [l.firstChild.textContent, l.lastChild.textContent].map((s) => s.replace(/’/g, "'")); });
       let right;
       if (kind === 'register') right = D.register.flatMap((r) => r.formal.filter((f) => r.exFormal.toLowerCase() === (before + f + after).toLowerCase()));
       else right = rightOptions(`${before}\u2003\u2003${after}`, null, kind === 'family' ? 'family' : kind);

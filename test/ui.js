@@ -11,6 +11,7 @@ import { tokensOf, capFirst } from '../js/check.js';
 import { isTyped, playTyped, playUpgrade } from './ui-input.js';
 import { pick, partArg } from './ui-parts.js';
 import { watchFont } from './ui-font.js';
+import { plainQuotes } from './ui-plain.js';
 
 // В CI каждая проваленная проверка (и падение теста) дублируется как аннотация ::error:: — она видна в публичном API check-runs.
 if (process.env.GITHUB_ACTIONS) {
@@ -59,6 +60,7 @@ async function newPage({ onboarding = false, ...opts } = {}) {
   if (!onboarding) await ctx.addInitScript(() => { try { localStorage.setItem('english-tutor-onboarded', '1'); } catch { /* нет хранилища */ } });
   const p = await ctx.newPage();
   await watchFont(p, ruEn);
+  plainQuotes(p);
   p.errors = [];
   // главный экран и экраны слов дорисовываются после ленивой загрузки данных: после перехода ждём, пока всё готово
   const settled = () => p.waitForFunction(() => {
@@ -100,6 +102,10 @@ async function playStep(p, step, wrong = false) {
 
 const phone = devices['iPhone 13'];
 async function core() {
+  const q = await newPage(phone); // на экране апостроф типографский
+  await q.goto(URL0);
+  check(await q.evaluate(async () => { const { h } = await import('./js/dom.js'); const el = h('p', {}, "we've got the teams' notes, 'quoted'"); return el.textContent === "we’ve got the teams’ notes, 'quoted'"; }), 'апостроф внутри слова показывается как ’');
+  await q.context().close();
 console.log('Главный экран');
 {
   const p = await newPage(phone);

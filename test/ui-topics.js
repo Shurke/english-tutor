@@ -16,7 +16,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
   await p.reload();
   await p.waitForSelector('.wcard .stem-text');
   const word = await p.textContent('.wcard .stem-text');
-  const ex = (await p.locator('.wc-exbox .wc-ex').textContent()).trim().replace(/’/g, "'"); // на экране апостроф типографский
+  const ex = (await p.locator('.wc-exbox .wc-ex').textContent()).trim();
   const general = LISTS[0].items.find((x) => x.w === word).ex;
   check(hr[word]?.[0] === ex && ex !== general, `пример слова «${word}» из hr-файла`);
   check((await p.locator('.wc-exbox mark').count()) === 1, 'слово в примере подсвечено');
