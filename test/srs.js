@@ -198,6 +198,8 @@ export async function run() {
   check(s1.level === 3 && s1.step.goal === 'cloze' && s1.step.text.includes('___') && s1.step.hint === W.getWord('w:allocate').ru, 'уровень 3: шаг с пропуском и переводом в подсказке');
   check(W.sentencesOf('w:allocate').length < 2 || s2.exIndex !== s1.exIndex, 'в следующий раз другое предложение');
   const formed = W.inSentence('w:delegate');
+  const syn = W.inSentence('w:address').step;
+  check(syn.near?.[0].answers.includes('deal with') && !syn.answers.some((a) => syn.near[0].answers.includes(a)) && /другое слово/.test(syn.near[0].say), 'синонимы переданы как near: это не ошибка');
   check(formed.step.answers[0] === 'delegated' && formed.step.answers.includes('delegate') && /delegated/.test(formed.step.note), 'нужна форма из примера, начальная принимается с пометкой');
   check(src.exercise('w:allocate', { box: 5, lv: 1 }).type === 'choice' && src.exercise('w:allocate', { box: 1, lv: 2 }).type === 'type' && src.exercise('w:allocate', { box: 1, lv: 3 }).level === 3, 'lv: выбор, ввод, предложение');
   // настоящие источники здесь не импортируем: позже test/progress.js подменяет «p:» заглушкой

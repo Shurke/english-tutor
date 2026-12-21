@@ -9,6 +9,7 @@ import { setLexicon } from './answer-diag.js';
 import SYNONYMS from './data/synonyms.js';
 import { formsOf } from './word-forms.js';
 import { localize, exampleIn, SPHERES } from './topics.js';
+import { synonymsOf } from './synonyms.js';
 
 export const DECK_SIZE = 20;
 export const LISTS = [
@@ -191,9 +192,15 @@ export function inSentence(id, avoid) {
   const i = avoid == null ? 0 : (avoid + 1) % list.length;
   const f = findInExample(list[i], it.w);
   const same = f.hit.toLowerCase() === it.w;
+  // синоним подходит по смыслу, но тренируем другое слово: не ошибка (проверка ответов, поле near)
+  const syns = (synonymsOf(it.w) ?? []).filter((s) => s.toLowerCase() !== it.w).flatMap((s) => {
+    const [head, ...rest] = s.split(' ');
+    return formsOf(head).map((h) => [h, ...rest].join(' '));
+  });
   return { id, type: 'step', kind: 'typed', level: 3, exIndex: i, item: it, step: {
     goal: 'cloze', task: 'Впишите слово в нужной форме', text: `${f.before}___${f.after}`, hint: it.ru,
-    answers: same ? [f.hit] : [f.hit, it.w], note: same ? null : `В этом предложении нужна форма «${f.hit}».`,
+    answers: same ? [f.hit] : [f.hit, it.w],
+    ...(syns.length ? { near: [{ answers: syns, say: 'Верно по смыслу, но здесь нужно другое слово.' }] } : {}), note: same ? null : `В этом предложении нужна форма «${f.hit}».`,
   } };
 }
 

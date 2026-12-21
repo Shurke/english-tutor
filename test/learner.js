@@ -80,6 +80,10 @@ export default async function run({ check }) {
     check(getState().cards[id].lapses === 1 && learner.misses[0].rightDay === null && learner.kinds.prepositions.w[L.weekOf(today())][1] === 1, 'подсказка, спор, «не та конструкция», опечатка, синоним: не ошибка и не перелом');
     A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: true, source: 'review', apply: grade(true) });
     check(TA.list().length === 1 && TA.list()[0].ru === 'в понедельник', 'верный ответ в другой день — перелом');
+    const errs = () => L.load(mem.get(L.KEY)).kinds.prepositions.w[L.weekOf(today())].join();
+    const beforeLate = errs();
+    A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: false, late: true, info: { given: 'on' }, source: 'quick', apply: grade(false) });
+    check(errs() === beforeLate && getState().cards[id].lapses === 2 && L.load(mem.get(L.KEY)).misses.length === 1, 'опоздал: ошибка карточки, но не вида и не в перелом');
     A.recordAnswer({ id: 'w:allocate', ex: { type: 'recall' }, ok: false, info: { given: 'x' }, source: 'review' });
     check(L.load(mem.get(L.KEY)).misses.length === 1, 'ввод без смысла в перелом не пишется');
     store.saveState();

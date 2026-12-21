@@ -73,7 +73,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
         const weak = isWeak(info); // синоним, подсказка, «не та конструкция», опечатка, спорный ответ: не ошибка даже «на время», коробка не меняется
         const ms = timer?.stop();
         const j = weak ? { ok: true, promote: false, pace: null } : timer ? judge(ok, ms, limit) : { ok, promote: ok, pace: null };
-        recordAnswer({ id: it.id, ex, lessonId: it.lessonId, ok, info, source: 'quick', apply: (st, o) => {
+        recordAnswer({ id: it.id, ex, lessonId: it.lessonId, ok: j.ok, late: ok && !j.ok, info, source: 'quick', apply: (st, o) => {
           if (!it.fresh && st.cards[it.id] && j.ok && !j.promote) S.hold(st, it.id, t); // и медленный верный ответ
           else applyAnswer(st, it, j.ok, t, j.promote, o);
         } });

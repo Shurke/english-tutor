@@ -46,8 +46,9 @@ function phrases(id, ex, step, info) {
  * ex — упражнение карточки, step — шаг урока (если есть), info — то, что передал экран упражнения
  * (given, expected, kind, hinted, synonym, near, typo, disputed — всё необязательно).
  * apply(state, { ok, weak, typed, lvAsked }) — что сделать со сроком карточки; без него срок не меняется.
+ * late — верный ответ после лимита времени (ok = false): карточка ошибается, а вид ошибки и «перелом» не пишутся.
  */
-export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, info = {}, source = '', sec = null, apply = null }) {
+export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, info = {}, source = '', sec = null, apply = null, late = false }) {
   const t = today(), state = getState();
   const learner = ensureSeeded();
   const x = step ? { step, lessonId: lessonId ?? id.split(':')[1] } : ex?.step ? { step: ex.step, lessonId: lessonId ?? id.split(':')[1] } : stepOf(id);
@@ -66,18 +67,18 @@ export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, 
   const own = x && !ex?.level;
   const kinds = own ? kindsOf(x.step, x.lessonId, right ? null : info.given, right ? {} : info)
     : !right && info.kind === 'spelling' ? ['spelling'] : [cardKind(id, level)];
-  L.record(learner, { kinds, ok: right, weak, day: t });
+  if (!late) L.record(learner, { kinds, ok: right, weak, day: t }); // не уложился во время: это не про знание вида
   L.serve(learner, id, t);
 
   // перелом: у слов и фраз — только набранное с клавиатуры, в предложениях — любой верный ответ без подсказок
   const exercise = /^(x:|r:|e:[^:]+:s\d)/.test(id);
-  if (!right) {
+  if (late) { /* ни ошибки вида, ни перелома */ } else if (!right) {
     const p = phrases(id, ex, x?.step, info);
     if (p.wrong && p.right && p.wrong.trim().toLowerCase() !== p.right.trim().toLowerCase()) L.addMiss(learner, { id, ...p, day: t });
   } else if (!weak && (exercise || level >= 2) && ex?.type !== 'recall') L.closeMiss(learner, id, t);
 
   const seconds = elapsed(sec);
-  const log = [[t, id, right ? 1 : 0, before.t, weak ? 0 : before.s, level, seconds, source]];
+  const log = [[t, id, right ? 1 : 0, before.t, weak || late ? 0 : before.s, level, seconds, source]];
   appendLog(log);
   learner.sec = medianSec(readLog());
   saveLearner(learner);
