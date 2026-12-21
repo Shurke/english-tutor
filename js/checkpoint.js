@@ -52,7 +52,11 @@ export function loadRun(raw, size) {
 /** Верен ли ответ на задание: ввод — по answer-check (опечатки не прощаются), вопрос — по номеру варианта. */
 export function isRight(item, value) {
   if (value === null || value === undefined) return false;
-  if (item.step) return typeof value === 'string' && value.trim() !== '' && checkAnswer(item.step, value).ok;
+  if (item.step) {
+    if (typeof value !== 'string' || !value.trim()) return false;
+    const r = checkAnswer(item.step, value);
+    return r.ok || !!r.near; // в контрольной повторить ввод нельзя: верный английский засчитываем
+  }
   return value === item.q.answer;
 }
 

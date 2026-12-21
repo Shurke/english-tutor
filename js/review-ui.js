@@ -64,7 +64,7 @@ export function startReview(host) {
       onAnswer: (ok, info = {}) => {
         if (s.retry) return;
         firstTry.set(s.id, ok);
-        if (info.synonym) S.hold(state, s.id, t); else S.grade(state, s.id, ok, t);
+        if (info.synonym || info.near || info.typo || info.disputed) S.hold(state, s.id, t); else S.grade(state, s.id, ok, t);
         saveState();
         logActivity({ cards: 1 });
         if (!ok) steps.push({ id: s.id, retry: true });

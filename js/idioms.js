@@ -114,7 +114,7 @@ export function makeExercise(id, kind, rng = Math.random) {
   const base = { id, kind, item: it, reveal: revealOf(it) };
   if (kind === 'cloze') {
     const f = findSpan(it.ex, it.en);
-    if (f) return { ...base, type: 'choice', prompt: 'Какое выражение подходит? Варианты — в начальной форме.', stem: null, sentence: { before: f.before, after: f.after }, ...pick(it, distractors(it, rng, false), 'en', rng), optLang: 'en', correct: it.en };
+    if (f) return { ...base, type: 'choice', prompt: 'Какое выражение подходит? Варианты — в начальной форме.', stem: null, sentence: { before: f.before, after: f.after }, sentenceRu: it.exRu, ...pick(it, distractors(it, rng, false), 'en', rng), optLang: 'en', correct: it.en };
     kind = 'ru-en';
   }
   if (kind === 'style') {

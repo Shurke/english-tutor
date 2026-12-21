@@ -100,7 +100,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.waitForSelector('#feedback.wrong');
   check((await p.textContent('#feedback .correct')).startsWith('Правильно: ') && (await p.locator('#feedback .dw-miss').count()) >= 1, 'cloze: правильный ответ с подсветкой');
   check((await p.locator('#feedback .dw-bad').count()) >= 1 && (await p.textContent('#feedback .full')).includes(cl.answers[0]), 'cloze: слово ученика отмечено, ниже предложение целиком');
-  check((await p.locator('#btn-mine').count()) === 0, 'cloze: «Мой вариант тоже верный» только в переводе');
+  check((await p.textContent('#btn-mine')) === 'Мой ответ тоже верный', 'cloze: есть кнопка «Мой ответ тоже верный»');
   await shot('cloze-wrong');
   await p.click('#btn-next');
   const st = (await stored(p)) ?? {};
@@ -207,7 +207,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     check(typedSeen >= 1, `в повторении карточек фраз с коробки 3 есть перевод набором (${typedSeen})`);
     if (mineId) {
       const srs = await q.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-srs')));
-      check(srs.cards[mineId].box === 6 && srs.cards[mineId].lapses === 0, 'после «Мой вариант тоже верный» карточка идёт в следующую коробку');
+      check(srs.cards[mineId].box === 5 && srs.cards[mineId].lapses === 0, 'после «Мой вариант тоже верный» ошибки нет, карточка на месте');
     }
     await q.context().close();
   }

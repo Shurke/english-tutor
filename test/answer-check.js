@@ -27,7 +27,7 @@ export default function run({ check }) {
     ['let’s go', 'let us go'], ['she’s been here', 'she has been here'], ['I’d go', 'I would go'], ['I’d gone', 'I had gone'], ['isn’t it', 'is not it']];
   const bad = pairs.filter(([a, b]) => !A.matchAny(a, [b]) || !A.matchAny(b, [a]));
   check(bad.length === 0, `сокращения равны полной форме${bad.length ? ': ' + bad.map((x) => x.join(' ≠ ')).join('; ') : ''}`);
-  check(!A.matchAny('the client’s file', ['the client is file']) && A.matchAny('the client’s file', ['the client’s file']), '’s после существительного — принадлежность, не is');
+  check(A.matchAny('the client’s here', ['the client is here']) && !A.matchAny('the client is file', ['the client’s file']) && A.matchAny('the client’s file', ['the client’s file']), '’s после существительного в ответе ученика — ещё и is/has; принадлежность в эталоне — нет');
   check(!A.matchAny('I will go', ['I would go']), 'разные слова не равны');
 
   // transform

@@ -52,7 +52,7 @@ export function makeExercise(id, kind, rng = Math.random) {
   if (kind === 'cloze') {
     const f = findPhrase(it.ex, it.en);
     // смысл по-русски над предложением: без него в пропуск часто подходят две фразы
-    return { ...base, ...en, prompt: 'Вставьте фразу с этим значением', stem: null, stemSub: it.ru, sentence: { before: f.before, after: f.after } };
+    return { ...base, ...en, prompt: 'Вставьте фразу с этим значением', stem: null, stemSub: it.ru, sentence: { before: f.before, after: f.after }, sentenceRu: it.exRu };
   }
   return { ...base, ...en, kind: 'ru-en', prompt: 'Выберите фразу', stem: it.ru, stemLang: 'ru' };
 }

@@ -2,23 +2,14 @@
 // Сравнение терпимо к регистру, пунктуации, апострофам, сокращениям (don’t = do not) и цифрам/числам словами (3 = three).
 // Артикли, окончания и предлоги не прощаются: в этом и смысл упражнения.
 import { words, variants, lev } from './answer-check.js';
+import { numberWords } from './normalize-en.js';
 
 export const SESSION = 10;
 export const LEVELS = { short: { min: 8, max: 12, label: 'Короткие' }, long: { min: 13, max: 25, label: 'Длинные' } };
 export const MIN_WORDS = 8, MAX_WORDS = 25;
 export const SEEN_SHARE = 0.7; // доля предложений из того, что ученик уже видел
 
-// ---------- числа ----------
-const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-/** Число 0–999 словами (массив слов) или null. */
-export function numberWords(n) {
-  if (!Number.isInteger(n) || n < 0 || n > 999) return null;
-  if (n < 20) return [ONES[n]];
-  if (n < 100) return n % 10 ? [TENS[Math.floor(n / 10)], ONES[n % 10]] : [TENS[n / 10]];
-  const rest = n % 100;
-  return [ONES[Math.floor(n / 100)], 'hundred', ...(rest ? numberWords(rest) : [])];
-}
+export { numberWords };
 
 // ---------- слова и их разбор ----------
 /** Единицы текста: слова как написаны (t) и их канонические слова (toks). Дефис между буквами = пробел. */
@@ -70,8 +61,19 @@ export const ERROR_TYPES = Object.keys(ERROR_LABELS);
  * st слова: ok | wrong (не то слово) | missing (в эталоне есть, ученик пропустил) | extra (лишнее у ученика).
  * kind ошибки: wrong | missing | extra.
  */
+/** «client’s» с одной стороны и «client is / has» с другой — одно и то же. */
+function openS(list, other) {
+  const toks = other.flatMap((u) => u.toks);
+  for (const u of list) {
+    const m = u.toks.length === 1 && u.toks[0].match(/^(.+)'s$/);
+    const aux = m && ['is', 'has'].find((a) => toks.some((t, i) => t === m[1] && toks[i + 1] === a));
+    if (aux) u.toks = [m[1], aux];
+  }
+}
 export function compare(typed, target) {
   const U = units(typed), T = units(target);
+  openS(U, T);
+  openS(T, U);
   const ut = [], tt = [];
   U.forEach((u, i) => u.toks.forEach((k) => ut.push({ k, i, amb: u.amb })));
   T.forEach((u, i) => u.toks.forEach((k) => tt.push({ k, i, amb: u.amb })));
