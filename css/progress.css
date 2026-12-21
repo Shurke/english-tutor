@@ -2,6 +2,7 @@
 .pg { padding: 18px 0; border-top: 1px solid var(--hair-2); }
 .pg h3, .pg h4 { margin: 0 0 10px; font-size: 18px; }
 .pg-track { margin-top: 22px; }
+h1 + .pg { margin-top: 16px; }
 .pg-track-title { margin: 0; padding-top: 8px; font-size: 22px; }
 .pg-track .pg:first-of-type { border-top: 0; }
 .pg .btn { margin-top: 14px; }
