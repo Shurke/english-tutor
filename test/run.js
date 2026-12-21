@@ -192,7 +192,7 @@ check(JSON.stringify(P.load(JSON.stringify(p))) === JSON.stringify(p), 'сохр
 for (const f of ['js/lessons.js', 'js/check.js', 'js/progress.js', 'js/srs.js', 'js/words.js', 'js/words-ui.js', 'js/review-ui.js', 'css/words.css', 'js/idioms.js', 'js/idioms-ui.js', 'js/deck-ui.js', 'css/idioms.css']) check(assets.includes(f), `${f} есть в ASSETS`);
 
 console.log('\nПовторения и слова (test/srs.js)');
-failures += (await import('./srs.js')).run();
+failures += await (await import('./srs.js')).run();
 console.log('\nИдиомы: логика (test/idioms-ui.js)');
 failures += (await import('./idioms-ui.js')).run();
 
@@ -233,6 +233,7 @@ await (await import('./topics.js')).default({ check, fail, ok }); // сферы 
 (await import('./tabs.js')).default({ check, fail }); // нижнее меню
 (await import('./design.js')).default({ check }); // облик: перо, подписи
 (await import('./parts.js')).default({ check }); // деление UI-прогона на части
+for (const m of ['./memory.js', './mistakes.js', './learner.js']) await (await import(m)).default({ check, fail }); // личный тренер
 
 await (await import('./trust.js')).default({ check, fail }); // проверка ответов: шаблоны, разбор, спорные
 
