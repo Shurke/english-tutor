@@ -22,8 +22,8 @@ ${ex('I sent the report yesterday.', 'I have sent the report. (он уже у в
       ['I have receive your email two hours ago.', 'I had been received your email two hours ago.'],
       'Ago всегда требует Past Simple.'),
     choose('Выберите форму: «___ the invoice yet?»', 'Have you received', ['Did you received', 'Do you receive', 'Are you received'],
-      'Yet спрашивает о результате к этому моменту: Have you received…? В американском разговорном встречается Did you receive… yet?, но вариант Did you received неверен.'),
-    read(`<p>Действие началось в прошлом и длится до сих пор — по-русски настоящее время, по-английски <b>Present Perfect</b> (состояния) или <b>Present Perfect Continuous</b> (процессы).</p>
+      'Yet спрашивает о результате к этому моменту: Have you received…? В американском английском так же нормально Did you receive… yet?, а Did you received — ошибка: после did нужна первая форма.'),
+    read(`<p>Действие началось в прошлом и длится до сих пор — по-русски настоящее время, по-английски <b>Present Perfect</b> (состояния) или <b>Present Perfect Continuous</b> (процессы). С work и live подходят обе формы.</p>
 ${ex('I have worked here for three years.', 'We have been waiting since Monday.', '*I work here for three years.', '*We are waiting since Monday.')}
 <p><b>for</b> — сколько времени (for two weeks), <b>since</b> — с какого момента (since May).</p>`),
     fix('We are waiting for your reply since Monday.', 'We have been waiting for your reply since Monday.',
@@ -42,7 +42,7 @@ ${ex('I have worked here for three years.', 'We have been waiting since Monday.'
       ['I explained the client the delay.', 'I explained to the client about the delay.', 'I explained about the delay the client.'],
       'Повторение: explain something to somebody.')),
     rv('adverbs', fix('I very appreciate your help.', 'I really appreciate your help.',
-      ['I appreciate very your help.', 'I much appreciate very your help.'],
+      ['I appreciate very your help.', 'I’m very appreciate your help.'],
       'Повторение: very не стоит перед глаголом. Естественно — I really appreciate your help.')),
   ]);
 
@@ -51,12 +51,12 @@ ${ex('I have worked here for three years.', 'We have been waiting since Monday.'
     read(`<p><b>Present Simple</b> — регулярные действия, факты, расписания. <b>Present Continuous</b> — то, что происходит сейчас или временно, в этот период.</p>
 ${ex('We release updates every month.', 'We are testing the new release this week.', '*We are release updates every month.')}
 <p>Маркеры Simple: <i>usually, every week, on Fridays</i>. Маркеры Continuous: <i>now, currently, at the moment, this week</i>.</p>`),
-    choose('Выберите форму: «She usually ___ the reports on Fridays.»', 'sends', ['is sending', 'send', 'has sending'],
+    choose('Выберите форму: «She usually ___ the reports on Fridays.»', 'sends', ['is sending', 'send', 'is send'],
       'Usually и on Fridays — привычное действие: Present Simple, в 3-м лице с -s.'),
     fix('I work on the proposal right now, so I can’t join the call.', 'I am working on the proposal right now, so I can’t join the call.',
       ['I am work on the proposal right now, so I can’t join the call.', 'I working on the proposal right now, so I can’t join the call.'],
       'Right now — действие идёт в момент речи: Present Continuous.'),
-    read(`<p><b>Stative verbs</b> описывают состояние, а не процесс, и обычно не стоят в Continuous: <i>know, understand, need, want, believe, agree, mean, belong, contain, depend, seem, prefer</i>.</p>
+    read(`<p><b>Stative verbs</b> (глаголы состояния) описывают состояние, а не процесс, и обычно не стоят в Continuous: <i>know, understand, need, want, believe, agree, mean, belong, contain, depend, seem, prefer</i>.</p>
 ${ex('I need the figures today.', 'I don’t understand this point.', '*I am needing the figures.', '*It is depending on the budget.')}
 <p>Некоторые меняют значение: <i>I think it’s fine</i> (мнение), но <i>I’m thinking about your offer</i> (обдумываю).</p>`),
     fix('This account is not belonging to our team.', 'This account does not belong to our team.',
@@ -77,7 +77,7 @@ ${ex('I need the figures today.', 'I don’t understand this point.', '*I am nee
     rv('gr-perfect', choose('Коллега до сих пор работает в компании. Спросите, как давно: «How long ___ for the company?»', 'have you been working', ['do you work', 'are you working', 'you are working'],
       'Повторение: How long… до сих пор — Present Perfect Continuous.')),
     rv('questions', fix('Could you tell me when is the next release?', 'Could you tell me when the next release is?',
-      ['Could you tell me when does the next release?', 'Could you tell me when is being the next release?'],
+      ['Could you tell me when does the next release?', 'Could you tell me when will be the next release?'],
       'Повторение: в косвенном вопросе прямой порядок слов.')),
   ]);
 
@@ -98,7 +98,7 @@ ${ex('I’ll call you when I get the answer.', 'Once we have approval, we’ll s
     fix('I will let you know as soon as I will hear from them.', 'I will let you know as soon as I hear from them.',
       ['I let you know as soon as I will hear from them.', 'I will let you know as soon as I will have heard from them.'],
       'После as soon as — настоящее время.'),
-    choose('Выберите форму: «By the end of March, we ___ the migration.»', 'will have completed', ['will completing', 'are complete', 'have completed will'],
+    choose('Выберите форму: «By the end of March, we ___ the migration.»', 'will have completed', ['will completing', 'are complete', 'will be completed'],
       'By + срок в будущем — действие закончится к этому моменту: Future Perfect.'),
     choose('Выберите форму: «Please don’t deploy anything until we ___ the tests.»', 'finish', ['will finish', 'finishing', 'will have finished'],
       'После until — настоящее время.'),
@@ -153,7 +153,7 @@ ${ex('She said the report was ready.', 'He told me he would call.', '*He said me
 
   // ---------- 5. Пассивный залог ----------
   lesson('gr-passive', 'Пассивный залог', 'is done, has been done, have something done', [
-    read(`<p><b>Пассив</b> = be в нужном времени + третья форма. Нужен, когда важно <b>что</b> сделано, а не кто, или когда не хочется называть виновника.</p>
+    read(`<p><b>Пассив</b> (страдательный залог) = be в нужном времени + третья форма глагола (done, sent, paid). Нужен, когда важно <b>что</b> сделано, а не кто, или когда не хочется называть виновника.</p>
 ${ex('The invoice is paid monthly.', 'The invoice was paid yesterday.', 'The invoice has been paid.', 'The invoice is being processed.', 'The invoice will be paid on Friday.', 'The invoice must be paid by Friday.')}
 <p>Если исполнитель важен и известен, активный залог проще: <i>Our team fixed the bug.</i></p>`),
     choose('Выберите форму: «The contract ___ yesterday.»', 'was signed', ['has been signed', 'was sign', 'signed was'],
@@ -166,7 +166,7 @@ ${ex('The invoice is paid monthly.', 'The invoice was paid yesterday.', 'The inv
     fix('The report must to be sent by 5 p.m.', 'The report must be sent by 5 p.m.',
       ['The report must be send by 5 p.m.', 'The report must sent be by 5 p.m.'],
       'После модального глагола — be без to, затем третья форма.'),
-    read(`<p><b>have something done</b> — вам это делает кто-то другой (исполнитель по заказу).</p>
+    read(`<p><b>have something done</b> — это делает для вас кто-то другой, по вашей просьбе или заказу.</p>
 ${ex('We had the contract translated. (нам перевели)', 'I need to have my laptop repaired.', 'We translated the contract. (перевели сами)')}
 <p>Порядок: have + что + третья форма.</p>`),
     choose('Юристы по вашей просьбе проверили договор. Как сказать?', 'We had the contract reviewed by our lawyers.',
@@ -190,7 +190,7 @@ ${ex('We had the contract translated. (нам перевели)', 'I need to hav
   lesson('gr-modals', 'Модальные глаголы и вежливость', 'could, would, might; must и have to; needn’t', [
     read(`<p>Повелительное наклонение может звучать как приказ даже с please. Мягче — вопрос с <b>could</b> или <b>would</b>.</p>
 ${ex('Could you send me the figures, please?', 'Would you mind checking this?', 'I would appreciate it if you could reply today.', '*Can you to send me the figures?')}
-<p><b>might / may</b> — «возможно»: <i>The delivery might be late.</i> После модальных — инфинитив без to.</p>`),
+<p><b>might / may</b> — «возможно»: <i>The delivery might be late.</i> После must, should, could, may, might глагол идёт без to.</p>`),
     choose('Самая вежливая и правильная просьба к клиенту:', 'Could you please send us the signed form?',
       ['Send us the signed form.', 'You must send us the signed form.', 'Could you to send us the signed form?'],
       'Could you please…? — нейтральная вежливая просьба. После could нет to.'),
@@ -225,7 +225,7 @@ ${ex('You must not share this password. (запрещено)', 'You don’t have
 
   // ---------- 7. Условные и I wish ----------
   lesson('gr-conditionals', 'Условные предложения и I wish', '0–3, смешанные, сожаления', [
-    read(`<p><b>0</b>: всегда так — <i>If you click here, the file opens.</i><br><b>1</b>: реально в будущем — <i>If we get approval, we will start.</i><br><b>2</b>: маловероятно или воображаемо — <i>If we had a bigger budget, we would hire her.</i></p>
+    read(`<p>Типы условных предложений. <b>Нулевой</b>: всегда так — <i>If you click here, the file opens.</i><br><b>Первый</b>: реально в будущем — <i>If we get approval, we will start.</i><br><b>Второй</b>: маловероятно или воображаемо — <i>If we had a bigger budget, we would hire her.</i></p>
 <p>В части с <b>if</b> обычно не ставят will и would (исключение — вежливые обороты: <i>if you would like…</i>).</p>
 ${ex('If they agree, we will sign on Monday.', '*If they will agree, we will sign on Monday.')}`),
     fix('If you will send the data today, we will prepare the report tomorrow.', 'If you send the data today, we will prepare the report tomorrow.',
@@ -233,7 +233,7 @@ ${ex('If they agree, we will sign on Monday.', '*If they will agree, we will sig
       'Реальное условие: после if — Present Simple, в главной части will.'),
     choose('Времени нет, это только мечта: «If we ___ more time, we would test it properly.»', 'had', ['will have', 'would have', 'having'],
       'Второй тип: if + Past Simple, would + инфинитив.'),
-    read(`<p><b>3</b>: прошлое, которое уже не изменить — if + had done, would have done.</p>
+    read(`<p><b>Третий</b> тип: прошлое, которое уже не изменить — if + had done, would have done.</p>
 ${ex('If we had known, we would have warned you.', '*If we would have known, we would have warned you.')}
 <p><b>Смешанный</b>: причина в прошлом, результат сейчас — <i>If I had saved the file, I would not be rewriting it now.</i></p>
 <p><b>I wish / If only</b>: о настоящем — Past (<i>I wish I knew</i>), о прошлом — Past Perfect (<i>I wish I had checked</i>).</p>`),
@@ -264,12 +264,12 @@ ${ex('If we had known, we would have warned you.', '*If we would have known, we 
 ${ex('I have a question. The question is about the budget.', 'She is a project manager.', '*She is project manager.', '*I have question.')}
 <p>Исчисляемое существительное в единственном числе не может стоять «голым»: нужен артикль, my, this и т. п.</p>`),
     fix('I have question about your proposal.', 'I have a question about your proposal.',
-      ['I have one a question about your proposal.', 'I have an question about your proposal.'],
+      ['I have a questions about your proposal.', 'I have an question about your proposal.'],
       'Question — исчисляемое, называем впервые: a question.'),
     fix('My colleague is engineer.', 'My colleague is an engineer.',
       ['My colleague is a engineer.', 'My colleague is engineers.'],
       'Профессия — с a/an; перед гласным звуком an.'),
-    read(`<p><b>a или an</b> — по звуку, а не по букве: <i>a user, a European client, an hour, an MBA, an SMS</i>.</p>
+    read(`<p><b>a или an</b> — по звуку, а не по букве: <i>a user, a European client, an hour, an MBA, an HR manager</i>.</p>
 <p><b>the</b> — если предмет уже упоминался, уточнён или единственный: <i>the report you sent, the first option, the same day, the best price, the internet</i>.</p>
 ${ex('Could you send me the report we discussed?', 'This is the best offer we can make.', '*This is best offer we can make.')}`),
     choose('Выберите артикль: «The call will take about ___ hour.»', 'an', ['a', '— (без артикля)'],
@@ -281,7 +281,7 @@ ${ex('Could you send me the report we discussed?', 'This is the best offer we ca
       'Тот самый счёт, который вы просили: the invoice.'),
     choose('Выберите артикли: «We hired ___ new designer. ___ designer starts on Monday.»', 'a … The', ['the … A', 'a … A', '— … The'],
       'Первое упоминание — a, второе — the.'),
-    order('Это самое лучшее решение.', ['This is the best solution.'],
+    order('Это лучшее решение.', ['This is the best solution.'],
       'Превосходная степень — с the.'),
     order('Нам нужен новый поставщик.', ['We need a new supplier.'],
       'Один из многих, называем впервые: a new supplier.'),
@@ -332,7 +332,7 @@ ${ex('Customers expect fast replies.', 'Information is valuable.', 'The informat
 
   // ---------- 10. Герундий и инфинитив ----------
   lesson('gr-gerund', 'Герундий и инфинитив', 'suggest doing, agree to do, look forward to doing', [
-    read(`<p>После одних глаголов — <b>-ing</b>: <i>suggest, avoid, consider, finish, mind, postpone, recommend, keep</i>. После других — <b>to + инфинитив</b>: <i>agree, decide, plan, hope, offer, promise, manage, expect, refuse</i>.</p>
+    read(`<p>После одних глаголов — форма на <b>-ing</b> (герундий): <i>suggest, avoid, consider, finish, mind, postpone, recommend, keep</i>. После других — <b>to + инфинитив</b>: <i>agree, decide, plan, hope, offer, promise, manage, expect, refuse</i>.</p>
 ${ex('I suggest postponing the launch.', 'They agreed to extend the deadline.', '*I suggest to postpone the launch.')}`),
     fix('I suggest to discuss this on Monday.', 'I suggest discussing this on Monday.',
       ['I suggest discuss this on Monday.', 'I suggest us to discuss this on Monday.'],
@@ -376,7 +376,7 @@ ${ex('depend on', 'responsible for', 'interested in', 'apply for a job, apply to
     fix('We need to find a solution of this problem.', 'We need to find a solution to this problem.',
       ['We need to find a solution from this problem.', 'We need to find a solution at this problem.'],
       'A solution to (или for) a problem, но не of.'),
-    read(`<p><b>at</b> — время на часах (at 3 p.m.), <b>on</b> — день и дата (on Monday, on 5 May), <b>in</b> — месяц, год, отрезок (in May, in two days = через два дня).</p>
+    read(`<p><b>at</b> — время на часах (at 3 p.m.), <b>on</b> — день и дата (on Monday, on May 5), <b>in</b> — месяц, год, отрезок (in May, in two days = через два дня).</p>
 <p><b>by Friday</b> — не позднее пятницы; <b>until Friday</b> — всё это время до пятницы.</p>
 ${ex('Please send it by Friday.', 'I am away until Friday.', '*Please send it until Friday.')}`),
     fix('Please submit your expenses until the 25th.', 'Please submit your expenses by the 25th.',
