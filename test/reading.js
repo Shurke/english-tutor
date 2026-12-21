@@ -45,7 +45,7 @@ export default function run({ check, fail }) {
   check(T.every((t) => t.questions.every((q) => ['detail', 'infer'].includes(q.kind))), 'вид вопроса: detail или infer');
   const spots = new Set(T.flatMap((t) => t.questions.map((q) => q.answer)));
   const lens = T.flatMap((t) => t.questions.map((q) => q.options[q.answer].length >= Math.max(...q.options.map((o) => o.length))));
-  check(spots.size === 4 && lens.filter(Boolean).length / lens.length < 0.55, `верный вариант стоит на разных местах (${[...spots].sort()}) и не всегда самый длинный (${Math.round((lens.filter(Boolean).length / lens.length) * 100)}%)`);
+  check(spots.size === 4 && lens.filter(Boolean).length / lens.length <= 0.4, `верный вариант стоит на разных местах (${[...spots].sort()}) и самый длинный не чаще 40% (${Math.round((lens.filter(Boolean).length / lens.length) * 100)}%)`);
 
   // ---- резюме и пункты ----
   const sents = (s) => (s.match(/[.!?](\s|$)/g) ?? []).length;
