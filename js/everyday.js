@@ -169,7 +169,7 @@ export function makeExercise(id, kind, rng = Math.random) {
 /** Упражнение-перевод набором: русская фраза → английская (вводится с клавиатуры, проверка прощает регистр и сокращения). */
 export const typedExercise = (id) => {
   const it = getItem(id);
-  return { id, type: 'step', kind: 'typed', item: it, step: { goal: 'translate', ru: it.ru, answers: expandPhrase(it.en), shown: it.en, note: it.note ?? it.ru } };
+  return { id, type: 'step', kind: 'typed', item: it, step: { goal: 'translate', ru: it.ru, answers: expandPhrase(it.en), accept: it.accept, shown: it.en, note: it.note ?? it.ru } };
 };
 
 /** Коробка 1 — значение, 2 — перевод или вставка, с 3-й — вставка или «вспомните перевод». У фраз вставки нет. */

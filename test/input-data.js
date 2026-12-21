@@ -10,7 +10,7 @@ import PHRASES from '../js/data/phrases.js';
 import IDIOMS from '../js/data/idioms.js';
 import * as G from '../js/phrases.js';
 import * as I from '../js/idioms.js';
-import { SCENARIOS } from '../js/everyday.js';
+import { SCENARIOS, typedExercise, getItem, vid } from '../js/everyday.js';
 import CHECKPOINT from '../js/data/checkpoint.js';
 
 /** Раскрыть шаблон «[a|b c|]» (trust-format.md) во все строки; бросает ошибку на непарных скобках и «|» вне скобок. */
@@ -116,6 +116,20 @@ export default function run({ check, fail }) {
   check(bad === 0, `шаги с вводом: ${n} заданий, форма и ответы`);
 
   checkExtra({ check, oops });
+
+  // accept фраз и идиом доходит до карточки с набором
+  for (const id of ['i:btw', 'p:day-off']) {
+    let step;
+    const r = Q.rngFrom(3);
+    for (let k = 0; k < 200 && step?.goal !== 'translate'; k++) step = S.sourceOf(id).exercise(id, { box: 5, rng: r }).step;
+    check(step?.goal === 'translate' && step.accept?.length > 0, `${id}: в шаге набора есть accept`);
+    for (const x of step?.accept?.flatMap((p) => expandPattern(p)) ?? []) if (!A.checkAnswer(step, x).ok) oops(`${id}: «${x}» из accept не засчитан`);
+  }
+  const eid = vid(SCENARIOS[0].id, SCENARIOS[0].vocab[0].id);
+  const item = getItem(eid);
+  item.accept = ['zzz probe'];
+  check(A.checkAnswer(typedExercise(eid).step, 'zzz probe').ok, '«Повседневный»: accept слова доходит до карточки с набором');
+  delete item.accept;
 
   // ---------- «Быстрое занятие» ----------
   console.log('быстрое занятие и карточки');
