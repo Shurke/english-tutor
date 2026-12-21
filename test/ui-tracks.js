@@ -10,7 +10,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     const rows = (id) => p.locator(`#track-${id} .row`).evaluateAll((els) => els.map((e) => e.dataset.module ?? e.dataset.trackRow));
     check((await rows('base')).join() === 'order,grammar,verbs,general,words', 'База: порядок слов, грамматика, неправильные глаголы, повседневный английский, слова');
     check((await rows('work')).join() === 'letters,idioms,check,sphere', 'Профессия: письма, идиомы, проверка текста, сфера');
-    check((await rows('adv')).join() === 'advanced,reading,checkpoint', 'Продвинутый уровень: грамматика, чтение, контрольная');
+    check((await rows('adv')).join() === 'story,advanced,reading,checkpoint', 'Продвинутый уровень: история, грамматика, чтение, контрольная');
     check((await p.locator('#tools [data-tool]').evaluateAll((e) => e.map((x) => x.dataset.tool))).join() === 'quick,review,dictation,my', 'в «Практике» нет того, что есть в направлениях');
     check((await p.locator('#course .card .card, #course .track .card').count()) === 0 && (await p.locator('.track').evaluateAll((e) => e.every((x) => getComputedStyle(x).borderTopWidth === '0px'))), 'направления разделены отступами, без рамок');
     check((await p.locator('[data-module="general"] b').textContent()) === 'Повседневный английский' && (await p.getAttribute('[data-module="general"]', 'href')) === '#/m/general', 'строка «Повседневный английский» ведёт на модуль общего английского');

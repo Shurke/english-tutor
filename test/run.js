@@ -231,6 +231,7 @@ await (await import('./topics.js')).default({ check, fail, ok }); // сферы 
 (await import('./tracks.js')).default({ check, fail }); // три направления
 (await import('./everyday.js')).default({ check, fail }); // «Повседневный английский»
 (await import('./tabs.js')).default({ check, fail }); // нижнее меню
+await (await import('./story.js')).default({ check, fail }); // сериал «Not Lost Yet»
 
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);

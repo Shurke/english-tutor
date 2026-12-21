@@ -1,0 +1,69 @@
+/* Сериал: книжный текст и документы внутри него. Только токены style.css; документы различаются типографикой и отступами. */
+.st-start { margin: 16px 0 8px; }
+.st-ep .txt small { margin-top: 2px; }
+.st-ep > .go { color: var(--accent); }
+
+#st-body, #st-end { max-width: 34em; margin: 0 auto; }
+#st-body { margin-top: 20px; font-size: 19px; line-height: 1.6; overflow-wrap: break-word; }
+#st-body > * { scroll-margin-top: 12px; }
+#st-end { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
+.st-p { margin: 0 0 0.9em; }
+.st-break { width: 48px; height: 1px; margin: 32px auto; background: var(--hair-2); }
+.st-gap { height: 0.7em; }
+.st-line { margin: 0; }
+.w { cursor: pointer; border-radius: 4px; }
+.w.sel { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
+.st-s.st-now { background: var(--accent-soft); border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+.st-doc { margin: 20px 0 24px; padding: 0 0 0 16px; border-left: 2px solid var(--hair-2); font-size: 17px; line-height: 1.55; }
+.st-doc-title { margin: 0 0 8px; font-weight: 600; }
+.st-doc-form, .st-doc-clipping { padding: 12px 0; border-left: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--hair-2); }
+.st-doc-form .st-line { padding: 3px 0; }
+.st-doc-form .st-line[data-field] { padding-left: 1.3em; text-indent: -1.3em; }
+.st-doc-tag { margin-left: 24px; margin-right: 24px; padding: 10px 0; border-left: 0; border-top: 1px dashed var(--hair-2); border-bottom: 1px dashed var(--hair-2); }
+.st-doc-sign { margin: 32px 0; padding: 24px 16px; border: 2px solid var(--ink); text-align: center; font-size: 22px; line-height: 1.5; }
+.st-doc-sign .st-doc-title { margin-bottom: 16px; font-size: 26px; letter-spacing: .04em; }
+.st-doc-note, .st-doc-chat { color: var(--ink); }
+.st-doc-chat .st-line { margin-bottom: 6px; }
+.st-sent { margin: 0; color: var(--muted); }
+.st-own-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.st-write { margin: 24px 0; padding: 16px 0 0; border-top: 1px solid var(--hair-2); font-size: 17px; line-height: 1.5; }
+.st-task { margin: 0 0 12px; }
+.st-picks { margin: 0 0 12px; }
+.st-pick { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; border-bottom: 1px solid var(--hair); }
+.st-pick input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.st-input {
+  display: block; width: 100%; min-height: calc(3 * 1.5em + 26px); max-height: calc(8 * 1.5em + 26px); padding: 12px; resize: none;
+  font: inherit; color: var(--ink); background: var(--card); border: 0; border-radius: var(--r-md); box-shadow: var(--e1);
+}
+.st-more summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); font-weight: 600; }
+.st-words ul { margin: 0 0 8px; padding: 0; list-style: none; }
+.st-words li { display: inline-block; margin: 0 16px 6px 0; }
+.st-actions { display: grid; gap: 8px; margin-top: 12px; }
+.st-issues { margin: 12px 0 0; padding: 0; list-style: none; }
+.st-issues li { padding: 8px 0; border-bottom: 1px solid var(--hair); }
+.st-issues small { display: block; color: var(--muted); font-size: 14px; }
+.st-msg p { margin: 8px 0 0; color: var(--bad); }
+.st-edit { min-height: 44px; }
+
+.st-terms ul { margin: 0; padding: 0; list-style: none; }
+.st-terms li { padding: 8px 0; border-bottom: 1px solid var(--hair); }
+.st-terms small { display: block; color: var(--muted); font-size: 14px; }
+#st-end .btn { margin-top: 24px; }
+.st-fin { margin: 32px 0 0; text-align: center; color: var(--muted); }
+
+.st-listen { width: auto; min-height: 44px; gap: 6px; padding: 0 8px; }
+/* Перевод и плеер: поверх текста у нижнего края, текст не сдвигают. */
+.st-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; }
+.st-pop, .st-player { background: var(--card); box-shadow: 0 -1px 0 var(--hair-2); padding: 12px 16px; }
+.st-bottom > :last-child:not([hidden]), .st-pop:has(+ .st-player[hidden]) { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.st-pop { max-height: 60dvh; overflow-y: auto; }
+.st-pop-head { display: flex; align-items: flex-start; gap: 4px; }
+.st-pop-line { flex: 1; min-width: 0; margin: 8px 0 0; font-size: 17px; overflow-wrap: anywhere; }
+.st-pop-base { color: var(--muted); }
+.st-pop-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.st-pop-actions .btn { flex: 1 1 120px; width: auto; min-height: 48px; padding: 8px 12px; }
+.st-player { display: flex; align-items: center; gap: 8px; }
+.st-player .btn { flex: 1; min-width: 0; min-height: 48px; padding: 8px; }
+.st-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--accent); cursor: pointer; }

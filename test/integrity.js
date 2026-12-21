@@ -25,7 +25,9 @@ const syntaxError = (file) => new Promise((done) => {
 async function templateVariants() {
   const { SPHERES } = await load('js/topics.js');
   const lists = [...read('js/topics.js').match(/const LISTS = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  return { './data/ex/${id}-${list}.js': SPHERES.flatMap((s) => lists.map((l) => `./data/ex/${s.id}-${l}.js`)) };
+  // './coach-${name}.js' — необязательный модуль «личного тренера»: проверяем, когда файл появится
+  const coach = existsSync(join(ROOT, 'js', 'coach-words.js')) ? ['./coach-words.js'] : [];
+  return { './data/ex/${id}-${list}.js': SPHERES.flatMap((s) => lists.map((l) => `./data/ex/${s.id}-${l}.js`)), './coach-${name}.js': coach };
 }
 
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');

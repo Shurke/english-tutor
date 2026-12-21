@@ -32,6 +32,8 @@ const ASSETS = [
   'js/data/everyday/shopping.js',
   'js/data/everyday/housing.js',
   'js/data/everyday/leisure.js',
+  'js/data/story/ep01.js', 'js/data/story/ep02.js', 'js/data/story/ep03.js', 'js/data/story/ep04.js', 'js/data/story/ep05.js', 'js/data/story/ep06.js', 'js/data/story/ep07.js', 'js/data/story/ep08.js', // серии сериала (пишет test/story-import.js)
+  'css/story.css', 'js/story.js', 'js/story-ui.js', 'js/story-audio.js', 'js/story-entry.js', 'js/data/story/index.js', 'js/data/story/lexicon.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

@@ -212,6 +212,11 @@ console.log('Прочие экраны');
   await p.context().close();
 }
 
+if (process.env.ONLY === 'story') {
+  await (await import('./ui-story.js')).default({ newPage, URL0, check, noOverflow, stored });
+  await browser.close(); server.close();
+  process.exit(failures ? 1 : 0);
+}
 if (process.env.ONLY === 'polish') { // быстрый запуск одной части: ONLY=polish node test/ui.js
   failures += await (await import('./ui-polish.js')).default({ browser, URL0, newPage, phone });
   await browser.close(); server.close();
@@ -249,6 +254,7 @@ await (await import('./ui-topics.js')).default({ newPage, URL0, phone, check, no
 await (await import('./ui-tracks.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-everyday.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-tabs.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
+await (await import('./ui-story.js')).default({ newPage, URL0, check, noOverflow, stored });
 
 await browser.close();
 server.close();

@@ -2,6 +2,7 @@
 // Каждый модуль и инструмент стоит ровно в одном направлении; в «Инструментах» остаётся то, чего нет в направлениях.
 import { MODULES } from './lessons.js';
 import { SPHERES, PICK_ORDER, spheresOf } from './topics.js';
+import { storyStatus } from './story-entry.js';
 
 /** Куда ведёт строка «Повседневный английский» в «Базе». Сейчас это модуль «Общий английский»; агент everyday меняет только эту функцию. */
 export const everydayHref = () => '#/m/general';
@@ -25,6 +26,7 @@ export const TRACKS = [
     { type: 'sphere', id: 'sphere', href: '#/spheres', title: 'Примеры к словам' },
   ] },
   { id: 'adv', title: 'Продвинутый уровень', rows: [
+    { type: 'link', id: 'story', href: '#/story', title: 'История', get sub() { return storyStatus().text; }, icon: 'reading' },
     { type: 'module', id: 'advanced' },
     { type: 'module', id: 'reading' },
     { type: 'link', id: 'checkpoint', href: '#/checkpoint', title: 'Контрольная и путь к C1', sub: 'Раз в 28 дней: 15–20 минут', icon: 'check' },

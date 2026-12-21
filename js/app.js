@@ -38,6 +38,7 @@ const checkpointUi = () => import('./checkpoint-ui.js');
 const topicsUi = () => import('./topics-ui.js');
 const readingUi = () => import('./reading-ui.js');
 const everydayUi = () => import('./everyday-ui.js');
+const storyUi = () => import('./story-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -316,6 +317,8 @@ function route() {
   if (kind === 'reading') return lazyScreen(readingUi, (m, host) => m.renderReading(host));
   if (kind === 'r') return lazyScreen(readingUi, (m, host, id) => m.renderText(host, id));
   if (kind === 'm' && id === 'reading') return lazyScreen(readingUi, (m, host) => m.renderReading(host));
+  if (kind === 'story') return lazyScreen(storyUi, (m, host) => m.renderStory(host));
+  if (kind === 's') return lazyScreen(storyUi, (m, host, id) => m.renderEpisode(host, id));
   if (kind === 'my') return lazyScreen(myUi, (m, host) => m.renderMy(host));
   if (kind === 'phrases') return lazyScreen(phrasesUi, (m, host) => m.renderPhrases(host));
   if (kind === 'p') return lazyScreen(phrasesUi, (m, host, deck) => m.startPhraseDeck(host, deck));
