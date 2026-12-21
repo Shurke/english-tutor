@@ -117,7 +117,7 @@ export default (s) => ({
           ['B', 'Of course. Here’s your claim tag. I’ll text you when the room is ready.', 'Конечно. Вот ваш номерок. Я напишу вам, когда номер будет готов.'],
           ['A', 'Thanks. Is breakfast included?', 'Спасибо. Завтрак включён?'],
           ['B', 'Yes, it’s complimentary. And there’s a resort fee at checkout, plus a hold on your card for incidentals.', 'Да, он бесплатный. А при выезде будет обязательный сбор отеля и блокировка суммы на карте на дополнительные расходы.'],
-          ['A', 'Got it. (Later, at the front desk) Hi, it’s me again. The room smells strongly of smoke, and the bar downstairs kept us up all night.', 'Поняла. (Позже, у стойки) Здравствуйте, это снова я. В номере сильно пахнет дымом, а бар внизу не давал нам спать всю ночь.'],
+          ['A', 'Hi, it’s me again. We checked in earlier, but the room smells strongly of smoke, and the bar downstairs kept us up all night.', 'Здравствуйте, это снова я. Мы заселились раньше, но в номере сильно пахнет дымом, а бар внизу не давал нам спать всю ночь.'],
           ['B', 'I’m so sorry about that. We’re fully booked, but I can switch you to a quieter room on the sixth floor.', 'Мне очень жаль. У нас всё занято, но я могу поменять вам номер на более тихий, на шестом этаже.'],
           ['A', 'That would help. Could we also get a late checkout tomorrow?', 'Это бы помогло. И можно нам завтра поздний выезд?'],
           ['B', 'Absolutely. Let’s say two o’clock. And I’d like to make it up to you, so breakfast tomorrow is on us.', 'Конечно. Скажем, в два часа. И я хочу загладить вину: завтрак завтра за наш счёт.'],
