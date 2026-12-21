@@ -15,6 +15,7 @@ import healthBlock from './data/everyday/health.js';
 import socialBlock from './data/everyday/social.js';
 import shoppingBlock from './data/everyday/shopping.js';
 import housingBlock from './data/everyday/housing.js';
+import leisureBlock from './data/everyday/leisure.js';
 import { read, order, choose, fix, arrange } from './lessons.js';
 import { cloze, translate, transform, wordform } from './data/input-kit.js';
 import { isExercise, correctText } from './check.js';
@@ -36,6 +37,9 @@ const LIST = [
   ['shopping', 'Покупки и услуги', 'Магазины, возвраты, банк, почта, ремонт', shoppingBlock],
   ['housing', 'Жильё и документы', 'Аренда, коммунальные услуги, госучреждения', housingBlock],
   ['leisure', 'Досуг', 'Спорт, кино и книги, события, погода', null],
+  ['shopping', 'Покупки и услуги', 'Магазины, возвраты, банк, почта, ремонт', null],
+  ['housing', 'Жильё и документы', 'Аренда, коммунальные услуги, госучреждения', null],
+  ['leisure', 'Досуг', 'Спорт, кино и книги, события, погода', leisureBlock],
 ];
 
 // Уроки «Общего английского» и колоды разговорных фраз, которые показываются в своём блоке (id уроков и ситуаций не меняются).
