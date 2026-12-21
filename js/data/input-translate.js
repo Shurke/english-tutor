@@ -200,7 +200,7 @@ export default {
         traps: [{ answers: ['happy birthday[!] I wish you all best'], say: 'В этом пожелании перед best нужен артикль.' }] }),
     R('Мне очень жаль. Примите мои соболезнования.',
       ['I am so sorry for your loss.', 'I am very sorry for your loss.', 'I am so sorry. Please accept my condolences.', 'I am so sorry. My condolences.'],
-      'Sorry for your loss — стандартная фраза соболезнования. Condolences только во множественном числе.',
+      'Sorry for your loss — стандартная фраза соболезнования. Condolences в этой фразе всегда во множественном числе.',
       { accept: ['[I am|] [so|very|really|truly|deeply|] sorry [for your loss|][.|,] [please accept my|my|my deepest|my sincere|please accept my deepest|please accept my sincere] condolences', '[I am|] [so|very|really|truly|deeply|] sorry for your loss'] }),
   ],
   'g-chat': [
@@ -279,7 +279,7 @@ export default {
       { accept: ['[not bad|not too bad|good|pretty good|fine|all good|okay|I am good|I am fine|doing well|I am doing well][,] [thanks|thank you][.] [how about you|what about you|and you|and yourself|how are you|how about yourself]'] }),
     R('Спасибо за честность, я это ценю.',
       ['Thank you for being honest, I appreciate it.', 'Thanks for being honest. I appreciate it.', 'Thank you for your honesty, I appreciate it.', 'Thanks for being straight with me, I appreciate it.'],
-      'Thank you for being + прилагательное. Appreciate всегда с дополнением: appreciate it.',
+      'Thank you for being + прилагательное. Здесь appreciate нужно дополнение: appreciate it.',
       { accept: ['[thank you|thanks] for [being honest|being so honest|your honesty|your candor|being candid] [with me|][,|.] I [really|do|] appreciate [it|that]', '[thank you|thanks] for being [straight|open] with me[,|.] I [really|do|] appreciate [it|that]'],
         traps: [{ answers: ['[thank you|thanks] for [honesty|being honesty][,|.] I appreciate it'], say: 'Либо your перед honesty, либо being с прилагательным.' }] }),
   ],

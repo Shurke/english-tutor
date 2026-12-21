@@ -29,7 +29,7 @@ export default {
   ],
   adverbs: [
     T('I have not seen this error before.', 'never', 'I', 'this error before.', ['have never seen'],
-      'Never ставим после первого вспомогательного глагола: have never seen.',
+      'Never обычно ставят после первого вспомогательного глагола: have never seen.',
       { near: [{ answers: ['never have seen'], say: 'Так говорят с нажимом. Обычное место never — после вспомогательного глагола.' }, { answers: ['never saw'], say: 'В американской речи так говорят, но здесь нужен Present Perfect.' }],
         traps: [{ answers: ['have not never seen'], say: 'Два отрицания не нужны: never уже отрицает.' }] }),
     C('I have ___ finished the report. Can I send it now?', ['just', 'already'],

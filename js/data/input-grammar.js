@@ -175,7 +175,7 @@ export default {
       'Time неисчисляемое, поэтому how much, а не how many.',
       { traps: [{ answers: ['many'], say: 'Time здесь неисчисляемое.' }, { answers: ['long'], say: 'How long спрашивает без слова time.' }] }),
     C('There are very ___ seats left, so please book today.', ['few'],
-      'Seats исчисляемые; very few — «совсем мало». Little сочетается только с неисчисляемыми.',
+      'Seats исчисляемые; very few — «совсем мало». Little в значении «мало» ставят с неисчисляемыми.',
       { near: [{ answers: ['limited'], say: 'Так можно, но здесь тренируем слова количества.' }],
         traps: [{ answers: ['little', 'less'], say: 'Seats исчисляемые.' }] }),
     W('The report contains a lot of useful ___.', 'INFORM', ['information'],
