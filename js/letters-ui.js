@@ -7,19 +7,9 @@ import * as S from './store.js';
 import { FEATURES } from './features.js';
 import { themeSettingsCard, settingsWith } from './theme.js';
 import { icon } from './icons.js';
+import { h } from './dom.js';
 import { topicsSettingsCard } from './topics-ui.js';
 
-function h(tag, props = {}, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v == null || v === false) continue;
-    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'class') el.className = v;
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const kid of kids) if (kid != null) el.append(kid);
-  return el;
-}
 const ls = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } },

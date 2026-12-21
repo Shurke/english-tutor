@@ -1,4 +1,4 @@
-// Привычка: неделя на «Сегодня», календарь (для «Прогресса») и выбор цели в «Настройках».
+// Привычка: последние 7 дней на «Сегодня», календарь (для «Прогресса») и выбор цели в «Настройках».
 import { h, plural } from './dom.js';
 import * as A from './activity.js';
 import { getActivity, saveActivity, todayDay } from './activity-store.js';
@@ -21,25 +21,25 @@ export function calendarEl(s, today, count = 8) {
 const WEEKDAYS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
 let ticked = null; // дни с галочкой при прошлом показе: перо проводит только по новой
 
-/** «Эта неделя»: галочка ручкой в дни с занятиями и счёт заданий за сегодня. visible — блок сейчас на экране. */
+/** «Последние 7 дней» (сегодня справа): галочка ручкой в дни с занятиями и счёт заданий за сегодня. visible — блок сейчас на экране. */
 export function renderActivity(slot, visible = true) {
   const act = getActivity(), today = todayDay();
-  const week = A.calendar(act, today, 1)[0];
-  const done = week.filter((c) => c.level > 0 && !c.future);
+  const days = Array.from({ length: 7 }, (_, i) => today - 6 + i);
+  const done = days.filter((d) => A.isActive(act, d));
   const { done: n, goal, reached } = A.goalProgress(act, today);
   const tasks = (k) => plural(k, 'задание', 'задания', 'заданий');
   slot.replaceChildren(h('section', { id: 'goal-card', 'aria-labelledby': 'week-title' },
     h('div', { class: 'week-head' },
-      h('h2', { id: 'week-title' }, 'Эта неделя'),
+      h('h2', { id: 'week-title' }, 'Последние 7 дней'),
       done.length ? h('span', { id: 'week-days' }, `${done.length} ${daysWord(done.length)} с занятиями`) : null),
-    h('ul', { class: 'week' }, ...week.map((c, i) => {
-      const active = c.level > 0 && !c.future;
-      return h('li', { class: c.today ? 'is-today' : '', 'data-day': c.day, 'aria-label': `${WEEKDAYS[i]}: ${active ? 'занимались' : 'без занятий'}` },
-        h('span', { class: active ? '' : 'dot' }, active ? tick({ size: 22, animate: visible && !!ticked && !ticked.has(c.day) }) : null),
-        WEEKDAYS[i]);
+    h('ul', { class: 'week' }, ...days.map((d) => {
+      const active = done.includes(d), name = WEEKDAYS[A.weekdayOf(d)];
+      return h('li', { class: d === today ? 'is-today' : '', 'data-day': d, 'aria-label': `${name}: ${active ? 'занимались' : 'без занятий'}` },
+        h('span', { class: active ? '' : 'dot' }, active ? tick({ size: 22, animate: visible && !!ticked && !ticked.has(d) }) : null),
+        name);
     })),
     h('p', { class: 'week-goal', id: 'goal-text' }, reached ? `Сегодня: ${n} ${tasks(n)}, цель выполнена` : `Сегодня: ${n} из ${goal} заданий`)));
-  if (visible) ticked = new Set(done.map((c) => c.day));
+  if (visible) ticked = new Set(done);
 }
 
 /** Карточка «Дневная цель» для экрана настроек. */

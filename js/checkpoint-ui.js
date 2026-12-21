@@ -175,7 +175,7 @@ function review(skill, items, run, sc) {
     const head = h('p', { class: 'cp-ex', lang: 'en' }, it.step ? (it.step.goal === 'transform' ? `${it.step.text} (${it.step.key.toUpperCase()})` : it.step.goal === 'wordform' ? `${it.step.text} (${it.step.base})` : it.step.text) : it.q.text);
     const mine = it.step ? (v ? h('span', { lang: 'en' }, v) : 'нет ответа') : h('span', { lang: 'en' }, v === null ? 'нет ответа' : it.q.options[v]);
     const right = it.step ? h('span', { lang: 'en' }, correctText(it.step)) : h('span', { lang: 'en' }, it.q.options[it.q.answer]);
-    const more = it.step && it.step.answers.length > 1 ? h('p', { class: 'sub small', lang: 'en' }, `Допустимо: ${it.step.answers.join(' / ')}`) : null;
+    const more = it.step && it.step.answers.length > 1 ? h('p', { class: 'sub small' }, 'Допустимо: ', h('span', { lang: 'en' }, it.step.answers.join(' / '))) : null;
     return h('li', { class: `cp-item ${ok ? 'ok' : 'bad'}`, 'data-ok': ok ? '1' : '0' },
       h('p', { class: 'cp-mark' }, `${k + 1}. ${ok ? 'Верно' : 'Неверно'}`), head,
       ok ? null : h('p', { class: 'cp-mine' }, 'Ваш ответ: ', mine),

@@ -27,6 +27,8 @@ import { backupSettingsCard } from './backup-ui.js';
 import { disputesCard } from './disputes.js';
 import { loadSpheres } from './topics.js';
 import { tabOf } from './tabs.js';
+import { h } from './dom.js';
+import { markEnglish } from './theory.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
@@ -46,19 +48,6 @@ const everydayUi = () => import('./everyday-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
-/** Создать элемент: h('button', { class: 'tok', onclick }, 'текст', ...). Текст вставляется как текст, не как HTML. */
-function h(tag, props = {}, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v == null || v === false) continue;
-    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'class') el.className = v;
-    else if (k === 'html') el.innerHTML = v; // только для собственных данных уроков
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const kid of kids) if (kid != null) el.append(kid);
-  return el;
-}
 
 // ---------- прогресс ----------
 let progress = P.fresh();
@@ -256,7 +245,7 @@ function renderStep() {
 
   if (step.goal === 'read') {
     const theory = h('div', { class: 'theory', html: step.text });
-    for (const el of theory.querySelectorAll('.ex li, i')) el.setAttribute('lang', 'en'); // примеры в теории — английский текст
+    markEnglish(theory);
     host.append(theory, dock('Дальше', next, { id: 'btn-next' }));
   } else if (step.goal === 'write') {
     renderWriteStep(host, { lesson: s.lesson, step, onNext: next });

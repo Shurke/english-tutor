@@ -1,5 +1,5 @@
 // Экран «Быстрое занятие» (#/quick): задания вперемешку и итог по блокам.
-import { h, plural } from './dom.js';
+import { h, plural, mixed } from './dom.js';
 import { icon } from './icons.js';
 import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
@@ -115,7 +115,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
       h('a', { class: 'row', href: b.href }, h('span', { class: 'txt' }, h('b', {}, b.title)),
         h('span', { class: 'end' }, `${mine.length} ${plural(mine.length, 'ошибка', 'ошибки', 'ошибок')}`), icon('chevron')),
       ...lessons.map((l) => h('a', { class: 'q-lesson', href: `#/l/${l.id}` }, l.title)),
-      cards.length ? h('p', { class: 'sub', lang: 'en' }, cards.map((it) => it.text).join(', ')) : null);
+      cards.length ? h('p', { class: 'sub' }, ...mixed(cards.map((it) => it.text).join(', '))) : null);
   }
 
   function finish() {

@@ -1,6 +1,6 @@
 // Интерфейс «Глубины слов»: блок на экране «Слова», страница вида (колоды с прогрессом), знакомство и упражнения колоды.
 // Колоды и упражнения идут через js/deck-ui.js и js/exercise-ui.js. Маршруты в app.js: #/depth/<вид> и #/depth/<вид>/<номер колоды>.
-import { h, plural } from './dom.js';
+import { h, plural, mixed } from './dom.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
 import { KINDS, kindById, decks, deckById, progressOf, idsOf, getItem, makeExercise, filled, fill, formEntries, typedOk, TYPED_READY } from './depth.js';
@@ -20,7 +20,7 @@ export function depthBlock() {
     const p = progressOf(state, idsOf(k));
     box.append(h('a', { class: `row${p.introduced === p.total ? ' done' : ''}`, href: `#/depth/${k.id}`, 'data-depth': k.id },
       p.introduced === p.total ? h('span', { class: 'ico' }, icon('check')) : null,
-      h('span', { class: 'txt' }, h('b', {}, k.title), h('small', { lang: 'en' }, k.sub)),
+      h('span', { class: 'txt' }, h('b', {}, k.title), h('small', {}, ...mixed(k.sub))),
       h('span', { class: 'end' }, p.introduced === 0 ? unit(k, p.total) : `выучено ${p.learned} / ${p.total}`)));
   }
   return h('section', { class: 'depth-section' }, h('h3', { class: 'depth-title' }, BLOCK_TITLE), box);

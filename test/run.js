@@ -232,6 +232,7 @@ await (await import('./topics.js')).default({ check, fail, ok }); // сферы 
 (await import('./everyday.js')).default({ check, fail }); // «Повседневный английский»
 (await import('./tabs.js')).default({ check, fail }); // нижнее меню
 (await import('./design.js')).default({ check }); // облик: перо, подписи
+(await import('./parts.js')).default({ check }); // деление UI-прогона на части
 
 await (await import('./trust.js')).default({ check, fail }); // проверка ответов: шаблоны, разбор, спорные
 

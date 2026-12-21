@@ -23,7 +23,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   }));
   check(fold.today < fold.tabs, `новый ученик: «Сегодня» целиком выше нижнего меню (${Math.round(fold.today)} < ${Math.round(fold.tabs)})`);
   check((await p.textContent('#home h1')) === 'Сегодня' && /^[а-я]+, \d{1,2} [а-я]+$/.test(await text('#today-date')), 'заголовок «Сегодня» и дата');
-  check((await p.locator('#home h2').allTextContents()).join() === 'Эта неделя', 'у нового ученика один раздел — «Эта неделя»');
+  check((await p.locator('#home h2').allTextContents()).join() === 'Последние 7 дней' && (await p.locator('.week li').last().getAttribute('class')) === 'is-today', 'у нового ученика один раздел — «Последние 7 дней», сегодня справа');
   check((await text('#goal-text')) === 'Сегодня: 0 из 20 заданий' && (await p.locator('.week li').count()) === 7 && !(await p.locator('.week .pen').count()) && !(await p.locator('#week-days').count()), 'у нового ученика: семь точек и 0 из 20');
   check((await p.locator('#today-preview [lang="en"]').count()) === 1 && (await p.getAttribute('#today-preview', 'href')) === (await p.getAttribute('#today-go', 'href')), 'над кнопкой предложение из первого задания, ссылка на тот же шаг');
   await tab('course');
@@ -50,6 +50,12 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
     check(r.primary === 1 && !r.next && r.items.length <= 2 && !r.items.includes(r.main), `${label}: один главный шаг (${r.main}; ещё ${r.items.join(', ') || '—'})`);
   };
   await oneStep('новый ученик');
+  await p.goto(URL0 + '#/l/order-1'); // нижняя кнопка — край в край с текстом
+  if (await p.locator('.dock').count()) {
+    const edges = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return [r('.dock .btn').left - r('#step').left, r('.dock .btn').right - r('#step').right]; });
+    check(edges.every((d) => Math.abs(d) < .5), `нижняя кнопка по ширине текста (${edges.join(', ')})`);
+  }
+  await home();
   check(await noOverflow(p), 'нет горизонтальной прокрутки');
 
   check((await text('#today-go')) === 'Изучить первые 20 слов', 'кнопка: «Изучить первые 20 слов»');

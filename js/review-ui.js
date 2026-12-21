@@ -1,5 +1,5 @@
 // «Повторение на сегодня»: ежедневная сессия по карточкам из всех источников (слова, потом идиомы).
-import { h, plural } from './dom.js';
+import { h, plural, mixed } from './dom.js';
 import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import './words.js'; // регистрирует источник карточек «w:»
@@ -83,7 +83,7 @@ export function startReview(host) {
       h('p', { id: 'review-score' }, `Верно с первого раза: ${right} из ${total}`));
     if (wrong.length) {
       res.append(h('p', { class: 'sub' }, 'Вернутся завтра:'),
-        h('ul', { class: 'chips', lang: 'en' }, ...wrong.map((id) => { const l = S.sourceOf(id).label(id); return h('li', {}, `${l.text} — ${l.sub}`); })));
+        h('ul', { class: 'chips' }, ...wrong.map((id) => { const l = S.sourceOf(id).label(id); return h('li', {}, ...mixed(`${l.text} — ${l.sub}`)); })));
     }
     res.append(h('p', { id: 'review-next' }, left > 0 ? `Ещё к повторению: ${cards(left)}.` : nt ? `Следующие повторения — ${nt}.` : 'Следующие повторения пока не запланированы.'));
     res.append(h('div', { class: 'actions' },
