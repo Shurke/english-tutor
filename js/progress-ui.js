@@ -13,6 +13,7 @@ import * as I from './idioms.js';
 import * as V from './irregular.js';
 import * as G from './phrases.js';
 import * as DP from './depth.js';
+import * as RD from './reading.js';
 import { depthCard } from './depth-ui.js';
 import { phraseCard } from './phrases-ui.js';
 import { verbCard } from './irregular-ui.js';
@@ -132,7 +133,9 @@ export function renderProgress(host, id) {
     section('pg-phrases', 'Разговорные фразы', h('ul', { class: 'pg-list' }, statRow('Все ситуации', listStats(state, G.decks().flatMap((d) => d.ids))))),
     section('pg-lessons', 'Уроки', h('ul', { class: 'pg-list' }, ...lessonStats(progress, MODULES).map((m) => h('li', { class: 'pg-row' },
       h('span', { class: 'pg-name' }, m.title),
-      h('span', { class: 'pg-num' }, `пройдено ${m.done} из ${m.total} · звёзды ${m.stars} из ${m.maxStars}`))))),
+      h('span', { class: 'pg-num' }, `пройдено ${m.done} из ${m.total} · звёзды ${m.stars} из ${m.maxStars}`))),
+      h('li', { class: 'pg-row' }, h('span', { class: 'pg-name' }, 'Чтение'),
+        h('span', { class: 'pg-num' }, `прочитано ${RD.readCount(RD.readProgress())} из ${RD.total()}`)))),
     topicsEl(state),
     ...weakEl(state));
 }

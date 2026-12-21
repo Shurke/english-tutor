@@ -65,4 +65,16 @@ export default function run({ check }) {
   check(A.homeHabit(act, 100).goal.done === 3 && A.homeHabit(act, 100).streak === 0, 'один день — без серии');
   A.record(act, 101, { cards: 3 });
   check(A.homeHabit(act, 101).streak === 2, 'серия с двух дней подряд');
+
+  // путь B2 → C1: основная программа, затем чтение, затем общий английский; контрольная — когда подошёл срок
+  const gen = { ...lesson(false), module: 'general', section: 'Общий английский' };
+  const reading = { href: '#/r/x', module: 'reading', name: 'Memo', n: 1, total: 24, level: 'B2+', started: false };
+  const rp = buildPlan({ lesson: lesson(false), reading, quick: 10 });
+  check(ids(rp) === 'lesson,reading,quick' && rp.items[0].title === 'Читать: Memo' && rp.items[0].sub === 'Текст 1 из 24 · B2+', 'после уроков основной программы — следующий текст «Чтения»');
+  check(ids(buildPlan({ lesson: gen, reading })) === 'reading,lesson', 'чтение раньше уроков «Общего английского»');
+  check(buildPlan({ reading, checkpoint: 'due' }).items[0].id === 'checkpoint', 'срок контрольной подошёл — она в списке шагов после чтения');
+  const cp = buildPlan({ due: 5, checkpoint: 'continue', lesson: lesson(true) });
+  check(ids(cp) === 'review,checkpoint,lesson' && cp.items[0].title === 'Продолжить контрольную', 'начатая контрольная — сразу после повторения');
+  check(buildPlan({ checkpoint: 'due', quick: 10 }).main.id === 'checkpoint', 'когда больше нечего: контрольная, а не быстрое занятие');
+  check(homePlan(P.fresh()).offer?.id === 'placement', 'новому ученику — одно предложение: тест слов');
 }

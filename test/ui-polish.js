@@ -45,7 +45,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     check(top.hero < 90, `шапка компактная (${Math.round(top.hero)}px)`);
     check(top.goal < 60, `цель дня компактная (${Math.round(top.goal)}px)`);
     check(top.plan && top.plan < 844, 'блок «Сегодня» виден над сгибом');
-    check(await visible(p, '#plan') && (await p.locator('#plan a').count()) === 1, 'под главной кнопкой — урок; тренировать пока нечего, быстрого занятия нет');
+    check(await visible(p, '#plan') && (await p.locator('#plan a').count()) === 2 && (await p.locator('#plan [data-plan="quick"]').count()) === 0, 'под главной кнопкой — урок и чтение; тренировать пока нечего, быстрого занятия в списке нет');
     check(await noOverflow(p), 'нет горизонтальной прокрутки');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();

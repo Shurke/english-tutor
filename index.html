@@ -65,21 +65,24 @@
       </header>
       <div id="goal-slot"></div>
       <div id="today"></div>
-      <div id="check-row" class="list">
-        <a class="row" href="#/check" data-tool="check">
-          <span class="ico" data-icon="edit"></span>
-          <span class="txt"><b>Проверить мой текст</b></span>
-          <span class="go" data-icon="chevron"></span>
-        </a>
-      </div>
       <section aria-labelledby="program-title">
         <h2 id="program-title">Программа обучения</h2>
-        <p class="note-line">Разделы можно проходить в любом порядке.</p>
+        <p class="note-line">Идите сверху вниз: от основы к продвинутому и чтению. Можно в любом порядке.</p>
         <div id="modules" class="list"></div>
       </section>
       <section aria-labelledby="tools-title">
         <h2 id="tools-title">Инструменты</h2>
         <div id="tools" class="list tools">
+          <a class="row" href="#/check" data-tool="check">
+            <span class="ico" data-icon="edit"></span>
+            <span class="txt"><b>Проверить мой текст</b><small>Ошибки и стиль в вашем письме</small></span>
+            <span class="go" data-icon="chevron"></span>
+          </a>
+          <a class="row" href="#/quick" data-tool="quick">
+            <span class="ico" data-icon="shuffle"></span>
+            <span class="txt"><b>Быстрое занятие</b><small>Карточки из всех разделов вперемешку</small></span>
+            <span class="go" data-icon="chevron"></span>
+          </a>
           <a class="row" href="#/my" data-tool="my">
             <span class="ico" data-icon="bookmark"></span>
             <span class="txt"><b>Мои фразы</b><small id="my-summary"></small></span>
@@ -107,7 +110,7 @@
     <!-- Экран модуля: список уроков -->
     <section id="module" class="screen" hidden>
       <header class="bar">
-        <a class="back" href="#/" aria-label="Назад"><span data-icon="back"></span>Модули</a>
+        <a class="back" href="#/" aria-label="Назад"><span data-icon="back"></span>Главная</a>
       </header>
       <h2 id="module-title"></h2>
       <p id="module-sub" class="sub"></p>

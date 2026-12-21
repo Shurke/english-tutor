@@ -4,7 +4,7 @@ import { icon, moduleIcon } from './icons.js';
 import { read } from './lesson-resume.js';
 import { lessonSection } from './section-status.js';
 
-const rowIcon = (a) => (a.id === 'quick' ? icon('shuffle') : moduleIcon(a.module)); // повторение всегда на главной кнопке, в списке его нет
+const rowIcon = (a) => (a.id === 'quick' ? icon('shuffle') : a.id === 'checkpoint' ? icon('progress') : moduleIcon(a.module)); // повторение всегда на главной кнопке, в списке его нет
 
 /** Общая строка главного экрана: значок фиксированной ширины, текст, стрелка. Так же устроены строки «Инструментов» в index.html. */
 const row = (attrs, ico, ...txt) => h('a', { class: 'row', ...attrs },
@@ -14,17 +14,18 @@ const row = (attrs, ico, ...txt) => h('a', { class: 'row', ...attrs },
 
 /** Блок «Сегодня»: главная кнопка, пояснение и до двух второстепенных действий (plan — из plan.homePlan). */
 export function renderToday(host, plan) {
-  const { main, items, note, checkpoint } = plan;
+  const { main, items, note, offer } = plan;
   const box = h('section', { class: 'today', 'aria-labelledby': 'today-title', id: 'today-box' }, h('h2', { id: 'today-title' }, 'Сегодня'));
   if (main) box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id },
     h('span', {}, main.button), main.id === 'lesson' ? h('small', {}, main.sub) : null));
   if (note) box.append(h('p', { class: 'today-note', id: 'today-note' }, note));
-  if (checkpoint) box.append(h('p', { class: 'today-cp', id: 'today-cp' }, h('a', { id: 'today-checkpoint', href: '#/checkpoint' },
-    checkpoint === 'continue' ? 'Продолжить контрольную' : 'Пора контрольную: 15–20 минут')));
   if (items.length) {
     box.append(h('ul', { class: 'plan', id: 'plan', 'aria-label': 'Другие занятия на сегодня' }, ...items.map((a) => h('li', {},
       row({ href: a.href, 'data-plan': a.id }, rowIcon(a), h('b', {}, a.title), a.sub ? h('small', {}, a.sub) : null)))));
   }
+  if (offer) box.append(h('p', { class: 'today-cp', id: 'today-cp' }, offer.id === 'checkpoint'
+    ? h('a', { id: 'today-checkpoint', href: '#/checkpoint' }, offer.kind === 'continue' ? 'Продолжить контрольную' : 'Пора контрольную: 15–20 минут')
+    : h('a', { id: 'placement-offer', href: '#/placement' }, 'Знаете часть слов? Тест на 5–7 минут уберёт их из новых колод.')));
   host.replaceChildren(box);
 }
 
@@ -48,9 +49,6 @@ export function renderProgram(host, modules, progress) {
   }));
 }
 
-export function fillProgram(host, { sections, offer }) {
+export function fillProgram(host, { sections }) {
   for (const [id, s] of Object.entries(sections)) setSection(host.querySelector(`[data-module="${id}"]`), s);
-  host.querySelector('#placement-offer')?.remove();
-  if (offer) host.querySelector('[data-module="words"]')?.after(h('a', { class: 'offer', id: 'placement-offer', href: '#/placement' },
-    'Знаете часть слов? Тест на 5–7 минут уберёт их из новых колод.'));
 }

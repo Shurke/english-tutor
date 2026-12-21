@@ -30,6 +30,14 @@ export function actionText(a) {
     return { button: t, title: t, sub: '' };
   }
   if (a.id === 'quick') return { button: 'Быстрое занятие', title: 'Быстрое занятие', sub: `До ${a.count} ${plural(a.count, 'карточки', 'карточек', 'карточек')} вперемешку` };
+  if (a.id === 'reading') {
+    const t = `${a.started ? 'Продолжить чтение' : 'Читать'}: ${a.name}`;
+    return { button: t, title: t, sub: `Текст ${a.n} из ${a.total} · ${a.level}` };
+  }
+  if (a.id === 'checkpoint') {
+    const t = a.resume ? 'Продолжить контрольную' : 'Контрольная';
+    return { button: t, title: t, sub: a.resume ? '' : 'Пора проверить себя: 15–20 минут' };
+  }
   if (a.id === 'lesson') {
     const t = `${a.started ? 'Продолжить' : 'Начать'}: ${a.section}`;
     return { button: t, title: t, sub: `Урок ${a.n} из ${a.total} · ${a.name}` };
@@ -46,19 +54,28 @@ export function actionText(a) {
  * Один рекомендуемый шаг (главная кнопка) и не больше двух второстепенных под ней.
  * Правило главного шага, по порядку:
  *   1. повторение по сроку;
- *   2. продолжить начатый урок (открыт на середине или в его разделе уже есть пройденные);
- *   3. новые слова (или идиомы), пока не исчерпан дневной лимит;
- *   4. начать следующий урок;
+ *   2. продолжить начатую контрольную;
+ *   3. продолжить начатый урок (открыт на середине или в его разделе уже есть пройденные);
+ *   4. новые слова (или идиомы), пока не исчерпан дневной лимит;
+ *   5. начать следующий урок основной программы (порядок слов, письма, грамматика, продвинутая грамматика);
+ *   6. следующий текст из «Чтения»;
+ *   7. урок «Общего английского»;
+ *   8. контрольная, когда подошёл срок;
  *   если ничего из этого нет — быстрое занятие.
  * Второстепенные — следующий по этому же правилу и быстрое занятие (если есть что тренировать); главный шаг они не повторяют.
- * ctx: { due, lesson | null, deck | null, newLeft, quick (сколько карточек) | 0 }
+ * ctx: { due, lesson | null, deck | null, newLeft, quick (сколько карточек) | 0, reading | null, checkpoint: 'due' | 'continue' | null }
  */
-export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, quick = 0 }) {
+export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, quick = 0, reading = null, checkpoint = null }) {
   const list = [];
+  const general = lesson?.module === 'general';
   if (due > 0) list.push({ id: 'review', href: '#/review', count: Math.min(due, S.SESSION_MAX) });
+  if (checkpoint === 'continue') list.push({ id: 'checkpoint', href: '#/checkpoint', module: 'progress', resume: true });
   if (lesson?.started) list.push({ id: 'lesson', ...lesson });
   if (deck && newLeft > 0) list.push({ id: 'deck', ...deck });
-  if (lesson && !lesson.started) list.push({ id: 'lesson', ...lesson });
+  if (lesson && !lesson.started && !general) list.push({ id: 'lesson', ...lesson });
+  if (reading) list.push({ id: 'reading', ...reading });
+  if (lesson && !lesson.started && general) list.push({ id: 'lesson', ...lesson });
+  if (checkpoint === 'due') list.push({ id: 'checkpoint', href: '#/checkpoint', module: 'progress' });
   const q = quick ? { id: 'quick', href: '#/quick', count: quick } : null;
   const [main = q, ...rest] = list;
   const items = (q && main !== q ? [rest[0], q] : rest).filter(Boolean).slice(0, 2);
@@ -83,6 +100,14 @@ function nextLesson(progress) {
   }
   const m = MODULES.find((x) => x.id === l.module);
   return { href: `#/l/${l.id}`, module: m.id, section: m.title, name: l.title, n: m.lessons.findIndex((x) => x.id === l.id) + 1, total: m.lessons.length, started };
+}
+
+/** Следующий непрочитанный текст «Чтения»; null, если всё прочитано. */
+function nextReading() {
+  const p = RD.readProgress(), t = RD.allTexts().find((x) => !RD.isRead(p, x.id));
+  if (!t) return null;
+  const level = RD.LEVELS.find((l) => l.id === t.level)?.title ?? '';
+  return { href: `#/r/${t.id}`, module: 'reading', name: t.title, n: RD.allTexts().indexOf(t) + 1, total: RD.total(), level, started: !!p.drafts[t.id] };
 }
 
 function nextDeck(state) {
@@ -113,17 +138,19 @@ export function homePlan(progress) {
   const state = getState(), t = today();
   const lesson = nextLesson(progress), deck = nextDeck(state);
   const done = new Set(Object.keys(progress.lessons).filter(lessonById));
+  const cp = CP.homeLine({ hist: CP.readHistory(), run: CP.readRun(CP.SIZE), today: t, lessonsDone: done.size });
   const plan = buildPlan({
     due: S.dueCount(state, t), lesson, deck, newLeft: S.newLeft(state, t),
-    quick: isBlank(state, done) ? 0 : quickSize(),
+    quick: isBlank(state, done) ? 0 : quickSize(), reading: nextReading(), checkpoint: cp,
   });
   const general = MODULES.find((m) => m.id === 'general');
+  const placement = !readHistory().length && !S.stats(state, t, 'w:').total; // тест не проходили и «Слова» не начаты
+  const shown = [plan.main, ...plan.items].some((a) => a?.id === 'checkpoint');
   return {
     ...plan,
     note: note(state, t, plan.main),
-    checkpoint: CP.homeLine({ hist: CP.readHistory(), run: CP.readRun(CP.SIZE), today: t, lessonsDone: done.size }),
-    // предложение теста: пока его не проходили и «Слова» не начаты
-    offer: !readHistory().length && !S.stats(state, t, 'w:').total,
+    // одна строка-предложение под кнопками «Сегодня», по приоритету: контрольная (если её нет среди шагов), затем тест слов
+    offer: !shown && cp ? { id: 'checkpoint', kind: cp } : placement ? { id: 'placement' } : null,
     sections: {
       words: cardSection(S.stats(state, t, 'w:'), W.totalWords(), ['слово', 'слова', 'слов']),
       idioms: cardSection(S.stats(state, t, 'i:'), I.totalIdioms(), ['выражение', 'выражения', 'выражений']),

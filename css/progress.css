@@ -32,3 +32,5 @@
 .pg-themes[open] summary .i { transform: rotate(90deg); }
 .pg-mistake { padding: 8px 0; }
 .pg-mistake small { display: block; color: var(--muted); }
+#pg-lessons .pg-row { display: block; }
+#pg-lessons .pg-num { display: block; margin-top: 2px; }

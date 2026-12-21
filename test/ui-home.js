@@ -18,8 +18,9 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await p.locator('#home', { hasText: 'Карточки — слова' }).count()) === 1 && (await p.locator('.goal-unit').count()) === 1, 'что такое карточки — сказано один раз');
   check((await p.locator('#modules .sec-bar').count()) === 0 && (await p.locator('#modules .status').allTextContents()).every((s) => /^\d+ (урок|слов|выражени|текст)[а-я]*( · 120 фраз)?$/.test(s))
     && (await text('[data-module="general"] .status')) === '12 уроков · 120 фраз', 'неначатые разделы: объём без полоски и без «Не начато»');
-  check(await p.evaluate(() => document.querySelector('#today').nextElementSibling.querySelector('[data-tool="check"]') !== null
-    && !document.querySelector('#tools [data-tool="check"]')), '«Проверить мой текст» — сразу после «Сегодня», выше программы');
+  check((await p.locator('#tools [data-tool]').evaluateAll((els) => els.map((e) => e.dataset.tool))).join() === 'check,quick,my,dictation,progress,settings', '«Инструменты»: проверка текста, быстрое занятие, мои фразы, диктант, прогресс, настройки');
+  check((await p.locator('#modules .row').evaluateAll((els) => els.map((e) => e.dataset.module))).join() === 'order,letters,grammar,advanced,words,idioms,reading,general', 'программа: основа, продвинутое, слова и идиомы, чтение, общий английский');
+  check((await p.locator('#today-cp').count()) <= 1 && (await p.locator('#home .offer').count()) === 0, 'в «Сегодня» не больше одной строки-предложения');
 
   /** Главный шаг один, метки «Дальше» нет, второстепенных не больше двух и они не дублируют главный. */
   const oneStep = async (label) => {
@@ -75,8 +76,8 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await p.locator('#modules .sec-bar').count()) === 2, 'полоска только у начатых разделов');
   await oneStep('есть повторения');
   await aligned('есть повторения');
-  const icons = await p.locator('#modules .ico svg, #check-row .ico svg, #tools .ico svg, [data-plan="quick"] .ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
-  check(icons.length === 14 && new Set(icons).size === 14, `значки разделов, инструментов и быстрого занятия не повторяются: ${icons.join(', ')}`);
+  const icons = await p.locator('#modules .ico svg, #tools .ico svg').evaluateAll((els) => els.map((e) => e.dataset.name));
+  check(icons.length === 14 && new Set(icons).size === 14, `значки разделов и инструментов не повторяются: ${icons.join(', ')}`);
   await p.evaluate((t) => localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 20, celebrated: t, days: { [t]: { c: 24, l: 0 }, [t - 1]: { c: 5, l: 0 } } })), t);
   await home();
   check((await text('#goal-text')) === 'Цель на сегодня выполнена · серия 2 дня' && !(await p.locator('#streak-text').count()), 'цель выполнена: серия в той же строке');

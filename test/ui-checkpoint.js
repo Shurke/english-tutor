@@ -47,7 +47,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await p.waitForSelector('#cp-continue');
   check(/задании 3 из 35/.test(await p.textContent('#cp-resume')), 'после перезагрузки: можно продолжить с задания 3');
   await home();
-  check(/Продолжить контрольную/.test(await p.textContent('#today-checkpoint')), 'главный: «Продолжить контрольную»');
+  check(/Продолжить контрольную/.test(await p.textContent('#today-box a[href="#/checkpoint"]')), 'главный: «Продолжить контрольную»');
   await p.goto(URL0 + '#/checkpoint');
   await p.waitForSelector('#cp-continue');
   await p.click('#cp-continue');

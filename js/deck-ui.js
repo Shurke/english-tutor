@@ -11,7 +11,7 @@ import { logActivity } from './activity-store.js';
 import { confetti } from './fx.js';
 import { icon } from './icons.js';
 
-export const bar = (exitHref, withMeter = false, back = 'Модули') => h('header', { class: 'bar' },
+export const bar = (exitHref, withMeter = false, back = 'Главная') => h('header', { class: 'bar' },
   h('a', { class: 'back', href: exitHref, 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), back])),
   withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'w-meter' })) : null,
   withMeter ? h('span', { id: 'w-count', class: 'count' }) : null);
