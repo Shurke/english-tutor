@@ -43,7 +43,7 @@ function setSection(el, { text, bar: b }) {
 export function renderProgram(host, modules, progress, settingsRaw = null) {
   const resume = read()?.id;
   const rowOf = (r) => {
-    if (r.type === 'sphere') return row({ href: r.href, 'data-track-row': 'sphere' }, icon('formal'), h('b', {}, sphereLine(settingsRaw)));
+    if (r.type === 'sphere') return row({ href: r.href, 'data-track-row': 'sphere' }, icon('formal'), h('b', {}, r.title), h('small', {}, sphereLine(settingsRaw)));
     if (r.type === 'link') return row({ href: r.href, 'data-track-row': r.id, ...(r.tool ? { 'data-tool': r.tool } : {}) }, icon(r.icon), h('b', {}, r.title), h('small', {}, r.sub));
     const m = modules.find((x) => x.id === r.id);
     const href = typeof r.href === 'function' ? r.href() : `#/m/${m.id}`;

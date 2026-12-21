@@ -15,8 +15,8 @@ export default function ({ check }) {
   check(K.trackOfModule('letters') === 'work' && K.trackOfModule('nope') === null, 'направление модуля');
   check(K.everydayHref() === '#/m/general', 'ссылка «Повседневного английского» в одном месте: everydayHref()');
   const s = (a) => JSON.stringify({ spheres: a });
-  check(K.sphereLine(null) === 'Моя сфера: не выбрана' && K.sphereLine(s([])) === 'Моя сфера: не выбрана', '«Моя сфера»: не выбрана');
-  check(K.sphereLine(s(['tech', 'hr'])) === 'Моя сфера: Рекрутмент и HR, Разработка и IT', '«Моя сфера»: названия выбранных сфер');
-  check(K.sphereLine(s(['life'])) === 'Моя сфера: не выбрана', 'повседневная жизнь в «Профессию» не входит');
+  check(K.sphereLine(null) === 'нейтральные деловые' && K.sphereLine(s([])) === 'нейтральные деловые', 'строка «Примеры к словам»: ничего не выбрано');
+  check(K.sphereLine(s(['hr', 'tech'])) === 'Разработка и IT, Рекрутмент и HR', 'названия выбранных сфер в порядке экрана выбора');
+  check(K.sphereLine(s(['life', 'tech'])) === 'Разработка и IT, Повседневная жизнь', 'повседневная жизнь тоже показана');
   check(K.isFirstRun({}) && !K.isFirstRun({ lessons: 1 }) && !K.isFirstRun({ cards: 3 }) && !K.isFirstRun({ activeDays: 1 }) && !K.isFirstRun({ shown: true }), 'первый запуск: только без прогресса и один раз');
 }

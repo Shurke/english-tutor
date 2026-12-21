@@ -16,7 +16,7 @@ async function drawSample(box, ids) {
 }
 
 /** Заголовок, пояснение, три пункта, образец и строка про несколько сфер. Выбор применяется сразу; onChange(ids) — для экрана первого запуска. */
-export function spheresPicker({ onChange } = {}) {
+export function spheresPicker({ onChange, heading = 'h3' } = {}) {
   const list = h('div', { class: 'sphere-list', id: 'spheres' });
   const sample = h('div', { class: 'sphere-sample', id: 'spheres-sample', 'aria-live': 'polite' });
   async function change(ids) { saveSpheres(ids); await loadSpheres(ids); draw(); onChange?.(selectedSpheres()); }
@@ -32,7 +32,7 @@ export function spheresPicker({ onChange } = {}) {
   }
   draw();
   return h('div', { class: 'sphere-picker' },
-    h('h3', { class: 'sec first' }, 'Примеры к словам'),
+    h(heading, heading === 'h3' ? { class: 'sec first' } : {}, 'Примеры к словам'),
     h('p', {}, 'К каждому новому слову показываем фразу-пример. Выберите, о чём должны быть фразы.'),
     list, sample,
     h('p', { class: 'sub', id: 'spheres-note' }, 'Если отмечено несколько, у каждого слова будет пример из одной из сфер.'));
@@ -53,5 +53,5 @@ export function renderSpheres(host, mode) {
       go);
     return;
   }
-  host.replaceChildren(back(h('a', { class: 'back', href: '#/' }, icon('back'), 'Главная')), h('h2', {}, 'Моя сфера'), spheresPicker());
+  host.replaceChildren(back(h('a', { class: 'back', href: '#/' }, icon('back'), 'Главная')), spheresPicker({ heading: 'h1' }));
 }

@@ -16,8 +16,7 @@ export const SPHERES = [
 export const PICK_ORDER = ['tech', 'hr', 'life'];
 /** Слово для живого образца: есть пример во всех трёх сферах (проверяет test/topics.js). */
 export const SAMPLE_WORD = 'escalate';
-/** Сферы, относящиеся к «Профессии»; повседневная жизнь — нет. */
-export const isWorkSphere = (id) => id !== 'life';
+
 export const sphereById = (id) => SPHERES.find((s) => s.id === id);
 
 const parse = (raw) => { try { const o = JSON.parse(raw); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
