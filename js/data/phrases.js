@@ -160,4 +160,29 @@ const ROWS = {
   ],
 };
 
-export default SITUATIONS.flatMap((s) => ROWS[s.id].map(([id, en, ru, ex, exRu, note]) => ({ id, en, ru, ex, exRu, situation: s.id, note: note ?? null })));
+// Ещё допустимые ответы при наборе по-английски (шаблоны «[a|b c|]»): порядок частиц, артикли, расшифровки сокращений.
+const ACCEPT = {
+  'take-it-easy': ['take things easy'],
+  'looking-forward': ['[I am|] looking forward to it', '[I|] look forward to it'],
+  'congrats-on': ['congratulations on'],
+  'headache': ['a headache'],
+  'sore-throat': ['a sore throat'],
+  'sick-day': ['a sick day'],
+  'day-off': ['a day off'],
+  'boarding-pass': ['a boarding pass'],
+  'window-seat': ['a window seat'],
+  'layover': ['a layover'],
+  'security-deposit': ['a security deposit'],
+  'prescription': ['a prescription'],
+  'table-for-two': ['table for two'],
+  'just-looking': ['just looking'],
+  'flight-delayed': ['[the|my] flight is delayed', 'flight delayed'],
+  'be-right-with-you': ['be right with you'],
+  'in-a-smaller-size': ['in a size smaller'],
+  'try-this-on': ['try it on'],
+  'check-in': ['check-in'],
+  'on-vacation': ['on holiday'],
+  'the-check': ['the bill'],
+};
+
+export default SITUATIONS.flatMap((s) => ROWS[s.id].map(([id, en, ru, ex, exRu, note]) => ({ id, en, ru, ex, exRu, situation: s.id, note: note ?? null, ...(ACCEPT[id] && { accept: ACCEPT[id] }) })));

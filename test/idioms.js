@@ -77,7 +77,7 @@ export default function run({ check, fail, ok }) {
       if (keys.length && keys.every((k) => matches(k, altWords))) f(`${w}: alt повторяет саму единицу`);
     }
     // неизвестные поля — опечатки
-    const extra = Object.keys(u).filter((k) => !['id', 'en', 'kind', 'theme', 'ru', 'ex', 'exRu', 'style', 'alt', 'note'].includes(k));
+    const extra = Object.keys(u).filter((k) => !['id', 'en', 'kind', 'theme', 'ru', 'ex', 'exRu', 'style', 'alt', 'note', 'accept'].includes(k));
     if (extra.length) f(`${w}: лишние поля ${extra.join(', ')}`);
   }
   if (!bad) ok(`${IDIOMS.length} единиц: поля, kind, style, theme, alt у spoken, ключевые слова в примерах`);

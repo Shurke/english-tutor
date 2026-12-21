@@ -10,6 +10,34 @@ import PHRASES from '../js/data/phrases.js';
 import IDIOMS from '../js/data/idioms.js';
 import * as G from '../js/phrases.js';
 import * as I from '../js/idioms.js';
+import { SCENARIOS, typedExercise, getItem, vid } from '../js/everyday.js';
+import CHECKPOINT from '../js/data/checkpoint.js';
+
+/** Раскрыть шаблон «[a|b c|]» (trust-format.md) во все строки; бросает ошибку на непарных скобках и «|» вне скобок. */
+export function expandPattern(p, limit = 20000) {
+  let i = 0;
+  const seq = (depth) => {
+    const alts = [];
+    let cur = [''];
+    while (i < p.length) {
+      const c = p[i];
+      if (c === '[') {
+        i++;
+        const inner = seq(depth + 1);
+        cur = cur.flatMap((x) => inner.map((y) => x + y));
+        if (cur.length > limit) throw new Error('слишком много вариантов');
+        continue;
+      }
+      if (c === ']') { if (!depth) throw new Error('лишняя ]'); i++; return [...alts, ...cur]; }
+      if (c === '|') { if (!depth) throw new Error('| вне скобок'); alts.push(...cur); cur = ['']; i++; continue; }
+      cur = cur.map((x) => x + c);
+      i++;
+    }
+    if (depth) throw new Error('нет ]');
+    return [...alts, ...cur];
+  };
+  return [...new Set(seq(0).map((s) => s.replace(/\s+/g, ' ').replace(/ ([,.?!:;])/g, '$1').trim()))];
+}
 
 const ru = (s) => /[а-яё]/i.test(s ?? '');
 const lat = (s) => /[a-z]/i.test(s ?? '');
@@ -87,6 +115,22 @@ export default function run({ check, fail }) {
   }
   check(bad === 0, `шаги с вводом: ${n} заданий, форма и ответы`);
 
+  checkExtra({ check, oops });
+
+  // accept фраз и идиом доходит до карточки с набором
+  for (const id of ['i:btw', 'p:day-off']) {
+    let step;
+    const r = Q.rngFrom(3);
+    for (let k = 0; k < 200 && step?.goal !== 'translate'; k++) step = S.sourceOf(id).exercise(id, { box: 5, rng: r }).step;
+    check(step?.goal === 'translate' && step.accept?.length > 0, `${id}: в шаге набора есть accept`);
+    for (const x of step?.accept?.flatMap((p) => expandPattern(p)) ?? []) if (!A.checkAnswer(step, x).ok) oops(`${id}: «${x}» из accept не засчитан`);
+  }
+  const eid = vid(SCENARIOS[0].id, SCENARIOS[0].vocab[0].id);
+  const item = getItem(eid);
+  item.accept = ['zzz probe'];
+  check(A.checkAnswer(typedExercise(eid).step, 'zzz probe').ok, '«Повседневный»: accept слова доходит до карточки с набором');
+  delete item.accept;
+
   // ---------- «Быстрое занятие» ----------
   console.log('быстрое занятие и карточки');
   const t = 20000;
@@ -136,4 +180,57 @@ export default function run({ check, fail }) {
   check(low.length === 0, 'в коробках 1–2 перевода набором нет');
   const mixed = S.sourceOf('i:touch-base').exercise('i:touch-base', { box: 5, rng: () => 0.9 });
   check(mixed.type !== 'step' || mixed.step.goal !== 'translate', 'чередование: при другом rng остаётся прежнее упражнение');
+}
+
+// ---------- accept, near, traps ----------
+function checkExtra({ check, oops }) {
+  const all = [];
+  for (const l of LESSONS) l.steps.forEach((s, k) => all.push([`${l.id}:${k}`, s]));
+  for (const sc of SCENARIOS) sc.steps.forEach((s, k) => all.push([`e:${sc.id}:s${k}`, s]));
+  for (const [id, v] of Object.entries(CHECKPOINT)) for (const goal of ['transform', 'cloze', 'wordform']) v[goal].forEach((s, k) => all.push([`контрольная ${id}:${goal}:${k}`, s]));
+  for (const [prefix, list] of [['p', PHRASES], ['i', IDIOMS]]) {
+    for (const it of list) if (it.accept) all.push([`${prefix}:${it.id}`, { goal: 'translate', ru: it.ru, answers: A.expandPhrase(it.en), accept: it.accept }]);
+  }
+
+  let bad = 0, n = 0;
+  const fail = (m) => { oops(m); bad++; };
+  const keys = (s) => A.variants(s).map((w) => w.join(' '));
+  for (const [w, s] of all) {
+    if (!s.accept && !s.near && !s.traps) continue;
+    n++;
+    const open = (p) => {
+      try {
+        const out = expandPattern(p);
+        for (const x of out) {
+          if (!x || /[а-яё\[\]|]/i.test(x)) fail(`${w}: шаблон «${p}» даёт «${x}»`);
+        }
+        return out;
+      } catch (e) { fail(`${w}: шаблон «${p}»: ${e.message}`); return []; }
+    };
+    const good = new Set(s.answers.flatMap(keys));
+    for (const p of s.accept ?? []) {
+      for (const x of open(p)) {
+        if ((s.goal === 'cloze' || s.goal === 'wordform') && x.includes(' ')) fail(`${w}: accept «${x}» — не одно слово`);
+        if (s.goal === 'transform' && !A.words(x).includes(s.key)) fail(`${w}: в accept «${x}» нет ключевого слова ${s.key}`);
+        keys(x).forEach((k) => good.add(k));
+      }
+    }
+    const taken = new Map();
+    for (const kind of ['near', 'traps']) {
+      for (const g of s[kind] ?? []) {
+        if (!ru(g.say)) fail(`${w}: ${kind} без пояснения по-русски`);
+        if (!g.answers?.length) fail(`${w}: ${kind} без answers`);
+        for (const p of g.answers ?? []) {
+          for (const x of open(p)) {
+            for (const k of keys(x)) {
+              if (good.has(k)) fail(`${w}: ${kind} «${x}» уже есть среди верных`);
+              if (taken.has(k) && taken.get(k) !== g) fail(`${w}: «${x}» сразу в двух группах near/traps`);
+              taken.set(k, g);
+            }
+          }
+        }
+      }
+    }
+  }
+  check(bad === 0, `accept, near и traps: ${n} заданий, шаблоны разбираются и не пересекаются`);
 }

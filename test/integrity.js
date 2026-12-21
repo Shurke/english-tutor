@@ -2,7 +2,8 @@
 //  1. синтаксис: каждый .js в js/ и sw.js проходит node --check, каждый модуль js/data/** импортируется;
 //  2. каждый путь import (статический и динамический) существует;
 //  3. каждый файл js/** и css/** есть в ASSETS;
-//  4. стабильность прогресса: id из test/ids.json не исчезают, goal шага с тем же номером не меняется.
+//  4. стабильность прогресса: id из test/ids.json не исчезают, goal шага с тем же номером не меняется;
+//  5. ru карточки не выдаёт ответ: в нём нет изучаемого слова и его форм (ru бывает вопросом).
 // Снимок пополняется командой `node test/integrity.js --update` (только добавляет).
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFile } from 'node:child_process';
@@ -53,6 +54,36 @@ async function brokenImports(files) {
   return bad;
 }
 
+// ---------- ответ в переводе ----------
+/** Латиница, без которой перевод не написать: «en карточки» → почему. */
+const RU_LEAK_ALLOWED = { 'REAL ID': 'название стандарта удостоверения, по-русски не называется' };
+/** Служебные слова многословной единицы сами по себе ответ не выдают (lay off → «с частицей off»). */
+const SERVICE = new Set('a an the to sb sth s one your my of in on at for and or be is are do it up out off with'.split(' '));
+const latin = (s) => s.toLowerCase().replace(/’/g, "'").match(/[a-z]+(?:['-][a-z]+)*/g) ?? [];
+
+/** Карточки [источник, en, ru]: слова, неправильные глаголы, идиомы, фразы, everyday. */
+async function ruCards() {
+  const data = async (p) => (await load(p)).default;
+  const cards = [];
+  for (const k of ['verbs', 'nouns', 'adjectives']) cards.push(...(await data(`js/data/${k}.js`)).map((x) => [k, x.w, x.ru]));
+  cards.push(...(await data('js/data/irregular.js')).map((x) => ['irregular', x.base, x.ru]));
+  for (const k of ['idioms', 'phrases']) cards.push(...(await data(`js/data/${k}.js`)).map((x) => [k, x.en, x.ru]));
+  for (const s of (await load('js/everyday.js')).SCENARIOS) cards.push(...[...s.vocab, ...s.functional].map((x) => [s.id, x.en, x.ru]));
+  return cards;
+}
+
+/** Карточки, где в ru есть изучаемое слово или его форма. */
+export async function ruLeaks(cards) {
+  const { formsOf, IRREGULAR } = await load('js/word-forms.js');
+  return cards.filter(([, en, ru]) => {
+    if (en in RU_LEAK_ALLOWED) return false;
+    const all = latin(en);
+    const words = all.length > 1 ? all.filter((w) => !SERVICE.has(w)) : all;
+    const forms = new Set(words.flatMap((w) => [w, ...formsOf(w), ...(IRREGULAR[w] ?? [])]));
+    return latin(ru).some((t) => forms.has(t) || t.split('-').some((part) => words.includes(part)));
+  });
+}
+
 // ---------- id прогресса ----------
 /** Всё, на что ссылается localStorage: { ids: [id карточек, уроков, сценариев, текстов], steps: { урок или сценарий: [goal] } }. */
 export async function progressIds() {
@@ -101,8 +132,8 @@ export function mergeIds(snap, now) {
 }
 
 /** В отдельном процессе: модули приложения регистрируют источники карточек, другим тестам это мешает. */
-const progressIdsApart = () => new Promise((done, no) => {
-  execFile(process.execPath, [fileURLToPath(import.meta.url), '--ids'], { maxBuffer: 1 << 24 }, (err, out, stderr) => (err ? no(new Error(stderr.match(/^\w*Error.*$/m)?.[0] ?? err.message)) : done(JSON.parse(out))));
+const apart = (flag) => new Promise((done, no) => {
+  execFile(process.execPath, [fileURLToPath(import.meta.url), flag], { maxBuffer: 1 << 24 }, (err, out, stderr) => (err ? no(new Error(stderr.match(/^\w*Error.*$/m)?.[0] ?? err.message)) : done(JSON.parse(out))));
 });
 
 const readSnapshot = () => (existsSync(SNAPSHOT) ? JSON.parse(readFileSync(SNAPSHOT, 'utf8')) : null);
@@ -130,10 +161,15 @@ export default async function run({ check, fail }) {
     const lost = [...walk('js'), ...walk('css')].filter((f) => !assets.has(f));
     check(!lost.length, lost.length ? `нет в ASSETS (без сети не откроются): ${lost.join(', ')}` : 'все файлы js/ и css/ есть в ASSETS');
   });
+  await step('перевод без ответа', async () => {
+    const cards = await apart('--cards');
+    const bad = await ruLeaks(cards);
+    check(!bad.length, bad.length ? `в ru карточки есть само слово: ${bad.slice(0, 10).map(([k, en, ru]) => `${k} ${en} «${ru}»`).join('; ')}` : `ru карточек не выдаёт ответ: ${cards.length}`);
+  });
   await step('id прогресса', async () => {
     const snap = readSnapshot();
     if (!snap) return fail('нет снимка test/ids.json: node test/integrity.js --update');
-    const bad = compareIds(snap, await progressIdsApart());
+    const bad = compareIds(snap, await apart('--ids'));
     check(!bad.length, bad.length ? `прогресс: ${bad.join('; ')}` : `id прогресса на месте: ${snap.ids.length}`);
   });
 }
@@ -141,6 +177,8 @@ export default async function run({ check, fail }) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--ids')) {
     process.stdout.write(JSON.stringify(await progressIds()));
+  } else if (process.argv.includes('--cards')) {
+    process.stdout.write(JSON.stringify(await ruCards()));
   } else if (process.argv.includes('--update')) {
     const next = mergeIds(readSnapshot(), await progressIds());
     writeFileSync(SNAPSHOT, `{\n"ids": ${JSON.stringify(next.ids)},\n"steps": {\n${Object.entries(next.steps).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n}\n}\n`);
