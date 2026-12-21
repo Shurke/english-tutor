@@ -2,7 +2,7 @@
 // Данные — js/data/idioms.js (формат в COURSE.md). Единицы попадают в повторения как карточки «i:<id>» (источник регистрируется ниже).
 import IDIOMS, { THEMES } from './data/idioms.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
-import { formsOf, shuffle, overlaps, toRecall, toTyped } from './words.js';
+import { formsOf, shuffle, overlaps, sameRu, toRecall, toTyped } from './words.js';
 
 export { THEMES };
 export const iid = (id) => 'i:' + id;
@@ -99,6 +99,7 @@ function distractors(it, rng, byRu) {
   const pool = shuffle([...BY_ID.values()].filter((x) => x.id !== it.id && x.kind === it.kind), rng);
   const out = [];
   for (const x of pool) {
+    if (sameRu(it.ru, x.ru) || out.some((o) => sameRu(o.ru, x.ru))) continue; // общее значение — два верных варианта
     if (byRu && (overlaps(it.ru, x.ru) || out.some((o) => overlaps(o.ru, x.ru)))) continue;
     if (!byRu && out.some((o) => o.en === x.en)) continue;
     out.push(x);

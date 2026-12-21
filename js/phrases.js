@@ -2,7 +2,7 @@
 // Чистая логика без DOM (проверяет test/general.js). Данные — js/data/phrases.js.
 import PHRASES, { SITUATIONS } from './data/phrases.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
-import { shuffle, overlaps, toRecall, toTyped } from './words.js';
+import { shuffle, overlaps, sameRu, toRecall, toTyped } from './words.js';
 
 export { SITUATIONS };
 export const phid = (id) => 'p:' + id;
@@ -33,7 +33,7 @@ function distractors(it, rng) {
   const pool = [...shuffle(all.filter((x) => x.situation === it.situation), rng), ...shuffle(all.filter((x) => x.situation !== it.situation), rng)];
   const out = [];
   for (const x of pool) {
-    if (overlaps(it.ru, x.ru) || out.some((o) => overlaps(o.ru, x.ru))) continue;
+    if (overlaps(it.ru, x.ru) || sameRu(it.ru, x.ru) || out.some((o) => overlaps(o.ru, x.ru) || sameRu(o.ru, x.ru))) continue;
     out.push(x);
     if (out.length === 3) break;
   }

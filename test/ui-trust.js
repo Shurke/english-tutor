@@ -8,6 +8,7 @@ export default async function run({ newPage, URL0, phone, check }) {
   const p = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
   const stored = (key) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
   const card = async (id) => (await stored('english-tutor-srs')).cards[id];
+  const lastLog = async () => (await stored('english-tutor-log'))?.at(-1); // строка тренера: [день, id, верно, …]
   const review = async (id, box, prepare) => {
     await p.goto(URL0 + '#/');
     await p.evaluate(([i, b, d]) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { [i]: { box: b, due: d, seen: 3, lapses: 0, last: d - 9, s: [0, 1, 3, 7, 16, 35, 80, 180][b], d: 5, lv: b <= 2 ? 1 : 2 } }, newDay: 0, newCount: 0 })), [id, box, today()]);
@@ -27,6 +28,7 @@ export default async function run({ newPage, URL0, phone, check }) {
   await p.waitForSelector('#feedback.right');
   let c = await card('w:allocate');
   check((await p.textContent('#feedback')).includes('Почти: опечатка') && (await p.textContent('#feedback .typo')).includes('alocate → allocate') && c.box === 5 && c.lapses === 0 && c.due === today() + 1, 'опечатка в слове: показана, карточка на месте');
+  check((await lastLog())?.[2] === 1 && (await lastLog())?.[4] === 0, 'тренер: опечатка — слабый ответ');
 
   // слово: спорный ответ
   await review('w:allocate', 5);
@@ -37,6 +39,7 @@ export default async function run({ newPage, URL0, phone, check }) {
   c = await card('w:allocate');
   const list = await stored('english-tutor-disputes');
   check(c.box === 5 && c.lapses === 0 && c.seen === 4 && list.length === 1 && list[0].id === 'w:allocate' && list[0].answer === 'distribute evenly', 'спорный ответ: без ошибки, карточка на месте, ответ сохранён');
+  check((await lastLog())?.[2] === 1, 'тренер: спорный ответ записан как не ошибка');
 
   // шаг урока в повторении: ушёл без «Дальше» — ничего не записано; near — повторный ввод
   const lesson = LESSONS.find((l) => l.steps.some((s) => s.goal === 'cloze'));
@@ -59,6 +62,18 @@ export default async function run({ newPage, URL0, phone, check }) {
   await p.waitForSelector('#feedback.right');
   c = await card(id);
   check(c.box === 4 && c.due === today() + 1, 'верный ответ после near: карточка на месте');
+  check((await lastLog())?.[1] === id && (await lastLog())?.[2] === 1 && (await lastLog())?.[4] === 0, 'тренер: near — слабый ответ, не ошибка');
+
+  // near, затем неверный ответ: это ошибка; near, затем верный — тренер пишет слабый ответ, не ошибку
+  await review('w:allocate', 4, () => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('english-tutor-srs')); s.cards['w:allocate'].lv = 3; localStorage.setItem('english-tutor-srs', JSON.stringify(s)); }));
+  await p.reload();
+  await p.waitForSelector('.cloze-line #typed');
+  await type('assign');
+  await p.waitForSelector('#alt-note:not([hidden])');
+  await type('banana');
+  await p.click('#btn-next');
+  c = await card('w:allocate');
+  check(c.lapses === 1, 'near, затем неверный ответ — ошибка записана');
 
   // перевод под пропуском
   const w = getWord('w:allocate');

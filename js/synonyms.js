@@ -3,7 +3,7 @@
 // Синоним в ответе — не ошибка и не «вспомнил»: ученик получает подсказку и вводит нужное слово ещё раз;
 // верный ввод после этого «слабый»: карточка остаётся в своей коробке (srs.hold), в расписании возвращается завтра.
 import SYNONYMS from './data/synonyms.js';
-import { formsOf, normalizeTyped, getWord, wid, LISTS, sameRu, isTypedCorrect } from './words.js';
+import { formsOf, normalizeTyped, getWord, wid, LISTS, sameRu, isTypedCorrect, isRealForm } from './words.js';
 import { isRealWord } from './answer-diag.js';
 
 export const synonymsOf = (w) => SYNONYMS[w] ?? [];
@@ -43,13 +43,11 @@ export function checkWord(ex, input) {
   if (isTypedCorrect(ex, input)) return { status: 'right' };
   const w = ex.answer, s = normalizeTyped(input);
   if (!ex.id?.startsWith('w:') || ex.answer !== ex.item?.w) return { status: 'wrong' };
-  if (formsOf(w).includes(s) && isKnownForm(w, s)) return { status: 'form' };
+  if (formsOf(w).includes(s) && isRealForm(w, s)) return { status: 'form' };
   if (synonymHit(w, input)) return { status: 'synonym' };
   if (w.length >= TYPO_WORD_MIN && oneEdit(s, w) && !isRealWord(s, w)) return { status: 'typo', typo: { got: s, want: w } };
   return { status: 'wrong' };
 }
-// formsOf строится правилами и порождает и несуществующее (allocateed): формой считаем только настоящее
-const isKnownForm = (w, s) => !(s === `${w}ed` && w.endsWith('e')) && !(s === `${w}ing` && /[^e]e$/.test(w)) && !(s === `${w}es` && !/(s|x|z|ch|sh|o|e)$/.test(w));
 
 const plural = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
 const THIN = '\u2009';

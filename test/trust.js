@@ -71,6 +71,38 @@ export default async function run({ check }) {
   rep(`ни один вариант не взаимозаменяем с другим (${W.totalWords()} слов)`, bad.slice(0, 5));
   rep('перевод есть у каждого примера', noRu.slice(0, 5));
 
+  // ---- слово в предложении (inSentence) ----
+  const noTr = [], wrongSay = [];
+  for (const l of W.LISTS) for (const it of l.items) {
+    const x = W.inSentence(W.wid(it.w));
+    if (x && !x.step.sentenceRu) noTr.push(it.w);
+    if (x && x.step.answers.some((a) => !A.checkAnswer(x.step, a).ok)) wrongSay.push(it.w);
+  }
+  rep('слово в предложении: у каждого есть перевод, ответы принимаются', [...noTr, ...wrongSay].slice(0, 5));
+  const sent = W.inSentence('w:allocate').step, say = (v) => A.checkAnswer(sent, v);
+  const hit = sent.answers[0];
+  check(say(hit).ok && say('assign').near?.say.includes('другое слово') && say('assigned').near && say(hit === 'allocated' ? 'allocating' : 'allocated').near?.say.includes('форма') && say(`${hit.slice(0, 2)}${hit.slice(3)}`).typo?.want === hit && !say('banana').ok && !say('banana').near, 'слово в предложении: синоним и другая форма — near, опечатка — мягко, ошибка — ошибка');
+  check(!W.isRealForm('lax', 'laxs') && !W.isRealForm('analysis', 'analysiss') && !W.isRealForm('agenda', 'agendaed') && W.isRealForm('agenda', 'agendas') && W.isRealForm('erode', 'eroded'), 'формой слова считается только настоящая');
+  const pr = W.inSentence('w:prioritize')?.step;
+  check(pr && A.checkAnswer(pr, pr.answers[0].replace('iz', 'is')).ok, 'слово в предложении: британское написание');
+
+  // ---- отвлекающие у идиом, фраз и повседневного английского: значения не совпадают ----
+  const I = await import('../js/idioms.js'), G = await import('../js/phrases.js'), E = await import('../js/everyday.js');
+  const same = [];
+  const probe = (name, make, ids, find) => ids.forEach((id, k) => {
+    for (const kind of ['cloze', 'ru-en']) {
+      const ex = make(id, kind, rngFrom(k + 7));
+      const picked = ex?.options?.map((o) => find(o)).filter(Boolean) ?? [];
+      if (picked.some((a, i) => picked.some((b, j) => i < j && W.sameRu(a.ru, b.ru)))) same.push(`${name}:${id}`);
+    }
+  });
+  const idioms = (await import('../js/data/idioms.js')).default, phrases = (await import('../js/data/phrases.js')).default;
+  probe('идиомы', I.makeExercise, idioms.map((x) => I.iid(x.id)), (o) => idioms.find((x) => x.en === o));
+  probe('фразы', G.makeExercise, phrases.map((x) => G.phid(x.id)), (o) => phrases.find((x) => x.en === o));
+  const items = E.SCENARIOS.flatMap((s) => [...s.vocab, ...s.functional]);
+  probe('everyday', E.makeExercise, items.map((x) => x.key), (o) => items.find((x) => x.en === o));
+  rep('у идиом и фраз варианты с разными значениями', same.slice(0, 5));
+
   // ---- настоящее слово — не опечатка ----
   const t = (answer, input) => A.checkAnswer({ goal: 'translate', ru: 'x', answers: [answer] }, input);
   rep('настоящее слово не засчитывается как опечатка', [['Please advise me.', 'Please advice me'], ['Please accept it.', 'Please except it'], ['I met the principal.', 'I met the principle'],

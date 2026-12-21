@@ -193,16 +193,41 @@ export function inSentence(id, avoid) {
   const i = avoid == null ? 0 : (avoid + 1) % list.length;
   const f = findInExample(list[i], it.w);
   const same = f.hit.toLowerCase() === it.w;
-  // синоним подходит по смыслу, но тренируем другое слово: не ошибка (проверка ответов, поле near)
-  const syns = (synonymsOf(it.w) ?? []).filter((s) => s.toLowerCase() !== it.w).flatMap((s) => {
-    const [head, ...rest] = s.split(' ');
-    return formsOf(head).map((h) => [h, ...rest].join(' '));
-  });
+  const answers = same ? [f.hit] : [f.hit, it.w];
+  const taken = new Set(answers.map((x) => x.toLowerCase()));
+  const formsOfPhrase = (s) => { const [head, ...rest] = s.split(' '); return formsOf(head).map((h) => [h, ...rest].join(' ')); };
+  // синоним подходит по смыслу, но тренируем другое слово; другая форма того же слова — просьба поправить: не ошибка (поле near)
+  const others = listById(it.list).items.filter((x) => x.w !== it.w && sameRu(it.ru, x.ru)).map((x) => x.w);
+  const syns = [...new Set([...synonymsOf(it.w), ...others].filter((s) => s.toLowerCase() !== it.w).flatMap(formsOfPhrase))].filter((x) => !taken.has(x.toLowerCase()));
+  const forms = formsOf(it.w).filter((x) => !taken.has(x) && isRealForm(it.w, x));
+  const near = [
+    ...(syns.length ? [{ answers: syns, say: 'Верно по смыслу, но здесь нужно другое слово.' }] : []),
+    ...(forms.length ? [{ answers: forms, say: 'Слово то самое, но в этом предложении нужна другая форма.' }] : []),
+  ];
   return { id, type: 'step', kind: 'typed', level: 3, exIndex: i, item: it, step: {
-    goal: 'cloze', task: 'Впишите слово в нужной форме', text: `${f.before}___${f.after}`, hint: it.ru,
-    answers: same ? [f.hit] : [f.hit, it.w],
-    ...(syns.length ? { near: [{ answers: syns, say: 'Верно по смыслу, но здесь нужно другое слово.' }] } : {}), note: same ? null : `В этом предложении нужна форма «${f.hit}».`,
+    goal: 'cloze', task: 'Впишите слово в нужной форме', text: `${f.before}___${f.after}`, hint: it.ru, sentenceRu: translationOf(id, list[i]),
+    answers, typo: true, ...(near.length ? { near } : {}), note: same ? null : `В этом предложении нужна форма «${f.hit}».`,
   } };
+}
+
+/** Перевод предложения слова (свой у каждой сферы). */
+function translationOf(id, sentence) {
+  const base = BY_ID.get(id), now = getWord(id);
+  if (sentence === now.ex) return now.exRu;
+  if (sentence === base.ex) return base.exRu;
+  return SPHERES.map((s) => exampleIn(s.id, base.w)).find((p) => p?.[0] === sentence)?.[1] ?? null;
+}
+
+// formsOf строится правилами и порождает несуществующее (allocateed, laxs): формой считаем только настоящее.
+// У прилагательных других форм нет, у существительных — только множественное число.
+export function isRealForm(w, s) {
+  const list = BY_ID.get(wid(w))?.list;
+  const sibilant = /(s|x|z|ch|sh)$/.test(w);
+  if (s === `${w}s` && sibilant) return false;
+  if (s === `${w}es` && !sibilant && !/o$/.test(w)) return false;
+  if (list === 'adjectives') return false;
+  if (list === 'nouns') return s !== `${w}ed` && s !== `${w}d` && !s.endsWith('ing') && !/ed$/.test(s);
+  return !(s === `${w}ed` && w.endsWith('e')) && !(s === `${w}ing` && /[^e]e$/.test(w));
 }
 
 registerSource('w', {

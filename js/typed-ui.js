@@ -55,7 +55,8 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     const [a, b] = step.text.split('___');
     body.push(h('p', { class: 'tf-text cloze-line', lang: 'en' }, a, input, b),
       goal === 'wordform' ? h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.base)) : null,
-      step.hint ? h('p', { class: 'tf-hint' }, step.hint) : null);
+      step.hint ? h('p', { class: 'tf-hint' }, step.hint) : null,
+      step.sentenceRu ? h('p', { class: 'tf-hint' }, step.sentenceRu) : null);
   } else {
     body.push(h('p', { class: 'tf-ru' }, step.ru), input);
   }
@@ -98,10 +99,11 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
   function show(value, res) {
     input.classList.add(res.ok ? 'right' : 'wrong');
     const fb = h('div', { class: `feedback ${res.ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' });
-    const verdict = h('p', { class: 'verdict' }, res.ok ? 'Верно!' : 'Не совсем.');
+    const verdict = h('p', { class: 'verdict' }, res.ok ? (step.typo && res.typo ? 'Почти: опечатка.' : 'Верно!') : 'Не совсем.');
     fb.append(verdict);
     let decided = res.ok;
-    const info = { ...(viaNear ? { near: true } : {}), ...(res.diag ? { kind: res.diag.kind } : {}) };
+    const weakTypo = step.typo ? res.typo : null; // слово в предложении: опечатка — результат слабый (у translate — обычный верный)
+    const info = { ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...(res.diag ? { kind: res.diag.kind } : {}) };
     const dock = h('div', { class: 'dock' });
     const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } }, last ? 'Готово' : 'Дальше');
     dock.append(nextBtn);

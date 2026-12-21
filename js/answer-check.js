@@ -213,7 +213,7 @@ export function checkAnswer(step, input) {
   const base = sd.core || String(input ?? '');
   const trap = step.traps?.find((t) => find(t.answers));
   if (!trap) {
-    const typo = step.goal === 'translate' ? findTypo(base, all) : null;
+    const typo = step.goal === 'translate' || step.typo ? findTypo(base, all) : null;
     if (typo) return { ...res, ok: true, typo };
   }
   const n = nearest(base, all);

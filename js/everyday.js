@@ -21,7 +21,7 @@ import { cloze, translate, transform, wordform } from './data/input-kit.js';
 import { isExercise, correctText } from './check.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
 import { expandPhrase } from './answer-check.js';
-import { formsOf, shuffle, overlaps, toRecall, toTyped } from './words.js';
+import { formsOf, shuffle, overlaps, sameRu, toRecall, toTyped } from './words.js';
 
 /** Новый тип шага: реплика собеседника (line, по-английски, озвучивается) и три ответа, верный ровно один. */
 const reply = (line, right, wrong, explain) => ({ ...choose('Что ответить?', right, wrong, explain), goal: 'reply', line });
@@ -141,7 +141,7 @@ function distractors(it, rng) {
   ];
   const out = [];
   for (const x of pool) {
-    if (overlaps(it.ru, x.ru) || out.some((o) => overlaps(o.ru, x.ru))) continue;
+    if (overlaps(it.ru, x.ru) || sameRu(it.ru, x.ru) || out.some((o) => overlaps(o.ru, x.ru) || sameRu(o.ru, x.ru))) continue;
     out.push(x);
     if (out.length === 3) break;
   }
