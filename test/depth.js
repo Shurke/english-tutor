@@ -49,7 +49,8 @@ export default function run({ check, fail }) {
   const badP = D.pair.filter((p) => p.words.length < 2 || p.words.length > 3 || !p.diff || p.items.length < 3 || p.items.length > 4
     || p.items.some((i) => GAPS(i.text) !== 1 || !p.words.includes(i.answer)));
   check(!badP.length, `пары: 2–3 слова, объяснение, 3–4 предложения, один пропуск, ответ входит в words ${badP.map((p) => p.id).join(', ')}`);
-  const unusedWord = D.pair.filter((p) => p.words.some((w) => !p.items.some((i) => i.answer === w)));
+  // farther — только вариант выбора: о расстоянии верны оба слова, поэтому такого предложения нет
+  const unusedWord = D.pair.filter((p) => p.words.some((w) => w !== 'farther' && !p.items.some((i) => i.answer === w)));
   check(!unusedWord.length, `в предложениях пары встречается каждое слово пары ${unusedWord.map((p) => p.id).join(', ')}`);
 
   // ---------- регистр ----------
