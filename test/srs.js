@@ -2,13 +2,14 @@
 // Подключается из test/run.js; можно запускать и отдельно: `node test/srs.js`.
 import * as S from '../js/srs.js';
 import * as W from '../js/words.js';
+import * as Old from './srs-old.js';
 import { pickVoice } from '../js/speak.js';
 import verbs from '../js/data/verbs.js';
 import nouns from '../js/data/nouns.js';
 import adjectives from '../js/data/adjectives.js';
 import { fileURLToPath } from 'node:url';
 
-export function run() {
+export async function run() {
   let failures = 0;
   const check = (cond, msg) => { if (cond) console.log(`  ✓ ${msg}`); else { failures++; console.log(`  ✗ ${msg}`); } };
   // детерминированный «случайный» генератор
@@ -25,15 +26,37 @@ export function run() {
   S.registerSource('t', fake);
   let st = S.fresh();
   check(S.introduce(st, 't:a', T) === true && S.introduce(st, 't:a', T + 5) === false, 'introduce: повторный вызов ничего не меняет');
-  check(JSON.stringify(st.cards['t:a']) === JSON.stringify({ box: 1, due: T + 1, seen: 0, lapses: 0, last: T }), 'новая карточка: коробка 1, первое повторение завтра');
-  let day = T + 1;
-  const boxes = [];
-  for (let k = 0; k < 8; k++) { const c = S.grade(st, 't:a', true, day); boxes.push(c.box); check(c.due === day + S.INTERVALS[c.box], `верно ×${k + 1}: коробка ${c.box}, следующее через ${S.INTERVALS[c.box]} дн.`); day = c.due; }
-  check(Math.max(...boxes) === S.MAX_BOX && boxes.at(-1) === S.MAX_BOX, 'выше последней коробки не поднимается');
+  check(JSON.stringify(st.cards['t:a']) === JSON.stringify({ box: 1, due: T + 1, seen: 0, lapses: 0, last: T, s: 2.31, d: 2.12, lv: 1 }), `новая карточка: коробка 1, уровень 1, первое повторение завтра: ${JSON.stringify(st.cards['t:a'])}`);
+  let day = T + 1, prev = { s: 2.31, box: 1 }, grows = true, matches = true;
+  for (let k = 0; k < 8; k++) {
+    const c = S.grade(st, 't:a', true, day);
+    grows &&= c.s > prev.s && c.box >= prev.box && c.due > day && c.due - day <= 365;
+    matches &&= c.box === S.boxOf(c.s);
+    prev = { ...c }; day = c.due;
+  }
+  check(grows, 'каждый верный ответ по сроку растит стабильность, коробка не убывает, срок не дальше года');
+  check(matches && prev.box === S.MAX_BOX && prev.lv === 3, `коробка выводится из стабильности и не выше последней: ${prev.box}, уровень ${prev.lv}`);
   const c = S.grade(st, 't:a', false, day);
-  check(c.box === 1 && c.lapses === 1 && c.due === day + 1 && c.seen === 9, 'ошибка: коробка 1, lapses+1, завтра снова');
+  check(c.box === 1 && c.lapses === 1 && c.due === day + 1 && c.seen === 9 && c.lv === 2, 'ошибка: коробка 1, уровень −1, завтра снова');
+  check(c.s > 2 && c.s < prev.s, `после ошибки знание не обнуляется: s ${prev.s} → ${c.s}`);
   const c2 = S.grade(st, 't:new', true, day);
-  check(c2.box === 2 && st.newCount === 1, 'неизвестная карточка заводится сама и в счёт новых не идёт');
+  check(c2.box === 1 && c2.s === 2.31 && c2.due === day + 2 && st.newCount === 1, 'неизвестная карточка заводится сама и в счёт новых не идёт');
+  const c4 = S.grade(st, 't:typed', true, day, { typed: true });
+  check(c4.s === 8.3 && c4.due - day === 5 && c4.lv === 2, `новую сразу набрали верно: оценка 4, уровень 2, срок ${c4.due - day} дн.`);
+  const held = { ...c4 };
+  S.hold(st, 't:typed', day + 8);
+  check(st.cards['t:typed'].due === day + 9 && st.cards['t:typed'].lv === held.lv && st.cards['t:typed'].box === held.box, 'hold: коробка и уровень на месте, срок завтра');
+
+  console.log('srs.js: уровни');
+  const lv = { cards: { 't:l': { box: 2, due: T, seen: 1, lapses: 0, last: T - 3, s: 3, d: 5, lv: 1 } }, newDay: 0, newCount: 0 };
+  const up = { ...S.grade(lv, 't:l', true, T) };
+  check(up.lv === 2, 'верно на своём уровне при s ≥ 3: уровень 2');
+  const plain = S.grade({ cards: { 't:l': { box: 2, due: T, seen: 1, lapses: 0, last: T - 3, s: 3, d: 5, lv: 3 } } }, 't:l', true, T);
+  check(up.due - T < plain.due - T, `на новом уровне срок ближе: ${up.due - T} < ${plain.due - T} дн.`);
+  const low = S.grade({ cards: { 't:l': { box: 4, due: T, seen: 4, lapses: 0, last: T - 16, s: 16, d: 5, lv: 3 } } }, 't:l', true, T, { lvAsked: 1 });
+  check(low.lv === 3, 'вопрос ниже уровня карточки уровень не меняет');
+  const card = { box: 3, due: T, seen: 2, lapses: 0, last: T - 7, s: 7, d: 5, lv: 2 };
+  check(Math.abs(S.retrievability(card, T) - 0.9) < 1e-9 && S.retrievability(card, T + 30) < 0.8 && S.retrievability(card, T, 2) > S.retrievability(card, T), 'retrievability: 0,9 в срок, дальше падает, поправка k учитывается');
 
   console.log('srs.js: просрочка, очередь, сводка');
   st = S.fresh();
@@ -41,7 +64,7 @@ export function run() {
   const q = S.dueIds(st, T);
   check(q.length === 4 && q[0] === 't:a' && q[1] === 't:d' && new Set(q.slice(2)).size === 2 && q.slice(2).every((x) => x === 't:b' || x === 't:f'), `просроченные первыми, дальше сегодняшние: ${q.join(' ')}`);
   check(JSON.stringify(S.dueIds(st, T)) === JSON.stringify(q), 'порядок внутри дня стабилен');
-  check(S.dueIds(st, T, 2).join() === 't:a,t:d', 'лимит сессии режет хвост очереди');
+  check(S.dueIds(st, T, 2).join() === 't:f,t:d', `не помещаются: сначала те, что ещё можно спасти: ${S.dueIds(st, T, 2).join()}`);
   check(S.dueCount(st, T) === 4, 'dueCount считает всех, без лимита');
   const s0 = S.stats(st, T);
   check(JSON.stringify(s0) === JSON.stringify({ total: 6, learned: 1, learning: 5, dueToday: 4, dueTomorrow: 1 }), `stats: ${JSON.stringify(s0)}`);
@@ -55,8 +78,9 @@ export function run() {
   // большая очередь
   const big = S.fresh();
   for (let k = 0; k < 100; k++) big.cards['t:' + k] = { box: 1, due: T - (k % 7), seen: 0, lapses: 0, last: 0 };
+  for (let k = 0; k < 100; k++) big.cards['t:' + k].last = T - 1 - (k % 50);
   const bq = S.dueIds(big, T);
-  check(bq.length === S.SESSION_MAX && bq.every((id, i) => i === 0 || big.cards[bq[i - 1]].due <= big.cards[id].due), `сессия не длиннее ${S.SESSION_MAX}, по возрастанию срока`);
+  check(bq.length === S.SESSION_MAX && bq.every((id, i) => i === 0 || S.retrievability(S.load(big).cards[bq[i - 1]], T) >= S.retrievability(S.load(big).cards[id], T)), `сессия не длиннее ${S.SESSION_MAX}, по убыванию вероятности вспомнить`);
   // источники вперемешку
   S.registerSource('u', fake);
   const mix = S.fresh();
@@ -84,7 +108,20 @@ export function run() {
     'bad id': { box: 1, due: 1 }, 'w:nobox': { due: 5 }, 'w:str': { box: 'x', due: 5 }, 'w:null': null, 'w:num': 7,
     'w:huge': { box: 99, due: 5.6, seen: -3, lapses: 'z' }, 'w:min': { box: 0, due: 5 },
   }, newDay: 'x', newCount: 5 }));
-  check(Object.keys(junk.cards).includes('w:ok') && JSON.stringify(junk.cards['w:ok']) === JSON.stringify({ box: 3, due: 100, seen: 4, lapses: 1, last: 99 }), 'корректная карточка сохраняется');
+  check(Object.keys(junk.cards).includes('w:ok') && JSON.stringify(junk.cards['w:ok']) === JSON.stringify({ box: 3, due: 100, seen: 4, lapses: 1, last: 99, s: 7, d: 5.5, lv: 2 }), 'корректная старая карточка сохраняется и дополняется s, d, lv');
+
+  console.log('srs.js: старое и новое сохранение');
+  const oldSave = JSON.stringify({ cards: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((box) => [`w:c${box}`, { box, due: T + box, seen: box + 2, lapses: box % 3, last: T - box }])), newDay: T, newCount: 4 });
+  const upgraded = S.load(oldSave);
+  const fields = ({ box, due, seen, lapses, last }) => [box, due, seen, lapses, last].join();
+  check(Object.entries(JSON.parse(oldSave).cards).every(([id, v]) => fields(upgraded.cards[id]) === fields(v)), 'box, due, seen, lapses, last при переходе не меняются');
+  check([1, 2, 3, 4, 5, 6, 7].every((box) => { const x = upgraded.cards[`w:c${box}`]; return x.s === S.INTERVALS[box] && x.d >= 1 && x.d <= 9.5 && x.lv === (box <= 2 ? 1 : box <= 4 ? 2 : 3); }), 's, d, lv выводятся из коробки');
+  S.grade(upgraded, 'w:c3', true, T + 3);
+  const back = Old.load(JSON.stringify(upgraded));
+  check(Object.keys(back.cards).length === 7 && Object.entries(upgraded.cards).every(([id, v]) => fields(back.cards[id]) === fields(v)) && back.newDay === T && back.newCount === 4, 'старая версия приложения читает новое сохранение без потерь');
+  check(JSON.stringify(S.load(JSON.stringify(upgraded))) === JSON.stringify(upgraded), 'новое сохранение переживает загрузку без изменений');
+  const bad = S.load({ cards: { 'w:a': { box: 4, due: 1, seen: 1, lapses: 0, last: 0, s: 'x', d: 99, lv: 7 } } }).cards['w:a'];
+  check(bad?.s === 16 && bad.d === 5 && bad.lv === 2, 'плохие s, d, lv не выбрасывают карточку, а восстанавливаются из коробки');
   check(!('bad id' in junk.cards) && !('w:nobox' in junk.cards) && !('w:str' in junk.cards) && !('w:null' in junk.cards) && !('w:num' in junk.cards), 'мусорные карточки отброшены');
   check(junk.cards['w:huge'] === undefined && junk.cards['w:min']?.box === 1, 'коробка вне диапазона подтягивается к границам, нечисловые поля отбрасывают карточку');
   check(junk.newDay === 0 && junk.newCount === 0, 'мусорный счётчик новых сбрасывается');
@@ -156,6 +193,19 @@ export function run() {
   const src = S.sourceOf('w:allocate');
   check(src.exercise('w:allocate', { box: 6 }).type === 'type' && src.label('w:allocate').text === 'allocate', 'источник «w:» отдаёт упражнение и подпись');
 
+  console.log('words.js: слово в предложении');
+  const s1 = W.inSentence('w:allocate'), s2 = W.inSentence('w:allocate', s1.exIndex);
+  check(s1.level === 3 && s1.step.goal === 'cloze' && s1.step.text.includes('___') && s1.step.hint === W.getWord('w:allocate').ru, 'уровень 3: шаг с пропуском и переводом в подсказке');
+  check(W.sentencesOf('w:allocate').length < 2 || s2.exIndex !== s1.exIndex, 'в следующий раз другое предложение');
+  const formed = W.inSentence('w:delegate');
+  check(formed.step.answers[0] === 'delegated' && formed.step.answers.includes('delegate') && /delegated/.test(formed.step.note), 'нужна форма из примера, начальная принимается с пометкой');
+  check(src.exercise('w:allocate', { box: 5, lv: 1 }).type === 'choice' && src.exercise('w:allocate', { box: 1, lv: 2 }).type === 'type' && src.exercise('w:allocate', { box: 1, lv: 3 }).level === 3, 'lv: выбор, ввод, предложение');
+  // настоящие источники здесь не импортируем: позже test/progress.js подменяет «p:» заглушкой
+  S.registerSource('v', { getItem: (id) => ({ id }), label: () => ({ text: 'v', sub: '' }), exercise: (id, { box = 1, rng = Math.random } = {}) => ({ box, type: box <= 2 || rng() < 0.5 ? 'choice' : 'type' }) });
+  let typed = true;
+  for (let k = 0; k < 20; k++) typed &&= S.sourceOf('v:a').exercise('v:a', { box: 1, lv: 2, rng: seeded(k + 1) }).type === 'type';
+  check(typed && S.sourceOf('v:a').exercise('v:a', { box: 6, lv: 1 }).type === 'choice' && S.sourceOf('v:a').exercise('v:a', { box: 4 }).box === 4, 'источник без уровней: lv 1 — выбор, lv 2 — ввод, без lv — по коробке');
+
   console.log('speak.js');
   const vs = [{ lang: 'en-US', localService: false, name: 'a' }, { lang: 'en_GB', localService: true, name: 'b' }, { lang: 'ru-RU', localService: true, name: 'c' }, { lang: 'en-US', localService: true, name: 'd' }];
   check(pickVoice(vs)?.name === 'b' && pickVoice(vs.slice(2))?.name === 'd' && pickVoice([vs[2]]) === null, 'голос: en-GB локальный, затем en-US, русский не берём');
@@ -164,7 +214,7 @@ export function run() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const f = run();
+  const f = await run();
   console.log(f ? `\n${f} ошибок` : '\nВсё в порядке');
   process.exit(f ? 1 : 0);
 }

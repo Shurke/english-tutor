@@ -70,7 +70,7 @@ export default function run({ check }) {
   Q.applyAnswer(st, ex, true, t);
   check(st.cards[ex.id].box === 1, 'раньше срока коробка не растёт');
   Q.applyAnswer(st, ex, true, t + 1);
-  check(st.cards[ex.id].box === 2 && st.cards[ex.id].due === t + 4, 'по сроку — растёт, интервал 3 дня');
+  check(st.cards[ex.id].s > 0.3 && st.cards[ex.id].due > t + 1 && st.cards[ex.id].seen === 3, `по сроку — растёт: s ${st.cards[ex.id].s}, через ${st.cards[ex.id].due - t - 1} дн.`);
   Q.applyAnswer(st, { id: 'w:allocate', fresh: true }, false, t);
   check(st.cards['w:allocate'].box === 1 && st.newCount === 1, 'новое слово вводится и считается в лимите');
 
