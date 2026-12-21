@@ -9,6 +9,7 @@
 // Карточки повторения (источник «e»): e:<сценарий>:<слово> — слова, e:<сценарий>:f<N> — фразы (N с 1), e:<сценарий>:s<N> —
 // упражнение практики, в котором ошиблись (N с 0, как у x: в уроках: нумерацию шагов не меняйте, новые шаги — в конец).
 import homeBlock from './data/everyday/home.js';
+import foodBlock from './data/everyday/food.js';
 import { read, order, choose, fix, arrange } from './lessons.js';
 import { cloze, translate, transform, wordform } from './data/input-kit.js';
 import { isExercise, correctText } from './check.js';
@@ -23,7 +24,7 @@ export const STEP_HELPERS = { read, order, choose, fix, arrange, cloze, translat
 // Блоки по порядку: [id, название, о чём, данные блока | null]. Блок без данных показывается как «скоро».
 const LIST = [
   ['home', 'Быт и дом', 'Распорядок, домашние дела, поломки, соседи', homeBlock],
-  ['food', 'Еда и рестораны', 'Продукты, магазин, ресторан, готовка', null],
+  ['food', 'Еда и рестораны', 'Продукты, магазин, ресторан, готовка', foodBlock],
   ['travel', 'Путешествия и транспорт', 'Аэропорт, отель, транспорт, навигация', null],
   ['health', 'Здоровье', 'Врач, симптомы, аптека, страховка', null],
   ['social', 'Общение', 'Знакомство, small talk, приглашения, мнение', null],

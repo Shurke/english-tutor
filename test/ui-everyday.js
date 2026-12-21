@@ -49,7 +49,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.click('#everyday-link');
   await p.waitForSelector('[data-block]');
   check((await p.locator('[data-block]').count()) === 8, 'восемь блоков в списке');
-  check((await p.locator('[data-block] .end', { hasText: 'скоро' }).count()) === 7, 'у семи блоков без данных стоит «скоро»');
+  check((await p.locator('[data-block] .end', { hasText: 'скоро' }).count()) === 6, 'у шести блоков без данных стоит «скоро»');
   check(await noOverflow(p), 'список блоков без горизонтальной прокрутки');
   await shot('blocks');
 
@@ -57,9 +57,9 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.waitForSelector('[data-scenario]');
   check((await p.locator('[data-scenario]').count()) === 4, 'в блоке «Быт и дом» четыре сценария');
   await shot('block');
-  await p.goto(URL0 + '#/everyday/food');
+  await p.goto(URL0 + '#/everyday/travel');
   await p.waitForSelector('#soon');
-  check((await p.locator('#wscreen [data-lesson="g-dining"]').count()) === 1 && (await p.locator('#wscreen [data-deck="dining"]').count()) === 1, 'в пустом блоке «Еда» есть заглушка, старый урок и фразы');
+  check((await p.locator('#wscreen [data-lesson="g-travel"]').count()) === 1 && (await p.locator('#wscreen [data-deck="travel"]').count()) === 1, 'в пустом блоке «Путешествия» есть заглушка, старый урок и фразы');
   check(await noOverflow(p), 'блок-заглушка без горизонтальной прокрутки');
 
   // ---------- слова ----------
