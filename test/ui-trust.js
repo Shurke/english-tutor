@@ -10,7 +10,7 @@ export default async function run({ newPage, URL0, phone, check }) {
   const card = async (id) => (await stored('english-tutor-srs')).cards[id];
   const review = async (id, box, prepare) => {
     await p.goto(URL0 + '#/');
-    await p.evaluate(([i, b, d]) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { [i]: { box: b, due: d, seen: 3, lapses: 0, last: d - 9 } }, newDay: 0, newCount: 0 })), [id, box, today()]);
+    await p.evaluate(([i, b, d]) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { [i]: { box: b, due: d, seen: 3, lapses: 0, last: d - 9, s: [0, 1, 3, 7, 16, 35, 80, 180][b], d: 5, lv: b <= 2 ? 1 : 2 } }, newDay: 0, newCount: 0 })), [id, box, today()]);
     await p.reload();
     if (prepare) await prepare();
     await p.evaluate(() => { location.hash = '#/review'; });

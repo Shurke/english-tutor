@@ -10,7 +10,7 @@ export default async function run({ newPage, URL0, phone }) {
   const t = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
   const p = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
   await p.goto(URL0 + '#/review');
-  await p.evaluate((d) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:address': { box: 5, due: d, seen: 5, lapses: 0, last: d - 30 } }, newDay: 0, newCount: 0 })), t());
+  await p.evaluate((d) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:address': { box: 5, due: d, seen: 5, lapses: 0, last: d - 30, s: 35, d: 5, lv: 2 } }, newDay: 0, newCount: 0 })), t());
   await p.reload();
   check(await p.locator('#typed').count() === 1, 'карточка из высокой коробки — ввод слова');
   check(!(await p.locator('#syn-note').isVisible()) && await p.locator('.letters').count() === 0, 'подсказки по буквам сначала нет');

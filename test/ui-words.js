@@ -30,7 +30,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     let word;
     if (typed) {
       // по переводу находим слово в данных
-      const ru = await p.locator('.stem-text').textContent();
+      const ru = await p.locator('.stem-text, .tf-hint').first().textContent(); // уровень 3: слово в предложении, перевод — под ним
       word = LISTS.flatMap((l) => l.items).find((x) => x.ru === ru).w;
       await p.fill('#typed', wrong ? 'zzzz' : `  ${word.toUpperCase()} `);
       await p.click('#btn-check');
@@ -212,7 +212,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.goto(URL0 + '#/review');
     check((await p.textContent('#wscreen')).includes('Всё повторено'), 'без карточек экран повторения сообщает, что всё повторено');
     const t = today();
-    await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:allocate': { box: 5, due: t, seen: 5, lapses: 0, last: t - 30 } }, newDay: 0, newCount: 0 })), t);
+    await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:allocate': { box: 5, due: t, seen: 5, lapses: 0, last: t - 30, s: 35, d: 5, lv: 2 } }, newDay: 0, newCount: 0 })), t);
     await p.reload();
     check(await visible(p, '#typed'), 'карточка из высокой коробки — ввод с клавиатуры');
     check(await p.evaluate(() => document.activeElement?.id === 'typed'), 'поле ввода в фокусе');
@@ -226,8 +226,9 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.click('#btn-next');
     check((await p.textContent('.phase')).includes('Ещё раз'), 'карточка с подсказкой возвращается в конец сессии');
     await answer(p);
-    // с подсказкой — не «вспомнил»: коробка 1
-    check((await p.textContent('#review-score')).includes('0 из 1') && (await srsOf(p)).cards['w:allocate'].box === 1, 'с подсказкой карточка падает в коробку 1');
+    // с подсказкой — не «вспомнил», но и не ошибка: коробка на месте, срок завтра
+    const held = (await srsOf(p)).cards['w:allocate'];
+    check((await p.textContent('#review-score')).includes('0 из 1') && held.box === 5 && held.lapses === 0 && held.due === t + 1, 'с подсказкой карточка остаётся в коробке и вернётся завтра');
     await p.context().close();
   }
 

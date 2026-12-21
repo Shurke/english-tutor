@@ -132,7 +132,9 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await p.waitForSelector('#pl-result');
   const second = await p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-placement')));
   check(second.length === 2 && second[1].ids.every((id) => !first.ids.includes(id)), 'повторный тест взял другие слова');
-  check(JSON.stringify((await srs()).cards) === cardsBefore, 'повторный тест, где ничего не знаю, не меняет карточки');
+  // сохранение могло дополниться полями s, d, lv — сравниваем прежние поля
+  const old = (cards) => JSON.stringify(Object.entries(cards).map(([id, c]) => [id, c.box, c.due, c.seen, c.lapses, c.last]));
+  check(old((await srs()).cards) === old(JSON.parse(cardsBefore)), 'повторный тест, где ничего не знаю, не меняет карточки');
   await p.goto(URL0 + '#/progress');
   await p.waitForSelector('#pg-vocab-note');
   check(/с прошлого замера: B2 −\d+, C1 −\d+/.test(await p.textContent('#pg-vocab-note')), 'в «Прогрессе» видно изменение с прошлого замера');

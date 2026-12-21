@@ -1,5 +1,6 @@
 // Интерфейс модуля «Письма»: шаг урока write, экран «Проверить мой текст» и экран «Настройки».
 // Логика — в writecheck.js (правила), ai.js (разбор с ИИ), store.js (черновики и история); здесь только DOM и localStorage.
+import { recordText } from './answer-log.js';
 import { analyze, segments, countByLevel, LEVELS } from './writecheck.js';
 import * as A from './ai.js';
 import { goalSettingsCard } from './activity-ui.js';
@@ -25,7 +26,9 @@ const saveDraft = (key, text) => ls.set(S.DRAFTS_KEY, JSON.stringify(S.setDraft(
 const getHistory = () => S.loadHistory(ls.get(S.HISTORY_KEY));
 function recordCheck(text, analysis) {
   if (!text.trim()) return;
-  ls.set(S.HISTORY_KEY, JSON.stringify(S.addHistory(getHistory(), text, analysis)));
+  const history = getHistory();
+  if (history[0]?.text !== text.slice(0, S.TEXT_MAX)) recordText(analysis); // повторная проверка того же текста — не новые ошибки
+  ls.set(S.HISTORY_KEY, JSON.stringify(S.addHistory(history, text, analysis)));
 }
 const getSettings = () => A.loadSettings(ls.get(A.SETTINGS_KEY));
 

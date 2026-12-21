@@ -11,6 +11,7 @@ import { lessonById } from './lessons.js';
 import { decks as phraseDecks, deckProgress } from './phrases.js';
 import { newSession, currentStep, currentIndex, submit, advance } from './check.js';
 import { renderStepExercise } from './step-ui.js';
+import { recordAnswer, isWeak } from './answer-log.js';
 import { runDeck, bar } from './deck-ui.js';
 import { exampleEl, speakButton } from './exercise-ui.js';
 import { hasDialogAudio, playDialog, stopAudio, RATES } from './everyday-audio.js';
@@ -264,7 +265,13 @@ function renderPractice(host, b, sc) {
   host.replaceChildren(bar(href(b.id, sc.id), true), h('h2', { class: 'lesson-title' }, `${sc.title}: практика`), body);
 
   /** Ошибка в упражнении становится карточкой повторения «e:<сценарий>:s<номер шага>». */
-  const remember = (k) => { S.grade(getState(), E.sid(sc.id, k), false, today()); saveState(); };
+  const remember = (k, ok, info) => {
+    const id = E.sid(sc.id, k);
+    recordAnswer({ id, step: sc.steps[k], lessonId: sc.id, ok, info, source: 'everyday', apply: (state, o) => {
+      if (!o.ok) S.grade(state, id, false, today());
+      else if (o.weak && state.cards[id]) S.hold(state, id, today());
+    } });
+  };
   const next = () => { advance(session); render(); };
 
   function render() {
@@ -284,9 +291,9 @@ function renderPractice(host, b, sc) {
     renderStepExercise(inner, step, {
       onNext: next,
       wrongNote: session.phase === 'main' ? 'Это упражнение повторим в конце.' : null,
-      onAnswer: (ok) => {
-        if (!ok && session.phase === 'main') remember(currentIndex(session));
-        submit(session, ok);
+      onAnswer: (ok, info = {}) => {
+        if (session.phase === 'main') remember(currentIndex(session), ok, info);
+        submit(session, ok || isWeak(info));
       },
     });
   }

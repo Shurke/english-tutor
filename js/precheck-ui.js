@@ -5,10 +5,10 @@ import * as K from './precheck.js';
 
 /**
  * Нарисовать входную проверку в host. ctx:
- *   lesson; onMistake(index) — ошибка в упражнении (становится карточкой повторения);
+ *   lesson; onAnswer(index) — ошибка в упражнении (становится карточкой повторения);
  *   progress(i, n) — обновить полоску и счётчик; onKnown() — «Отметить урок пройденным»; onStart() — перейти к обычному уроку.
  */
-export function renderPrecheck(host, { lesson, onMistake, progress, onKnown, onStart }) {
+export function renderPrecheck(host, { lesson, onAnswer, progress, onKnown, onStart }) {
   const s = K.newPre(lesson), n = s.queue.length;
   const box = (...kids) => { host.replaceChildren(h('div', { class: 'pre-box', id: 'precheck' }, ...kids)); window.scrollTo(0, 0); };
   const btn = (id, label, onclick, cls = 'primary') => h('button', { type: 'button', class: `btn ${cls}`, id, onclick }, label);
@@ -25,7 +25,7 @@ export function renderPrecheck(host, { lesson, onMistake, progress, onKnown, onS
     window.scrollTo(0, 0);
     renderStepExercise(host, K.preStep(s), {
       last: s.i === n - 1,
-      onAnswer: (ok) => { if (!ok) onMistake(K.preIndex(s)); K.answerPre(s, ok); },
+      onAnswer: (ok, info) => { onAnswer(K.preIndex(s), ok, info); K.answerPre(s, ok); },
       onNext: () => { K.advancePre(s); if (s.finished) done(); else step(); },
     });
   }

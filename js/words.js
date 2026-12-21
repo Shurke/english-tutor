@@ -8,7 +8,8 @@ import { expandPhrase, variants, words as tokens } from './answer-check.js';
 import { setLexicon } from './answer-diag.js';
 import SYNONYMS from './data/synonyms.js';
 import { formsOf } from './word-forms.js';
-import { localize } from './topics.js';
+import { localize, exampleIn, SPHERES } from './topics.js';
+import { synonymsOf } from './synonyms.js';
 
 export const DECK_SIZE = 20;
 export const LISTS = [
@@ -175,8 +176,42 @@ export const TOPICS = { projects: 'Проекты', meetings: 'Встречи', 
   tech: 'Техника', legal: 'Право', strategy: 'Стратегия', communication: 'Общение', general: 'Общие слова' };
 export const byTopic = (topic) => [...BY_ID.values()].filter((x) => x.topic === topic);
 
+// ---------- уровень 3: слово в предложении ----------
+/** Предложения слова: пример выбранной сферы, общий пример, примеры других загруженных сфер. */
+export function sentencesOf(id) {
+  const base = BY_ID.get(id);
+  if (!base) return [];
+  const all = [getWord(id), base, ...SPHERES.map((s) => exampleIn(s.id, base.w)).filter(Boolean).map(([ex]) => ({ ex }))].map((x) => x.ex);
+  return [...new Set(all)].filter((ex) => findInExample(ex, base.w));
+}
+
+/** Шаг с вводом: слово в предложении. avoid — номер прошлого предложения; без него первое (выбранной сферы). */
+export function inSentence(id, avoid) {
+  const list = sentencesOf(id), it = getWord(id);
+  if (!list.length) return null;
+  const i = avoid == null ? 0 : (avoid + 1) % list.length;
+  const f = findInExample(list[i], it.w);
+  const same = f.hit.toLowerCase() === it.w;
+  // синоним подходит по смыслу, но тренируем другое слово: не ошибка (проверка ответов, поле near)
+  const syns = (synonymsOf(it.w) ?? []).filter((s) => s.toLowerCase() !== it.w).flatMap((s) => {
+    const [head, ...rest] = s.split(' ');
+    return formsOf(head).map((h) => [h, ...rest].join(' '));
+  });
+  return { id, type: 'step', kind: 'typed', level: 3, exIndex: i, item: it, step: {
+    goal: 'cloze', task: 'Впишите слово в нужной форме', text: `${f.before}___${f.after}`, hint: it.ru,
+    answers: same ? [f.hit] : [f.hit, it.w],
+    ...(syns.length ? { near: [{ answers: syns, say: 'Верно по смыслу, но здесь нужно другое слово.' }] } : {}), note: same ? null : `В этом предложении нужна форма «${f.hit}».`,
+  } };
+}
+
 registerSource('w', {
   getItem: getWord,
-  exercise: (id, { box = 1, rng = Math.random } = {}) => toRecall(makeExercise(id, kindForBox(box, rng), rng), box, getWord(id)?.w),
+  lvAware: true,
+  exercise: (id, { box = 1, lv, rng = Math.random, avoid } = {}) => {
+    if (lv === 2) return makeExercise(id, 'type', rng);
+    if (lv === 3) return inSentence(id, avoid) ?? makeExercise(id, 'type', rng);
+    const b = lv === 1 ? Math.min(box, 2) : box;
+    return toRecall(makeExercise(id, kindForBox(b, rng), rng), b, getWord(id)?.w);
+  },
   label: (id) => { const it = getWord(id); return it ? { text: it.w, sub: it.ru } : null; },
 });
