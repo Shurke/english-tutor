@@ -13,7 +13,7 @@ const nVerbs = (n) => `${n} ${plural(n, 'глагол', 'глагола', 'гл�
 export function renderIrregular(host) {
   const state = getState(), t = today();
   const st = S.stats(state, t, 'g:');
-  host.replaceChildren(bar('#/m/grammar', false, 'Грамматика'), h('h2', {}, 'Неправильные глаголы'),
+  host.replaceChildren(bar('#/course'), h('h2', {}, 'Неправильные глаголы'),
     h('p', { class: 'sub' }, `${nVerbs(totalVerbs())} из рабочей переписки. Колоды собраны по тому, какие формы совпадают.`),
     h('p', { class: 'stats', id: 'verbs-stats' }, `Выучено: ${st.learned} · в процессе: ${st.learning} · на сегодня: ${st.dueToday}`));
   const due = S.dueCount(state, t);

@@ -86,7 +86,7 @@ export async function run({ newPage, URL0, phone, check, visible, noOverflow, st
     await p.waitForSelector('#feedback');
     await p.click('#btn-next');
     await p.waitForSelector('#result:not([hidden])');
-    check((await p.locator('#result-stars span:not(.off)').count()) === 3 - 1 && (await stored(p, 'english-tutor-progress')).lessons[les.id].stars === 2, 'звёзды считаются только по упражнениям: одна ошибка — две звезды, write на них не влияет');
+    check((await stored(p, 'english-tutor-progress')).lessons[les.id].stars === 2, 'звёзды считаются только по упражнениям: одна ошибка — две звезды, write на них не влияет');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
   }

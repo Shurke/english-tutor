@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Английский: учебник</title>
-  <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e110f" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -62,13 +62,15 @@
     <section id="home" class="screen">
       <header class="hero">
         <div class="hero-txt">
-          <h1>Английский</h1>
-          <p class="sub">Курс B2 → C1</p>
+          <h1>Сегодня</h1>
+          <p class="sub" id="today-date"></p>
         </div>
         <a class="hero-btn" id="open-settings" href="#/settings" aria-label="Настройки" data-icon="settings"></a>
       </header>
-      <div id="goal-slot"></div>
       <div id="today"></div>
+      <div id="goal-slot"></div>
+      <div id="turnaround"></div>
+      <div id="today-foot"></div>
     </section>
 
     <section id="course" class="screen" hidden>
@@ -80,22 +82,19 @@
       <header class="hero"><div class="hero-txt"><h1>Практика</h1></div></header>
       <div id="tools" class="list tools">
         <a class="row" href="#/quick" data-tool="quick">
-          <span class="ico" data-icon="shuffle"></span>
-          <span class="txt"><b>Быстрое занятие</b><small>Карточки из всех разделов вперемешку</small></span>
+          <span class="txt"><b>Быстрое занятие</b><small>Задания из всех разделов вперемешку</small></span>
           <span class="go" data-icon="chevron"></span>
         </a>
         <a class="row" href="#/review" data-tool="review">
-          <span class="ico" data-icon="repeat"></span>
-          <span class="txt"><b>Повторение</b><small id="review-summary">Слова, идиомы и фразы, которые пора повторить</small></span>
+          <span class="txt"><b>Повторение</b><small id="review-summary"></small></span>
+          <span class="end" id="review-count"></span>
           <span class="go" data-icon="chevron"></span>
         </a>
         <a class="row" href="#/dictation" data-tool="dictation">
-          <span class="ico" data-icon="dictation"></span>
-          <span class="txt"><b>Диктант</b><small>Предложения на слух</small></span>
+          <span class="txt"><b>Диктант</b><small>Слушаете предложение и записываете его</small></span>
           <span class="go" data-icon="chevron"></span>
         </a>
         <a class="row" href="#/my" data-tool="my">
-          <span class="ico" data-icon="bookmark"></span>
           <span class="txt"><b>Мои фразы</b><small id="my-summary"></small></span>
           <span class="go" data-icon="chevron"></span>
         </a>
@@ -105,7 +104,7 @@
     <!-- Экран модуля: список уроков -->
     <section id="module" class="screen" hidden>
       <header class="bar">
-        <a class="back" href="#/" aria-label="Назад"><span data-icon="back"></span>Главная</a>
+        <a class="back" href="#/course" aria-label="Назад"><span data-icon="back"></span>Курс</a>
       </header>
       <h2 id="module-title"></h2>
       <p id="module-sub" class="sub"></p>
@@ -136,7 +135,7 @@
     <!-- Итог урока -->
     <section id="result" class="screen" hidden>
       <div class="card result">
-        <div id="result-stars" class="stars" role="img" aria-label="Звёзды"></div>
+        <div id="result-mark"></div>
         <h2 id="result-title"></h2>
         <p id="result-text"></p>
         <div class="actions">

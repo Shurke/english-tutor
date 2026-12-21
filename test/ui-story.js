@@ -82,7 +82,8 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   await p.click('#st-send-anyway');
   const y1 = await p.evaluate(() => scrollY);
   check((await p.textContent('.st-own .st-own-text')) === draft && !(await p.locator('.st-own b').count()), 'письмо ученика — только текст, без разметки');
-  check(Math.abs(y1 - y0) < 80 && (await p.textContent('#st-body')).includes('four o’clock'), `серия раскрылась на месте, прокрутка не прыгнула (${y0} → ${y1})`);
+  const opened = await p.textContent('#st-body');
+  check(Math.abs(y1 - y0) < 80 && /four o.clock/.test(opened), `серия раскрылась на месте, прокрутка не прыгнула (${y0} → ${y1})`);
   check(!(await p.locator('.st-model').evaluate((d) => d.open)) && (await p.textContent('.st-model')).includes('I may be missing something'), '«Как написала Джоан» свёрнуто, образец варианта b');
   await p.click('.st-edit');
   check((await p.inputValue('#st-input-w1')) === draft, '«Изменить» возвращает текст в поле');
@@ -137,7 +138,8 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   const heard = await q.evaluate(() => window.__spoken);
   check(heard.at(-1).includes('to a person'), 'прослушивание останавливается у письма');
   check(await noOverflow(q), 'серия на 320×568 без горизонтальной прокрутки');
-  check((await q.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(18, 19, 21)', 'тёмная тема');
+  // цвет фона задаёт дизайн: проверяем только, что он тёмный
+  check(await q.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).every((v) => Number(v) < 40)), 'тёмная тема');
   // все серии с пропущенными письмами: раскрываются целиком и помещаются в 320px
   let wide = 0, texts = '';
   await q.evaluate(() => localStorage.setItem('english-tutor-story', JSON.stringify({ v: 1, texts: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((i) => [`w${i}`, { skip: true }])) })));

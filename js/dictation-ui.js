@@ -22,7 +22,7 @@ const read = (key) => { try { return localStorage.getItem(key); } catch { return
 const savedLevel = () => (D.LEVELS[read(KEY)] ? read(KEY) : 'short');
 
 const bar = (withMeter) => h('header', { class: 'bar' },
-  h('a', { class: 'back', href: '#/', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Главная'])),
+  h('a', { class: 'back', href: '#/practice', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Практика'])),
   withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'd-meter' })) : null,
   withMeter ? h('span', { id: 'd-count', class: 'count' }) : null);
 
@@ -54,7 +54,7 @@ export async function renderDictation(host) {
     host.replaceChildren(bar(false), h('h2', {}, 'Диктант'), h('div', { class: 'card result', id: 'dict-novoice' },
       h('p', {}, 'На этом устройстве нет английского голоса, поэтому диктант недоступен.'),
       h('p', { class: 'sub' }, 'Голос добавляется в настройках iPhone: Универсальный доступ, Устный контент, Голоса.'),
-      h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/' }, 'На главный экран'))));
+      h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/practice' }, 'К практике'))));
     return;
   }
   start(host);
@@ -144,7 +144,7 @@ function run(host, items) {
           h('span', { class: 'end' }, `${x.n} ${plural(x.n, 'раз', 'раза', 'раз')}`)))))) : h('p', { id: 'dict-clean' }, 'Ошибок в словах не было.'),
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'btn primary', id: 'dict-restart', onclick: () => start(host) }, 'Ещё диктант'),
-        h('a', { class: 'btn', href: '#/' }, 'На главный экран'))));
+        h('a', { class: 'btn', href: '#/practice' }, 'К практике'))));
     window.scrollTo(0, 0);
   }
   render();

@@ -7,19 +7,9 @@ import * as S from './store.js';
 import { FEATURES } from './features.js';
 import { themeSettingsCard, settingsWith } from './theme.js';
 import { icon } from './icons.js';
+import { h } from './dom.js';
 import { topicsSettingsCard } from './topics-ui.js';
 
-function h(tag, props = {}, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v == null || v === false) continue;
-    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'class') el.className = v;
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const kid of kids) if (kid != null) el.append(kid);
-  return el;
-}
 const ls = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
@@ -195,7 +185,7 @@ export function renderCheck(root) {
   }
 
   root.replaceChildren(
-    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Назад' }, icon('back'), 'Главная')),
+    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/course', 'aria-label': 'Назад' }, icon('back'), 'Курс')),
     h('h2', {}, 'Проверить мой текст'),
     h('p', { class: 'sub' }, 'Вставьте письмо или сообщение. Проверка работает без интернета.'),
     ...(FEATURES.aiReview ? [h('label', { class: 'lbl', for: 'check-audience' }, 'Кому вы пишете (для разбора с ИИ, по желанию)'), audience] : []),
@@ -259,7 +249,7 @@ export function renderSettings(root) {
     status.textContent = next.apiKey ? 'Сохранено. Теперь на экране «Проверить мой текст» работает разбор с ИИ.' : 'Модель сохранена. Ключа пока нет.';
   };
   root.replaceChildren(
-    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Назад' }, icon('back'), 'Главная')),
+    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Назад' }, icon('back'), 'Сегодня')),
     h('h2', {}, 'Настройки'),
     reason === 'ai' ? h('div', { class: 'card notice', id: 'settings-reason', role: 'status' }, h('b', {}, 'Разбору с ИИ нужен ключ.'),
       h('p', {}, 'Введите свой ключ Anthropic API ниже и сохраните — потом вернитесь к проверке текста.')) : '',

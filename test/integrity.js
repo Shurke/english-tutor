@@ -11,6 +11,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SNAPSHOT = join(ROOT, 'test', 'ids.json');
+// модули, которых может не быть: грузятся import() с catch (turnarounds.js приезжает из ветки coach)
+const OPTIONAL = ['./turnarounds.js'];
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const load = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const walk = (dir) => readdirSync(join(ROOT, dir), { withFileTypes: true })
@@ -46,7 +48,7 @@ async function brokenImports(files) {
       if (templates[lit[2]]) specs.push(...templates[lit[2]]);
       else bad.push(`${file}: import(\`${lit[2]}\`) — перечислите варианты в templateVariants() в test/integrity.js`);
     }
-    for (const spec of specs) if (!existsSync(resolve(ROOT, dirname(file), spec))) bad.push(`${file}: нет файла «${spec}»`);
+    for (const spec of specs) if (!OPTIONAL.includes(spec) && !existsSync(resolve(ROOT, dirname(file), spec))) bad.push(`${file}: нет файла «${spec}»`);
   }
   return bad;
 }

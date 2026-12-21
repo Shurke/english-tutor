@@ -156,7 +156,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await playRight(p, step);
   }
   await p.waitForSelector('#practice-done');
-  check((await p.textContent('#practice-done')) === 'Без ошибок!' && (await stored(p, 'english-tutor-everyday')).scenarios[sc.id].practice === 3, 'практика: три звезды сохранены');
+  check((await p.textContent('#practice-done')) === 'Без ошибок' && (await stored(p, 'english-tutor-everyday')).scenarios[sc.id].practice === 3, 'практика без ошибок: результат сохранён');
   await shot('practice-done');
 
   await p.goto(URL0 + `#/everyday/home/${sc.id}`);

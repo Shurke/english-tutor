@@ -1,5 +1,5 @@
 // Показ упражнения урока (order / choose / fix / arrange): общий код для урока, повторения и быстрого занятия.
-import { h } from './dom.js';
+import { h, mixed, isMixed } from './dom.js';
 import { checkOrder, checkChoice, correctText, capFirst, TYPED } from './check.js';
 import { renderTyped } from './typed-ui.js';
 import { buzz } from './fx.js';
@@ -47,7 +47,7 @@ function renderChoice(host, step, answered) {
   const opts = h('div', { class: 'opts' });
   step.options.forEach((text, i) => {
     opts.append(h('button', {
-      type: 'button', class: 'opt', 'data-i': i, lang: 'en',
+      type: 'button', class: 'opt', 'data-i': i, lang: isMixed(text) ? null : 'en',
       onclick: () => {
         const ok = checkChoice(step, i);
         for (const b of opts.children) {
@@ -58,7 +58,7 @@ function renderChoice(host, step, answered) {
         }
         answered(ok);
       },
-    }, text));
+    }, ...(isMixed(text) ? mixed(text) : [text])));
   });
   host.append(opts);
 }

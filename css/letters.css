@@ -11,10 +11,10 @@
 /* Поля ввода: 17px, чтобы Safari на iPhone не увеличивал страницу при фокусе */
 .text-input {
   display: block; width: 100%; min-height: 54px; padding: 14px; border: 0; border-radius: var(--r-md);
-  background: var(--card); color: var(--ink); box-shadow: var(--e1); font: inherit; font-size: 17px; line-height: 1.45;
+  background: var(--card); color: var(--ink); font: inherit; font-size: 17px; line-height: 1.45;
 }
 textarea.text-input { min-height: 220px; resize: vertical; white-space: pre-wrap; }
-.text-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.text-input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
 .actions .btn { text-decoration: none; }
 
 /* Подсветка найденного */
@@ -24,10 +24,10 @@ textarea.text-input { min-height: 220px; resize: vertical; white-space: pre-wrap
 mark.hl { color: inherit; border-radius: 4px; padding: 1px 0; cursor: pointer; }
 mark.hl-error { background: var(--bad-soft); box-shadow: 0 2px 0 var(--bad); }
 mark.hl-style { background: var(--warn-soft); box-shadow: 0 2px 0 var(--warn); }
-mark.hl-tip { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent); }
+mark.hl-tip { background: var(--accent-soft); box-shadow: 0 2px 0 var(--muted); }
 .issues { display: grid; gap: 10px; margin-top: 12px; }
 .issue { padding: 12px 14px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--e1); }
-.issue.focus { box-shadow: 0 0 0 2px var(--accent); }
+.issue.focus { background: var(--card-2); }
 .issue p { margin: 0 0 6px; overflow-wrap: anywhere; }
 .issue p:last-child { margin-bottom: 0; }
 .issue-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -51,8 +51,8 @@ mark.hl-tip { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent);
 .diff-del { background: var(--bad-soft); text-decoration: line-through; border-radius: 4px; padding: 0 2px; }
 .diff-add { background: var(--good-soft); border-radius: 4px; padding: 0 2px; }
 .tips { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-.ai-error, .notice { margin-top: 14px; box-shadow: 0 0 0 2px var(--bad); }
-.notice { box-shadow: 0 0 0 2px var(--accent); }
+.ai-error, .notice { margin-top: 14px; }
+.ai-error { color: var(--bad); }
 .ai-error .btn { margin-top: 8px; }
 .ai-error p, .notice p { margin: 6px 0 0; }
 

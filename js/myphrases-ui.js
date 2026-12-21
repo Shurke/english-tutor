@@ -26,7 +26,7 @@ export function renderMy(host) {
 function renderList(host, query = '') {
   const all = M.getCards();
   const c = M.counts(all, getState(), today());
-  host.replaceChildren(bar('#/', 'Главная'), h('h2', {}, 'Мои фразы'));
+  host.replaceChildren(bar('#/practice', 'Практика'), h('h2', {}, 'Мои фразы'));
   if (!all.length) {
     host.append(h('div', { class: 'my-empty', id: 'my-empty' },
       h('p', {}, 'Сюда кладут фразы из своих писем: то, что хочется запомнить или в чём вы ошиблись.'),

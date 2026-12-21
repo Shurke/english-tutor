@@ -2,6 +2,7 @@
 .pg { padding: 18px 0; border-top: 1px solid var(--hair-2); }
 .pg h3, .pg h4 { margin: 0 0 10px; font-size: 18px; }
 .pg-track { margin-top: 22px; }
+h1 + .pg { margin-top: 16px; }
 .pg-track-title { margin: 0; padding-top: 8px; font-size: 22px; }
 .pg-track .pg:first-of-type { border-top: 0; }
 .pg .btn { margin-top: 14px; }
@@ -20,8 +21,8 @@
 
 .pg-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 6px; color: var(--muted); font-size: 13px; }
 .pg-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--hair-2); }
-.pg-legend i.learned, .pg-bar i.learned { background: var(--accent); }
-.pg-legend i.learning, .pg-bar i.learning { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.pg-legend i.learned, .pg-bar i.learned { background: var(--good); }
+.pg-legend i.learning, .pg-bar i.learning { background: color-mix(in srgb, var(--good) 40%, transparent); }
 
 .pg-list { margin: 0; padding: 0; list-style: none; }
 .pg-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; padding: 8px 0; }

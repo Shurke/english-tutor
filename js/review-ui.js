@@ -1,5 +1,5 @@
 // «Повторение на сегодня»: ежедневная сессия по карточкам из всех источников (слова, потом идиомы).
-import { h, plural } from './dom.js';
+import { h, plural, mixed } from './dom.js';
 import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import './words.js'; // регистрирует источник карточек «w:»
@@ -31,14 +31,14 @@ export function startReview(host) {
   const state = getState(), t = today();
   const ids = S.dueIds(state, t);
   const bar = (withMeter) => h('header', { class: 'bar' },
-    h('a', { class: 'back', href: '#/', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Главная'])),
+    h('a', { class: 'back', href: '#/practice', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Практика'])),
     withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'r-meter' })) : null,
     withMeter ? h('span', { id: 'r-count', class: 'count' }) : null);
   if (!ids.length) {
     host.replaceChildren(bar(false), h('div', { class: 'card result' },
       h('h2', {}, 'Всё повторено'),
       h('p', {}, 'Сейчас карточек к повторению нет.'),
-      h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/' }, 'На главный экран'))));
+      h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/practice' }, 'К практике'))));
     return;
   }
   // чередование: блоки и типы вперемешку, путаемые пары рядом
@@ -79,16 +79,16 @@ export function startReview(host) {
     const left = S.dueCount(state, t);
     const nt = nextText(state, t);
     const res = h('div', { class: 'card result' },
-      h('h2', { id: 'review-done' }, right === total ? 'Без ошибок!' : 'Повторение завершено'),
+      h('h2', { id: 'review-done' }, right === total ? 'Без ошибок' : 'Повторение завершено'),
       h('p', { id: 'review-score' }, `Верно с первого раза: ${right} из ${total}`));
     if (wrong.length) {
       res.append(h('p', { class: 'sub' }, 'Вернутся завтра:'),
-        h('ul', { class: 'chips', lang: 'en' }, ...wrong.map((id) => { const l = S.sourceOf(id).label(id); return h('li', {}, `${l.text} — ${l.sub}`); })));
+        h('ul', { class: 'chips' }, ...wrong.map((id) => { const l = S.sourceOf(id).label(id); return h('li', {}, ...mixed(`${l.text} — ${l.sub}`)); })));
     }
     res.append(h('p', { id: 'review-next' }, left > 0 ? `Ещё к повторению: ${cards(left)}.` : nt ? `Следующие повторения — ${nt}.` : 'Следующие повторения пока не запланированы.'));
     res.append(h('div', { class: 'actions' },
       left > 0 ? h('button', { type: 'button', class: 'btn primary', onclick: () => startReview(host) }, 'Повторить ещё') : null,
-      h('a', { class: left > 0 ? 'btn' : 'btn primary', href: '#/' }, 'На главный экран')));
+      h('a', { class: left > 0 ? 'btn' : 'btn primary', href: '#/practice' }, 'К практике')));
     host.replaceChildren(bar(false), res);
     window.scrollTo(0, 0);
   }

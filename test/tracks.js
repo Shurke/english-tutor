@@ -14,9 +14,6 @@ export default function ({ check }) {
   check(K.modulesOf('adv').map((m) => m.id).join() === 'advanced,reading', 'Продвинутый уровень: продвинутая грамматика, чтение');
   check(K.trackOfModule('letters') === 'work' && K.trackOfModule('nope') === null, 'направление модуля');
   check(K.everydayHref() === '#/m/general', 'ссылка «Повседневного английского» в одном месте: everydayHref()');
-  const s = (a) => JSON.stringify({ spheres: a });
-  check(K.sphereLine(null) === 'нейтральные деловые' && K.sphereLine(s([])) === 'нейтральные деловые', 'строка «Примеры к словам»: ничего не выбрано');
-  check(K.sphereLine(s(['hr', 'tech'])) === 'Разработка и IT, Рекрутмент и HR', 'названия выбранных сфер в порядке экрана выбора');
-  check(K.sphereLine(s(['life', 'tech'])) === 'Разработка и IT, Повседневная жизнь', 'повседневная жизнь тоже показана');
+  check(!K.TRACKS.some((t) => t.rows.some((r) => r.type === 'sphere')), '«Примеры к словам» — настройка, а не раздел курса');
   check(K.isFirstRun({}) && !K.isFirstRun({ lessons: 1 }) && !K.isFirstRun({ cards: 3 }) && !K.isFirstRun({ activeDays: 1 }) && !K.isFirstRun({ shown: true }), 'первый запуск: только без прогресса и один раз');
 }

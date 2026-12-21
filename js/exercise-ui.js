@@ -1,6 +1,6 @@
 // Одно упражнение по слову (выбор или ввод с клавиатуры): общий код для «новой колоды» и «повторения на сегодня».
 // Упражнение строит js/words.js (или другой источник карточек), здесь только показ, проверка и разбор ответа.
-import { h } from './dom.js';
+import { h, mixed, isMixed } from './dom.js';
 import { findInExample } from './words.js';
 import { canSpeak, speak } from './speak.js';
 import { buzz } from './fx.js';
@@ -67,7 +67,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
     buzz(ok ? 10 : [30, 40, 30]);
     const fb = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
       h('p', { class: 'verdict' }, info.typo ? 'Почти: опечатка.' : ok ? 'Верно!' : info.synonym ? 'Верно, но после подсказки.' : info.hinted ? 'Верно, но с подсказкой.' : 'Не совсем.'));
-    if (!ok && !info.hinted && !info.synonym) fb.append(h('p', { class: 'correct', lang: 'en' }, `Правильно: ${ex.correct ?? (ex.type === 'type' ? ex.answer : ex.options[ex.answer])}`));
+    if (!ok && !info.hinted && !info.synonym) fb.append(h('p', { class: 'correct' }, 'Правильно: ', ...mixed(ex.correct ?? (ex.type === 'type' ? ex.answer : ex.options[ex.answer]))));
     if (info.hinted) fb.append(h('p', { class: 'sub' }, 'Это слово вернётся в повторение уже завтра.'));
     if (info.synonym) fb.append(h('p', { class: 'sub' }, 'Карточка пока не продвигается, слово вернётся завтра.'));
     if (info.typo) fb.append(h('p', { class: 'typo' }, h('span', { lang: 'en' }, `${info.typo.got} → ${info.typo.want}`)), h('p', { class: 'sub' }, 'Карточка пока не продвигается.'));
@@ -109,7 +109,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
     const opts = h('div', { class: 'opts', role: 'group', 'aria-label': 'Варианты ответа' });
     ex.options.forEach((text, i) => {
       opts.append(h('button', {
-        type: 'button', class: 'opt', 'data-i': i, lang: ex.optLang,
+        type: 'button', class: 'opt', 'data-i': i, lang: isMixed(text) ? null : ex.optLang,
         onclick: () => {
           for (const b of opts.children) {
             b.disabled = true;
@@ -118,7 +118,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
           }
           done(i === ex.answer);
         },
-      }, text));
+      }, ...(isMixed(text) ? mixed(text) : [text])));
     });
     card.append(opts);
     return;
@@ -159,7 +159,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
       hintBtn.hidden = true; // буквы уже показаны
       const hint = letterHint(ex.answer);
       synNote.replaceChildren(h('p', {}, 'Верно по смыслу, но здесь нужно другое слово.'),
-        h('p', { class: 'letters', lang: 'en' }, h('span', { 'aria-hidden': 'true' }, hint.text), h('span', { class: 'sr-only' }, hint.label)));
+        h('p', { class: 'letters' }, h('span', { 'aria-hidden': 'true', lang: 'en' }, hint.text), h('span', { class: 'sr-only' }, hint.label)));
       synNote.hidden = false;
       input.value = '';
       input.focus();

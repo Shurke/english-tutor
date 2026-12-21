@@ -46,7 +46,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
       await p.press('#form-1', 'Enter');
       return 'forms';
     }
-    const [before, after] = await p.locator('.cloze').evaluate((e) => [e.firstChild.textContent, e.lastChild.textContent]);
+    const [before, after] = await p.locator('.cloze').evaluate((e) => [e.firstChild.textContent, e.lastChild.textContent].map((s) => s.replace(/’/g, "'")));
     const v = deck.ids.map(getVerb).find((x) => example(x).before === before && example(x).after === after);
     await p.getByRole('button', { name: example(v).hit, exact: true }).click();
     return 'choose';

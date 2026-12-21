@@ -53,5 +53,5 @@ export function renderSpheres(host, mode) {
       go);
     return;
   }
-  host.replaceChildren(back(h('a', { class: 'back', href: '#/' }, icon('back'), 'Главная')), spheresPicker({ heading: 'h1' }));
+  host.replaceChildren(back(h('a', { class: 'back', href: '#/settings' }, icon('back'), 'Настройки')), spheresPicker({ heading: 'h1' }));
 }

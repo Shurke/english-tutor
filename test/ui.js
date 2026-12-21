@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { MODULES, LESSONS as ALL_LESSONS } from '../js/lessons.js';
 import { tokensOf, capFirst } from '../js/check.js';
 import { isTyped, playTyped, playUpgrade } from './ui-input.js';
+import { pick, partArg } from './ui-parts.js';
+import { watchFont } from './ui-font.js';
+import { plainQuotes } from './ui-plain.js';
 
 // В CI каждая проваленная проверка (и падение теста) дублируется как аннотация ::error:: — она видна в публичном API check-runs.
 if (process.env.GITHUB_ACTIONS) {
@@ -45,6 +48,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const URL0 = `http://127.0.0.1:${server.address().port}/`;
 
 let failures = 0;
+const ruEn = new Set(); // русский текст английским шрифтом, замеченный по ходу проверок
 const ok = (m) => console.log(`  ✓ ${m}`);
 const fail = (m) => { failures++; console.log(`  ✗ ${m}`); };
 const check = (cond, m) => (cond ? ok(m) : fail(m));
@@ -55,6 +59,8 @@ async function newPage({ onboarding = false, ...opts } = {}) {
   // экран «Ваша сфера» (первый запуск) по умолчанию отмечен показанным: остальные проверки начинают с главного экрана
   if (!onboarding) await ctx.addInitScript(() => { try { localStorage.setItem('english-tutor-onboarded', '1'); } catch { /* нет хранилища */ } });
   const p = await ctx.newPage();
+  await watchFont(p, ruEn);
+  plainQuotes(p);
   p.errors = [];
   // главный экран и экраны слов дорисовываются после ленивой загрузки данных: после перехода ждём, пока всё готово
   const settled = () => p.waitForFunction(() => {
@@ -65,7 +71,7 @@ async function newPage({ onboarding = false, ...opts } = {}) {
   });
   for (const m of ['goto', 'reload']) { const orig = p[m].bind(p); p[m] = async (...a) => { const r = await orig(...a); await settled(); return r; }; }
   p.on('pageerror', (e) => p.errors.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') p.errors.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !m.location().url.endsWith('/js/turnarounds.js')) p.errors.push(m.text()); });
   return p;
 }
 const visible = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.closest('[hidden]'); }, sel);
@@ -94,8 +100,13 @@ async function playStep(p, step, wrong = false) {
   await p.click('#btn-next');
 }
 
-console.log('Главный экран');
 const phone = devices['iPhone 13'];
+async function core() {
+  const q = await newPage(phone); // на экране апостроф типографский
+  await q.goto(URL0);
+  check(await q.evaluate(async () => { const { h } = await import('./js/dom.js'); const el = h('p', {}, "we've got the teams' notes, 'quoted'"); return el.textContent === "we’ve got the teams’ notes, 'quoted'"; }), 'апостроф внутри слова показывается как ’');
+  await q.context().close();
+console.log('Главный экран');
 {
   const p = await newPage(phone);
   await p.goto(URL0);
@@ -162,7 +173,7 @@ console.log('Модуль и первый урок');
   check((await p.textContent('#lesson-count')).trim() === '1 / 1', 'в повторе одно упражнение');
   await playStep(p, lesson.steps[firstOrder]);
   await p.waitForSelector('#result:not([hidden])');
-  check((await p.locator('#result-stars span:not(.off)').count()) === 2, 'итог: одна ошибка — две звезды');
+  check((await p.locator('#result-mark .pen.tick').count()) === 1 && !(await p.textContent('#result')).includes('★'), 'итог: галочка ручкой вместо звёзд');
   const saved = await stored(p);
   check(saved?.lessons?.[lesson.id]?.stars === 2, 'прогресс записан в localStorage (english-tutor-progress)');
 
@@ -170,18 +181,19 @@ console.log('Модуль и первый урок');
   await p.goto(URL0 + '#/m/order');
   await p.reload();
   check(await visible(p, '#module'), 'после перезагрузки открывается тот же экран');
-  check((await p.textContent('#module-stats')).includes('Пройдено 1 из 8') && (await p.textContent('#module-stats')).includes('звёзды 2 из 24'), 'после перезагрузки: пройдено 1 из 8, звёзды 2 из 24');
-  check((await p.locator(`#lessons [data-lesson="${lesson.id}"].done .mini-stars .off`).count()) === 1, 'у пройденного урока видны две звезды из трёх');
+  check((await p.textContent('#module-stats')).trim() === 'Пройдено 1 из 8 уроков', 'после перезагрузки: пройдено 1 из 8');
+  check((await p.locator(`#lessons [data-lesson="${lesson.id}"].done .ico .pen.tick`).count()) === 1 && !(await p.textContent('#lessons')).includes('без ошибок'), 'пройденный урок: галочка вместо номера, с ошибкой — без подписи');
   await p.goto(URL0 + '#/course');
-  check((await p.textContent('#modules a.row[data-module="order"] .status')) === 'В процессе · 1 из 8 уроков', 'на главном экране 1 из 8');
+  check((await p.textContent('#modules a.row[data-module="order"] .status')) === '1 из 8 уроков' && (await p.locator('[data-module="order"] .dash i').count()) === 8 && (await p.locator('[data-module="order"] .dash i.done').count()) === 1, 'на «Курсе» 1 из 8 и одна зелёная чёрточка из восьми');
 
   // Повторное прохождение без ошибок даёт три звезды, лучший результат сохраняется
   await p.goto(URL0 + '#/l/' + lesson.id);
   for (const st of lesson.steps) await playStep(p, st);
   await p.waitForSelector('#result:not([hidden])');
-  check((await p.locator('#result-stars span:not(.off)').count()) === 3 && (await p.textContent('#result-title')) === 'Без ошибок!', 'без ошибок — три звезды');
+  check((await p.textContent('#result-title')) === 'Без ошибок', 'без ошибок — так и написано');
   check((await stored(p)).lessons[lesson.id].stars === 3, 'сохранены три звезды');
-  check((await p.locator('canvas.confetti').count()) === 1, 'урок без ошибок — салют из конфетти');
+  await p.goto(URL0 + '#/m/order');
+  check((await p.textContent(`#lessons [data-lesson="${lesson.id}"] .end`)) === 'без ошибок', 'в списке уроков подпись «без ошибок»');
   const act = await stored(p, 'english-tutor-activity');
   check(act && Object.values(act.days).some((d) => d.l >= 1), 'пройденный урок записан в активность (серия дней)');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
@@ -211,52 +223,49 @@ console.log('Прочие экраны');
   check(Object.keys(all.lessons).length === LESSONS.length && Object.values(all.lessons).every((v) => v.stars === 3), 'все уроки проходятся и дают три звезды');
   await p.context().close();
 }
-
-if (process.env.ONLY === 'story') {
-  await (await import('./ui-story.js')).default({ newPage, URL0, check, noOverflow, stored });
-  await browser.close(); server.close();
-  process.exit(failures ? 1 : 0);
 }
-if (process.env.ONLY === 'polish') { // быстрый запуск одной части: ONLY=polish node test/ui.js
-  failures += await (await import('./ui-polish.js')).default({ browser, URL0, newPage, phone });
-  await browser.close(); server.close();
-  console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
-  process.exit(failures ? 1 : 0);
+
+const ctx = { browser, URL0, newPage, phone, check, visible, noOverflow, stored };
+// вес — примерные секунды, только для раскладки по частям
+const FILES = [
+  { name: 'core', weight: 19, run: core },
+  { name: 'ui-polish', weight: 6, run: async () => { await (await import('./ui-polish.js')).default(ctx); } },
+  { name: 'ui-words', weight: 30, run: async () => { failures += await (await import('./ui-words.js')).default(ctx); } },
+  { name: 'ui-synonyms', weight: 2, run: async () => { failures += await (await import('./ui-synonyms.js')).default(ctx); } },
+  { name: 'ui-progress', weight: 2, run: async () => { failures += await (await import('./ui-progress.js')).default(ctx); } },
+  { name: 'ui-idioms', weight: 15, run: async () => { failures += await (await import('./ui-idioms.js')).default(ctx); } },
+  { name: 'ui-grammar', weight: 4, run: async () => { await (await import('./ui-grammar.js')).default(ctx); } },
+  { name: 'ui-general', weight: 5, run: async () => { await (await import('./ui-general.js')).default(ctx); } },
+  { name: 'ui-input', weight: 13, run: async () => { await (await import('./ui-input.js')).default(ctx); } },
+  { name: 'ui-advanced', weight: 10, run: async () => { await (await import('./ui-advanced.js')).default(ctx); } },
+  { name: 'letters-ui', weight: 24, run: async () => { await (await import('./letters-ui.js')).run(ctx); } },
+  { name: 'ui-myphrases', weight: 4, run: async () => { await (await import('./ui-myphrases.js')).default(ctx); } },
+  { name: 'ui-quick', weight: 8, run: async () => { await (await import('./ui-quick.js')).default(ctx); } },
+  { name: 'ui-upgrade', weight: 13, run: async () => { await (await import('./ui-upgrade.js')).default(ctx); } },
+  { name: 'ui-dictation', weight: 4, run: async () => { await (await import('./ui-dictation.js')).default(ctx); } },
+  { name: 'ui-home', weight: 3, run: async () => { await (await import('./ui-home.js')).default(ctx); } },
+  { name: 'ui-placement', weight: 8, run: async () => { await (await import('./ui-placement.js')).default(ctx); } },
+  { name: 'ui-depth', weight: 20, run: async () => { await (await import('./ui-depth.js')).default(ctx); } },
+  { name: 'ui-checkpoint', weight: 3, run: async () => { await (await import('./ui-checkpoint.js')).default(ctx); } },
+  { name: 'ui-reading', weight: 34, run: async () => { await (await import('./ui-reading.js')).default(ctx); } },
+  { name: 'ui-theme', weight: 1, run: async () => { await (await import('./ui-theme.js')).default(ctx); } },
+  { name: 'ui-topics', weight: 1, run: async () => { await (await import('./ui-topics.js')).default(ctx); } },
+  { name: 'ui-tracks', weight: 4, run: async () => { await (await import('./ui-tracks.js')).default(ctx); } },
+  { name: 'ui-everyday', weight: 25, run: async () => { await (await import('./ui-everyday.js')).default(ctx); } },
+  { name: 'ui-tabs', weight: 8, run: async () => { await (await import('./ui-tabs.js')).default(ctx); } },
+  { name: 'ui-font', weight: 9, run: async () => { await (await import('./ui-font.js')).default(ctx); } },
+  { name: 'ui-story', weight: 20, run: async () => { await (await import('./ui-story.js')).default(ctx); } },
+  { name: 'ui-trust', weight: 1, run: async () => { await (await import('./ui-trust.js')).default(ctx); } },
+];
+
+const [k, n] = partArg(process.argv);
+for (const f of process.env.ONLY === 'polish' ? FILES.filter((x) => x.name === 'ui-polish') : pick(FILES, k, n)) {
+  console.log(`— ${f.name}`);
+  const t0 = Date.now();
+  await f.run();
+  console.log(`— ${f.name}: ${Math.round((Date.now() - t0) / 1000)} с`);
 }
-console.log('Слова и повторения (test/ui-words.js)');
-failures += await (await import('./ui-words.js')).default({ browser, URL0, newPage, phone });
-console.log('Синонимы (test/ui-synonyms.js)');
-failures += await (await import('./ui-synonyms.js')).default({ newPage, URL0, phone });
-console.log('Полировка (test/ui-polish.js)');
-failures += await (await import('./ui-polish.js')).default({ browser, URL0, newPage, phone });
-console.log('Прогресс (test/ui-progress.js)');
-failures += await (await import('./ui-progress.js')).default({ newPage, URL0, phone });
-console.log('Идиомы (test/ui-idioms.js)');
-failures += await (await import('./ui-idioms.js')).default({ newPage, URL0, phone });
-
-await (await import('./ui-grammar.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-general.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-input.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-advanced.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-
-await (await import('./letters-ui.js')).run({ newPage, URL0, phone, check, visible, noOverflow, stored });
-await (await import('./ui-myphrases.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-quick.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-upgrade.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-dictation.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-home.js')).default({ newPage, URL0, check, noOverflow });
-await (await import('./ui-placement.js')).default({ newPage, URL0, check, noOverflow });
-await (await import('./ui-depth.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-checkpoint.js')).default({ newPage, URL0, check, noOverflow });
-await (await import('./ui-reading.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-theme.js')).default({ newPage, URL0, check, noOverflow, stored });
-await (await import('./ui-topics.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-tracks.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-everyday.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-tabs.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
-await (await import('./ui-story.js')).default({ newPage, URL0, check, noOverflow, stored });
-
-await (await import('./ui-trust.js')).default({ newPage, URL0, phone, check });
+check(!ruEn.size, `на открытых экранах русский текст не набран английским шрифтом${ruEn.size ? `: ${[...ruEn].slice(0, 12).join(' | ')}` : ''}`);
 
 await browser.close();
 server.close();

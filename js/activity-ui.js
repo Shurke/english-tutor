@@ -1,9 +1,10 @@
-// Привычка: строка цели дня на главном, календарь (для «Прогресса») и выбор цели в «Настройках».
+// Привычка: последние 7 дней на «Сегодня», календарь (для «Прогресса») и выбор цели в «Настройках».
 import { h, plural } from './dom.js';
 import * as A from './activity.js';
 import { getActivity, saveActivity, todayDay } from './activity-store.js';
+import { tick } from './pen.js';
 
-const cardsWord = (n) => plural(n, 'карточка', 'карточки', 'карточек');
+const tasksWord = (n) => plural(n, 'задание', 'задания', 'заданий');
 const daysWord = (n) => plural(n, 'день', 'дня', 'дней');
 
 export function calendarEl(s, today, count = 8) {
@@ -17,33 +18,44 @@ export function calendarEl(s, today, count = 8) {
   return grid;
 }
 
-/** Цель дня: строка и полоска (и у нового ученика), серия — от двух дней подряд. Календарь — на экране «Прогресс». */
-export function renderActivity(slot) {
-  const { goal: g, streak } = A.homeHabit(getActivity(), todayDay());
-  const series = `${streak} ${daysWord(streak)}`;
-  const text = g.reached ? `Цель на сегодня выполнена${streak ? ` · серия ${series}` : ''}`
-    : `Сегодня ${g.done} из ${g.goal} ${cardsWord(g.goal)}`;
-  slot.replaceChildren(h('section', { class: `goal${g.reached ? ' reached' : ''}`, 'aria-label': 'Дневная цель', id: 'goal-card' },
-    h('p', { id: 'goal-text' }, text),
-    streak && !g.reached ? h('p', { class: 'goal-streak', id: 'streak-text' }, `Серия: ${series}`) : null,
-    h('div', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${g.ratio * 100}%` })),
-    h('p', { class: 'goal-unit' }, 'Карточки — слова, фразы и упражнения на повторение.')));
+const WEEKDAYS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+let ticked = null; // дни с галочкой при прошлом показе: перо проводит только по новой
+
+/** «Последние 7 дней» (сегодня справа): галочка ручкой в дни с занятиями и счёт заданий за сегодня. visible — блок сейчас на экране. */
+export function renderActivity(slot, visible = true) {
+  const act = getActivity(), today = todayDay();
+  const days = Array.from({ length: 7 }, (_, i) => today - 6 + i);
+  const done = days.filter((d) => A.isActive(act, d));
+  const { done: n, goal, reached } = A.goalProgress(act, today);
+  const tasks = (k) => plural(k, 'задание', 'задания', 'заданий');
+  slot.replaceChildren(h('section', { id: 'goal-card', 'aria-labelledby': 'week-title' },
+    h('div', { class: 'week-head' },
+      h('h2', { id: 'week-title' }, 'Последние 7 дней'),
+      done.length ? h('span', { id: 'week-days' }, `${done.length} ${daysWord(done.length)} с занятиями`) : null),
+    h('ul', { class: 'week' }, ...days.map((d) => {
+      const active = done.includes(d), name = WEEKDAYS[A.weekdayOf(d)];
+      return h('li', { class: d === today ? 'is-today' : '', 'data-day': d, 'aria-label': `${name}: ${active ? 'занимались' : 'без занятий'}` },
+        h('span', { class: active ? '' : 'dot' }, active ? tick({ size: 22, animate: visible && !!ticked && !ticked.has(d) }) : null),
+        name);
+    })),
+    h('p', { class: 'week-goal', id: 'goal-text' }, reached ? `Сегодня: ${n} ${tasks(n)}, цель выполнена` : `Сегодня: ${n} из ${goal} заданий`)));
+  if (visible) ticked = new Set(done);
 }
 
 /** Карточка «Дневная цель» для экрана настроек. */
 export function goalSettingsCard() {
   const s = getActivity();
   const status = h('p', { class: 'sub', id: 'goal-status', role: 'status' });
-  const group = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Дневная цель, карточек' });
+  const group = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Дневная цель, заданий' });
   const draw = () => {
     group.replaceChildren(...A.GOALS.map((n) => h('button', {
       type: 'button', class: `seg-btn${n === s.goal ? ' on' : ''}`, role: 'radio', 'aria-checked': n === s.goal ? 'true' : 'false', 'data-goal': n,
-      onclick: () => { A.setGoal(s, n); saveActivity(); draw(); status.textContent = `Цель: ${n} ${cardsWord(n)} в день.`; },
+      onclick: () => { A.setGoal(s, n); saveActivity(); draw(); status.textContent = `Цель: ${n} ${tasksWord(n)} в день.`; },
     }, String(n))));
   };
   draw();
   return h('div', { class: 'card' },
     h('h3', { class: 'sec first' }, 'Дневная цель'),
-    h('p', {}, 'Сколько карточек в день вы хотите повторять и учить. День засчитывается в серию за повторение или пройденный урок.'),
+    h('p', {}, 'Сколько заданий в день вы хотите делать. День с занятиями отмечается за повторение или пройденный урок.'),
     group, status);
 }

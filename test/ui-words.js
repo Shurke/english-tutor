@@ -197,9 +197,10 @@ export default async function run({ browser, URL0, newPage, phone }) {
     const nxt = await p.textContent('#review-next');
     check(/завтра: \d/.test(nxt), `итог говорит о следующем повторении: «${nxt}»`);
     await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-review-done.png') });
-    await p.click('#wscreen a:has-text("На главный экран")');
-    await p.waitForSelector('#home:not([hidden])');
-    console.log(await p.textContent('#today-box'));
+    await p.click('#wscreen a:has-text("К практике")');
+    await p.waitForSelector('#practice[data-ready]:not([hidden])');
+    await p.click('#tabs [data-tab="home"]');
+    await p.waitForSelector('#home[data-ready]:not([hidden])');
     check((await p.textContent('#today-note')).includes('Всё повторено'), 'после сессии на главном «Всё повторено»');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();

@@ -18,7 +18,7 @@ const nWords = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}
 export function renderWordsModule(host) {
   const state = getState(), t = today();
   const st = S.stats(state, t, 'w:');
-  host.replaceChildren(bar('#/'), h('h2', {}, 'Слова'),
+  host.replaceChildren(bar('#/course'), h('h2', {}, 'Слова'),
     h('p', { class: 'sub' }, 'Глаголы, существительные и прилагательные B2–C1 для рабочей переписки'));
   host.append(h('div', { class: 'wstats card' },
     h('div', {}, h('b', {}, st.learned), h('small', {}, 'выучено')),

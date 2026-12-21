@@ -43,7 +43,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   // новый ученик: предложение на главном — строка под «Словами», не карточка
   await home();
   check((await p.locator('#placement-offer').count()) === 1 && (await p.locator('#placement-offer').getAttribute('href')) === '#/placement', 'главный: у нового ученика в «Сегодня» есть строка с предложением теста');
-  check(await p.evaluate(() => !!document.querySelector('#today-box #placement-offer')), 'строка стоит в блоке «Сегодня»');
+  check(await p.evaluate(() => !!document.querySelector('#today-foot #placement-offer')), 'строка стоит в конце «Сегодня»');
   check(await noOverflow(p), 'главный без горизонтальной прокрутки');
 
   // экран «Слова» → тест

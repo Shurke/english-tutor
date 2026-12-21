@@ -124,11 +124,11 @@ export function renderProgress(host, id) {
   const all = sumStats(themes.map((x) => x.s));
   const lessons = (id, mods) => section(`pg-lessons-${id}`, 'Уроки', h('ul', { class: 'pg-list' }, ...mods.map((m) => {
     const num = m.id === 'reading' ? `прочитано ${RD.readCount(RD.readProgress())} из ${RD.total()}`
-      : (({ done, total, stars, maxStars }) => `пройдено ${done} из ${total} · звёзды ${stars} из ${maxStars}`)(lessonStats(progress, [m])[0]);
+      : (({ done, total }) => `пройдено ${done} из ${total}`)(lessonStats(progress, [m])[0]);
     return h('li', { class: 'pg-row' }, h('span', { class: 'pg-name' }, m.title), h('span', { class: 'pg-num' }, num));
   })));
   const [weak, mistakes] = weakEl(state);
-  host.replaceChildren(h('h2', {}, 'Прогресс'),
+  host.replaceChildren(h('h1', {}, 'Прогресс'),
     habit(),
     forecastEl(state, t),
     track('base', 'База',
