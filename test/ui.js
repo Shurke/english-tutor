@@ -256,6 +256,8 @@ await (await import('./ui-everyday.js')).default({ newPage, URL0, phone, check, 
 await (await import('./ui-tabs.js')).default({ newPage, URL0, phone, check, noOverflow, stored });
 await (await import('./ui-story.js')).default({ newPage, URL0, check, noOverflow, stored });
 
+await (await import('./ui-trust.js')).default({ newPage, URL0, phone, check });
+
 await browser.close();
 server.close();
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');

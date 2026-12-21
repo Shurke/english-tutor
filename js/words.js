@@ -4,7 +4,10 @@ import verbs from './data/verbs.js';
 import nouns from './data/nouns.js';
 import adjectives from './data/adjectives.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
-import { expandPhrase } from './answer-check.js';
+import { expandPhrase, variants, words as tokens } from './answer-check.js';
+import { setLexicon } from './answer-diag.js';
+import SYNONYMS from './data/synonyms.js';
+import { formsOf } from './word-forms.js';
 import { localize } from './topics.js';
 
 export const DECK_SIZE = 20;
@@ -50,41 +53,7 @@ export function deckProgress(state, deck) {
 }
 
 // ---------- формы слова в примере ----------
-// Неправильные формы глаголов из данных; остальное строится правилами (-s/-es/-ies, -ed/-d/-ied, -ing, удвоение согласной).
-const IRREGULAR = {
-  repay: ['repaid'], freeze: ['froze', 'frozen'], bring: ['brought'], build: ['built'], buy: ['bought'],
-  choose: ['chose', 'chosen'], cut: ['cut'], deal: ['dealt'], draw: ['drew', 'drawn'], drive: ['drove', 'driven'],
-  feed: ['fed'], feel: ['felt'], find: ['found'], forbid: ['forbade', 'forbidden'], forecast: ['forecast'],
-  foresee: ['foresaw', 'foreseen'], get: ['got', 'gotten'], give: ['gave', 'given'], hold: ['held'], keep: ['kept'],
-  lead: ['led'], lend: ['lent'], let: ['let'], make: ['made'], mean: ['meant'], overtake: ['overtook', 'overtaken'],
-  overrun: ['overran'], pay: ['paid'], put: ['put'], read: ['read'], rebuild: ['rebuilt'], redo: ['redid', 'redone'],
-  run: ['ran'], say: ['said'], see: ['saw', 'seen'], seek: ['sought'], sell: ['sold'], send: ['sent'], set: ['set'],
-  shed: ['shed'], show: ['shown'], shrink: ['shrank', 'shrunk'], spend: ['spent'], spread: ['spread'],
-  stand: ['stood'], strike: ['struck'], take: ['took', 'taken'], teach: ['taught'], tell: ['told'],
-  think: ['thought'], undergo: ['underwent', 'undergone'], undertake: ['undertook', 'undertaken'],
-  understand: ['understood'], undo: ['undid', 'undone'], upset: ['upset'], win: ['won'],
-  withdraw: ['withdrew', 'withdrawn'], write: ['wrote', 'written'], overcome: ['overcame'], bear: ['bore', 'borne'],
-  begin: ['began', 'begun'], break: ['broke', 'broken'], bid: ['bid'], burst: ['burst'], cost: ['cost'],
-  fall: ['fell', 'fallen'], grow: ['grew', 'grown'], hide: ['hid', 'hidden'], hit: ['hit'], lay: ['laid'],
-  lose: ['lost'], meet: ['met'], rise: ['rose', 'risen'], speak: ['spoke', 'spoken'], steal: ['stole', 'stolen'],
-  swear: ['swore', 'sworn'], throw: ['threw', 'thrown'], wear: ['wore', 'worn'], withhold: ['withheld'],
-  uphold: ['upheld'], mislead: ['misled'], override: ['overrode', 'overridden'], oversee: ['oversaw', 'overseen'],
-  lead: ['led'], sit: ['sat'], spin: ['spun'], bind: ['bound'], bet: ['bet'], become: ['became'], come: ['came'],
-  do: ['did', 'done'], go: ['went', 'gone'], know: ['knew', 'known'], leave: ['left'], offset: ['offset'],
-  reset: ['reset'], undercut: ['undercut'], shut: ['shut'], split: ['split'], quit: ['quit'],
-  rewrite: ['rewrote', 'rewritten'], resell: ['resold'], retell: ['retold'], unwind: ['unwound'],
-  withstand: ['withstood'], foretell: ['foretold'], ring: ['rang', 'rung'], hurt: ['hurt'], lie: ['lay', 'lain'],
-};
-
-export function formsOf(w) {
-  const s = new Set([w, w + 's', w + 'es', w + 'ed', w + 'ing']);
-  if (/e$/.test(w)) { s.add(w + 'd'); s.add(w.slice(0, -1) + 'ing'); }
-  if (/[^aeiou]y$/.test(w)) { const st = w.slice(0, -1); s.add(st + 'ies'); s.add(st + 'ied'); }
-  const last = w.slice(-1);
-  s.add(w + last + 'ed'); s.add(w + last + 'ing');
-  for (const f of IRREGULAR[w] ?? []) s.add(f);
-  return [...s];
-}
+export { formsOf };
 
 /** Найти слово (в любой форме) в предложении: { before, hit, after } или null. */
 export function findInExample(ex, w) {
@@ -110,7 +79,30 @@ export function shuffle(arr, rng = Math.random) {
   return a;
 }
 
-/** Три отвлекающих слова из того же списка; перевод у них не должен пересекаться с верным (иначе вариантов два). */
+// ---------- одно и то же по смыслу ----------
+/** Значения из ru: по запятым и точкам с запятой, без скобок. */
+export const meanings = (ru) => new Set(String(ru).replace(/\([^)]*\)/g, ' ').toLowerCase().replace(/ё/g, 'е').split(/[,;]/).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean));
+const synonymsBetween = (a, b) => !!SYNONYMS[a]?.includes(b) || !!SYNONYMS[b]?.includes(a);
+export const sameRu = (a, b) => { const mb = meanings(b); return [...meanings(a)].some((x) => mb.has(x)); };
+/** Два слова из списков взаимозаменяемы: синонимы (в любую сторону) или совпадает целиком хотя бы одно значение. */
+export const interchangeable = (a, b) => synonymsBetween(a.w, b.w) || sameRu(a.ru, b.ru);
+
+// ---------- словарь: есть ли такое английское слово в наших данных (для «опечатка или другое слово») ----------
+let lexicon = null;
+export function isKnownWord(w) {
+  if (!lexicon) {
+    lexicon = new Set();
+    for (const it of BY_ID.values()) {
+      for (const f of formsOf(it.w)) lexicon.add(f);
+      for (const x of tokens(`${it.ex} ${(it.col ?? []).join(' ')}`)) lexicon.add(x);
+    }
+    for (const list of Object.values(SYNONYMS)) for (const s of list) for (const x of tokens(s)) lexicon.add(x);
+  }
+  return lexicon.has(w);
+}
+setLexicon(isKnownWord);
+
+/** Три отвлекающих слова из того же списка: перевод у них не должен пересекаться с верным (иначе вариантов два). */
 function distractors(it, rng, n = 3, byRu = false) {
   const pool = shuffle(listById(it.list).items.filter((x) => x.w !== it.w), rng);
   const out = [];
@@ -136,7 +128,7 @@ export function makeExercise(id, kind, rng = Math.random) {
     const f = findInExample(it.ex, it.w);
     if (f) {
       return { ...base, type: 'choice', prompt: 'Какое слово подходит? Варианты — в начальной форме.', stem: null, stemLang: 'en',
-        sentence: { before: f.before, after: f.after }, ...pick(it, distractors(it, rng), 'w'), optLang: 'en' };
+        sentence: { before: f.before, after: f.after }, sentenceRu: it.exRu, ...pick(it, distractors(it, rng), 'w'), optLang: 'en' };
     }
     kind = 'en-ru';
   }
@@ -158,9 +150,11 @@ export function kindForBox(box, rng = Math.random) {
   return 'type';
 }
 
-/** Ввод ученика → слово для сравнения: без пробелов по краям, регистр и двойные пробелы прощаем, «to » у глагола тоже. */
-export const normalizeTyped = (s) => String(s ?? '').trim().toLowerCase().replace(/[.,!?;:]+$/, '').replace(/\s+/g, ' ').replace(/^to /, '');
-export const isTypedCorrect = (ex, input) => normalizeTyped(input) === ex.answer;
+/** Ввод ученика → слово для сравнения: без пробелов по краям, регистр и двойные пробелы прощаем, начальные to / a / an / the тоже. */
+export const normalizeTyped = (s) => String(s ?? '').trim().toLowerCase().replace(/[.,!?;:]+$/, '').replace(/\s+/g, ' ').replace(/^(to|a|an|the) (?=\S)/, '');
+const canonical = (s) => variants(s)[0].join(' ');
+/** Верно: само слово, в том числе в другом написании (prioritise, programme) или с дефисом. */
+export const isTypedCorrect = (ex, input) => { const s = normalizeTyped(input); return s === ex.answer || (!!s && canonical(s) === canonical(ex.answer)); };
 
 /** С этой коробки узнавание по вариантам заменяется припоминанием: «Вспомните перевод» (Testing в STIC). */
 export const RECALL_BOX = 3;

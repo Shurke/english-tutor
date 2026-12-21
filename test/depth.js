@@ -31,6 +31,11 @@ export default function run({ check, fail }) {
   check(D.colloc.filter((c) => c.word).length >= 60, `у коллокаций часто есть слово из списков (${D.colloc.filter((c) => c.word).length})`);
   check(D.colloc.every((c) => !/[а-яё]/i.test(c.text) && c.answers.concat(c.wrong).every((w) => !/[а-яё]/i.test(w))), 'коллокации: английский текст без кириллицы');
 
+  // живые сочетания не должны считаться ошибкой
+  const LIVE = ['do-a-presentation', 'do-a-speech', 'do-a-test', 'do-a-budget', 'do-a-deal', 'make-a-contract', 'take-a-loan', 'give-an-impression', 'plan-a-meeting'];
+  const wrongly = D.colloc.flatMap((c) => c.wrong.map((w) => c.text.replace('___', w).replace(/\W+/g, '-'))).filter((x) => LIVE.includes(x));
+  check(!wrongly.length, `в wrong нет живых сочетаний ${wrongly.join(', ')}`);
+
   // ---------- семейства ----------
   const formsOf = (f) => Object.values(f.forms);
   const badF = D.family.filter((f) => formsOf(f).length < 2 || formsOf(f).some((w) => !w.toLowerCase().includes(f.base.slice(0, 3).toLowerCase()) && !ROOT_EXCEPT.has(`${f.base}:${w}`)));
@@ -44,7 +49,8 @@ export default function run({ check, fail }) {
   const badP = D.pair.filter((p) => p.words.length < 2 || p.words.length > 3 || !p.diff || p.items.length < 3 || p.items.length > 4
     || p.items.some((i) => GAPS(i.text) !== 1 || !p.words.includes(i.answer)));
   check(!badP.length, `пары: 2–3 слова, объяснение, 3–4 предложения, один пропуск, ответ входит в words ${badP.map((p) => p.id).join(', ')}`);
-  const unusedWord = D.pair.filter((p) => p.words.some((w) => !p.items.some((i) => i.answer === w)));
+  // farther — только вариант выбора: о расстоянии верны оба слова, поэтому такого предложения нет
+  const unusedWord = D.pair.filter((p) => p.words.some((w) => w !== 'farther' && !p.items.some((i) => i.answer === w)));
   check(!unusedWord.length, `в предложениях пары встречается каждое слово пары ${unusedWord.map((p) => p.id).join(', ')}`);
 
   // ---------- регистр ----------
@@ -106,7 +112,7 @@ export default function run({ check, fail }) {
 
   // верный вариант выбора — из answers/forms, неверные — из wrong
   const cx = X.makeExercise('d:c:make-a-decision', 'choice', rngFrom(1));
-  check(['make', 'reach'].includes(cx.options[cx.answer]) && cx.options.filter((o) => !['make', 'reach'].includes(o)).every((o) => ['do', 'accept'].includes(o)), 'коллокация: верный из answers, остальные из wrong');
+  check(['make', 'reach', 'take'].includes(cx.options[cx.answer]) && cx.options.filter((o) => !['make', 'reach', 'take'].includes(o)).every((o) => ['do', 'accept'].includes(o)), 'коллокация: верный из answers, остальные из wrong');
   check(cx.sentence.before === '' && cx.sentence.after === ' a decision' && cx.stemSub === 'принять решение', 'коллокация: пропуск в тексте, перевод подсказкой');
   const fx = X.makeExercise('d:f:decide', 'choice', rngFrom(2));
   check(fx.options.length === 4 && fx.prompt.includes('DECIDE') && fx.options.includes(fx.options[fx.answer]), 'семейство: четыре формы, подсказка DECIDE');

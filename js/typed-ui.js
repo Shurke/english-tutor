@@ -4,6 +4,7 @@ import { h } from './dom.js';
 import { checkAnswer, answersOf } from './answer-check.js';
 import { correctText } from './check.js';
 import { buzz } from './fx.js';
+import { record, taskOf } from './disputes.js';
 
 const inputProps = (extra) => ({
   type: 'text', class: 'typed', lang: 'en', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false',
@@ -32,11 +33,13 @@ const TASK = {
 };
 
 /**
- * Нарисовать шаг с вводом в конец host. onAnswer(ok) — когда результат окончательный: у translate после неверного ответа
- * он зависит от кнопки «Мой вариант тоже верный», поэтому вызывается при её нажатии или при «Дальше».
+ * Нарисовать шаг с вводом в конец host. onAnswer(ok, info) — когда результат окончательный: после неверного ответа он зависит
+ * от кнопки «Мой ответ тоже верный», поэтому вызывается при её нажатии или при «Дальше» (ушёл с экрана — не вызывается).
+ * info: kind — вид ошибки (js/answer-diag.js), near — до ответа был near, disputed — ученик настоял на своём ответе.
  */
 export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
   const goal = step.goal;
+  if (goal === 'translate') import('./words.js').catch(() => {}); // словарь: настоящее слово не считается опечаткой
   const input = h('input', inputProps({
     id: 'typed', 'aria-label': goal === 'cloze' || goal === 'wordform' ? 'Пропущенное слово' : 'Ваш ответ по-английски',
     ...(goal === 'cloze' || goal === 'wordform' ? { class: 'typed gap-input', size: 10 } : {}),
@@ -57,7 +60,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     body.push(h('p', { class: 'tf-ru' }, step.ru), input);
   }
 
-  let locked = false;
+  let locked = false, viaNear = false;
   const altNote = h('p', { class: 'tf-hint alt-note', id: 'alt-note', role: 'status', hidden: true });
   const form = h('form', { class: 'typeform typed-step', novalidate: true, onsubmit: (e) => {
     e.preventDefault();
@@ -71,11 +74,21 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
       input.focus();
       return;
     }
+    const res = checkAnswer(step, input.value);
+    if (res.near) { // верный английский, но тренируем другое: не ошибка, пояснение и повторный ввод
+      viaNear = true;
+      altNote.textContent = res.near.say;
+      altNote.hidden = false;
+      input.value = '';
+      input.focus();
+      return;
+    }
     locked = true;
     input.disabled = true;
     check.hidden = true;
+    altNote.hidden = true;
     host.classList.remove('typing');
-    show(input.value, checkAnswer(step, input.value));
+    show(input.value, res);
   } }, ...body, altNote, h('div', { class: 'typeactions' }, check));
   input.addEventListener('focus', () => {
     host.classList.add('typing'); // запас снизу: клавиатура iPhone не сжимает страницу, поле и кнопка должны остаться над ней
@@ -88,17 +101,20 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     const verdict = h('p', { class: 'verdict' }, res.ok ? 'Верно!' : 'Не совсем.');
     fb.append(verdict);
     let decided = res.ok;
+    const info = { ...(viaNear ? { near: true } : {}), ...(res.diag ? { kind: res.diag.kind } : {}) };
     const dock = h('div', { class: 'dock' });
-    const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: () => { if (!decided) { decided = true; onAnswer(false); } onNext(); } }, last ? 'Готово' : 'Дальше');
+    const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } }, last ? 'Готово' : 'Дальше');
     dock.append(nextBtn);
 
     if (res.ok) {
-      onAnswer(true);
+      onAnswer(true, info);
       buzz(10);
       if (res.typo) fb.append(h('p', { class: 'typo' }, 'Опечатка: ', h('span', { lang: 'en' }, `${res.typo.got} → ${res.typo.want}`)));
     } else {
       buzz([30, 40, 30]);
-      if (res.keyMissing) fb.append(h('p', {}, 'Нужно использовать слово ', h('b', { lang: 'en' }, step.key), ' без изменений.'));
+      const why = res.trap?.say ?? res.diag?.say; // сначала причина
+      if (why) fb.append(h('p', { class: 'why' }, why));
+      if (res.keyMissing && res.trap) fb.append(h('p', {}, 'Нужно использовать слово ', h('b', { lang: 'en' }, step.key), ' без изменений.'));
       if (res.diff) {
         fb.append(h('p', { class: 'yours' }, 'Ваш ответ: ', diffLine(res.diff.user, 'dw-bad')),
           h('p', { class: 'correct' }, 'Правильно: ', diffLine(res.diff.answer, 'dw-miss')));
@@ -110,11 +126,12 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     }
     const note = step.note ?? step.explain;
     if (note) fb.append(h('p', { class: 'note-text' }, note));
-    if (!res.ok && goal === 'translate') {
-      // перевод допускает много вариантов — решает ученик
+    if (!res.ok) {
+      // вариантов бывает больше, чем в данных, — решает ученик
       const mine = h('button', { type: 'button', class: 'btn ghost', id: 'btn-mine', onclick: () => {
         decided = true;
-        onAnswer(true);
+        record({ id: step.cardId, task: taskOf(step), answer: value });
+        onAnswer(true, { ...info, disputed: true });
         buzz(10);
         fb.className = 'feedback right';
         verdict.textContent = 'Засчитано.';
@@ -122,7 +139,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
         mine.remove();
         for (const el of fb.querySelectorAll('.wrong-note')) el.remove();
         nextBtn.focus({ preventScroll: true });
-      } }, 'Мой вариант тоже верный');
+      } }, goal === 'translate' ? 'Мой вариант тоже верный' : 'Мой ответ тоже верный');
       fb.append(mine);
     }
     if (!res.ok && wrongNote) fb.append(h('p', { class: 'sub wrong-note' }, wrongNote));

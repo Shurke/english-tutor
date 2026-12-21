@@ -20,6 +20,7 @@ import { confetti, buzz } from './fx.js';
 import { initPwa } from './pwa.js';
 import { icon, moduleIcon } from './icons.js';
 import { backupSettingsCard } from './backup-ui.js';
+import { disputesCard } from './disputes.js';
 import { loadSpheres } from './topics.js';
 import { tabOf } from './tabs.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
@@ -245,7 +246,7 @@ function renderStep() {
   } else if (step.goal === 'write') {
     renderWriteStep(host, { lesson: s.lesson, step, onNext: next });
   } else {
-    renderStepExercise(host, step, {
+    renderStepExercise(host, { ...step, cardId: xid(s.lesson.id, currentIndex(s)) }, {
       onNext: next,
       wrongNote: s.phase === 'main' ? 'Это упражнение повторим в конце урока.' : null,
       onAnswer: (ok) => {
@@ -338,6 +339,8 @@ function route() {
   } else if (kind === 'settings') {
     renderSettings($('#settings'));
     $('#settings #goal-status').closest('.card').after(quickSettingsCard());
+    const disputes = disputesCard();
+    if (disputes) $('#settings').append(disputes);
     $('#settings').append(backupSettingsCard());
     return show('settings');
   }

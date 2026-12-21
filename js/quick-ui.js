@@ -68,7 +68,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
     renderExercise(inner, ex, {
       last: i === items.length - 1,
       onAnswer: (ok, info = {}) => {
-        if (info.synonym) { // синоним, затем верное слово: не ошибка даже «на время», коробка не меняется
+        if (info.synonym || info.near || info.typo || info.disputed) { // слабый верный ответ: не ошибка даже «на время», коробка не меняется
           timer?.stop();
           if (!it.fresh && state.cards[it.id]) S.hold(state, it.id, t); else applyAnswer(state, it, true, t, false);
           saveState();

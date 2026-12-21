@@ -1,13 +1,14 @@
 // Одно упражнение по слову (выбор или ввод с клавиатуры): общий код для «новой колоды» и «повторения на сегодня».
 // Упражнение строит js/words.js (или другой источник карточек), здесь только показ, проверка и разбор ответа.
 import { h } from './dom.js';
-import { findInExample, isTypedCorrect } from './words.js';
+import { findInExample } from './words.js';
 import { canSpeak, speak } from './speak.js';
 import { buzz } from './fx.js';
 import { icon } from './icons.js';
 import { formsForm } from './forms-input.js';
 import { renderStepExercise } from './step-ui.js';
-import { synonymHit, letterHint } from './synonyms.js';
+import { checkWord, letterHint } from './synonyms.js';
+import { record } from './disputes.js';
 
 export function speakButton(text, label = 'Произнести') {
   if (!canSpeak()) return null;
@@ -37,12 +38,14 @@ function revealCard(r) {
 }
 
 /**
- * Показать упражнение в host. onAnswer(ok, info) вызывается сразу после ответа (здесь сохраняют прогресс),
- * onNext() — когда ученик нажал «Дальше». ok=false и при верном вводе с подсказкой: подсказка — это не «вспомнил».
+ * Показать упражнение в host. onAnswer(ok, info) — когда результат окончательный (здесь сохраняют прогресс): сразу после ответа,
+ * а после неверного ввода — по «Дальше» или «Мой ответ тоже верный». onNext() — по «Дальше».
+ * ok=false и при верном вводе с подсказкой: подсказка — это не «вспомнил».
+ * info: hinted, synonym, typo: { got, want }, disputed, near, kind — при synonym, typo, disputed и near карточка остаётся на месте (hold).
  */
 export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   host.replaceChildren();
-  if (ex.type === 'step') return renderStepExercise(host, ex.step, { onAnswer: (ok) => onAnswer(ok, {}), onNext, last }); // упражнение урока
+  if (ex.type === 'step') return renderStepExercise(host, { ...ex.step, cardId: ex.id }, { onAnswer: (ok, info = {}) => onAnswer(ok, info), onNext, last }); // упражнение урока
   const card = h('div', { class: 'xcard enter' });
   host.append(card);
   card.append(h('p', { class: 'task' }, ex.prompt));
@@ -53,17 +56,36 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   if (ex.sentence) {
     card.append(h('p', { class: 'cloze', lang: 'en' }, ex.sentence.before, h('span', { class: 'gap', 'aria-label': 'пропуск' }, '\u2003\u2003\u2003'), ex.sentence.after));
   }
+  const sentenceRu = ex.sentence ? ex.sentenceRu : null; // перевод под пропуском: без него подходят и другие слова
+  if (sentenceRu) card.append(h('p', { class: 'stem-sub' }, sentenceRu));
+  const reveal = sentenceRu ? { ...ex.reveal, exRu: null } : ex.reveal; // перевод второй раз не повторяем
 
-  const done = (ok, info = {}) => {
-    onAnswer(ok, info);
+  const done = (ok, info = {}, answer = '') => {
+    // неверный ввод: результат окончательный только по «Дальше» — ученик может настоять на своём
+    let pending = !ok && (ex.type === 'type' || ex.type === 'forms') && !info.hinted && !info.synonym;
+    if (!pending) onAnswer(ok, info);
     buzz(ok ? 10 : [30, 40, 30]);
     const fb = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
-      h('p', { class: 'verdict' }, ok ? 'Верно!' : info.synonym ? 'Верно, но после подсказки.' : info.hinted ? 'Верно, но с подсказкой.' : 'Не совсем.'));
+      h('p', { class: 'verdict' }, info.typo ? 'Почти: опечатка.' : ok ? 'Верно!' : info.synonym ? 'Верно, но после подсказки.' : info.hinted ? 'Верно, но с подсказкой.' : 'Не совсем.'));
     if (!ok && !info.hinted && !info.synonym) fb.append(h('p', { class: 'correct', lang: 'en' }, `Правильно: ${ex.correct ?? (ex.type === 'type' ? ex.answer : ex.options[ex.answer])}`));
     if (info.hinted) fb.append(h('p', { class: 'sub' }, 'Это слово вернётся в повторение уже завтра.'));
     if (info.synonym) fb.append(h('p', { class: 'sub' }, 'Карточка пока не продвигается, слово вернётся завтра.'));
-    fb.append(revealCard(ex.reveal));
-    const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: onNext }, last ? 'Готово' : 'Дальше');
+    if (info.typo) fb.append(h('p', { class: 'typo' }, h('span', { lang: 'en' }, `${info.typo.got} → ${info.typo.want}`)), h('p', { class: 'sub' }, 'Карточка пока не продвигается.'));
+    fb.append(revealCard(reveal));
+    const settle = () => { if (pending) { pending = false; onAnswer(false, info); } };
+    const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: () => { settle(); onNext(); } }, last ? 'Готово' : 'Дальше');
+    if (pending) {
+      const mine = h('button', { type: 'button', class: 'btn ghost', id: 'btn-mine', onclick: () => {
+        pending = false;
+        record({ id: ex.id, task: `${ex.prompt}: ${ex.stem ?? ''}`, answer });
+        onAnswer(true, { ...info, disputed: true });
+        fb.className = 'feedback right';
+        fb.querySelector('.verdict').textContent = 'Засчитано.';
+        mine.remove();
+        nextBtn.focus({ preventScroll: true });
+      } }, 'Мой ответ тоже верный');
+      fb.append(mine);
+    }
     card.append(fb);
     host.append(h('div', { class: 'dock' }, nextBtn));
     nextBtn.focus({ preventScroll: true });
@@ -123,9 +145,16 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   const form = h('form', { class: 'typeform', novalidate: true, onsubmit: (e) => {
     e.preventDefault();
     if (!input.value.trim()) { input.focus(); return; }
-    const right = isTypedCorrect(ex, input.value);
-    const syn = !right && ex.id?.startsWith('w:') && ex.answer === ex.item?.w ? synonymHit(ex.answer, input.value) : null;
-    if (syn) { // подходит по смыслу, но тренируем другое слово: не ошибка, подсказка и повторный ввод
+    const res = checkWord(ex, input.value);
+    const right = res.status === 'right' || res.status === 'typo';
+    if (res.status === 'form') { // то же слово в другой форме: просим начальную, без штрафа
+      synNote.replaceChildren(h('p', {}, 'Слово то самое, напишите его в начальной форме.'));
+      synNote.hidden = false;
+      input.value = '';
+      input.focus();
+      return;
+    }
+    if (res.status === 'synonym') { // подходит по смыслу, но тренируем другое слово: не ошибка, подсказка и повторный ввод
       viaSynonym = true;
       hintBtn.hidden = true; // буквы уже показаны
       const hint = letterHint(ex.answer);
@@ -138,7 +167,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
     }
     input.disabled = true; check.hidden = true; hintBtn.hidden = true;
     input.classList.add(right ? 'right' : 'wrong');
-    done(right && !hinted && !viaSynonym, { hinted: right && hinted, synonym: right && viaSynonym && !hinted });
+    done(right && !hinted && !viaSynonym, { hinted: right && hinted, synonym: right && viaSynonym && !hinted, ...(res.typo && !hinted && !viaSynonym ? { typo: res.typo } : {}) }, input.value);
   } }, input, synNote, hintEl, h('div', { class: 'typeactions' }, check, hintBtn));
   card.append(form);
   input.focus({ preventScroll: true });

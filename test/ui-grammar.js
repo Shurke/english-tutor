@@ -72,6 +72,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.fill('#form-1', 'zzz');
   await p.click('#btn-check');
   check((await p.textContent('#feedback .correct')).includes(getVerb(deck.ids[0]).base), 'при ошибке показаны все три формы');
+  check((await stored(p, 'english-tutor-srs')).cards[deck.ids[0]].box === 2 && await p.locator('#btn-mine').count() === 1, 'до «Дальше» ошибка не записана: ответ можно отстоять');
+  await p.click('#btn-next');
   check((await stored(p, 'english-tutor-srs')).cards[deck.ids[0]].box === 1, 'ошибка возвращает глагол в коробку 1');
   // экран «Прогресс»: раздел глаголов и карточка из трудных
   await p.goto(URL0 + '#/progress');

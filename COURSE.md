@@ -495,3 +495,18 @@ models: [2–3 образца], must: [RegExp], checklist: [2–3 пункта],
 Экраны: `#/reading` (список), `#/r/<id>` (текст → вопросы → резюме); `js/reading.js` (логика), `js/reading-ui.js`, `css/reading.css`.
 Прогресс — `english-tutor-reading`. Ошибки в вопросах — карточки `r:<текст>:<вопрос>` (префикс `x:` привязан к шагам уроков, поэтому свой).
 Тесты: `test/reading.js`, `test/ui-reading.js`.
+
+## Проверка набранных ответов (trust)
+
+Движок — `js/answer-check.js` (граф слов `js/answer-graph.js`, написание `js/normalize-en.js`, причина ошибки `js/answer-diag.js`).
+У шагов со вводом кроме `answers` могут быть `accept`, `near` и `traps`: шаблоны `[a|b c|]`. Порядок сверки: answers/accept → near → traps → опечатка (только translate) → разбор.
+
+`checkAnswer` возвращает в том числе `best`, `diff`, `near: { say }`, `trap: { say }`, `diag: { kind, say? }`.
+
+`onAnswer(ok, info)` шага или карточки:
+- `info.kind` — `article | preposition | order | form | spelling | missing | extra | word | key` (из `diag.kind`);
+- `info.near` — до верного ответа был near; `info.synonym` — был синоним; `info.typo = { got, want }` — опечатка на карточке слова;
+  `info.disputed` — «Мой ответ тоже верный». При любом из них ошибка не записывается, а карточка остаётся на месте (`srs.hold`).
+- После неверного ввода `onAnswer(false)` вызывается только по «Дальше»; если экран закрыли раньше, не вызывается вовсе.
+
+Спорные ответы — `js/disputes.js`, `localStorage` `english-tutor-disputes` (до 200, входят в резервную копию); список в «Настройках».
