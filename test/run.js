@@ -213,6 +213,7 @@ await (await import('./advanced.js')).default({ check, fail }); // «Продв�
 (await import('./myphrases.js')).default({ check, fail }); // «Мои фразы» и резервная копия
 (await import('./answer-check.js')).default({ check }); // ответы с клавиатуры
 (await import('./input-data.js')).default({ check, fail }); // шаги с вводом: данные
+(await import('./checkfix.js')).default({ check, fail });
 (await import('./depth.js')).default({ check, fail }); // глубина слов
 
 (await import('./dictation.js')).default({ check, fail }); // диктант

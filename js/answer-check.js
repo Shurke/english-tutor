@@ -144,20 +144,63 @@ export function nearest(input, answers) {
 /** Список допустимых ответов шага. */
 export const answersOf = (step) => step.answers ?? [];
 
+// ---------- напечатанные начало и конец ----------
+/** Напечатанные вокруг поля начало и конец: transform — before / after, cloze и wordform — текст до и после «___». */
+export function sidesOf(step) {
+  if (step.goal === 'transform') return { pre: step.before ?? '', post: step.after ?? '' };
+  if ((step.goal === 'cloze' || step.goal === 'wordform') && typeof step.text === 'string') {
+    const [a, b] = step.text.split('___');
+    return { pre: a ?? '', post: b ?? '' };
+  }
+  return { pre: '', post: '' };
+}
+const sameList = (a, b) => a.length === b.length && a.every((w, i) => w === b[i]);
+
+/**
+ * Срезать с ввода ученика начало и конец, которые уже напечатаны вокруг поля (регистр, пробелы и знаки не важны).
+ * → { tokens, pre, post, core } — слова ввода, сколько слов срезано с начала и с конца, остаток строкой.
+ */
+export function stripSides(step, input) {
+  const tokens = String(input ?? '').trim().split(/\s+/).filter(Boolean);
+  const { pre, post } = sidesOf(step);
+  const pw = words(pre), sw = words(post);
+  const wordsOf = (arr) => words(arr.join(' '));
+  let p = 0, s = 0;
+  if (pw.length) for (let i = 1; i <= tokens.length; i++) {
+    const ws = wordsOf(tokens.slice(0, i));
+    if (ws.length > pw.length) break;
+    if (sameList(ws, pw)) { p = i; break; }
+  }
+  if (sw.length) for (let k = 1; k + p <= tokens.length; k++) {
+    const ws = wordsOf(tokens.slice(tokens.length - k));
+    if (ws.length > sw.length) break;
+    if (sameList(ws, sw)) { s = k; break; }
+  }
+  return { tokens, pre: p, post: s, core: tokens.slice(p, tokens.length - s).join(' ') };
+}
+
 /**
  * Проверить ответ на шаг (transform / cloze / wordform / translate или карточка-перевод).
- * → { ok, typo: { got, want } | null, best, diff, keyMissing }
- * ok — засчитано; typo — засчитано с опечаткой (только translate); best/diff — для неверного ответа.
+ * Если ученик напечатал и готовое начало или конец, они срезаются: сначала сверяется ввод как есть, потом остаток.
+ * → { ok, typo: { got, want } | null, best, diff, keyMissing, core }
+ * ok — засчитано; typo — засчитано с опечаткой (только translate); best/diff — для неверного ответа; core — ввод без начала и конца.
  */
 export function checkAnswer(step, input) {
   const answers = answersOf(step);
-  const hit = matchAny(input, answers);
-  if (hit) return { ok: true, typo: null, best: hit, diff: null, keyMissing: false };
-  const typo = step.goal === 'translate' ? findTypo(input, answers) : null;
-  if (typo) return { ok: true, typo, best: null, diff: null, keyMissing: false };
-  const near = nearest(input, answers);
+  const sd = stripSides(step, input);
+  const cuts = sd.pre || sd.post
+    ? [...new Set([input, sd.tokens.slice(sd.pre).join(' '), sd.tokens.slice(0, sd.tokens.length - sd.post).join(' '), sd.core])]
+    : [input];
+  for (const c of cuts) {
+    const hit = matchAny(c, answers);
+    if (hit) return { ok: true, typo: null, best: hit, diff: null, keyMissing: false, core: sd.core };
+  }
+  const base = sd.core || String(input ?? '');
+  const typo = step.goal === 'translate' ? findTypo(base, answers) : null;
+  if (typo) return { ok: true, typo, best: null, diff: null, keyMissing: false, core: sd.core };
+  const near = nearest(base, answers);
   const keyMissing = step.goal === 'transform' && !!step.key && !words(input).includes(step.key.toLowerCase());
-  return { ok: false, typo: null, best: near?.answer ?? answers[0] ?? '', diff: near?.diff ?? null, keyMissing };
+  return { ok: false, typo: null, best: near?.answer ?? answers[0] ?? '', diff: near?.diff ?? null, keyMissing, core: sd.core };
 }
 
 // ---------- фразы и идиомы: «touch base (with sb)», «chase sb/sth up», «a / b» ----------

@@ -3,6 +3,7 @@ import { h, plural } from './dom.js';
 import { today } from './srs-store.js';
 import { bar } from './deck-ui.js';
 import { correctText } from './check.js';
+import { transformLines } from './typed-ui.js';
 import BANK from './data/checkpoint.js';
 import * as C from './checkpoint.js';
 import { formatDay } from './placement.js';
@@ -89,7 +90,7 @@ function play(host, run, items) {
     const kids = [h('p', { class: 'task' }, TASK[goal])];
     if (goal === 'transform') {
       kids.push(h('p', { class: 'tf-text', lang: 'en' }, step.text), h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.key.toUpperCase())),
-        step.before ? h('p', { class: 'tf-side', lang: 'en' }, step.before) : null, input, step.after ? h('p', { class: 'tf-side', lang: 'en' }, step.after) : null);
+        ...transformLines(step, input));
     } else {
       const [a, b] = step.text.split('___');
       kids.push(h('p', { class: 'tf-text cloze-line', lang: 'en' }, a, input, b),

@@ -211,4 +211,31 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     }
     await q.context().close();
   }
+
+  // сценарий со скриншота: «I sent him the invoice.», перед полем «I sent», после поля «.»
+  {
+    const q = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
+    const les = LESSONS.find((l) => l.id === 'objects');
+    const at = les.steps.findIndex((s) => s.before === 'I sent');
+    await q.goto(URL0 + `#/l/${les.id}`);
+    for (const st of les.steps.slice(0, at)) await playRight(q, st);
+    await q.waitForSelector('#typed');
+    const pos = await q.evaluate(() => { const a = document.querySelector('#typed').getBoundingClientRect(), b = document.querySelector('.tf-end')?.getBoundingClientRect(); return b ? { sameRow: Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 12, right: b.left >= a.right - 1 } : null; });
+    check(pos && pos.sameRow && pos.right, `конец «.» стоит сразу после поля в той же строке: ${JSON.stringify(pos)}`);
+    await q.fill('#typed', 'i sent the invoice to him');
+    await q.press('#typed', 'Enter');
+    await q.waitForSelector('#feedback');
+    check(await q.locator('#feedback.right').count() === 1, 'ответ с напечатанным началом «i sent» засчитан');
+    await q.context().close();
+    const w = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
+    await w.goto(URL0 + `#/l/${les.id}`);
+    for (const st of les.steps.slice(0, at)) await playRight(w, st);
+    await w.waitForSelector('#typed');
+    await w.fill('#typed', 'i sent the invoice for him');
+    await w.press('#typed', 'Enter');
+    await w.waitForSelector('#feedback.wrong');
+    check((await w.locator('#feedback .yours .dw-bad').allTextContents()).join(' ') === 'for', 'неверный ответ: красится только «for», начало не красится');
+    check((await w.textContent('#feedback .full')) === 'I sent the invoice to him.', 'полная фраза без пробела перед точкой');
+    await w.context().close();
+  }
 }

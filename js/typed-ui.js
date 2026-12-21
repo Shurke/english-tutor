@@ -14,6 +14,16 @@ const inputProps = (extra) => ({
 const diffLine = (words, cls) => h('span', { class: 'diff', lang: 'en' },
   ...words.flatMap((w, i) => [i ? ' ' : '', h('span', { class: w.ok ? 'dw' : `dw ${cls}` }, w.t)]));
 
+/** Строки transform: начало, поле, конец. Конец из одних знаков препинания стоит сразу после поля в той же строке. */
+export function transformLines(step, input) {
+  const punctOnly = !!step.after && !/[\p{L}\p{N}]/u.test(step.after);
+  return [
+    step.before ? h('p', { class: 'tf-side', lang: 'en' }, step.before) : null,
+    punctOnly ? h('div', { class: 'tf-row' }, input, h('span', { class: 'tf-end', lang: 'en' }, step.after)) : input,
+    step.after && !punctOnly ? h('p', { class: 'tf-side', lang: 'en' }, step.after) : null,
+  ];
+}
+
 const TASK = {
   transform: 'Перефразируйте предложение, используя слово без изменений',
   cloze: 'Вставьте одно слово',
@@ -37,9 +47,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
   if (goal === 'transform') {
     body.push(h('p', { class: 'tf-text', lang: 'en' }, step.text),
       h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.key.toUpperCase())),
-      step.before ? h('p', { class: 'tf-side', lang: 'en' }, step.before) : null,
-      input,
-      step.after ? h('p', { class: 'tf-side', lang: 'en' }, step.after) : null);
+      ...transformLines(step, input));
   } else if (goal === 'cloze' || goal === 'wordform') {
     const [a, b] = step.text.split('___');
     body.push(h('p', { class: 'tf-text cloze-line', lang: 'en' }, a, input, b),
