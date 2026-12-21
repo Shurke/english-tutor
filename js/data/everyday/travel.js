@@ -256,7 +256,7 @@ export default (s) => ({
         { id: 'lost-and-found', en: 'lost and found', ru: 'бюро находок', ex: 'Someone may have turned your phone in at lost and found.', exRu: 'Возможно, ваш телефон сдали в бюро находок.' },
         { id: 'file-a-claim', en: 'file a claim', ru: 'подать заявление о потере', ex: 'You need to file a claim before you leave the airport.', exRu: 'Вам нужно подать заявление, пока вы не ушли из аэропорта.' },
         { id: 'reference-number', en: 'reference number', ru: 'номер обращения', ex: 'Here’s your reference number, so you can track the bag.', exRu: 'Вот номер вашего обращения, по нему можно отследить багаж.' },
-        { id: 'hear-back', en: 'hear back', ru: 'получить ответ', ex: 'I’m still waiting to hear back about my claim.', exRu: 'Я всё ещё жду ответа по своему заявлению.' }
+        { id: 'hear-back', en: 'hear back', ru: 'получить ответ', ex: 'I’m still waiting to hear back about my claim.', exRu: 'Я всё ещё жду ответа по своему заявлению.' },
         { id: 'toiletries', en: 'toiletries', ru: 'туалетные принадлежности', ex: 'I had to buy toiletries because my bag was lost.', exRu: 'Мне пришлось купить туалетные принадлежности, потому что багаж потерялся.' },
         { id: 'reimburse', en: 'reimburse', ru: 'возместить расходы', ex: 'The airline will reimburse you for essentials.', exRu: 'Авиакомпания возместит вам расходы на необходимое.' },
         { id: 'compensation', en: 'compensation', ru: 'компенсация', ex: 'You may be entitled to compensation for the delay.', exRu: 'Вам может полагаться компенсация за задержку.' },
