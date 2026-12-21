@@ -155,7 +155,7 @@ export default (s) => ({
           ['The pain comes and go.', 'The pain is coming and going yet.'], 'С подлежащим the pain глагол в третьем лице: comes. Оба глагола в одной форме.'),
         s.fix('I have a fever since two days.', 'I’ve had a fever for two days.',
           ['I have a fever for two days.', 'I’ve had a fever since two days.'], 'Если состояние длится до сих пор, нужен Present Perfect: I’ve had. Срок («два дня») — с for.'),
-        s.order('Мне больно, когда я глотаю.', ['It hurts when I swallow.'],
+        s.order('Мне больно, когда я глотаю.', ['It hurts when I swallow.', 'When I swallow it hurts.'],
           'It hurts when I swallow: после when глагол в настоящем.'),
         s.cloze('My back pain tends to flare ___ when I sit all day.', ['up'], 'Flare up: обостряться.'),
         s.wordform('I’m ___ to penicillin and break out in a rash.', 'ALLERGY', ['allergic'], 'От существительного allergy образуется прилагательное allergic.'),
