@@ -3,7 +3,7 @@
 import { h, mixed, isMixed } from './dom.js';
 import { findInExample } from './words.js';
 import { canSpeak, speak } from './speak.js';
-import { buzz } from './fx.js';
+import { signal, feedbackEl, inkOptions, filled, nextButton, reveal as show, typingField, formId } from './answer-ui.js';
 import { icon } from './icons.js';
 import { formsForm } from './forms-input.js';
 import { renderStepExercise } from './step-ui.js';
@@ -48,6 +48,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   host.replaceChildren();
   if (ex.type === 'step') return renderStepExercise(host, { ...ex.step, cardId: ex.id }, { onAnswer: (ok, info = {}) => onAnswer(ok, info), onNext, last }); // упражнение урока
   const card = h('div', { class: 'xcard enter' });
+  host.classList.remove('typing');
   host.append(card);
   card.append(h('p', { class: 'task' }, ex.prompt));
   if (ex.stem) {
@@ -59,44 +60,57 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   }
   const sentenceRu = ex.sentence ? ex.sentenceRu : null; // перевод под пропуском: без него подходят и другие слова
   if (sentenceRu) card.append(h('p', { class: 'stem-sub' }, sentenceRu));
-  const reveal = sentenceRu ? { ...ex.reveal, exRu: null } : ex.reveal; // перевод второй раз не повторяем
+  const revealed = sentenceRu ? { ...ex.reveal, exRu: null } : ex.reveal; // перевод второй раз не повторяем
+  const dock = h('div', { class: 'dock' });
+  let input = null; // поле ввода по слову
+  let paint = () => {}; // штрихи по заданию: их задаёт каждый вид упражнения
 
   const done = (ok, extra = {}, answer = '') => {
     const info = { ...answerInfo(answer, ex.type === 'type' ? ex.answer : ex.type === 'forms' ? ex.fields.map((f) => f.accept[0]).join(', ') : ex.options[ex.answer]), ...extra };
     // неверный ввод: результат окончательный только по «Дальше» — ученик может настоять на своём
     let pending = !ok && (ex.type === 'type' || ex.type === 'forms') && !info.hinted && !info.synonym;
     if (!pending) onAnswer(ok, info);
-    buzz(ok ? 10 : [30, 40, 30]);
-    const fb = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
-      h('p', { class: 'verdict' }, info.typo ? 'Почти: опечатка.' : ok ? 'Верно!' : info.synonym ? 'Верно, но после подсказки.' : info.hinted ? 'Верно, но с подсказкой.' : 'Не совсем.'));
-    if (!ok && !info.hinted && !info.synonym) fb.append(h('p', { class: 'correct' }, 'Правильно: ', ...mixed(ex.correct ?? (ex.type === 'type' ? ex.answer : ex.options[ex.answer]))));
+    // подсказка и синоним — не ошибка в слове: оно набрано верно
+    const spelled = ok || !!info.hinted || !!info.synonym;
+    signal(spelled);
+    const note = info.typo ? 'Почти: опечатка.' : ok ? null : info.synonym ? 'Верно, но после подсказки.' : info.hinted ? 'Верно, но с подсказкой.' : null;
+    const fb = feedbackEl({ ok: spelled, note, right: spelled ? null : ex.correct ?? (ex.type === 'type' ? ex.answer : ex.options[ex.answer]) });
+    if (!ok) fb.className = 'feedback wrong';
     if (info.hinted) fb.append(h('p', { class: 'sub' }, 'Это слово вернётся в повторение уже завтра.'));
     if (info.synonym) fb.append(h('p', { class: 'sub' }, 'Карточка пока не продвигается, слово вернётся завтра.'));
-    if (info.typo) fb.append(h('p', { class: 'typo' }, h('span', { lang: 'en' }, `${info.typo.got} → ${info.typo.want}`)), h('p', { class: 'sub' }, 'Карточка пока не продвигается.'));
-    fb.append(revealCard(reveal));
+    if (info.typo) fb.append(h('p', { class: 'typo sr-only' }, h('span', { lang: 'en' }, `${info.typo.got} → ${info.typo.want}`)), h('p', { class: 'sub' }, 'Карточка пока не продвигается.'));
+    fb.append(revealCard(revealed));
     const settle = () => { if (pending) { pending = false; onAnswer(false, info); } };
-    const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: () => { settle(); onNext(); } }, last ? 'Готово' : 'Дальше');
+    const nextBtn = nextButton({ last, onclick: () => { settle(); onNext(); } });
+    paint(spelled, info);
     if (pending) {
       const mine = h('button', { type: 'button', class: 'btn ghost', id: 'btn-mine', onclick: () => {
         pending = false;
         record({ id: ex.id, task: `${ex.prompt}: ${ex.stem ?? ''}`, answer });
         onAnswer(true, { ...info, disputed: true });
+        signal(true);
+        input?.classList.replace('wrong', 'right');
+        paint(true, info);
         fb.className = 'feedback right';
-        fb.querySelector('.verdict').textContent = 'Засчитано.';
+        const verdict = fb.querySelector('.verdict');
+        verdict.textContent = 'Засчитано.';
+        verdict.classList.remove('sr-only');
+        fb.querySelector('.correct')?.remove();
         mine.remove();
         nextBtn.focus({ preventScroll: true });
       } }, 'Мой ответ тоже верный');
       fb.append(mine);
     }
     card.append(fb);
-    host.append(h('div', { class: 'dock' }, nextBtn));
-    nextBtn.focus({ preventScroll: true });
-    fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    dock.classList.remove('two');
+    dock.replaceChildren(nextBtn);
+    host.append(dock);
+    show(fb, nextBtn);
   };
 
   if (ex.type === 'recall') { // сначала вспомнить самому, потом сверить и оценить
-    const grade = (ok) => { onAnswer(ok, answerInfo(null, ex.reveal.title)); buzz(ok ? 10 : [30, 40, 30]); onNext(); };
-    const dock = h('div', { class: 'dock' }, h('button', { type: 'button', class: 'btn primary', id: 'btn-show', onclick: () => {
+    const grade = (ok) => { onAnswer(ok, answerInfo(null, ex.reveal.title)); signal(ok); onNext(); };
+    dock.append(h('button', { type: 'button', class: 'btn primary', id: 'btn-show', onclick: () => {
       card.append(revealCard(ex.reveal));
       dock.classList.add('two');
       dock.replaceChildren(
@@ -113,38 +127,46 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
       opts.append(h('button', {
         type: 'button', class: 'opt', 'data-i': i, lang: isMixed(text) ? null : ex.optLang,
         onclick: () => {
-          for (const b of opts.children) {
-            b.disabled = true;
-            const bi = Number(b.dataset.i);
-            if (bi === ex.answer) b.classList.add('right'); else if (bi === i) b.classList.add('wrong');
-          }
           done(i === ex.answer, {}, text);
+          inkOptions([...opts.children], i, ex.answer);
         },
-      }, ...(isMixed(text) ? mixed(text) : [text])));
+      }, h('span', { class: 'opt-t' }, ...(isMixed(text) ? mixed(text) : [text]))));
     });
     card.append(opts);
     return;
   }
 
   if (ex.type === 'forms') { // неправильные глаголы: два поля
-    card.append(formsForm(ex, (ok, given) => done(ok, {}, given)));
-    card.querySelector('input').focus({ preventScroll: true });
+    const id = formId();
+    const form = formsForm(ex, id, (ok, given) => done(ok, {}, given));
+    card.append(form);
+    dock.append(h('button', { type: 'submit', class: 'btn primary', id: 'btn-check', form: id }, 'Проверить'));
+    host.append(dock);
+    for (const x of form.querySelectorAll('input')) typingField(host, x);
+    paint = (spelled) => [...form.querySelectorAll('input')].forEach((x, i) => {
+      const ok = spelled || x.classList.contains('right');
+      x.hidden = true;
+      x.parentElement.querySelector('.filled')?.remove();
+      x.after(filled(x.value.trim(), ex.fields[i].accept[0], ok));
+    });
+    form.querySelector('input').focus({ preventScroll: true });
     return;
   }
 
   // ввод с клавиатуры
   let hinted = false, viaSynonym = false;
-  const input = h('input', {
+  input = h('input', {
     type: 'text', id: 'typed', class: 'typed', lang: 'en', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off',
     spellcheck: 'false', enterkeyhint: 'done', 'aria-label': 'Ваш ответ по-английски', placeholder: 'слово по-английски',
   });
   const hintEl = h('p', { class: 'hint', id: 'hint', hidden: true, lang: 'ru' });
   const synNote = h('div', { class: 'syn-note', id: 'syn-note', role: 'status', hidden: true });
-  const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check' }, 'Проверить');
+  const id = formId();
+  const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check', form: id }, 'Проверить');
   const hintBtn = h('button', { type: 'button', class: 'btn ghost', id: 'btn-hint', onclick: () => {
     hinted = true; hintEl.textContent = ex.hint; hintEl.hidden = false; hintBtn.hidden = true; input.focus();
   } }, 'Подсказка');
-  const form = h('form', { class: 'typeform', novalidate: true, onsubmit: (e) => {
+  const form = h('form', { class: 'typeform', id, novalidate: true, onsubmit: (e) => {
     e.preventDefault();
     if (!input.value.trim()) { input.focus(); return; }
     const res = checkWord(ex, input.value);
@@ -167,10 +189,25 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
       input.focus();
       return;
     }
-    input.disabled = true; check.hidden = true; hintBtn.hidden = true;
+    input.disabled = true; hintBtn.hidden = true; synNote.hidden = true; hintEl.hidden = true;
     input.classList.add(right ? 'right' : 'wrong');
+    host.classList.remove('typing');
+    const typed = input.value.trim();
+    // слово вписывается в предложение, если оно есть, иначе на место поля
+    const gap = card.querySelector('.cloze .gap');
+    paint = (spelled, info) => {
+      const word = filled(typed, ex.answer, spelled && !info.typo);
+      input.hidden = true;
+      const old = card.querySelector('.filled');
+      if (old) old.replaceWith(word);
+      else if (gap) gap.replaceWith(word);
+      else input.after(h('p', { class: 'answered-line' }, word));
+    };
     done(right && !hinted && !viaSynonym, { hinted: right && hinted, synonym: right && viaSynonym && !hinted, ...(res.typo && !hinted && !viaSynonym ? { typo: res.typo } : {}) }, input.value);
-  } }, input, synNote, hintEl, h('div', { class: 'typeactions' }, check, hintBtn));
+  } }, input, synNote, hintEl, hintBtn);
   card.append(form);
+  dock.append(check);
+  host.append(dock);
+  typingField(host, input);
   input.focus({ preventScroll: true });
 }

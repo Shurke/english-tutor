@@ -32,7 +32,7 @@ export function renderDepthKind(host, kindId) {
   if (!k) return;
   const state = getState(), t = today();
   const due = S.stats(state, t, `d:${k.code}:`).dueToday;
-  host.replaceChildren(bar('#/m/words', false, 'Слова'), h('h2', {}, k.title), h('p', { class: 'sub' }, INTRO[k.id]));
+  host.replaceChildren(bar('#/m/words', 'Слова'), h('h2', {}, k.title), h('p', { class: 'sub' }, INTRO[k.id]));
   if (due > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review', id: 'depth-review' }, `Повторить сегодня (${S.dueCount(state, t)})`));
   const left = S.newLeft(state, t);
   if (left < S.NEW_PER_DAY) host.append(h('p', { class: 'stats', id: 'new-left' }, left > 0 ? `Новых карточек на сегодня можно ещё ${left}.` : 'Лимит новых карточек на сегодня исчерпан — повторение важнее. Продолжайте завтра.'));
@@ -87,7 +87,7 @@ export function depthCard(it) {
 // ---------- колода ----------
 export function startDepthDeck(host, kindId, n) {
   const k = kindById(kindId), deck = k && deckById(`${kindId}-${n}`);
-  if (!deck) return k ? renderDepthKind(host, kindId) : host.replaceChildren(bar('#/m/words', false, 'Слова'), h('p', {}, 'Такого раздела нет.'));
+  if (!deck) return k ? renderDepthKind(host, kindId) : host.replaceChildren(bar('#/m/words', 'Слова'), h('p', {}, 'Такого раздела нет.'));
   const nxt = decks(k.id).find((d) => d.n === deck.n + 1);
   const typed = TYPED_READY ? deck.ids.filter((id) => typedOk(getItem(id))) : [];
   runDeck(host, {
@@ -107,5 +107,5 @@ export function renderDepth(host, hash = location.hash) {
   const [, , kindId, n] = hash.split('/');
   if (n) return startDepthDeck(host, kindId, Number(n));
   if (kindById(kindId)) return renderDepthKind(host, kindId);
-  host.replaceChildren(bar('#/m/words', false, 'Слова'), h('h2', {}, 'Глубина слов'), depthBlock());
+  host.replaceChildren(bar('#/m/words', 'Слова'), h('h2', {}, 'Глубина слов'), depthBlock());
 }

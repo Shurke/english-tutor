@@ -4,7 +4,8 @@ import { checkOrder, checkChoice, correctText, capFirst, assemble, TYPED } from 
 import { answerInfo } from './answer-info.js';
 import { nearest } from './answer-check.js';
 import { renderTyped } from './typed-ui.js';
-import { buzz } from './fx.js';
+import { signal, feedbackEl, inkOptions, underlined, nextButton, reveal } from './answer-ui.js';
+import { markupEl } from './markup.js';
 import { renderArrange } from './arrange-ui.js';
 import { renderUpgrade } from './upgrade-ui.js';
 import { canSpeak, speak } from './speak.js';
@@ -18,18 +19,16 @@ import { icon } from './icons.js';
 export function renderStepExercise(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
   if (TYPED.includes(step.goal)) return renderTyped(host, step, { onAnswer, onNext, wrongNote, last }); // ответ набирают с клавиатуры
   if (step.goal === 'upgrade') return renderUpgrade(host, step, { onAnswer, onNext, wrongNote, last }); // своё предложение и самопроверка
+  host.classList.add('enter');
   function answered(ok, info) {
     onAnswer(ok, info);
-    buzz(ok ? 10 : [30, 40, 30]);
-    const fb = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
-      h('p', { class: 'verdict' }, ok ? 'Верно!' : 'Не совсем.'));
-    if (!ok) fb.append(h('p', { class: 'correct' }, `Правильно: ${correctText(step)}`));
+    signal(ok);
+    const fb = feedbackEl({ ok, right: ok ? null : correctText(step) });
     fb.append(h('p', {}, step.explain));
     if (!ok && wrongNote) fb.append(h('p', { class: 'sub' }, wrongNote));
-    const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: onNext }, last ? 'Готово' : 'Дальше');
+    const nextBtn = nextButton({ last, onclick: onNext });
     host.append(fb, h('div', { class: 'dock' }, nextBtn));
-    nextBtn.focus({ preventScroll: true });
-    fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    reveal(fb, nextBtn);
   }
   if (step.goal === 'order') renderOrder(host, step, answered);
   else if (step.goal === 'arrange') renderArrange(host, step, answered);
@@ -52,18 +51,22 @@ function renderChoice(host, step, answered) {
     opts.append(h('button', {
       type: 'button', class: 'opt', 'data-i': i, lang: isMixed(text) ? null : 'en',
       onclick: () => {
-        const ok = checkChoice(step, i);
-        for (const b of opts.children) {
-          b.disabled = true;
-          const bi = Number(b.dataset.i);
-          if (bi === step.answer) b.classList.add('right');
-          else if (bi === i) b.classList.add('wrong');
-        }
-        answered(ok, answerInfo(text, step.options[step.answer]));
+        answered(checkChoice(step, i), answerInfo(text, step.options[step.answer]));
+        inkOptions([...opts.children], i, step.answer);
       },
-    }, ...(isMixed(text) ? mixed(text) : [text])));
+    }, h('span', { class: 'opt-t' }, ...(isMixed(text) ? mixed(text) : [text]))));
   });
   host.append(opts);
+}
+
+/** Слово перелетает на новое место (FLIP). Следующее нажатие прерывает полёт: измеряем там, где слово сейчас. */
+function fly(el, move) {
+  const from = el.getBoundingClientRect();
+  el.getAnimations().forEach((a) => a.cancel());
+  move();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const to = el.getBoundingClientRect();
+  el.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
 }
 
 function renderOrder(host, step, answered) {
@@ -73,17 +76,29 @@ function renderOrder(host, step, answered) {
   const bank = h('div', { class: 'bank', id: 'bank', lang: 'en', 'aria-label': 'Слова' });
   const check = h('button', { type: 'button', class: 'btn primary', id: 'btn-check', disabled: true, onclick: onCheck }, 'Проверить');
   const dockEl = h('div', { class: 'dock' }, check);
+  const endMark = h('span', { class: 'end-mark', 'aria-hidden': 'true' }, step.end);
+  // у каждого слова своё место в наборе: пока слово в предложении, там пустое место той же ширины
+  const toks = step.words.map((w, wi) => h('button', { type: 'button', class: 'tok', 'data-w': wi, onclick: () => toggle(wi) }, w));
+  const slots = toks.map((b) => h('span', { class: 'slot' }, b));
+  bank.append(...slots);
 
-  function draw() {
-    // Первое слово собранного предложения показываем с заглавной, в конце — знак препинания
-    answer.replaceChildren(...picked.map((wi, pos) => h('button', {
-      type: 'button', class: 'tok', 'data-w': wi, disabled: locked,
-      onclick: () => { picked.splice(picked.indexOf(wi), 1); draw(); },
-    }, pos === 0 ? capFirst(step.words[wi]) : step.words[wi])));
-    if (picked.length) answer.append(h('span', { class: 'end-mark', 'aria-hidden': 'true' }, step.end));
-    bank.replaceChildren(...step.words.map((w, wi) => (picked.includes(wi)
-      ? h('span', { class: 'tok ghost', 'aria-hidden': 'true' }, w)
-      : h('button', { type: 'button', class: 'tok', 'data-w': wi, disabled: locked, onclick: () => { picked.push(wi); draw(); } }, w))));
+  function toggle(wi) {
+    if (locked) return;
+    const btn = toks[wi], at = picked.indexOf(wi), focused = document.activeElement === btn;
+    fly(btn, () => {
+      if (at < 0) {
+        picked.push(wi);
+        slots[wi].replaceChildren(h('span', { class: 'tok ghost', 'aria-hidden': 'true' }, step.words[wi]));
+        answer.append(btn);
+      } else {
+        picked.splice(at, 1);
+        slots[wi].replaceChildren(btn);
+      }
+      // Первое слово собранного предложения — с заглавной, в конце — знак препинания
+      toks.forEach((b, k) => { b.textContent = picked[0] === k ? capFirst(step.words[k]) : step.words[k]; });
+      if (picked.length) answer.append(endMark); else endMark.remove();
+    });
+    if (focused) btn.focus({ preventScroll: true });
     check.disabled = picked.length !== step.words.length;
   }
   function onCheck() {
@@ -92,8 +107,12 @@ function renderOrder(host, step, answered) {
     const ok = checkOrder(step, words);
     const given = assemble(words, step.end ?? step.answers[0].match(/[.?!]$/)?.[0] ?? '');
     const expected = ok ? given : step.answers.length > 1 ? nearest(given, step.answers).answer : step.answers[0];
-    answer.classList.add(ok ? 'right' : 'wrong');
-    draw();
+    const line = ok ? underlined(given) : markupEl(given, expected);
+    line.id = 'answer';
+    line.classList.add('order-done', ok ? 'right' : 'wrong');
+    line.removeAttribute('aria-hidden');
+    answer.replaceWith(line);
+    bank.remove();
     dockEl.remove();
     answered(ok, answerInfo(given, expected));
   }
@@ -101,5 +120,4 @@ function renderOrder(host, step, answered) {
   host.append(
     h('p', { class: 'task' }, 'Составьте предложение', h('span', { class: 'ru' }, step.ru)),
     answer, bank, dockEl);
-  draw();
 }

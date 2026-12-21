@@ -1,6 +1,7 @@
 // Экран «Быстрое занятие» (#/quick): задания вперемешку и итог по блокам.
 import { h, plural, mixed } from './dom.js';
 import { icon } from './icons.js';
+import { sessionBar } from './session-bar.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
 import * as P from './progress.js';
@@ -18,17 +19,14 @@ const BLOCKS = [...MODULES.map((m) => ({ id: m.id, title: m.title, href: `#/m/${
   { id: 'phrases', title: 'Разговорные фразы', href: '#/phrases' }, { id: 'my', title: 'Мои фразы', href: '#/my' },
   { id: 'depth', title: 'Глубина слов', href: '#/m/words' }];
 
-const bar = (withMeter) => h('header', { class: 'bar' },
-  h('a', { class: 'back', href: '#/practice', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Практика'])),
-  withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'q-meter' })) : null,
-  withMeter ? h('span', { id: 'q-count', class: 'count' }) : null);
+const bar = () => h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/practice', 'aria-label': 'Назад' }, icon('back'), 'Практика'));
 
 export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
   const state = getState(), t = today();
   const done = new Set(Object.keys(P.load(read(P.KEY)).lessons).filter(lessonById));
   if (isBlank(state, done)) {
     const first = LESSONS[0];
-    host.replaceChildren(bar(false), h('div', { class: 'card result', id: 'quick-empty' },
+    host.replaceChildren(bar(), h('div', { class: 'card result', id: 'quick-empty' },
       h('h2', {}, 'Пока нечего тренировать'),
       h('p', {}, `Быстрое занятие собирается из того, что вы уже проходили. Начните с урока «${first.title}».`),
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: `#/l/${first.id}` }, 'Пройти первый урок'),
@@ -41,13 +39,13 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
   let late = 0, tick = null;
   let i = 0;
   const body = h('div', { id: 'q-step' });
-  host.replaceChildren(bar(true), h('h2', { class: 'lesson-title' }, 'Быстрое занятие'), body);
+  const track = sessionBar('#/practice', 'q-count');
+  host.replaceChildren(track.header, h('h2', { class: 'sr-only' }, 'Быстрое занятие'), body);
 
   function render() {
     clearInterval(tick);
     if (i >= items.length) return finish();
-    document.getElementById('q-meter').style.width = `${(i / items.length) * 100}%`;
-    document.getElementById('q-count').textContent = `${i + 1} / ${items.length}`;
+    track.set(i, items.length);
     window.scrollTo(0, 0);
     const it = items[i];
     body.dataset.id = it.id;
@@ -73,6 +71,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
         const weak = isWeak(info); // синоним, подсказка, «не та конструкция», опечатка, спорный ответ: не ошибка даже «на время», коробка не меняется
         const ms = timer?.stop();
         const j = weak ? { ok: true, promote: false, pace: null } : timer ? judge(ok, ms, limit) : { ok, promote: ok, pace: null };
+        track.mark(j.ok);
         recordAnswer({ id: it.id, ex, lessonId: it.lessonId, ok: j.ok, late: ok && !j.ok, info, source: 'quick', apply: (st, o) => {
           if (!it.fresh && st.cards[it.id] && j.ok && !j.promote) S.hold(st, it.id, t); // и медленный верный ответ
           else applyAnswer(st, it, j.ok, t, j.promote, o);
@@ -120,7 +119,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
 
   function finish() {
     const right = items.length - wrong.length;
-    host.replaceChildren(bar(false), h('div', { class: 'card result' },
+    host.replaceChildren(bar(), h('div', { class: 'card result' },
       h('h2', { id: 'quick-done' }, wrong.length ? 'Занятие завершено' : 'Без ошибок'),
       h('p', { id: 'quick-score' }, `Верно ${right} из ${items.length}`),
       late ? h('p', { class: 'sub', id: 'quick-late' }, `Не уложились во время: ${late}`) : null,

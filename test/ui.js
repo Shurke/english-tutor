@@ -96,7 +96,7 @@ async function playStep(p, step, wrong = false) {
   }
   await p.waitForSelector('#feedback');
   const verdict = await p.textContent('#feedback .verdict');
-  if (wrong) check(verdict === 'Не совсем.' && (await p.textContent('#feedback .correct')).startsWith('Правильно: '), `шаг ${step.goal}: неверный ответ — показан правильный`);
+  if (wrong) check(verdict === 'Неверно.' && (await p.textContent('#feedback .correct')).startsWith('Правильно: '), `шаг ${step.goal}: неверный ответ — показан правильный`);
   await p.click('#btn-next');
 }
 

@@ -14,7 +14,7 @@ const nPhrases = (n) => `${n} ${plural(n, 'фраза', 'фразы', 'фраз'
 export function renderPhrases(host) {
   const state = getState();
   const due = S.dueCount(state, today());
-  host.replaceChildren(bar('#/m/general', false, 'Общий английский'), h('h2', {}, 'Разговорные фразы'),
+  host.replaceChildren(bar('#/m/general', 'Общий английский'), h('h2', {}, 'Разговорные фразы'),
     h('p', { class: 'sub' }, `${nPhrases(totalPhrases())} по ситуациям. Изученные возвращаются в повторении на сегодня.`));
   if (due > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review' }, `Повторить сегодня (${due})`));
   const box = h('div', { class: 'list', 'data-list': 'situations' });

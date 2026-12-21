@@ -4,6 +4,7 @@ import { h, plural } from './dom.js';
 import { icon } from './icons.js';
 import { canSpeak, speak } from './speak.js';
 import { renderStepExercise } from './step-ui.js';
+import { sessionBar } from './session-bar.js';
 import { getState, saveState, today } from './srs-store.js';
 import { logActivity } from './activity-store.js';
 import { openAddForm } from './myphrases-ui.js';
@@ -91,17 +92,15 @@ function showQuestions(host, text) {
   const qs = text.questions;
   let i = 0, right = 0;
   const body = h('div', { id: 'rd-step' });
-  const meter = h('i', { id: 'rd-meter' }), count = h('span', { class: 'count', id: 'rd-count' });
+  const track = sessionBar('#/reading', 'rd-count', 'Вопрос');
   const textCopy = h('details', { class: 'rd-gloss', id: 'rd-again' }, h('summary', {}, 'Показать текст'),
     h('div', { class: 'rd-plain', lang: 'en' }, ...text.paras.map((p) => h('p', {}, p))));
   host.replaceChildren(
-    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/reading', 'aria-label': 'Закрыть' }, icon('close')), h('div', { class: 'meter grow', 'aria-hidden': 'true' }, meter), count),
-    h('h2', { class: 'lesson-title' }, text.title), textCopy, body);
+    track.header, h('h2', { class: 'sr-only' }, text.title), textCopy, body);
 
   function render() {
     if (i >= qs.length) return result();
-    meter.style.width = `${(i / qs.length) * 100}%`;
-    count.textContent = `${i + 1} / ${qs.length}`;
+    track.set(i, qs.length);
     window.scrollTo(0, 0);
     const q = qs[i];
     const inner = h('div');
@@ -111,6 +110,7 @@ function showQuestions(host, text) {
       last: i === qs.length - 1, wrongNote: 'Этот вопрос вернётся в повторении.',
       onAnswer: (ok) => {
         logActivity({ cards: 1 });
+        track.mark(ok);
         if (ok) right++;
         else { S.grade(getState(), R.rid(text.id, i), false, today()); saveState(); }
       },

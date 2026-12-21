@@ -68,7 +68,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.fill('#dict-input', first.toLowerCase().replace(/[.,!?]/g, ''));
   await p.click('#btn-check');
   await p.waitForSelector('#feedback');
-  check((await p.textContent('#dict-verdict')) === 'Верно!', 'без регистра и пунктуации засчитано');
+  check((await p.textContent('#dict-verdict')) === 'Верно', 'без регистра и пунктуации засчитано');
   await p.click('#btn-next');
 
   // 2: ошибка (пропущено последнее слово и испорчено первое)
@@ -78,8 +78,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.fill('#dict-input', ['zzz', ...ws.slice(1, -1)].join(' '));
   await p.click('#btn-check');
   await p.waitForSelector('#feedback');
-  check((await p.textContent('#dict-verdict')).startsWith('Точность: ') && (await p.locator('.yours .dw-bad').count()) >= 1 && (await p.locator('.correct .dw-miss').count()) >= 2, 'ошибки подсвечены в строке ученика и в верном тексте');
-  check((await p.locator('.correct').textContent()).includes(ws.at(-1)), 'ниже верный текст');
+  check((await p.textContent('#dict-verdict')).startsWith('Точность: ') && (await p.locator('.markup .mk-cut, .markup .mk-old').count()) >= 1 && (await p.locator('.markup .mk-add, .markup.two').count()) >= 1, 'ошибки подсвечены в строке ученика и в верном тексте');
+  check((await p.locator('#feedback .correct').textContent()).includes(ws.at(-1)), 'ниже верный текст');
   check(await noOverflow(p), 'разбор без горизонтальной прокрутки');
   await shot('feedback');
   await p.click('#btn-next');

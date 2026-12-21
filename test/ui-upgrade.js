@@ -53,8 +53,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await p.fill('#upgrade-text', 'The new system is faster than the old one.');
     await p.click('#btn-check');
     await p.waitForSelector('#feedback');
-    check((await p.textContent('#feedback .verdict')) === 'Не совсем.' && (await p.textContent('#upgrade-hint')).includes('нет нужной конструкции'), 'нет must: подсказка и «Не совсем»');
-    check((await p.locator('.up-models li').count()) === step.models.length && (await p.locator('.up-checklist li').count()) === step.checklist.length, 'показаны образцы и чек-лист');
+    check((await p.textContent('#feedback .verdict')) === 'Неверно.' && (await p.textContent('#upgrade-hint')).includes('нет нужной конструкции'), 'нет must: подсказка и «Не совсем»');
+    check((await p.locator('.up-models li').count()) === step.models.length - 1 && (await p.locator('.markup').count()) === 1 && (await p.locator('.up-checklist li').count()) === step.checklist.length, 'первый образец — правкой в своём предложении, остальные списком, и чек-лист');
     check((await p.locator('#btn-match').count()) === 0, 'после непройденного must самооценки нет');
     check(await noOverflow(p), 'разбор помещается по ширине');
     let srs = await stored(p, 'english-tutor-srs');
@@ -71,7 +71,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await p.screenshot({ path: join(tmpdir(), 'upgrade-check.png') });
     check(await noOverflow(p), 'экран самопроверки помещается по ширине');
     await p.click('#btn-nomatch');
-    check((await p.textContent('#feedback .verdict')) === 'Не совсем.' && (await p.locator('#btn-next').count()) === 1, '«Нет» — ошибка и кнопка «Дальше»');
+    check((await p.textContent('#feedback .verdict')) === 'Неверно.' && (await p.locator('#btn-next').count()) === 1, '«Нет» — ошибка и кнопка «Дальше»');
 
     // «Совпало по смыслу» — верно, замечаний нет
     await toStep();
@@ -80,7 +80,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await p.waitForSelector('#btn-match');
     check((await p.textContent('#upgrade-issues')).includes('замечаний нет'), 'образец: замечаний нет');
     await p.click('#btn-match');
-    check((await p.textContent('#feedback .verdict')) === 'Засчитано.' && (await p.locator('#feedback.right').count()) === 1, '«Совпало по смыслу» — засчитано');
+    check((await p.textContent('#feedback .verdict')) === 'Верно' && (await p.locator('#feedback.right').count()) === 1, '«Совпало по смыслу» — засчитано');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
   }
@@ -150,8 +150,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
         await p.click('#btn-check');
         await p.waitForSelector('#feedback');
         const c = await cardOf(id), verdict = await p.textContent('#feedback .verdict');
-        if (scenario === 'fast' && !seen.fast) { seen.fast = true; check(c.box === 3 && verdict === 'Верно!', 'быстрый верный ответ: коробка 2 → 3'); }
-        else if (scenario === 'slow') { seen.slow = true; check(c.box === 2 && verdict === 'Верно!' && (await p.textContent('#q-timer-note')).includes('Медленно'), 'медленный верный ответ: засчитан, коробка прежняя, есть пометка'); }
+        if (scenario === 'fast' && !seen.fast) { seen.fast = true; check(c.box === 3 && verdict === 'Верно', 'быстрый верный ответ: коробка 2 → 3'); }
+        else if (scenario === 'slow') { seen.slow = true; check(c.box === 2 && verdict === 'Верно' && (await p.textContent('#q-timer-note')).includes('Медленно'), 'медленный верный ответ: засчитан, коробка прежняя, есть пометка'); }
         else if (scenario === 'late') { seen.late = true; check(c.box === 1 && c.lapses === 1, 'после лимита верный ответ — ошибка, коробка 1'); }
       } else {
         const st2 = st ?? {};

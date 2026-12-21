@@ -4,7 +4,8 @@ import { h } from './dom.js';
 import { checkMust, shownIssues } from './upgrade.js';
 import { answerInfo } from './answer-info.js';
 import { analyze, LEVELS } from './writecheck.js';
-import { buzz } from './fx.js';
+import { signal, underlined, nextButton, reveal, typingField, formId } from './answer-ui.js';
+import { markupEl } from './markup.js';
 
 /**
  * Нарисовать шаг в конец host. onAnswer(ok, info) вызывается один раз: сразу, если нет нужной конструкции,
@@ -15,23 +16,21 @@ export function renderUpgrade(host, step, { onAnswer, onNext, wrongNote = null, 
     id: 'upgrade-text', class: 'text-input upgrade-input', lang: 'en', rows: '3', autocapitalize: 'sentences', autocorrect: 'off',
     spellcheck: 'false', enterkeyhint: 'done', 'aria-label': 'Ваше предложение',
   });
-  const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check' }, 'Проверить');
+  const id = formId();
+  const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check', form: id }, 'Проверить');
+  const dock = h('div', { class: 'dock' }, check);
   let locked = false;
-  const form = h('form', { class: 'typeform typed-step', novalidate: true, onsubmit: (e) => {
+  const form = h('form', { class: 'typeform typed-step', id, novalidate: true, onsubmit: (e) => {
     e.preventDefault();
     if (locked) return;
     if (!area.value.trim()) { area.focus(); return; }
     locked = true;
     area.disabled = true;
-    check.hidden = true;
     host.classList.remove('typing');
     show(area.value);
-  } }, h('p', { class: 'task' }, step.task), h('p', { class: 'tf-text', lang: 'en' }, step.text), area, h('div', { class: 'typeactions' }, check));
+  } }, h('p', { class: 'task' }, step.task), h('p', { class: 'tf-text', lang: 'en' }, step.text), area);
   area.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
-  area.addEventListener('focus', () => {
-    host.classList.add('typing');
-    setTimeout(() => form.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
-  });
+  typingField(host, area);
 
   const listOf = (items, cls, lang) => h('ul', { class: cls, ...(lang ? { lang } : {}) }, ...items.map((t) => h('li', {}, t)));
 
@@ -39,50 +38,59 @@ export function renderUpgrade(host, step, { onAnswer, onNext, wrongNote = null, 
     const res = checkMust(step, value);
     const info = answerInfo(value.trim(), step.models[0]);
     const fb = h('div', { class: `feedback ${res.ok ? '' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' });
-    const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: onNext }, last ? 'Готово' : 'Дальше');
-    const dock = h('div', { class: 'dock' });
-    const models = () => [h('h3', { class: 'sec' }, 'Образцы'), listOf(step.models, 'up-models', 'en')];
-    const checklist = () => [h('h3', { class: 'sec' }, 'Что проверить'), listOf(step.checklist, 'up-checklist')];
+    const nextBtn = nextButton({ last, onclick: onNext });
+    const modelsEl = h('div', {}), checklist = [h('h3', { class: 'sec' }, 'Что проверить'), listOf(step.checklist, 'up-checklist')];
+    const models = (list, title) => modelsEl.replaceChildren(...(list.length ? [h('h3', { class: 'sec' }, title), listOf(list, 'up-models', 'en')] : []));
+    /** Своё предложение на месте поля: принятое подчёркнуто, иначе правка по первому образцу (тогда в списке — остальные). */
+    const settle = (ok) => {
+      area.classList.add(ok ? 'right' : 'wrong');
+      area.hidden = true;
+      area.after(ok ? underlined(value.trim()) : markupEl(value.trim(), step.models[0]));
+      if (ok) models(step.models, 'Образцы'); else models(step.models.slice(1), 'Ещё варианты');
+    };
 
     if (!res.ok) {
-      area.classList.add('wrong');
       onAnswer(false, info);
-      buzz([30, 40, 30]);
-      fb.append(h('p', { class: 'verdict' }, 'Не совсем.'),
-        h('p', { id: 'upgrade-hint' }, 'В ответе нет нужной конструкции. ', step.hint ?? step.task), ...models(), ...checklist());
+      signal(false);
+      settle(false);
+      fb.append(h('p', { class: 'verdict sr-only' }, 'Неверно.'), h('p', { class: 'correct sr-only', lang: 'en' }, step.models[0]),
+        h('p', { id: 'upgrade-hint' }, 'В ответе нет нужной конструкции. ', step.hint ?? step.task), modelsEl, ...checklist);
       if (wrongNote) fb.append(h('p', { class: 'sub wrong-note' }, wrongNote));
-      dock.append(nextBtn);
+      dock.replaceChildren(nextBtn);
     } else {
       const issues = shownIssues(analyze(cleanForCheck(value), { kind: 'chat' }).issues);
+      models(step.models, 'Образцы');
       fb.append(h('p', { class: 'verdict neutral' }, 'Нужная конструкция есть. Сравните со смыслом образцов.'),
         h('div', { class: 'up-issues', id: 'upgrade-issues' }, issues.length
           ? h('ul', {}, ...issues.map((i) => h('li', {}, h('b', {}, `${LEVELS[i.level]}: `), i.message)))
           : h('p', { class: 'sub' }, 'Проверка текста: замечаний нет.')),
-        ...models(), ...checklist());
-      dock.classList.add('two');
+        modelsEl, ...checklist);
       const decide = (ok) => {
         onAnswer(ok, info);
-        buzz(ok ? 10 : [30, 40, 30]);
+        signal(ok);
         fb.classList.add(ok ? 'right' : 'wrong');
         const verdict = fb.querySelector('.verdict');
         verdict.classList.remove('neutral');
-        verdict.textContent = ok ? 'Засчитано.' : 'Не совсем.';
-        area.classList.add(ok ? 'right' : 'wrong');
+        verdict.classList.toggle('sr-only', true);
+        verdict.textContent = ok ? 'Верно' : 'Неверно.';
+        settle(ok);
         if (!ok && wrongNote) fb.append(h('p', { class: 'sub wrong-note' }, wrongNote));
         dock.classList.remove('two');
         dock.replaceChildren(nextBtn);
         nextBtn.focus({ preventScroll: true });
       };
-      dock.append(
+      dock.classList.add('two');
+      dock.replaceChildren(
         h('button', { type: 'button', class: 'btn', id: 'btn-nomatch', onclick: () => decide(false) }, 'Нет'),
         h('button', { type: 'button', class: 'btn primary', id: 'btn-match', onclick: () => decide(true) }, 'Совпало по смыслу'));
     }
-    host.append(fb, dock);
+    form.after(fb);
     if (!res.ok) nextBtn.focus({ preventScroll: true });
     fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  host.append(form);
+  host.classList.add('enter');
+  host.append(form, dock);
   area.focus({ preventScroll: true });
 }
 

@@ -13,6 +13,7 @@ import { renderExercise } from './exercise-ui.js';
 import { recordAnswer } from './answer-log.js';
 import { logActivity } from './activity-store.js';
 import { icon } from './icons.js';
+import { sessionBar } from './session-bar.js';
 import { arrange, describe } from './quick.js'; // здесь же подключается источник «x:» (ошибки уроков)
 
 const cards = (n) => `${n} ${plural(n, 'карточка', 'карточки', 'карточек')}`;
@@ -31,12 +32,9 @@ export function startReview(host) {
   syncNow();
   const state = getState(), t = today();
   const ids = S.dueIds(state, t);
-  const bar = (withMeter) => h('header', { class: 'bar' },
-    h('a', { class: 'back', href: '#/practice', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Практика'])),
-    withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'r-meter' })) : null,
-    withMeter ? h('span', { id: 'r-count', class: 'count' }) : null);
+  const bar = () => h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/practice', 'aria-label': 'Назад' }, icon('back'), 'Практика'));
   if (!ids.length) {
-    host.replaceChildren(bar(false), h('div', { class: 'card result' },
+    host.replaceChildren(bar(), h('div', { class: 'card result' },
       h('h2', {}, 'Всё повторено'),
       h('p', {}, 'Сейчас карточек к повторению нет.'),
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/practice' }, 'К практике'))));
@@ -47,12 +45,12 @@ export function startReview(host) {
   const firstTry = new Map(); // id → верно с первого раза
   let i = 0;
   const body = h('div', { id: 'r-step' });
-  host.replaceChildren(bar(true), h('h2', { class: 'lesson-title' }, 'Повторение'), body);
+  const track = sessionBar('#/practice', 'r-count');
+  host.replaceChildren(track.header, h('h2', { class: 'sr-only' }, 'Повторение'), body);
 
   function render() {
     if (i >= steps.length) return finish();
-    document.getElementById('r-meter').style.width = `${(i / steps.length) * 100}%`;
-    document.getElementById('r-count').textContent = `${i + 1} / ${steps.length}`;
+    track.set(i, steps.length);
     window.scrollTo(0, 0);
     const s = steps[i];
     const src = S.sourceOf(s.id);
@@ -64,6 +62,7 @@ export function startReview(host) {
     renderExercise(inner, ex, {
       last: i === steps.length - 1,
       onAnswer: (ok, info = {}) => {
+        track.mark(ok || !!info.synonym);
         if (s.retry) return;
         firstTry.set(s.id, ok);
         recordAnswer({ id: s.id, ex, ok, info, source: 'review',
@@ -91,7 +90,7 @@ export function startReview(host) {
     res.append(h('div', { class: 'actions' },
       left > 0 ? h('button', { type: 'button', class: 'btn primary', onclick: () => startReview(host) }, 'Повторить ещё') : null,
       h('a', { class: left > 0 ? 'btn' : 'btn primary', href: '#/practice' }, 'К практике')));
-    host.replaceChildren(bar(false), res);
+    host.replaceChildren(bar(), res);
     window.scrollTo(0, 0);
   }
   render();

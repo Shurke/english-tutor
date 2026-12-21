@@ -3,6 +3,8 @@
 import { h } from './dom.js';
 import { checkArrange } from './check.js';
 import { answerInfo } from './answer-info.js';
+import { mark } from './pen.js';
+import { TRACE } from './answer-ui.js';
 
 /** Нарисовать шаг в конец host. answered(ok, info) — после «Проверить». */
 export function renderArrange(host, step, answered) {
@@ -23,13 +25,24 @@ export function renderArrange(host, step, answered) {
     }));
     check.disabled = picked.length !== step.items.length;
   }
+  /** После ответа абзац стоит в верном порядке; у переставленных предложений виден и свой номер, зачёркнутый. */
   function onCheck() {
     locked = true;
-    const ok = checkArrange(step, picked.map((i) => step.items[i]));
+    const texts = picked.map((i) => step.items[i]);
+    const ok = checkArrange(step, texts);
     list.classList.add(ok ? 'right' : 'wrong');
-    draw();
+    const moved = [];
+    list.replaceChildren(...step.sentences.map((text, k) => {
+      const was = texts.indexOf(text) + 1;
+      const old = was === k + 1 ? null : h('span', { class: 'arr-was', 'aria-hidden': 'true' }, String(was));
+      if (old) moved.push(old);
+      return h('li', {}, h('button', { type: 'button', class: 'arr-item picked', disabled: true },
+        h('span', { class: 'arr-n', 'aria-hidden': 'true' }, String(k + 1)), h('span', { class: 'arr-t' }, h('span', {}, text)), old));
+    }));
     dockEl.remove();
-    answered(ok, answerInfo(picked.map((i) => step.items[i]).join(' '), step.sentences.join(' ')));
+    answered(ok, answerInfo(texts.join(' '), step.sentences.join(' ')));
+    for (const el of moved) mark(el, 'strike');
+    for (const el of list.querySelectorAll('.arr-t > span')) mark(el, 'under', { delay: ok ? 0 : TRACE });
   }
 
   host.append(h('p', { class: 'task' }, step.task, h('span', { class: 'hint' }, 'Нажимайте предложения в том порядке, в котором они идут в абзаце')), list, dockEl);

@@ -133,7 +133,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
       while (!(await p.locator('#deck-done').count()) && n < 40) {
         if (n === 0) { check(await noOverflow(p), `${kind}: упражнение помещается в 390px`); await p.screenshot({ path: join(SHOTS, `depth-${kind}.png`) }); }
         const r = await answer(p, kind);
-        if (r.verdict !== 'Верно!') { check(false, `${kind}: ответ по данным не принят (${n})`); break; }
+        if (r.verdict !== 'Верно') { check(false, `${kind}: ответ по данным не принят (${n})`); break; }
         n++;
       }
       check(n >= 15 && (await p.locator('#deck-done').count()) === 1, `${kind}: колода пройдена верными ответами (${n}, шагов ${total})`);
@@ -157,7 +157,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
       const prompt = await p.textContent('.task');
       const kindOfPrompt = prompt.includes('нужную форму') ? 'family' : (await p.locator('.cloze').count()) ? 'pair' : 'register';
       const r = await answer(p, kindOfPrompt);
-      if (r.verdict === 'Верно!') done++;
+      if (r.verdict === 'Верно') done++;
     }
     check(done === 5, 'повторение: пять карточек d: отвечены верно');
     await p.goto(URL0 + '#/progress');

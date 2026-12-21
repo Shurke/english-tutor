@@ -91,7 +91,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     if (i === 2) mistakes.push(i);
     await p.locator(`.opt[data-i="${pick}"]`).click();
     await p.waitForSelector('#feedback');
-    if (i === 2) check((await text('#feedback')).includes('Не совсем') && (await p.locator('.opt.right').count()) === 1, 'неверный ответ: правильный показан и объяснён');
+    if (i === 2) check((await text('#feedback')).includes('Неверно.') && (await p.locator('.opt.right').count()) === 1, 'неверный ответ: правильный показан и объяснён');
     await p.click('#btn-next');
   }
   await p.waitForSelector('#rd-score');

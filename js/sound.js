@@ -44,7 +44,7 @@ export const penRight = () => scratch(.12, 1600, 4200, .07);
 export const penWrong = () => scratch(.07, 900, 600, .08);
 
 export function soundSettingsCard() {
-  const box = h('input', { type: 'checkbox', id: 'sound-on', onchange: () => {
+  const box = h('input', { type: 'checkbox', role: 'switch', id: 'sound-on', onchange: () => {
     try { localStorage.setItem(KEY, settingsWith(read(), { sounds: box.checked })); } catch { /* без сохранения */ }
   } });
   box.checked = soundOn();

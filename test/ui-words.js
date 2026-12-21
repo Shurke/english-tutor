@@ -25,7 +25,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     if (await p.locator('#btn-show').count()) { // «Вспомните перевод»: оценка своими силами, разбора после неё нет
       await p.click('#btn-show');
       await p.click(wrong ? '#btn-forgot' : '#btn-knew');
-      return wrong ? 'Не совсем.' : 'Верно!';
+      return wrong ? 'Неверно.' : 'Верно';
     }
     let word;
     if (typed) {
@@ -123,11 +123,11 @@ export default async function run({ browser, URL0, newPage, phone }) {
       verdicts.push(await answer(p, first));
       first = false;
     }
-    check(verdicts[0] === 'Не совсем.' && verdicts.slice(1).every((v) => v === 'Верно!'), 'первый ответ неверный, остальные верные');
+    check(verdicts[0] === 'Неверно.' && verdicts.slice(1).every((v) => v === 'Верно'), 'первый ответ неверный, остальные верные');
     check(typedSeen === total && clozeSeen >= 8 && choiceSeen === total * 2, `3 круга: ввод ${typedSeen}, выбор ${choiceSeen}, из них «вставить слово» ${clozeSeen}`);
     // повтор ошибки
     check(await visible(p, '.phase') && (await p.textContent('.phase')).includes('ошибки'), 'в конце повторяется упражнение с ошибкой');
-    check((await answer(p)) === 'Верно!', 'повтор пройден');
+    check((await answer(p)) === 'Верно', 'повтор пройден');
     await p.waitForSelector('#deck-done');
     check((await p.textContent('#deck-done')) === 'Колода пройдена', 'итог колоды: «Колода пройдена» (была одна ошибка)');
     const st = await srsOf(p), t = today();
@@ -182,7 +182,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
       res.push(await answer(p, first)); // первая карточка — с ошибкой
       first = false;
     }
-    check(res[0] === 'Не совсем.' && res.slice(1).every((v) => v === 'Верно!'), 'ответы приняты');
+    check(res[0] === 'Неверно.' && res.slice(1).every((v) => v === 'Верно'), 'ответы приняты');
     check(typed >= 2 && choice >= 1, `ввод и выбор перемешаны по коробкам: ввод ${typed}, выбор ${choice}`);
     check((await p.textContent('.phase')).includes('Ещё раз'), 'неверная карточка возвращается в конец сессии');
     await answer(p);

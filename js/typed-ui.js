@@ -4,17 +4,14 @@ import { h } from './dom.js';
 import { checkAnswer, answersOf } from './answer-check.js';
 import { correctText } from './check.js';
 import { answerInfo } from './answer-info.js';
-import { buzz } from './fx.js';
+import { signal, feedbackEl, filled, underlined, nextButton, reveal, typingField, formId } from './answer-ui.js';
+import { markupEl } from './markup.js';
 import { record, taskOf } from './disputes.js';
 
 const inputProps = (extra) => ({
   type: 'text', class: 'typed', lang: 'en', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false',
   enterkeyhint: 'done', ...extra,
 });
-
-/** Слова с подсветкой: ok — совпавшие, остальные выделены (в ответе ученика — лишние, в правильном — пропущенные). */
-const diffLine = (words, cls) => h('span', { class: 'diff', lang: 'en' },
-  ...words.flatMap((w, i) => [i ? ' ' : '', h('span', { class: w.ok ? 'dw' : `dw ${cls}` }, w.t)]));
 
 /** Строки transform: начало, поле, конец. Конец из одних знаков препинания стоит сразу после поля в той же строке. */
 export function transformLines(step, input) {
@@ -45,7 +42,9 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     id: 'typed', 'aria-label': goal === 'cloze' || goal === 'wordform' ? 'Пропущенное слово' : 'Ваш ответ по-английски',
     ...(goal === 'cloze' || goal === 'wordform' ? { class: 'typed gap-input', size: 10 } : {}),
   }));
-  const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check' }, 'Проверить');
+  const id = formId();
+  const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check', form: id }, 'Проверить');
+  const dock = h('div', { class: 'dock' }, check);
   const body = [h('p', { class: 'task' }, step.task ?? TASK[goal])];
 
   if (goal === 'transform') {
@@ -64,7 +63,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
 
   let locked = false, viaNear = false;
   const altNote = h('p', { class: 'tf-hint alt-note', id: 'alt-note', role: 'status', hidden: true });
-  const form = h('form', { class: 'typeform typed-step', novalidate: true, onsubmit: (e) => {
+  const form = h('form', { class: 'typeform typed-step', id, novalidate: true, onsubmit: (e) => {
     e.preventDefault();
     if (locked) return;
     if (!input.value.trim()) { input.focus(); return; }
@@ -87,47 +86,49 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     }
     locked = true;
     input.disabled = true;
-    check.hidden = true;
     altNote.hidden = true;
     host.classList.remove('typing');
     show(input.value, res);
-  } }, ...body, altNote, h('div', { class: 'typeactions' }, check));
-  input.addEventListener('focus', () => {
-    host.classList.add('typing'); // запас снизу: клавиатура iPhone не сжимает страницу, поле и кнопка должны остаться над ней
-    setTimeout(() => form.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
-  });
+  } }, ...body, altNote);
+  typingField(host, input);
+
+  /** Ответ на месте поля: в предложении с пропуском — слово, иначе своя строка с правкой. */
+  function line(res, disputed = false) {
+    const mine = res.core || input.value.trim();
+    const typed = input.value.trim();
+    const fixed = res.typo ? typed.replace(new RegExp(res.typo.got, 'i'), res.typo.want) : null;
+    if (goal === 'cloze' || goal === 'wordform') return filled(typed, fixed ?? res.best, !fixed && (res.ok || disputed));
+    if (fixed) return markupEl(typed, fixed);
+    if (res.ok || disputed || !res.best) return underlined(input.value.trim());
+    return markupEl(mine, res.best);
+  }
 
   function show(value, res) {
     input.classList.add(res.ok ? 'right' : 'wrong');
-    const fb = h('div', { class: `feedback ${res.ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' });
-    const verdict = h('p', { class: 'verdict' }, res.ok ? (step.typo && res.typo ? 'Почти: опечатка.' : 'Верно!') : 'Не совсем.');
-    fb.append(verdict);
+    let shown = line(res);
+    input.hidden = true;
+    input.after(shown);
+    const fb = feedbackEl({ ok: res.ok, right: res.ok ? null : correctText(step), note: step.typo && res.typo ? 'Почти: опечатка.' : null });
     let decided = res.ok;
     const weakTypo = step.typo ? res.typo : null; // слово в предложении: опечатка — результат слабый (у translate — обычный верный)
     // засчитанный по шаблону ответ показывать нечем: берём образец
     const expected = res.best && !/[[\]|]/.test(res.best) ? res.best : answersOf(step)[0];
     const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...(res.diag ? { kind: res.diag.kind } : {}) };
-    const dock = h('div', { class: 'dock' });
-    const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } }, last ? 'Готово' : 'Дальше');
-    dock.append(nextBtn);
+    const nextBtn = nextButton({ last, onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } });
+    dock.replaceChildren(nextBtn);
+    signal(res.ok);
 
     if (res.ok) {
       onAnswer(true, info);
-      buzz(10);
-      if (res.typo) fb.append(h('p', { class: 'typo' }, 'Опечатка: ', h('span', { lang: 'en' }, `${res.typo.got} → ${res.typo.want}`)));
+      if (res.typo) fb.append(h('p', { class: 'typo' }, h('span', { lang: 'en' }, `${res.typo.got} → ${res.typo.want}`)));
     } else {
-      buzz([30, 40, 30]);
       const why = res.trap?.say ?? res.diag?.say; // сначала причина
       if (why) fb.append(h('p', { class: 'why' }, why));
       const also = res.diag?.also?.say; // вторая ошибка в том же ответе
       if (also) fb.append(h('p', { class: 'why' }, also));
-      if (res.keyMissing && res.trap) fb.append(h('p', {}, 'Нужно использовать слово ', h('b', { lang: 'en' }, step.key), ' без изменений.'));
-      if (res.diff) {
-        fb.append(h('p', { class: 'yours' }, 'Ваш ответ: ', diffLine(res.diff.user, 'dw-bad')),
-          h('p', { class: 'correct' }, 'Правильно: ', diffLine(res.diff.answer, 'dw-miss')));
-      }
-      const full = correctText(step);
-      if (goal === 'transform' || goal === 'cloze' || goal === 'wordform' || (step.shown && step.shown !== res.best)) fb.append(h('p', { class: 'full', lang: 'en' }, full));
+      if (res.keyMissing && res.trap) fb.append(h('p', { class: 'why' }, 'Нужно использовать слово ', h('b', { lang: 'en' }, step.key), ' без изменений.'));
+      // словарная запись фразы («touch base (with sb)») говорит больше, чем одно вписанное предложение
+      if (step.shown && /[(/]|\bsb\b|\bsth\b/.test(step.shown)) fb.append(h('p', { class: 'full', lang: 'en' }, step.shown));
       const more = answersOf(step).filter((a) => a !== res.best).slice(0, 2);
       if (goal === 'translate' && more.length) fb.append(h('p', { class: 'sub' }, 'Ещё можно: ', h('span', { lang: 'en' }, more.join(' / '))));
     }
@@ -139,22 +140,27 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
         decided = true;
         record({ id: step.cardId, task: taskOf(step), answer: value });
         onAnswer(true, { ...info, disputed: true });
-        buzz(10);
+        signal(true);
         fb.className = 'feedback right';
+        const verdict = fb.querySelector('.verdict');
         verdict.textContent = 'Засчитано.';
+        verdict.classList.remove('sr-only');
         input.classList.replace('wrong', 'right');
+        const own = line(res, true);
+        shown.replaceWith(own);
+        shown = own;
         mine.remove();
-        for (const el of fb.querySelectorAll('.wrong-note')) el.remove();
+        for (const el of fb.querySelectorAll('.wrong-note, .why, .correct')) el.remove();
         nextBtn.focus({ preventScroll: true });
       } }, goal === 'translate' ? 'Мой вариант тоже верный' : 'Мой ответ тоже верный');
       fb.append(mine);
     }
     if (!res.ok && wrongNote) fb.append(h('p', { class: 'sub wrong-note' }, wrongNote));
-    host.append(fb, dock);
-    nextBtn.focus({ preventScroll: true });
-    fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    form.after(fb);
+    reveal(fb, nextBtn);
   }
 
-  host.append(form);
+  host.classList.add('enter');
+  host.append(form, dock);
   input.focus({ preventScroll: true });
 }

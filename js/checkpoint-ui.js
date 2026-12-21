@@ -2,6 +2,7 @@
 import { h, plural } from './dom.js';
 import { today } from './srs-store.js';
 import { bar } from './deck-ui.js';
+import { sessionBar } from './session-bar.js';
 import { correctText } from './check.js';
 import { transformLines } from './typed-ui.js';
 import BANK from './data/checkpoint.js';
@@ -37,7 +38,7 @@ export function renderCheckpoint(host) {
 
 function waiting(host, hist, wait, t) {
   const last = hist.at(-1);
-  host.replaceChildren(bar(BACK, false, 'Прогресс'), h('h2', {}, 'Контрольная'),
+  host.replaceChildren(bar(BACK, 'Прогресс'), h('h2', {}, 'Контрольная'),
     h('p', { class: 'pl-text', id: 'cp-wait' }, `Следующая контрольная ${formatDay(t + wait)}, через ${days(wait)}. Раз в 28 дней: так видно, как меняется уровень.`),
     h('p', { class: 'sub', id: 'cp-last' }, `Прошлая, ${formatDay(last.day)}: ${C.SKILLS.map((s) => `${s.title.toLowerCase()} ${last[s.id]} %`).join(', ')}.`),
     h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: BACK }, 'К прогрессу')));
@@ -46,7 +47,7 @@ function waiting(host, hist, wait, t) {
 function intro(host, hist, run) {
   const variant = run?.variant ?? C.nextVariant(hist);
   const items = C.itemsOf(BANK[variant]);
-  host.replaceChildren(bar(BACK, false, 'Прогресс'), h('h2', {}, 'Контрольная'));
+  host.replaceChildren(bar(BACK, 'Прогресс'), h('h2', {}, 'Контрольная'));
   if (run) {
     const n = C.answeredCount(run);
     host.append(h('p', { class: 'pl-text', id: 'cp-resume' }, `Вы остановились на задании ${Math.min(n + 1, items.length)} из ${items.length}. Ответы сохранены.`),
@@ -69,14 +70,14 @@ function intro(host, hist, run) {
 // ---------- прохождение ----------
 function play(host, run, items) {
   const body = h('div', { id: 'cp-body' });
-  host.replaceChildren(bar(BACK, true), body);
+  const track = sessionBar(BACK, 'w-count');
+  host.replaceChildren(track.header, body);
   let cur = run;
   const save = (i, v) => { cur = C.setAnswer(cur, i, v); C.writeRun(cur); };
 
   function render() {
     const n = C.answeredCount(cur);
-    document.getElementById('w-meter').style.width = `${(n / items.length) * 100}%`;
-    document.getElementById('w-count').textContent = `${Math.min(n + 1, items.length)} / ${items.length}`;
+    track.set(n, items.length); // верно или нет, до конца контрольной не видно
     window.scrollTo(0, 0);
     const i = C.nextTyped(cur, items);
     if (i === -1) return reading();
@@ -122,8 +123,7 @@ function play(host, run, items) {
           save(i, j);
           buttons.forEach((b, m) => { b.classList.toggle('sel', m === j); b.setAttribute('aria-checked', String(m === j)); });
           update();
-          document.getElementById('w-meter').style.width = `${(C.answeredCount(cur) / items.length) * 100}%`;
-          document.getElementById('w-count').textContent = `${Math.min(C.answeredCount(cur) + 1, items.length)} / ${items.length}`;
+          track.set(C.answeredCount(cur), items.length);
         } }, o));
         opts.append(...buttons);
         return h('fieldset', { class: 'cp-q' }, h('legend', { id: `cp-q${k}`, lang: 'en' }, `${k + 1}. ${it.q.text}`), opts);
@@ -148,7 +148,7 @@ function result(host, run, hist, itemsIn) {
     C.writeRun({ ...run, done: true });
   }
   const d = C.deltas(history), goal = C.goalState(history);
-  host.replaceChildren(bar(BACK, false, 'Прогресс'), h('h2', { id: 'cp-result' }, `Результат, вариант ${run.variant}`),
+  host.replaceChildren(bar(BACK, 'Прогресс'), h('h2', { id: 'cp-result' }, `Результат, вариант ${run.variant}`),
     h('ul', { class: 'cp-skills', id: 'cp-skills' }, ...C.SKILLS.map((s) => h('li', { 'data-skill': s.id },
       h('span', { class: 'cp-name' }, s.title),
       h('b', { class: sc[s.id] >= C.GOAL ? 'cp-ok' : '' }, `${sc[s.id]} %`),

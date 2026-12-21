@@ -85,7 +85,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.fill('#typed', tr.answers[0].toUpperCase() + ' ');
   await p.press('#typed', 'Enter'); // Enter = «Проверить»
   await p.waitForSelector('#feedback.right');
-  check((await p.textContent('#feedback .verdict')) === 'Верно!', 'Enter проверяет; регистр и пробелы прощаются');
+  check((await p.textContent('#feedback .verdict')) === 'Верно', 'Enter проверяет; регистр и пробелы прощаются');
   check(await p.isDisabled('#typed'), 'после ответа поле заблокировано');
   check(await noOverflow(p), 'transform: без горизонтальной прокрутки');
   await shot('transform-right');
@@ -98,8 +98,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.fill('#typed', 'zzz');
   await p.click('#btn-check');
   await p.waitForSelector('#feedback.wrong');
-  check((await p.textContent('#feedback .correct')).startsWith('Правильно: ') && (await p.locator('#feedback .dw-miss').count()) >= 1, 'cloze: правильный ответ с подсветкой');
-  check((await p.locator('#feedback .dw-bad').count()) >= 1 && (await p.textContent('#feedback .full')).includes(cl.answers[0]), 'cloze: слово ученика отмечено, ниже предложение целиком');
+  check((await p.textContent('#feedback .correct')).startsWith('Правильно: ') && (await p.textContent('.cloze-line .mk-add')) === cl.answers[0], 'cloze: верное слово вписано в предложение');
+  check((await p.textContent('.cloze-line .mk-cut')) === 'zzz' && (await p.locator('.cloze-line .mk-cut .pen.strike').count()) >= 1, 'cloze: слово ученика зачёркнуто ручкой');
   check((await p.textContent('#btn-mine')) === 'Мой ответ тоже верный', 'cloze: есть кнопка «Мой ответ тоже верный»');
   await shot('cloze-wrong');
   await p.click('#btn-next');
@@ -128,7 +128,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await q.fill('#typed', 'Could you send me report by Friday');
     await q.press('#typed', 'Enter');
     await q.waitForSelector('#feedback.wrong');
-    check((await q.locator('#btn-mine').count()) === 1 && (await q.locator('#feedback .dw-miss').count()) >= 1, 'translate: пропущенное слово подсвечено, есть «Мой вариант тоже верный»');
+    check((await q.locator('#btn-mine').count()) === 1 && (await q.locator('.typed-step .mk-add, .typed-step .markup.two').count()) >= 1, 'translate: пропущенное слово подсвечено, есть «Мой вариант тоже верный»');
     check((await q.textContent('#btn-mine')) === 'Мой вариант тоже верный', 'подпись кнопки');
     check((await q.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('english-tutor-srs') || '{"cards":{}}').cards).length)) === 0, 'пока ученик не решил, ошибка не записана');
     await q.screenshot({ path: join(SHOTS, 'input-translate-wrong.png') });
@@ -187,7 +187,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
           await q.fill('#typed', 'zzz qqq');
           await q.press('#typed', 'Enter');
           await q.waitForSelector('#feedback.wrong');
-          check((await q.textContent('#feedback')).includes(it.en) || (await q.locator('#feedback .dw-miss').count()) >= 1, 'карточка фразы: показан правильный ответ');
+          check((await q.textContent('#feedback')).includes(it.en) || (await q.locator('.typed-step .markup').count()) >= 1, 'карточка фразы: показан правильный ответ');
           await q.click('#btn-mine');
           mineId = `p:${it.id}`;
         } else {
@@ -234,8 +234,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await w.fill('#typed', 'i sent the invoice for him');
     await w.press('#typed', 'Enter');
     await w.waitForSelector('#feedback.wrong');
-    check((await w.locator('#feedback .yours .dw-bad').allTextContents()).join(' ') === 'for', 'неверный ответ: красится только «for», начало не красится');
-    check((await w.textContent('#feedback .full')) === 'I sent the invoice to him.', 'полная фраза без пробела перед точкой');
+    check((await w.locator('.typed-step .mk-cut').allTextContents()).join(' ') === 'for', 'неверный ответ: зачёркнуто только «for», начало не тронуто');
+    check((await w.locator('.typed-step .mk-add').allTextContents()).join(' ').startsWith('to'), 'на его месте зелёным вписано «to»');
     await w.context().close();
   }
 }

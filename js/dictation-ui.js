@@ -13,7 +13,9 @@ import { phid } from './phrases.js';
 import { getCards } from './myphrases.js';
 import { LESSONS } from './lessons.js';
 import { logActivity } from './activity-store.js';
-import { buzz } from './fx.js';
+import { signal, feedbackEl, underlined, nextButton, reveal, typingField, formId } from './answer-ui.js';
+import { markupEl } from './markup.js';
+import { sessionBar } from './session-bar.js';
 import { localize } from './topics.js';
 
 const KEY = 'english-tutor-dictation-level';
@@ -21,10 +23,7 @@ const SLOW = 0.6;
 const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const savedLevel = () => (D.LEVELS[read(KEY)] ? read(KEY) : 'short');
 
-const bar = (withMeter) => h('header', { class: 'bar' },
-  h('a', { class: 'back', href: '#/practice', 'aria-label': withMeter ? 'Закрыть' : 'Назад' }, ...(withMeter ? [icon('close')] : [icon('back'), 'Практика'])),
-  withMeter ? h('div', { class: 'meter grow', 'aria-hidden': 'true' }, h('i', { id: 'd-meter' })) : null,
-  withMeter ? h('span', { id: 'd-count', class: 'count' }) : null);
+const bar = () => h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/practice', 'aria-label': 'Назад' }, icon('back'), 'Практика'));
 
 /** Материал: примеры слов, идиом, фраз, своих карточек и уроков; seen — что ученик уже проходил. */
 export function loadPool() {
@@ -51,7 +50,7 @@ export async function renderDictation(host) {
   const ok = await voiceReady();
   if (location.hash !== hash) return;
   if (!ok) {
-    host.replaceChildren(bar(false), h('h2', {}, 'Диктант'), h('div', { class: 'card result', id: 'dict-novoice' },
+    host.replaceChildren(bar(), h('h2', {}, 'Диктант'), h('div', { class: 'card result', id: 'dict-novoice' },
       h('p', {}, 'На этом устройстве нет английского голоса, поэтому диктант недоступен.'),
       h('p', { class: 'sub' }, 'Голос добавляется в настройках iPhone: Универсальный доступ, Устный контент, Голоса.'),
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/practice' }, 'К практике'))));
@@ -71,7 +70,7 @@ function start(host) {
     }, `${l.label}, ${l.min}–${l.max} слов`)));
   };
   draw();
-  host.replaceChildren(bar(false), h('h2', {}, 'Диктант'),
+  host.replaceChildren(bar(), h('h2', {}, 'Диктант'),
     h('p', {}, `Прослушайте предложение и наберите его. В сессии ${D.SESSION} предложений.`),
     group, note,
     h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn primary', id: 'dict-start', onclick: () => {
@@ -81,34 +80,34 @@ function start(host) {
     } }, 'Начать')));
 }
 
-/** Слова с подсветкой: в строке ученика зачёркнуто лишнее и неверное, в верной строке выделено пропущенное и неверное. */
-const line = (ws, mark) => h('span', { class: 'diff', lang: 'en' },
-  ...ws.flatMap((w, i) => [i ? ' ' : '', h('span', { class: w.st === 'ok' ? 'dw' : `dw ${mark}`, 'data-st': w.st }, w.t)]));
-
 function run(host, items) {
   const results = [];
   let i = 0;
   const body = h('div', { id: 'd-step' });
-  host.replaceChildren(bar(true), h('h2', { class: 'lesson-title' }, 'Диктант'), body);
+  const progress = sessionBar('#/practice', 'd-count', 'Предложение');
+  host.replaceChildren(progress.header, h('h2', { class: 'sr-only' }, 'Диктант'), body);
 
   function render() {
     if (i >= items.length) return finish();
-    document.getElementById('d-meter').style.width = `${(i / items.length) * 100}%`;
-    document.getElementById('d-count').textContent = `${i + 1} / ${items.length}`;
+    progress.set(i, items.length);
     window.scrollTo(0, 0);
     const it = items[i];
     const input = h('textarea', { id: 'dict-input', class: 'text-input dict-input', lang: 'en', rows: '3', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off',
       spellcheck: 'false', enterkeyhint: 'done', 'aria-label': 'Что вы услышали' });
     const again = h('button', { type: 'button', class: 'btn', id: 'dict-again', onclick: () => { speak(it.text); input.focus({ preventScroll: true }); } }, icon('sound'), 'Ещё раз');
     const slow = h('button', { type: 'button', class: 'btn', id: 'dict-slow', onclick: () => { speak(it.text, SLOW); input.focus({ preventScroll: true }); } }, 'Медленнее');
-    const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check' }, 'Проверить');
-    const form = h('form', { class: 'typeform dict-form', novalidate: true, onsubmit: (e) => {
+    const id = formId();
+    const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check', form: id }, 'Проверить');
+    const form = h('form', { class: 'typeform dict-form', id, novalidate: true, onsubmit: (e) => {
       e.preventDefault();
       if (!input.value.trim()) { input.focus(); return; }
-      form.replaceWith(answered(it, input.value));
-    } }, h('p', { class: 'task' }, 'Наберите то, что услышите'), h('div', { class: 'dict-play' }, again, slow), input, h('div', { class: 'typeactions' }, check));
+      body.classList.remove('typing');
+      body.replaceChildren(answered(it, input.value));
+    } }, h('p', { class: 'task' }, 'Наберите то, что услышите'), h('div', { class: 'dict-play' }, again, slow), input);
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
-    body.replaceChildren(form);
+    typingField(body, input);
+    body.classList.add('enter');
+    body.replaceChildren(form, h('div', { class: 'dock' }, check));
     speak(it.text);
     input.focus({ preventScroll: true });
   }
@@ -117,25 +116,25 @@ function run(host, items) {
     const r = D.compare(typed, it.text);
     results.push(r);
     logActivity({ cards: 1 });
-    buzz(r.perfect ? 10 : [30, 40, 30]);
-    const fb = h('div', { class: `feedback ${r.perfect ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
-      h('p', { class: 'verdict', id: 'dict-verdict' }, r.perfect ? 'Верно!' : `Точность: ${D.percent(r.score)}`));
-    if (!r.perfect) {
-      fb.append(h('p', { class: 'yours' }, 'Вы написали: ', line(r.user, 'dw-bad')), h('p', { class: 'correct' }, 'Нужно: ', line(r.target, 'dw-miss')),
-        h('p', { class: 'sub' }, 'Зачёркнуто лишнее или неверное слово, выделено то, что нужно было написать.'));
-    } else fb.append(h('p', { class: 'full', lang: 'en', id: 'dict-text' }, it.text));
+    signal(r.perfect);
+    progress.mark(r.perfect);
+    const fb = feedbackEl({ ok: r.perfect, right: r.perfect ? null : it.text, note: r.perfect ? null : `Точность: ${D.percent(r.score)}` });
+    fb.querySelector('.verdict').id = 'dict-verdict';
+    const line = r.perfect ? underlined(it.text) : markupEl(typed, it.text);
+    line.id = 'dict-text';
+    line.removeAttribute('aria-hidden');
+    fb.prepend(line);
     if (it.ru) fb.append(h('p', { class: 'sub', id: 'dict-ru' }, it.ru));
     fb.append(h('button', { type: 'button', class: 'btn ghost', id: 'dict-again', onclick: () => speak(it.text) }, icon('sound'), 'Послушать'));
-    const last = i === items.length - 1;
-    const next = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: () => { i++; render(); } }, last ? 'Готово' : 'Дальше');
+    const next = nextButton({ last: i === items.length - 1, onclick: () => { i++; render(); } });
     const wrap = h('div', {}, fb, h('div', { class: 'dock' }, next));
-    setTimeout(() => { next.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 0);
+    queueMicrotask(() => reveal(fb, next));
     return wrap;
   }
 
   function finish() {
     const s = D.summarize(results);
-    host.replaceChildren(bar(false), h('div', { class: 'card result' },
+    host.replaceChildren(bar(), h('div', { class: 'card result' },
       h('h2', { id: 'dict-done' }, 'Диктант завершён'),
       h('p', { id: 'dict-score' }, `Средняя точность: ${D.percent(s.avg)}`),
       h('p', { class: 'sub', id: 'dict-perfect' }, `Без ошибок: ${s.perfect} из ${s.count}`),

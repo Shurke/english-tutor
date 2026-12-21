@@ -3,6 +3,8 @@
 import { MODULES, moduleById, lessonById } from './lessons.js';
 import { newSession, currentStep, currentIndex, submit, advance } from './check.js';
 import { renderStepExercise } from './step-ui.js';
+import { sessionTrack } from './session-bar.js';
+import { soundSettingsCard } from './sound.js';
 import { xid } from './lesson-cards.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
@@ -173,6 +175,8 @@ function renderModule(m) {
 
 // ---------- урок ----------
 let session = null;
+const track = sessionTrack('lesson-count');
+$('#lesson .bar').append(track.el);
 
 /** Ответ в уроке: ошибка становится карточкой повторения и возвращается через интервалы. */
 function rememberAnswer(lesson, k, ok, info, source) {
@@ -196,6 +200,7 @@ function startLesson(lesson) {
 
 function beginLesson(lesson, saved = null) {
   session = saved ?? newSession(lesson);
+  track.reset();
   $('#lesson-phase').textContent = PHASE_RETRY;
   show('lesson');
   renderStep();
@@ -206,12 +211,13 @@ function startPrecheck(lesson) {
   const phase = $('#lesson-phase');
   show('lesson');
   phase.textContent = 'Входная проверка: без теории';
+  track.reset();
   renderPrecheck($('#step'), {
     lesson,
-    onAnswer: (k, ok, info) => rememberAnswer(lesson, k, ok, info, 'pre'),
+    onAnswer: (k, ok, info) => { track.mark(ok || isWeak(info)); rememberAnswer(lesson, k, ok, info, 'pre'); },
     progress: (i, n, running) => {
-      $('#lesson-meter').style.width = `${(i / n) * 100}%`;
-      $('#lesson-count').textContent = running ? `${Math.min(i + 1, n)} / ${n}` : '';
+      track.el.hidden = !running;
+      if (running) track.set(i, n);
       phase.hidden = !running;
     },
     onStart: () => beginLesson(lesson),
@@ -242,8 +248,9 @@ function next() {
 
 function renderStep() {
   const s = session, step = currentStep(s), host = $('#step');
-  $('#lesson-meter').style.width = `${(s.i / s.queue.length) * 100}%`;
-  $('#lesson-count').textContent = `${s.i + 1} / ${s.queue.length}`;
+  if (s.phase === 'retry' && s.i === 0) track.reset();
+  track.el.hidden = false;
+  track.set(s.i, s.queue.length);
   $('#lesson-phase').hidden = s.phase === 'main';
   host.replaceChildren();
   host.classList.remove('enter'); void host.offsetWidth; host.classList.add('enter'); // мягкое появление шага
@@ -260,6 +267,7 @@ function renderStep() {
       onNext: next,
       wrongNote: s.phase === 'main' ? 'Это упражнение повторим в конце урока.' : null,
       onAnswer: (ok, info = {}) => {
+        track.mark(ok || isWeak(info));
         if (s.phase === 'main') rememberAnswer(s.lesson, currentIndex(s), ok, info, 'lesson'); // повтор в конце не считаем дважды
         submit(s, ok || isWeak(info));
       },
@@ -280,7 +288,6 @@ function finishSession() {
     ? `«${lesson.title}»: всё с первого раза.`
     : `«${lesson.title}»: ${n} ${plural(n, 'ошибка', 'ошибки', 'ошибок')} с первого раза. Эти упражнения вернутся в повторении.`;
   showResultLinks(lesson, m);
-  $('#lesson-meter').style.width = '100%';
   show('result');
   if (n === 0) buzz([15, 30, 15]);
 }
@@ -359,6 +366,7 @@ function route() {
     // порядок групп: Тема, Сколько заданий в день, Быстрое занятие, Примеры к словам, Звуки ответов, Ваши данные
     $('#settings #goal-status').closest('.card').after(quickSettingsCard());
     const data = $('#data-group');
+    data.before(soundSettingsCard());
     data.querySelector('p').after(backupSettingsCard());
     const disputes = disputesCard();
     if (disputes) data.append(disputes);

@@ -1,0 +1,75 @@
+/* Упражнения: ритм ответа (js/answer-ui.js), правка в предложении (js/markup.js), полоса занятия (js/session-bar.js). */
+
+/* Новый шаг: короткое появление. Панель с кнопкой не двигается — она закреплена внизу. */
+.enter > :not(.dock) { animation: step-in 160ms ease-out; }
+@keyframes step-in { from { opacity: 0; transform: translateY(8px); } }
+.dock { bottom: var(--kb, 0px); }
+.btn.dock-btn { margin: 0 auto; }
+
+/* Полоса занятия */
+.sbar { flex: 1; display: block; padding: 20px 0; }
+.sbar-line { display: flex; gap: 3px; height: 4px; }
+.sbar-line i { flex: 1; min-width: 0; border-radius: 2px; background: var(--hair-2); }
+.sbar-line i.done { background: var(--ink); }
+.sbar-line i.cur { background: var(--muted); }
+.sbar-line i.right { background: var(--good); }
+.sbar-line i.wrong { background: var(--bad); }
+.sbar-line.solid { gap: 0; background: var(--hair-2); border-radius: 2px; }
+.sbar-line.solid i { flex: none; width: 0; background: var(--ink); }
+
+/* Задание: выровнено по левому краю */
+.xcard .stem { justify-content: flex-start; min-height: 0; padding: 0; margin: 0 0 16px; text-align: left; gap: 6px; }
+.xcard .stem[lang="ru"] .stem-text { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+.xcard .stem-sub { text-align: left; margin: -8px 0 16px; }
+
+/* Варианты: после ответа цвет не меняется, говорит перо; остальные гаснут */
+.opt.right, .opt.wrong { background: var(--card); }
+.opt.dim { opacity: .38; }
+.opt-t { display: inline; }
+
+/* Вписанное и исправленное */
+.filled { font-weight: 500; }
+.mk-add { color: var(--good); }
+.mk-ok, .mk-add, .mk-cut { display: inline; }
+.markup { margin: 0 0 4px; font-size: 26px; line-height: 1.5; overflow-wrap: anywhere; }
+.markup p { margin: 0 0 6px; }
+.markup .mk-old { color: var(--muted); }
+.answered-line { margin: 0; font-size: 24px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* Пояснение: обычный текст без рамок и плашек */
+.feedback, .feedback.right, .feedback.wrong { border: 0; margin-top: 18px; padding-top: 0; min-height: 1px; }
+.feedback .verdict, .feedback.right .verdict, .feedback.wrong .verdict { color: var(--ink); }
+.feedback .typo { color: var(--muted); }
+.syn-note { padding: 0; border: 0; }
+
+/* Собрать предложение: строки как в тетради */
+.answer {
+  gap: 8px 6px; min-height: 104px; padding: 0; border-radius: 0; align-items: flex-end; row-gap: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='52'%3E%3Cpath d='M0 47.5h8' stroke='%23808c84' stroke-opacity='.35'/%3E%3C/svg%3E") repeat;
+}
+.answer .tok { background: transparent; min-height: 44px; padding: 6px 6px; }
+.answer .end-mark { height: 44px; display: grid; place-items: center; align-self: auto; }
+.tok { font-size: 20px; min-height: 44px; }
+.slot { display: inline-flex; }
+.order-done { margin: 0; font-size: 26px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* Абзац по порядку */
+.arr-list.right .arr-item, .arr-list.wrong .arr-item { background: var(--card); }
+.arr-list.right .arr-n, .arr-list.wrong .arr-n { background: var(--accent); }
+.arr-was { color: var(--muted); font-size: 14px; align-self: center; }
+
+/* Знакомство со словом */
+.wcard .stem { justify-content: flex-start; min-height: 0; padding: 0; margin: 4px 0; text-align: left; gap: 4px; }
+.wcard .stem .stem-text { font-size: 40px; font-weight: 500; line-height: 1.15; letter-spacing: -.02em; }
+.wcard .stem .stem-text.verb-forms, .wcard .stem .stem-text.phrase-text, .wcard .stem .stem-text.idiom-text { font-size: 32px; }
+.wcard .wc-ru { text-align: left; font-size: 20px; margin: 0 0 12px; }
+.wc-meta { justify-content: flex-start; gap: 10px; }
+.wcard .wc-exbox { border-top: 0; padding-top: 8px; }
+.wcard .wc-ex { font-size: 24px; line-height: 1.4; }
+.wcard .wc-ex mark { background: none; padding: 0; font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.wcard .style-badge { justify-content: flex-start; }
+
+/* поля не меньше 17px: iPhone не приближает страницу */
+.typed, textarea.text-input.upgrade-input, textarea.dict-input { font-size: max(17px, 1em); }
+textarea.text-input.upgrade-input, textarea.dict-input { font-size: 18px; }
+.typed, textarea.upgrade-input, textarea.dict-input { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom)); }

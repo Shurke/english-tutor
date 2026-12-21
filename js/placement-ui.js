@@ -3,6 +3,7 @@ import { h, plural } from './dom.js';
 import { getState, saveState, today } from './srs-store.js';
 import * as PL from './placement.js';
 import { bar } from './deck-ui.js';
+import { sessionBar } from './session-bar.js';
 
 const nWords = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}`;
 const BACK = '#/m/words';
@@ -10,7 +11,7 @@ const BACK = '#/m/words';
 function intro(host, hist) {
   const t = today(), wait = PL.daysUntilRepeat(hist, t), { last } = PL.summary(hist);
   const total = PL.LEVELS.length * 3 * PL.PER_CELL + PL.PSEUDO_COUNT;
-  host.replaceChildren(bar(BACK, false, 'Слова'), h('h2', {}, 'Тест на знание слов'),
+  host.replaceChildren(bar(BACK, 'Слова'), h('h2', {}, 'Тест на знание слов'),
     h('p', { class: 'sub' }, `${total} слов, 5–7 минут. Среди них есть выдуманные: они только похожи на английские.`),
     h('p', { class: 'pl-text' }, 'Нажимайте «Знаю», если уверены в значении слова. Иногда я попрошу выбрать перевод. Слова, которые вы знаете, не попадут в новые колоды, а при повторении будут изредка проверяться.'));
   if (last) host.append(h('p', { class: 'pl-text', id: 'pl-last' }, `Прошлый замер, ${PL.formatDay(last.day)}: B2 ${last.b2} %, C1 ${last.c1} %${last.reliable ? '' : ' (ненадёжный)'}.`));
@@ -28,12 +29,12 @@ function run(host, hist) {
   const items = PL.buildTest({ seed: t, exclude: PL.usedIds(hist) });
   const r = PL.newRun(items);
   const body = h('div', { id: 'pl-body' });
-  host.replaceChildren(bar(BACK, true), body);
+  const track = sessionBar(BACK, 'w-count');
+  host.replaceChildren(track.header, body);
 
   function render() {
     if (PL.isDone(r)) return finish(host, hist, items, r);
-    document.getElementById('w-meter').style.width = `${(r.i / items.length) * 100}%`;
-    document.getElementById('w-count').textContent = `${r.i + 1} / ${items.length}`;
+    track.set(r.i, items.length); // оценка до конца теста не показывается: пройденные чёрточки одного цвета
     window.scrollTo(0, 0);
     const item = PL.current(r);
     if (r.check) return renderCheck(item);

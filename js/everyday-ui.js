@@ -13,6 +13,7 @@ import { newSession, currentStep, currentIndex, submit, advance } from './check.
 import { renderStepExercise } from './step-ui.js';
 import { recordAnswer, isWeak } from './answer-log.js';
 import { runDeck, bar } from './deck-ui.js';
+import { sessionBar } from './session-bar.js';
 import { exampleEl, speakButton } from './exercise-ui.js';
 import { hasDialogAudio, playDialog, stopAudio, RATES } from './everyday-audio.js';
 import { shuffle } from './words.js';
@@ -53,7 +54,7 @@ export function renderEveryday(host, hash) {
 // ---------- блоки ----------
 function renderBlocks(host) {
   const prog = loadProg(), state = getState();
-  host.replaceChildren(bar('#/m/general', false, 'Общий английский'), h('h2', {}, 'Повседневный английский'),
+  host.replaceChildren(bar('#/m/general', 'Общий английский'), h('h2', {}, 'Повседневный английский'),
     h('p', { class: 'sub' }, 'Быт, поездки и общение: сценарии с диалогами, словами и практикой.'));
   const box = h('div', { class: 'list', 'data-list': 'blocks' });
   E.BLOCKS.forEach((b, i) => {
@@ -69,7 +70,7 @@ function renderBlocks(host) {
 // ---------- сценарии блока ----------
 function renderBlock(host, b) {
   const prog = loadProg(), state = getState(), lessonsProg = loadLessons();
-  host.replaceChildren(bar(ROOT, false, 'Повседневный английский'), h('h2', {}, b.title), h('p', { class: 'sub' }, b.summary));
+  host.replaceChildren(bar(ROOT, 'Повседневный английский'), h('h2', {}, b.title), h('p', { class: 'sub' }, b.summary));
   if (b.scenarios.length) {
     const box = h('div', { class: 'list', 'data-list': 'scenarios' });
     b.scenarios.forEach((sc, i) => {
@@ -115,7 +116,7 @@ function renderScenario(host, b, sc) {
   const prog = loadProg(), state = getState();
   const done = E.partsDone(prog, state, sc), all = E.partsCount(done) === E.PARTS.length;
   settle(prog, sc);
-  host.replaceChildren(bar(href(b.id), false, b.title), h('h2', {}, sc.title), h('p', { class: 'sub' }, sc.summary));
+  host.replaceChildren(bar(href(b.id), b.title), h('h2', {}, sc.title), h('p', { class: 'sub' }, sc.summary));
   const nextPart = E.PARTS.find((p) => !done[p.id]);
   host.append(h('p', { class: 'note-line', id: 'scenario-note' }, all
     ? 'Все части пройдены. Слова и фразы вернутся в повторении.'
@@ -196,7 +197,7 @@ function audioControls(lines, onLine) {
 function renderDialog(host, b, sc) {
   const d = sc.dialog, audio = hasDialogAudio();
   const body = h('div', { id: 'dlg-body' });
-  host.replaceChildren(bar(href(b.id, sc.id), false, 'Сценарий'), h('h2', {}, 'Диалог'), h('p', { class: 'sub', id: 'dlg-setting' }, d.setting), body);
+  host.replaceChildren(bar(href(b.id, sc.id), 'Сценарий'), h('h2', {}, 'Диалог'), h('p', { class: 'sub', id: 'dlg-setting' }, d.setting), body);
   const dockLink = (to, label, id) => h('div', { class: 'dock' }, h('a', { class: 'btn primary', href: to, id }, label));
   const dockBtn = (label, onclick, id) => h('div', { class: 'dock' }, h('button', { type: 'button', class: 'btn primary', id, onclick }, label));
 
@@ -262,7 +263,9 @@ function renderPractice(host, b, sc) {
   const lesson = { id: sc.id, steps: sc.steps };
   const session = newSession(lesson);
   const body = h('div', { id: 'w-step' });
-  host.replaceChildren(bar(href(b.id, sc.id), true), h('h2', { class: 'lesson-title' }, `${sc.title}: практика`), body);
+  const track = sessionBar(href(b.id, sc.id), 'w-count');
+  let phase = 'main';
+  host.replaceChildren(track.header, h('h2', { class: 'sr-only' }, `${sc.title}: практика`), body);
 
   /** Ошибка в упражнении становится карточкой повторения «e:<сценарий>:s<номер шага>». */
   const remember = (k, ok, info) => {
@@ -277,8 +280,8 @@ function renderPractice(host, b, sc) {
   function render() {
     if (session.finished) return finish();
     const step = currentStep(session);
-    document.getElementById('w-meter').style.width = `${(session.i / session.queue.length) * 100}%`;
-    document.getElementById('w-count').textContent = `${session.i + 1} / ${session.queue.length}`;
+    if (phase !== session.phase) { phase = session.phase; track.reset(); }
+    track.set(session.i, session.queue.length);
     window.scrollTo(0, 0);
     body.replaceChildren();
     if (session.phase !== 'main') body.append(h('p', { class: 'phase' }, 'Повторяем упражнения, где были ошибки'));
@@ -292,6 +295,7 @@ function renderPractice(host, b, sc) {
       onNext: next,
       wrongNote: session.phase === 'main' ? 'Это упражнение повторим в конце.' : null,
       onAnswer: (ok, info = {}) => {
+        track.mark(ok || isWeak(info));
         if (session.phase === 'main') remember(currentIndex(session), ok, info);
         submit(session, ok || isWeak(info));
       },
@@ -305,7 +309,6 @@ function renderPractice(host, b, sc) {
     saveProg(prog);
     settle(prog, sc);
     logActivity({ lessons: 1 });
-    document.getElementById('w-meter').style.width = '100%';
     const box = h('div', {}, tick({ size: 56, animate: true }));
     const nxt = b.scenarios[b.scenarios.findIndex((x) => x.id === sc.id) + 1];
     host.replaceChildren(bar(href(b.id, sc.id)), h('div', { class: 'card result' }, box,
