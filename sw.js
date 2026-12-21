@@ -29,6 +29,7 @@ const ASSETS = [
   'js/data/everyday/travel.js',
   'js/data/everyday/health.js',
   'js/data/everyday/social.js',
+  'js/data/everyday/shopping.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
