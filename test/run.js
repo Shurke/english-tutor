@@ -196,6 +196,7 @@ failures += (await import('./idioms-ui.js')).run();
 
 (await import('./idioms.js')).default({ check, fail, ok }); // данные модуля «Идиомы»
 await (await import('./vocab.js')).default({ check, fail, ok }); // словарь: слова 41–500
+await (await import('./synonyms.js')).default({ check, fail, ok }); // синонимы вместо целевого слова
 
 failures += await (await import('./letters.js')).run(); // модуль «Письма»
 

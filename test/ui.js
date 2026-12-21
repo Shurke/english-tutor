@@ -218,6 +218,8 @@ if (process.env.ONLY === 'polish') { // быстрый запуск одной �
 }
 console.log('Слова и повторения (test/ui-words.js)');
 failures += await (await import('./ui-words.js')).default({ browser, URL0, newPage, phone });
+console.log('Синонимы (test/ui-synonyms.js)');
+failures += await (await import('./ui-synonyms.js')).default({ newPage, URL0, phone });
 console.log('Полировка (test/ui-polish.js)');
 failures += await (await import('./ui-polish.js')).default({ browser, URL0, newPage, phone });
 console.log('Прогресс (test/ui-progress.js)');

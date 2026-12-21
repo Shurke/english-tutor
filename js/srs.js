@@ -88,6 +88,15 @@ export function grade(state, id, ok, today) {
   return c;
 }
 
+/** Слабый верный ответ (синоним вместо слова, затем верный ввод): коробка не растёт и не сбрасывается, повторение — завтра. */
+export function hold(state, id, today) {
+  const c = state.cards[id] ?? (state.cards[id] = newCard(today));
+  c.seen++;
+  c.last = today;
+  c.due = today + INTERVALS[1];
+  return c;
+}
+
 // ---------- выборки ----------
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const liveEntries = (state, prefix = '') => Object.entries(state.cards).filter(([id]) => id.startsWith(prefix) && isLive(id));

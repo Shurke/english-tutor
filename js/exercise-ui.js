@@ -7,6 +7,7 @@ import { buzz } from './fx.js';
 import { icon } from './icons.js';
 import { formsForm } from './forms-input.js';
 import { renderStepExercise } from './step-ui.js';
+import { synonymHit, letterHint } from './synonyms.js';
 
 export function speakButton(text, label = 'Произнести') {
   if (!canSpeak()) return null;
@@ -57,9 +58,10 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
     onAnswer(ok, info);
     buzz(ok ? 10 : [30, 40, 30]);
     const fb = h('div', { class: `feedback ${ok ? 'right' : 'wrong'}`, id: 'feedback', role: 'status', 'aria-live': 'polite' },
-      h('p', { class: 'verdict' }, ok ? 'Верно!' : info.hinted ? 'Верно, но с подсказкой.' : 'Не совсем.'));
-    if (!ok && !info.hinted) fb.append(h('p', { class: 'correct', lang: 'en' }, `Правильно: ${ex.correct ?? (ex.type === 'type' ? ex.answer : ex.options[ex.answer])}`));
+      h('p', { class: 'verdict' }, ok ? 'Верно!' : info.synonym ? 'Верно, но после подсказки.' : info.hinted ? 'Верно, но с подсказкой.' : 'Не совсем.'));
+    if (!ok && !info.hinted && !info.synonym) fb.append(h('p', { class: 'correct', lang: 'en' }, `Правильно: ${ex.correct ?? (ex.type === 'type' ? ex.answer : ex.options[ex.answer])}`));
     if (info.hinted) fb.append(h('p', { class: 'sub' }, 'Это слово вернётся в повторение уже завтра.'));
+    if (info.synonym) fb.append(h('p', { class: 'sub' }, 'Карточка пока не продвигается, слово вернётся завтра.'));
     fb.append(revealCard(ex.reveal));
     const nextBtn = h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: onNext }, last ? 'Готово' : 'Дальше');
     card.append(fb);
@@ -107,12 +109,13 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   }
 
   // ввод с клавиатуры
-  let hinted = false;
+  let hinted = false, viaSynonym = false;
   const input = h('input', {
     type: 'text', id: 'typed', class: 'typed', lang: 'en', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off',
     spellcheck: 'false', enterkeyhint: 'done', 'aria-label': 'Ваш ответ по-английски', placeholder: 'слово по-английски',
   });
   const hintEl = h('p', { class: 'hint', id: 'hint', hidden: true, lang: 'ru' });
+  const synNote = h('div', { class: 'syn-note', id: 'syn-note', role: 'status', hidden: true });
   const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check' }, 'Проверить');
   const hintBtn = h('button', { type: 'button', class: 'btn ghost', id: 'btn-hint', onclick: () => {
     hinted = true; hintEl.textContent = ex.hint; hintEl.hidden = false; hintBtn.hidden = true; input.focus();
@@ -121,10 +124,22 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
     e.preventDefault();
     if (!input.value.trim()) { input.focus(); return; }
     const right = isTypedCorrect(ex, input.value);
+    const syn = !right && ex.id?.startsWith('w:') && ex.answer === ex.item?.w ? synonymHit(ex.answer, input.value) : null;
+    if (syn) { // подходит по смыслу, но тренируем другое слово: не ошибка, подсказка и повторный ввод
+      viaSynonym = true;
+      hintBtn.hidden = true; // буквы уже показаны
+      const hint = letterHint(ex.answer);
+      synNote.replaceChildren(h('p', {}, 'Верно по смыслу, но здесь нужно другое слово.'),
+        h('p', { class: 'letters', lang: 'en' }, h('span', { 'aria-hidden': 'true' }, hint.text), h('span', { class: 'sr-only' }, hint.label)));
+      synNote.hidden = false;
+      input.value = '';
+      input.focus();
+      return;
+    }
     input.disabled = true; check.hidden = true; hintBtn.hidden = true;
     input.classList.add(right ? 'right' : 'wrong');
-    done(right && !hinted, { hinted: right && hinted });
-  } }, input, hintEl, h('div', { class: 'typeactions' }, check, hintBtn));
+    done(right && !hinted && !viaSynonym, { hinted: right && hinted, synonym: right && viaSynonym && !hinted });
+  } }, input, synNote, hintEl, h('div', { class: 'typeactions' }, check, hintBtn));
   card.append(form);
   input.focus({ preventScroll: true });
 }

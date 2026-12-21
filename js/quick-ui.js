@@ -67,7 +67,14 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
     }
     renderExercise(inner, ex, {
       last: i === items.length - 1,
-      onAnswer: (ok) => {
+      onAnswer: (ok, info = {}) => {
+        if (info.synonym) { // синоним, затем верное слово: не ошибка даже «на время», коробка не меняется
+          timer?.stop();
+          if (!it.fresh && state.cards[it.id]) S.hold(state, it.id, t); else applyAnswer(state, it, true, t, false);
+          saveState();
+          logActivity({ cards: 1 });
+          return;
+        }
         const j = timer ? judge(ok, timer.stop(), limit) : { ok, promote: ok, pace: null };
         applyAnswer(state, it, j.ok, t, j.promote);
         saveState();

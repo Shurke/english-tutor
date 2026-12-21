@@ -54,8 +54,8 @@ export function runDeck(host, spec) {
     body.replaceChildren(inner);
     if (s.retry) body.prepend(h('p', { class: 'phase' }, 'Повторяем то, где были ошибки'));
     renderExercise(inner, spec.make(s.id, s.kind), {
-      onAnswer: (ok) => {
-        if (!ok && !s.retry) {
+      onAnswer: (ok, info = {}) => {
+        if (!ok && !info.synonym && !s.retry) {
           if (!missed.has(s.id)) mistakes++;
           missed.add(s.id);
           steps.push({ t: 'ex', id: s.id, kind: s.kind, retry: true });

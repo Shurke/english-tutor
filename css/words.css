@@ -69,3 +69,9 @@ mark { background: var(--accent-soft); color: inherit; padding: 0 3px; border-ra
 /* Место под нижнюю кнопку и отступ плашки над карточкой */
 #w-step, #r-step { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 #w-step > .phase, #r-step > .phase { margin: 0 0 12px; }
+
+/* Синоним вместо целевого слова: не ошибка, спокойная пометка слева и подсказка по буквам */
+.syn-note { margin: 10px 0 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--accent); }
+.syn-note p { margin: 0 0 4px; }
+.syn-note .letters { font-size: 20px; letter-spacing: .04em; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
