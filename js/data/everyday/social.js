@@ -286,7 +286,7 @@ export default (s) => ({
           ['A', 'Well deserved. Nobody works harder than you. We should celebrate.', 'Вполне заслуженно. Никто не работает усерднее тебя. Надо отметить.'],
           ['B', 'You’re sweet. To be honest, though, it’s been a rough patch at home. My dad passed away in March.', 'Ты очень милая. Но, честно говоря, дома у меня был тяжёлый период. В марте умер папа.'],
           ['A', 'Oh, Rita. I’m so sorry. My condolences. I had no idea.', 'Ох, Рита. Мне очень жаль. Мои соболезнования. Я не знала.'],
-          ['B', 'It’s okay. Most days I’m fine, but some days are hard.', 'Ничего. Большую часть дней я в порядке, но бывают и тяжёлые.'],
+          ['B', 'It’s okay. Most days I’m fine, but some days are hard.', 'Ничего. В основном всё нормально, но бывают и тяжёлые дни.'],
           ['A', 'Hang in there. And if you need to talk, you can always lean on me.', 'Держись. И если захочешь поговорить, всегда можешь на меня положиться.'],
           ['B', 'That means a lot. Thank you.', 'Это много для меня значит. Спасибо.'],
           ['A', 'Is your mom okay? Is she on her own?', 'Как твоя мама? Она теперь одна?'],
