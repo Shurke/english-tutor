@@ -116,7 +116,7 @@ export default (s) => ({
           ['A', 'I have a sore throat and a stuffy nose, and my whole body aches.', 'У меня болит горло, нос заложен и всё тело ломит.'],
           ['B', 'Have you taken your temperature?', 'Вы мерили температуру?'],
           ['A', 'Yes, last night I was running a fever. It was 101.5 degrees Fahrenheit.', 'Да, прошлой ночью у меня была температура. Было 101,5 по Фаренгейту.'],
-          ['B', 'That’s a low-grade fever. Any chills, nausea, or vomiting?', 'Это небольшая температура. Озноб, тошнота или рвота есть?'],
+          ['B', 'That’s a fairly high fever. Any chills, nausea, or vomiting?', 'Это довольно высокая температура. Озноб, тошнота или рвота есть?'],
           ['A', 'Chills, yes. No vomiting, but I feel lightheaded when I stand up.', 'Озноб был. Рвоты нет, но голова кружится, когда я встаю.'],
           ['B', 'Does the throat pain stay constant, or does it come and go?', 'Горло болит постоянно или то болит, то нет?'],
           ['A', 'It’s on and off, but it gets worse when I swallow.', 'То болит, то нет, но когда я глотаю, становится хуже.'],
@@ -126,7 +126,7 @@ export default (s) => ({
           ['A', 'Yes, penicillin. I break out in a rash.', 'Да, на пенициллин. Я покрываюсь сыпью.'],
         ],
         questions: [
-          s.choose('Какая температура была прошлой ночью?', '101.5 degrees Fahrenheit', ['98.6 degrees Fahrenheit', '104 degrees Fahrenheit'], 'It was 101.5 degrees Fahrenheit. Это небольшая температура, а не высокая.'),
+          s.choose('Какая температура была прошлой ночью?', '101.5 degrees Fahrenheit', ['98.6 degrees Fahrenheit', '104 degrees Fahrenheit'], 'It was 101.5 degrees Fahrenheit. Это довольно высокая температура.'),
           s.choose('Как давно Анна плохо себя чувствует?', 'For about three days', ['For about a week', 'Since this morning'], 'I’ve been feeling under the weather for about three days. Это три дня, а не неделя и не одно утро.'),
           s.choose('Чего у Анны нет?', 'Vomiting', ['Chills', 'Body aches'], 'No vomiting. Озноб и ломота у неё есть.'),
           s.choose('На какое лекарство у неё аллергия?', 'Penicillin', ['Aspirin', 'Ibuprofen'], 'Penicillin: от него она покрывается сыпью. Сезонная аллергия — отдельная история.'),
