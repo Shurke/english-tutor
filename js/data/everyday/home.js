@@ -82,7 +82,7 @@ export default (s) => ({
           ['Sorry to bother you, but our ceiling is leaking.', 'Sorry to bother you, but the ceiling is leaking.', 'I’m sorry to bother you, but our ceiling is leaking.'],
           'Sorry to bother you, but… — вежливое начало. У потолка протечка: the ceiling is leaking.',
       { accept: ['[sorry|I am sorry] [to bother you|for bothering you|to disturb you|to trouble you|for the trouble][,] but [our|the] ceiling is leaking', '[sorry|I am sorry] [to bother you|to disturb you][,] but [we have|there is] a leak in [our|the] ceiling'] }),
-        s.translate('Я хотел бы, чтобы это починили при первой возможности.',
+        s.translate('Я хотела бы, чтобы это починили при первой возможности.',
           ['I’d like to get it fixed at your earliest convenience.', 'I would like to get it fixed at your earliest convenience.', 'I’d like to have it fixed at your earliest convenience.'],
           'At your earliest convenience — вежливое «при первой возможности». Get it fixed — чтобы починил кто-то другой.',
       { accept: ['I would [like [to get it|to have it|to get this|to have this|it|this]|love [to get it|to have it|to get this|to have this]] [fixed|repaired] [at your earliest convenience|as soon as possible|as soon as you can]', 'I would like [it|this] to be [fixed|repaired] [at your earliest convenience|as soon as possible]'] }),

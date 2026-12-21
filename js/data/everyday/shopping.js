@@ -327,7 +327,7 @@ export default (s) => ({
         s.cloze('The tracking says the package is out for ___.', ['delivery'], 'Out for delivery — посылка у курьера, сегодня привезут.'),
         s.translate('Курьер оставил уведомление, но меня не было дома.',
           ['The courier left a notice, but I wasn’t home.', 'The delivery guy left a notice, but I wasn’t home.', 'The courier left a notice, but I wasn’t at home.'],
-          'Left a notice — оставил уведомление; wasn’t home — меня не было дома, без at.',
+          'Left a notice — оставил уведомление; wasn’t home — меня не было дома; можно и wasn’t at home.',
       { accept: ['the [courier|delivery guy|delivery driver|delivery person|delivery man] left a [notice|note|slip|delivery notice][,] but I [was not home|was not at home|was out|was not in]'] }),
         s.translate('Ноутбук ещё на гарантии, поэтому ремонт должен быть бесплатным.',
           ['The laptop is still under warranty, so the repair should be free.', 'My laptop is still under warranty, so the repair should be free.', 'The laptop is still under warranty, so the repair should be free of charge.'],

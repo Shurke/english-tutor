@@ -76,7 +76,7 @@ export default (s) => ({
       { accept: ['in'] }),
         s.cloze('Sorry, I’m ___ late and will be there in ten minutes.', ['running'], 'Run late: опаздывать. Здесь нужна форма с -ing.',
       { near: [{ answers: ['very', 'really', 'a', 'slightly'], say: 'Здесь тренируем выражение «опаздывать» с глаголом.' }] }),
-        s.translate('Я новый пациент, и мне нужен терапевт.',
+        s.translate('Я новая пациентка, и мне нужен терапевт.',
           ['I’m a new patient, and I need a primary care physician.', 'I’m a new patient and I’m looking for a primary care physician.', 'I am a new patient and I need a primary care physician.'],
           'Primary care physician: терапевт или семейный врач. Артикль a ставится и перед new patient, и перед primary care physician.',
       { accept: ['I am a new patient[,] and [I need|I am looking for|I would like to see] [a primary care physician|a primary care doctor|a general practitioner|a GP|a doctor|a family doctor|a primary care provider|an internist]'],
