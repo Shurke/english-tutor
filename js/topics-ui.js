@@ -20,7 +20,7 @@ async function drawSample(box, ids) {
     h('ul', { class: 'sample-list' }, ...rows));
 }
 
-/** Три строки с галочкой ручкой и образец. Выбор применяется сразу. */
+/** Три строки с квадратом для галочки ручкой и образец. Выбор применяется сразу. */
 export function spheresPicker() {
   const sample = h('div', { class: 'sphere-sample', id: 'spheres-sample', 'aria-live': 'polite' });
   const rows = PICK_ORDER.map((id) => {
@@ -29,7 +29,7 @@ export function spheresPicker() {
     const input = h('input', {
       type: 'checkbox', class: 'tick-input', id: `sphere-${id}`, checked: selectedSpheres().includes(id),
       onchange: async () => {
-        slot.replaceChildren(...(input.checked ? [tick({ animate: true })] : []));
+        slot.replaceChildren(...(input.checked ? [tick({ size: 20, animate: true })] : []));
         const rest = selectedSpheres().filter((x) => x !== id);
         const ids = input.checked ? [...rest, id] : rest;
         saveSpheres(ids);
@@ -37,17 +37,16 @@ export function spheresPicker() {
         drawSample(sample, selectedSpheres());
       },
     });
-    if (input.checked) slot.append(tick());
+    if (input.checked) slot.append(tick({ size: 20 }));
     return h('label', { class: 'tick-row' }, input,
-      h('span', { class: 'txt' }, h('b', {}, s.title), s.hint ? h('span', { class: 'sub' }, s.hint) : null), slot);
+      h('span', { class: 'txt' }, h('b', {}, s.title), h('span', { class: 'sub' }, s.hint)), slot);
   });
   drawSample(sample, selectedSpheres());
-  return h('div', { class: 'sphere-picker' }, h('div', { class: 'sphere-list', id: 'spheres' }, ...rows), sample);
+  return h('div', { class: 'sphere-picker' }, h('p', { class: 'pick-note' }, 'Можно выбрать несколько или ни одной.'), h('div', { class: 'sphere-list', id: 'spheres' }, ...rows), sample);
 }
 
 const section = (tag) => h('div', { class: 'spheres-block' },
   h(tag, tag === 'h3' ? { class: 'sec first' } : {}, 'Примеры к словам'),
-  h('p', {}, 'Выберите, о чём будут фразы-примеры к новым словам.'),
   spheresPicker());
 
 export const topicsSettingsCard = () => h('div', { class: 'card' }, section('h3'));

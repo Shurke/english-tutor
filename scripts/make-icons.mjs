@@ -5,11 +5,16 @@ import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { strokePath } from '../js/pen.js';
 
-const W = 270; // длина штриха в поле 512×512
+// Штрих — тот же strokePath, что ведёт mark(), в масштабе слова на экране, увеличенный целиком: чуть длиннее
+// «en», поднимается вправо и сходит на нет.
+const W = 312, K = 3.2; // длина штриха в поле 512×512 и увеличение
+// левый конец штриха скруглён: там перо только коснулось бумаги
+const pen = strokePath(W / K, { seed: 'en', y: 0, t: 7.4 });
+const rounded = pen.replace(/Z$/, `A1 1 0 0 1 ${pen.slice(1, pen.indexOf('C'))}Z`);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
 <rect width="512" height="512" fill="#141815"/>
-<text x="256" y="304" text-anchor="middle" font-family="'Avenir Next', Avenir" font-weight="600" font-size="236" letter-spacing="-4" fill="#fff">en</text>
-<path transform="translate(${256 - W / 2} 352)" d="${strokePath(W, { seed: 'en', y: 16, t: 24 })}" fill="#4fd394"/>
+<text x="256" y="302" text-anchor="middle" font-family="'Avenir Next', Avenir" font-weight="600" font-size="272" letter-spacing="-5" fill="#fff">en</text>
+<path transform="translate(${256 - W / 2} 364) rotate(-2.4 ${W / 2} 0) scale(${K})" d="${rounded}" fill="#4fd394"/>
 </svg>`;
 
 const browser = await chromium.launch();

@@ -3,11 +3,12 @@
 .first-top { display: flex; justify-content: flex-end; min-height: 44px; }
 .first-skip { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; color: var(--muted); font-size: 16px; }
 .firstrun h1 { margin: 36px 0 20px; font-size: 28px; line-height: 1.2; letter-spacing: -.02em; outline: none; }
-.firstrun h1.first-task { font-size: 17px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.firstrun h1.first-task { text-wrap: balance; font-size: 17px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 /* каждое слово нажимается: цель не меньше 44px, а расстояние между словами остаётся обычным пробелом */
 .first-sentence { margin: 0 0 24px; font-size: min(38px, 9.7vw); line-height: 1.5; }
 .first-word { min-width: 44px; min-height: 52px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; cursor: pointer; }
 .first-word:first-child { margin-left: -33px; padding-left: 33px; text-align: right; }
+.first-lead { white-space: pre; }
 .first-word > span { display: inline-block; position: relative; }
 .first-note p { margin: 0 0 12px; font-size: 17px; }
 .first-note p.sub { font-size: 16px; }

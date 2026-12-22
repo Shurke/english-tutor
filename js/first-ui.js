@@ -28,6 +28,12 @@ export function renderFirst(host) {
         if (w !== EXTRA) { note.replaceChildren(h('p', {}, 'Это слово на месте. Посмотрите, где два глагола подряд.')); return; }
         solved = true;
         mark(word, 'strike');
+        // ученик исправил предложение сам: оставшееся подчёркивается зелёным. Кнопки соседних слов больше не нужны
+        const sentence = host.querySelector('.first-sentence');
+        const before = h('span', { class: 'first-right first-lead' }, `${WORDS[0]} `), // с пробелом: черта под одной буквой выглядела бы точкой
+           after = h('span', { class: 'first-right' }, WORDS.slice(2).join(' '));
+        sentence.replaceChildren(before, btn, ' ', after);
+        mark(after, 'under', { delay: 250 + mark(before, 'under', { delay: 250 }) });
         btn.setAttribute('aria-label', `${w}, лишнее слово`);
         note.replaceChildren(
           h('p', {}, ...mixed('Agree уже глагол, am не нужно.')),
@@ -48,7 +54,7 @@ export function renderFirst(host) {
   function start() {
     show(h('h1', {}, 'С чего начнём?'),
       h('div', { class: 'first-ways' },
-        h('a', { class: 'btn primary', id: 'first-placement', href: '#/placement' }, 'Проверить, какие слова я уже знаю'),
+        h('a', { class: 'btn primary', id: 'first-placement', href: '#/placement' }, 'Проверить, какие слова я знаю'),
         h('p', { class: 'sub' }, 'Тест на 5–7 минут'),
         h('a', { class: 'btn', id: 'first-words', href: '#/w/verbs-1' }, 'Начать с первых слов'),
         h('a', { class: 'btn ghost', id: 'first-look', href: '#/' }, 'Просто посмотреть приложение')));

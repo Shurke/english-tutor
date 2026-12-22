@@ -8,9 +8,9 @@ const LISTS = ['verbs', 'nouns', 'adjectives'];
 
 /** Сферы (topics — темы слов, поле topic, близкие к сфере). Остальные сферы — в плане, см. COURSE.md. Пока нет файлов tech-* и life-*, для них показываются общие примеры. */
 export const SPHERES = [
-  { id: 'hr', title: 'Рекрутмент и HR', topics: ['people'] },
-  { id: 'tech', title: 'Разработка и IT', topics: ['tech', 'projects'] },
-  { id: 'life', title: 'Повседневная жизнь', hint: 'быт, путешествия, разговоры не о работе', topics: [] }, // порядок слов не меняет
+  { id: 'hr', title: 'Рекрутмент и HR', hint: 'вакансии, собеседования, офферы', topics: ['people'] },
+  { id: 'tech', title: 'Разработка и IT', hint: 'релизы, баги, команда разработки', topics: ['tech', 'projects'] },
+  { id: 'life', title: 'Повседневная жизнь', hint: 'быт, поездки, разговоры не о работе', topics: [] }, // порядок слов не меняет
 ];
 /** Порядок пунктов в выборе сфер (экран «Примеры к словам»). */
 export const PICK_ORDER = ['tech', 'hr', 'life'];

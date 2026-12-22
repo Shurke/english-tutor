@@ -22,11 +22,13 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     await p.waitForSelector('#spheres');
     check((await texts(p, '#wscreen h1, #wscreen h2')).join() === 'Примеры к словам' && (await p.locator('#wscreen h1').count()) === 1, 'на экране выбора один заголовок: h1 «Примеры к словам»');
     check(p.url().endsWith('#/spheres') && (await p.locator('#spheres input').count()) === 3, 'экран выбора сфер: три пункта');
-    check((await texts(p, '#spheres b')).join() === 'Разработка и IT,Рекрутмент и HR,Повседневная жизнь' && (await p.locator('#spheres .sub').first().textContent()).includes('быт'), 'пункты: IT, HR, повседневная жизнь с пояснением; «Общих примеров» нет');
+    check((await texts(p, '#spheres b')).join() === 'Разработка и IT,Рекрутмент и HR,Повседневная жизнь' && (await p.locator('#spheres .sub').last().textContent()).includes('быт'), 'пункты: IT, HR, повседневная жизнь с пояснением; «Общих примеров» нет');
     check((await p.textContent('#spheres-sample')).includes('Будут примеры из обычной деловой переписки') && (await p.locator('#spheres-sample li').count()) === 1, 'ничего не отмечено — один деловой образец');
     await p.check('#sphere-tech');
     await p.waitForFunction(() => document.querySelectorAll('#spheres-sample li').length === 1 && document.querySelector('#spheres-sample').textContent.includes('Разработка и IT'));
     check((await p.locator('.tick-row .pen.tick').count()) === 1, 'у выбранной сферы галочка ручкой');
+    check(new Set(await p.locator('.tick-row').evaluateAll((e) => e.map((x) => Math.round(x.getBoundingClientRect().height)))).size <= 2
+      && (await p.locator('.tick-slot').evaluateAll((e) => e.every((x) => x.offsetWidth === 24 && getComputedStyle(x).borderTopStyle === 'solid'))), 'у каждой строки квадрат 24px');
     await p.check('#sphere-life');
     await p.waitForFunction(() => document.querySelectorAll('#spheres-sample li').length === 2);
     const sample = await p.textContent('#spheres-sample');
@@ -57,14 +59,17 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     check((await p.textContent('#first-note')) === 'Это слово на месте. Посмотрите, где два глагола подряд.', 'другое слово: подсказка');
     await p.click('.first-word >> text=am');
     check((await p.locator('.first-word .pen.strike').count()) === 1 && (await p.textContent('#first-note')).startsWith('Agree уже глагол, am не нужно.'), 'верно: am зачёркнуто ручкой, объяснение');
+    check((await p.locator('.first-right .pen.under').count()) === 2 && (await p.locator('.first-sentence').textContent()) === 'I am agree with you.' && await noOverflow(p), `${width}: остальное предложение подчёркнуто зелёным`);
     await p.click('#first-next');
     check((await p.textContent('.firstrun h1')) === 'О чём вам нужны примеры?' && await skip(), 'второй экран: выбор сферы');
     await p.check('#sphere-hr');
     await p.waitForFunction(() => document.querySelector('#spheres-sample').textContent.includes('Рекрутмент и HR'));
     check((await stored(p, 'english-tutor-settings')).spheres?.join() === 'hr' && await noOverflow(p), 'выбор сохранён, образец поменялся');
+    check((await p.locator('.pick-note').textContent()) === 'Можно выбрать несколько или ни одной.' && await p.getByRole('checkbox', { checked: true }).count() === 1
+      && new Set(await p.locator('.tick-row').evaluateAll((e) => e.map((x) => Math.round(x.querySelector('.txt').getBoundingClientRect().height)))).size === 1, `${width}: строки одной высоты, это флажки`);
     await p.click('#first-next');
     check((await p.textContent('.firstrun h1')) === 'С чего начнём?' && (await p.getAttribute('#first-placement', 'href')) === '#/placement'
-      && (await p.getAttribute('#first-words', 'href')) === '#/w/verbs-1' && (await p.locator('.firstrun .btn.primary').count()) === 1 && await skip(), 'третий экран: тест слов, первые слова, просмотр');
+      && (await p.locator('#first-placement').evaluate((e) => e.offsetHeight)) <= 60 && (await p.getAttribute('#first-words', 'href')) === '#/w/verbs-1' && (await p.locator('.firstrun .btn.primary').count()) === 1 && await skip(), 'третий экран: тест слов, первые слова, просмотр');
     await p.click('#first-look');
     await p.waitForSelector('#home[data-ready]');
     await p.reload();
