@@ -32,6 +32,14 @@ export default async function ({ newPage, URL0, phone, check }) {
   check((await css('#bank .tok.ghost', 'visibility')) === 'visible' && (await css('#bank .tok.ghost', 'boxShadow')).includes('inset')
     && Math.abs(hole.width - before.width) < 1 && Math.abs(hole.height - before.height) < 1, 'на месте взятой плитки — углубление того же размера');
 
+  await p.goto(URL0 + '#/spheres');
+  await p.reload(); // в main стояла проба
+  await p.waitForSelector('#spheres .tick-row');
+  check((await css('#spheres', 'boxShadow')) !== 'none', '«Примеры к словам»: строки с галочками на листе');
+  await p.goto(URL0 + '#/settings');
+  await p.reload();
+  await p.waitForSelector('#spheres .tick-row');
+  check((await css('#spheres', 'boxShadow')) === 'none', 'в «Настройках» они уже на листе, второго листа внутри нет');
   console.log('Движение');
   await p.goto(URL0 + '#/course');
   await p.reload();
