@@ -130,6 +130,7 @@ export const percent = (x) => `${Math.round(x * 100)}%`;
 /** Годится ли предложение для диктанта: 8–25 слов, одно предложение, без имён собственных и странных знаков. */
 export function suitable(text) {
   const t = String(text ?? '').trim();
+  if (/[а-яё]/i.test(t)) return false; // пример из теории с русской припиской («… — нейтральное»)
   const n = words(t).length;
   if (n < MIN_WORDS || n > MAX_WORDS) return false;
   if (/[_/\\()[\]{}<>@#*=+|~]|\bsb\b|\bsth\b|\.\.\./.test(t)) return false;

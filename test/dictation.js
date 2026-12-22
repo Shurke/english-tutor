@@ -47,6 +47,7 @@ export default function run({ check }) {
   // ---- материал ----
   const good = 'Please send me the report before the meeting on Friday afternoon.';
   check(D.suitable('We should review the budget before the next meeting starts.') && !D.suitable('Too short for dictation.'), 'длина: от 8 слов');
+  check(!D.suitable('I wanted to follow up on my last message — нейтральное, самое частое'), 'с русской припиской не берём');
   check(!D.suitable(Array(30).fill('word').join(' ') + '.'), 'длина: не больше 25 слов');
   check(!D.suitable('Please send the report to Maria before the meeting starts today.') && !D.suitable(good), 'имена, дни и месяцы не берём');
   check(D.suitable('I think I will take the train home this evening after work.') && D.suitable('He said I should call him back as soon as possible.'), 'I и начало предложения — не имена');
