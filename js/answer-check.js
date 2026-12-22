@@ -214,10 +214,20 @@ function trapSpot(input, traps, answers) {
   }
   return null;
 }
+/** Слова сверки (строчные, без сокращений) → тот же кусок, как его набрал ученик. */
+const asTyped = (input) => (words) => {
+  const raw = String(input).split(/\s+/).filter(Boolean);
+  for (let i = 0; i < raw.length; i++) for (let j = i + 1; j <= raw.length; j++) {
+    const piece = raw.slice(i, j).join(' ');
+    if (plain(piece) === words) return piece.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').replace(/\bi\b/g, 'I');
+  }
+  return words.replace(/\bi\b/g, 'I');
+};
 /** Ловушка уже объясняет своё место: вторым пояснением идёт только ошибка из другого. */
 const withTrap = (diag, trap, rest) => {
   if (!trap) return diag;
   const { also, ...main } = diag;
+  if (main.say === ELSEWHERE) delete main.say; // ошибка названа ловушкой: «не совпало» рядом лишнее
   return rest?.say && rest.say !== ELSEWHERE ? { ...main, also: { kind: rest.kind, say: rest.say, ...(rest.sure === false ? { sure: false } : {}) } } : main;
 };
 
@@ -296,7 +306,7 @@ export function checkAnswer(step, input) {
   const n = nearest(base, all, answers.length ? answers : all);
   const keyMissing = step.goal === 'transform' && !!step.key && !variants(input)[0].includes(canon(step.key.toLowerCase()).join(' '));
   const fits = (list) => all.some((a) => accepts(graphOf(a), list));
-  const diag = (skip) => diagnose(step, n, keyMissing, skip, fits);
+  const diag = (skip) => diagnose(step, n, keyMissing, skip, fits, asTyped(input));
   return { ...res, best: n?.answer ?? answers[0] ?? '', diff: n?.diff ?? null, keyMissing, trap: trap ? { say: trap.say } : null, diag: withTrap(diag(), trap, inTrap.size ? diag(inTrap) : null) };
 }
 

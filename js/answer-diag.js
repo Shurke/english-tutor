@@ -45,6 +45,10 @@ const AUXILIARY = new Set([...MODALS, 'am', 'is', 'are', 'was', 'were', 'be', 'b
 const NUMBER = /^(one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|few|several)$/;
 const PERIOD = /^(minute|hour|day|week|month|year)s?$/;
 const ASKING = /^(know|tell|ask|asked|wonder|sure|idea|confirm|check|say|said|decide|see|clear|unsure|question|doubt|explain)$/;
+// формы, которые выбирает подлежащее
+const AGREE = [['am', 'is', 'are'], ['was', 'were'], ['has', 'have'], ['do', 'does']];
+const agreeing = (a, b) => AGREE.some((set) => set.includes(a) && set.includes(b)) || [a + 's', a + 'es', a.replace(/y$/, 'ies')].includes(b) || [b + 's', b + 'es', b.replace(/y$/, 'ies')].includes(a);
+const BOUNDARY = /^(and|but|because|so|that|if|when|while|although|or)$/;
 const BE_DO = new Set(['am', 'is', 'are', 'was', 'were', 'be', 'been', 'do', 'does', 'did', 'have', 'has', 'had', 'will', 'would']);
 // здесь верно и с артиклем, и без: in (the) hospital, in (the) future
 const EITHER_ARTICLE = /^(hospital|school|university|college|prison|church|court|work|home|bed|town|class|future|office|night|summer|winter|spring|autumn|fall)$/;
@@ -67,9 +71,10 @@ export const adverbOf = (adj, adv) => adv === `${adj}ly` || (adj.endsWith('y') &
 /**
  * n — результат nearest() из js/answer-check.js → { kind, say?, also?: { kind, say } }.
  * Каждое расхождение разбирается отдельно; объяснений не больше двух, главное — первое.
- * skip — слова ученика (индексы), о которых уже сказала ловушка шага; fits(слова) — принимается ли такой ответ.
+ * skip — слова ученика (индексы), о которых уже сказала ловушка шага; fits(слова) — принимается ли такой ответ;
+ * typed(слова) — как ученик это набрал (регистр, сокращения): в кавычках показываем его запись.
  */
-export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = () => false) {
+export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = () => false, typed = (w) => w) {
   if (keyMissing) return { kind: 'key', say: `Нужно использовать слово ${q(step.key)} без изменений.` };
   const ops = n?.ops.filter((o) => o.op !== 'skip') ?? [];
   const bad = ops.filter((o) => o.op !== 'eq');
@@ -163,6 +168,22 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     if (was && now) add(4, hunk, 'form', `В образце здесь ${q(now)}, а у вас ${q(was)}.`, false);
   }
 
+  /** Подлежащее у глагола на месте i то же, что в образце: иначе согласование с образцом ничего не говорит. */
+  const sameSubject = (i) => {
+    const edge = (o) => /[.,!?;:]$/.test(o.s ?? '') || BOUNDARY.test(o.a ?? '');
+    let from = i;
+    while (from > 0 && !edge(ops[from - 1])) from--;
+    const back = ops.slice(from, i);
+    if (back.some((o) => o.op !== 'eq')) return false;
+    // there is …, where are … — подлежащее стоит после глагола
+    if (back.length && !/^(there|here|what|where|how|who)$/.test(back.at(-1).a)) return true;
+    for (let j = i + 1; j < ops.length; j++) {
+      if (ops[j].op !== 'eq') return false;
+      if (edge(ops[j])) break;
+    }
+    return true;
+  };
+
   // ---- расхождения по одному: уверенно — только служебное слово или форма в совпавшем окружении ----
   ops.forEach((o, i) => {
     if (o.op === 'eq' || used.has(o)) return;
@@ -197,14 +218,14 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
         else if (alone && article(got, noun)) add(2, [o], 'article', `Артикль ${q(got)}${before} не нужен.`);
       } else if (PREPS.has(got)) {
         // предлог в конце предложения относится к слову далеко впереди (Who did you talk to?): не судим
-        if (alone && leftSame && after && !joined && !(got === 'to' && /^(help|helps|helped)$/.test(left))) add(3, [o], 'preposition', `Предлог ${q(got)}${before} не нужен.`);
+        if (alone && leftSame && after && !joined && !(got === 'to' && /^(help|helps|helped)$/.test(left))) add(3, [o], 'preposition', `Предлог ${q(typed(got))}${before} не нужен.`);
       }
     } else if (noPrep(got, user[k + 1], user[k + 2])) add(1, [o], 'preposition', `Перед ${user[k + 1]} предлог ${q(got)} не ставят.`);
     else if (got === 'other' && want === 'another' && !plural(follows)) add(1, [o], 'form', 'Перед одним предметом — another, а не other.');
     else if (adverbOf(got, want)) { if (leftSame && !/^(safe|quick|slow|tight|clean|hard|late|direct)$/.test(got)) add(1, [o], 'form', `Здесь нужно наречие: ${say}, а не ${got}.`); }
     else if (/^(this|that)$/.test(got) && /^(these|those)$/.test(want)) { if (rightSame && plural(follows)) add(1, [o], 'form', `Перед множественным числом — ${got === 'this' ? 'these' : 'those'}, а не ${got}.`); }
     else if (UNCOUNTABLE.has(want) && got === `${want}s`) add(1, [o], 'form', `${want} — неисчисляемое, без -s.`);
-    else if (PRONOUNS.some((set) => set.includes(got) && set.includes(want))) { if (leftSame && rightSame) add(2, [o], 'form', `Здесь нужна форма ${q(say)}, а не ${q(got)}.`); }
+    else if (PRONOUNS.some((set) => set.includes(got) && set.includes(want))) { if (leftSame && rightSame) add(2, [o], 'form', `Здесь нужна форма ${q(say)}, а не ${q(typed(got))}.`); }
     else if (ARTICLES.has(got) && ARTICLES.has(want)) { if (rightSame && after) add(2, [o], 'article', `Здесь артикль ${either(options(ARTICLES).length ? options(ARTICLES) : [want])}, а не ${q(got)}.`); }
     else if (PREPS.has(got) && PREPS.has(want)) { if (leftSame && rightSame && !swappable(got, want)) add(2, [o], 'preposition', `Здесь нужно ${either(options(TIME_PREPS).length ? options(TIME_PREPS) : [want])}, а не ${q(got)}.`); }
     else if (sameLemma(got, want)) {
@@ -214,33 +235,38 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
       const agrees = /^(he|she|it)$/.test(left) || /^(he|she|it|i|you|we|they)$/.test(prev?.u ?? '');
       const loose = (/^(was|were)$/.test(got) && /^(was|were)$/.test(want)) || (/^(is|are|has|have)$/.test(got) && /^(team|staff|company|family|government|management|committee|police)$/.test(left));
       if (!leftSame || !rightSame || loose || (number && !counted && !agrees)) return;
+      if (agreeing(got, want) && !(number && counted) && !sameSubject(i)) return;
       if (/ing$/.test(want) && (PREPS.has(left) || left === 'before' || left === 'after') && left !== 'to') add(1, [o], 'form', `После ${left} — форма на -ing: ${say}, а не ${got}.`);
       else { // другие формы того же слова, с которыми ответ тоже верен
         const fit = options(new Set(PARADIGMS.find((p) => p.includes(want)) ?? formsOf(want)));
-        add(2, [o], 'form', `Нужна другая форма: ${fit.length > 1 ? either(fit) : q(say)}, а не ${q(got)}.`);
+        add(2, [o], 'form', `Нужна другая форма: ${fit.length > 1 ? either(fit) : q(say)}, а не ${q(typed(got))}.`);
       }
     } else if (isWord && want.length >= 4 && oneEdit(got, want) && isWord(want) && !isRealWord(got, want)) add(2, [o], 'spelling', `Опечатка в слове ${q(say)}.`);
   });
 
   // ---- всё остальное: только правда об образце ----
   const rest = [];
+  // «нет X», когда X в образце есть (или «есть ещё Y», когда Y набрано), — противоречие: тогда не перечисляем
+  const service = (w) => ARTICLES.has(w) || PREPS.has(w) || BE_DO.has(w) || w === 'not';
+  let torn = false;
   for (let i = 0, j; i < ops.length; i = j + 1) {
     for (j = i; j < ops.length && ops[j].op !== 'eq' && !used.has(ops[j]);) j++;
     const hunk = ops.slice(i, j).filter((o) => o.u === undefined || !skip.has(U.indexOf(o)));
     if (!hunk.length) continue;
+    torn ||= hunk.some((o) => (o.u !== undefined && !service(o.u) && right.includes(o.u)) || (o.a !== undefined && !service(o.a) && user.includes(o.a)));
     const was = hunk.map((o) => o.u).filter(Boolean).join(' '), now = hunk.filter((o) => o.a !== undefined).map(word).filter(Boolean).join(' ');
     const after = ops.slice(j).find((x) => x.a !== undefined);
     const one = hunk.length === 1 ? hunk[0].u ?? hunk[0].a : '';
     const kind = ARTICLES.has(one) ? 'article' : PREPS.has(one) ? 'preposition' : hunk.every((o) => o.op === 'ins') ? 'extra' : hunk.every((o) => o.op === 'del') ? 'missing'
       : hunk.length === 1 && sameLemma(hunk[0].u, hunk[0].a) ? 'form' : 'word';
-    const say = was && now ? `В образце здесь ${q(now)}, а у вас ${q(was)}.` : was ? `В образце нет ${q(was)}.` : `В образце есть ещё ${q(now)}${after ? ` перед ${word(after)}` : ''}.`;
+    const say = was && now ? `В образце здесь ${q(now)}, а у вас ${q(typed(was))}.` : was ? `В образце нет ${q(typed(was))}.` : `В образце есть ещё ${q(now)}${after ? ` перед ${word(after)}` : ''}.`;
     rest.push({ rank: 9, at: i, kind, say, sure: false });
   }
 
   const order = (x, y) => x.rank - y.rank || x.at - y.at;
   const sure = found.filter((f) => f.sure).sort(order), neutral = [...found.filter((f) => !f.sure), ...rest].sort((x, y) => x.at - y.at);
   // различий много — не перечисляем
-  const list = [...sure, ...(sure.length + neutral.length <= 2 ? neutral : [])];
+  const list = [...sure, ...(!torn && sure.length + neutral.length <= 2 ? neutral : [])];
   if (!list.length) return { kind: 'word', say: ELSEWHERE, sure: false };
   const out = (f) => ({ kind: f.kind, say: f.say, ...(f.sure ? {} : { sure: false }) });
   const [first, second] = list;

@@ -205,6 +205,19 @@ export default async function run({ check }) {
   const bad = answers(ERRORS), named = bad.filter((x) => !x.r.ok && sure(x));
   check(bad.length >= 60 && bad.every((x) => !x.r.ok) && named.length >= 0.85 * bad.length, `настоящие ошибки: конкретная причина у ${named.length} из ${bad.length}`);
 
+  // доводка: чужое подлежащее, запись ученика, ловушка без «не совпало», противоречие
+  const [a, b, c, d] = answers(`g-home:11|The radiators in our apartment aren't working.
+Мой диван промок|A burst pipe left my sofa soaked.
+clarify:12|What exactly do you mean by that?
+thanks:12|I'm really thankful, thank you very much for your help with the project.`);
+  const texts = ({ r }) => [r.trap?.say ?? r.diag.say, r.diag.also?.say].filter(Boolean).join(' // ');
+  check(!sure(a) && !/Нужна/.test(texts(a)), `согласование при другом подлежащем не утверждаем: ${texts(a)}`);
+  check(texts(b) === 'Не совпало с образцом. Сравните с ним свой вариант.', `без противоречий «нет X, а здесь X»: ${texts(b)}`);
+  check(c.r.trap && !texts(c).includes('Не совпало') && !String(c.r.diag.say).includes('Не совпало'), `рядом с ловушкой нет «не совпало»: ${texts(c)}`);
+  check(!/i am/.test(texts(d)), `слова ученика — как набраны: ${texts(d)}`);
+  const typed = answers('thanks:12|Thank you very much, I\'m grateful for your help with the project.')[0];
+  check(!/«i am|«i /.test(texts(typed)), `I с заглавной: ${texts(typed)}`);
+
   const unsure = right.find((x) => !x.r.ok && !x.r.near && !x.r.trap);
   check(coachInfo(unsure.r).unsure === true && !('kind' in coachInfo(unsure.r)) && !('unsure' in coachInfo(named.find((x) => !x.r.trap).r)), 'тренеру: unsure без kind; у доказанной причины флага нет');
 }
