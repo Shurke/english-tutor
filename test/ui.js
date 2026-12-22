@@ -256,6 +256,7 @@ const FILES = [
   { name: 'ui-font', weight: 9, run: async () => { await (await import('./ui-font.js')).default(ctx); } },
   { name: 'ui-story', weight: 20, run: async () => { await (await import('./ui-story.js')).default(ctx); } },
   { name: 'ui-info', weight: 2, run: async () => { await (await import('./ui-info.js')).default(ctx); } },
+  { name: 'ui-rhythm', weight: 4, run: async () => { await (await import('./ui-rhythm.js')).default(ctx); } },
   { name: 'ui-trust', weight: 1, run: async () => { await (await import('./ui-trust.js')).default(ctx); } },
 ];
 

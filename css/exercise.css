@@ -73,3 +73,6 @@
 .typed, textarea.text-input.upgrade-input, textarea.dict-input { font-size: max(17px, 1em); }
 textarea.text-input.upgrade-input, textarea.dict-input { font-size: 18px; }
 .typed, textarea.upgrade-input, textarea.dict-input { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.form-field .filled { font-size: 24px; line-height: 1.6; }
+.wordcard mark { background: none; padding: 0; font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.tf-key b { padding: 0; background: none; }

@@ -73,7 +73,11 @@ export function reveal(fb, button) {
 export function typingField(host, field) {
   field.addEventListener('focus', () => {
     host.classList.add('typing');
-    setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+    // прокручиваем, только если поле не видно над панелью с кнопкой (и над клавиатурой)
+    setTimeout(() => {
+      const r = field.getBoundingClientRect(), bottom = (window.visualViewport?.height ?? window.innerHeight) - 96;
+      if (r.top < 0 || r.bottom > bottom) field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 300);
   });
 }
 
