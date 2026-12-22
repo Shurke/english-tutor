@@ -32,7 +32,7 @@ export function sessionMemory() {
         if (s && OWN.has(s.goal)) {
           // у order given — уже всё предложение; у пропуска и перефразирования к вписанному добавляется остальное
           const text = phrases(id, ex, s, info).wrong;
-          if (first && text && !RU.test(text)) sentences.set(id, { text, ru: s.ru ?? s.hint ?? '' });
+          if (first && text && !RU.test(text)) sentences.set(id, { text: text[0].toUpperCase() + text.slice(1), ru: s.ru ?? s.hint ?? '' });
         } else if (ex?.type === 'type' || ex?.type === 'forms') {
           const label = S.sourceOf(id)?.label(id);
           if (label) words.set(id, { text: label.text, ru: label.sub });
