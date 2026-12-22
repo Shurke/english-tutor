@@ -257,7 +257,7 @@ export default function run({ check }) {
   const avg = (who, key) => rows.reduce((n, r) => n + r[who][key], 0) / rows.length;
   const f = (x) => x.toFixed(2);
   // пороги с запасом: полные числа — `node test/sim.js`
-  check(avg('coach', 'words') > 0.85 * avg('old', 'words'), `слов, которые ученик может написать: тренер ${Math.round(avg('coach', 'words'))}, прежний порядок ${Math.round(avg('old', 'words'))}`);
+  check(avg('coach', 'words') >= 0.95 * avg('old', 'words'), `слов, которые ученик может написать: тренер ${Math.round(avg('coach', 'words'))}, прежний порядок ${Math.round(avg('old', 'words'))}`);
   check(avg('coach', 'weakError') < avg('old', 'weakError') - 0.1, `ошибки в слабых видах на 42-й день: ${f(avg('coach', 'weakError'))} против ${f(avg('old', 'weakError'))}`);
   check(avg('coach', 'recall') >= 0.6, `тренер находит настоящие слабые места: ${f(avg('coach', 'recall'))}`);
   check(rows.every((r) => r.coach.tasks <= r.old.tasks * 1.1 && r.coach.tasks >= r.old.tasks * 0.9), 'число заданий сравнимо');

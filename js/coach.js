@@ -17,11 +17,13 @@ import { plural } from './dom.js';
 
 export const SHARE = { review: 0.55, weak: 0.3, fresh: 0.17 };
 // Числа подобраны симуляцией (test/sim.js). Нового меньше постепенно: полная доля, пока просрочено не больше
-// RAMP[0] занятия, и ноль с RAMP[1]. С этого же порога — завал: почти всё занятие уходит на повторения.
-const RAMP = [0.6, 1.5];
-const PILE_SHARE = { review: 0.77, weak: 0.15 };
+// RAMP[0] занятия, и ноль с RAMP[1].
+const RAMP = [1, 3];
+// с PILE занятий просроченного — завал: почти всё занятие уходит на повторения
+const PILE = 1.5;
+const PILE_SHARE = { review: 0.85, weak: 0.1 };
 const PER_KIND = [2, 3], MAX_KINDS = 3, AGAIN_AFTER = [5, 8], RETRY_AFTER = 4, REUSE_DAYS = 14;
-const FORGOT = 0.8, EASY = 0.85, DEFAULT_SEC = 20;
+const EASY = 0.85, DEFAULT_SEC = 20;
 // слабое место — когда ошибок и правда много: реже 15 % — это обычная забывчивость, ею занимаются повторения
 export const WEAK_RATE = 0.15;
 const FIRST = { probes: 10, words: 6 };
@@ -141,11 +143,13 @@ export function recentAccuracy(learner, today) {
 }
 
 const nWords = (n) => `${n} ${plural(n, 'слово и выражение', 'слова и выражения', 'слов и выражений')}`;
-function explain({ first, due, forgot, exDue, weakParts, learner, today, noFresh, lowAccuracy, newN }) {
+function explain({ first, due, words, exDue, exercises, weakParts, learner, today, noFresh, lowAccuracy, newN }) {
   if (first) return ['Это первое занятие: по нему станет видно, что вам даётся труднее.', `${newN} новых слов — с них начнутся повторения.`];
   const out = [];
-  if (due) out.push(`${nWords(due)} пора повторить${forgot ? `, ${forgot} из них вы почти забыли` : ''}.`);
-  else if (exDue) out.push(`${exDue} ${plural(exDue, 'упражнение', 'упражнения', 'упражнений')} с прошлыми ошибками пора повторить.`);
+  // только то, что будет сегодня: общий объём просроченного пугает и ничего не говорит о занятии
+  const one = words % 10 === 1 && words % 100 !== 11;
+  if (due && words) out.push(`Сегодня ${nWords(words)} на повторение${due > words ? `: ${one ? 'выбрано то, что' : 'выбраны те, что'} пора освежить` : ''}.`);
+  else if (exDue && exercises) out.push(`Сегодня ${exercises} ${plural(exercises, 'упражнение', 'упражнения', 'упражнений')} с прошлыми ошибками.`);
   if (noFresh) out.push('Новых слов сегодня нет: сначала разберём накопившиеся повторения.');
   for (const { kind, n, fresh } of weakParts.slice(0, 2)) {
     const { errors } = recent(learner.kinds[kind], today);
@@ -207,9 +211,8 @@ export function compose({ state, learner, progress, today, size = 20, seed = 1, 
 
   const dueAll = live.filter(([, c]) => c.due <= today);
   const dueWords = dueAll.filter(([id]) => !isStepId(id) && !id.startsWith('r:'));
-  const forgot = dueWords.filter(([, c]) => S.retrievability(c, today, k) < FORGOT).length;
   const room0to1 = Math.min(1, Math.max(0, (RAMP[1] * size - dueAll.length) / ((RAMP[1] - RAMP[0]) * size)));
-  const pile = dueAll.length >= RAMP[1] * size;
+  const pile = dueAll.length >= PILE * size;
   const accuracy = recentAccuracy(learner, today);
   const lowAccuracy = accuracy !== null && accuracy < 0.75;
 
@@ -274,7 +277,10 @@ export function compose({ state, learner, progress, today, size = 20, seed = 1, 
   const ordered = withRepeats(base, rng);
 
   const count = (role) => ordered.filter((x) => x.role === role).length;
-  const why = explain({ first, due: dueWords.length, forgot, exDue: dueAll.length - dueWords.length, weakParts, learner, today, noFresh: room0to1 === 0 && !first, lowAccuracy, newN: count('new') });
+  const overdue = new Set(dueAll.map(([id]) => id));
+  const planned = ordered.filter((x) => x.role === 'review' && overdue.has(x.id));
+  const exercise = (x) => isStepId(x.id) || x.id.startsWith('r:');
+  const why = explain({ first, due: dueWords.length, words: planned.filter((x) => !exercise(x)).length, exercises: planned.filter(exercise).length, exDue: dueAll.length - dueWords.length, weakParts, learner, today, noFresh: !first && room0to1 < 1 && !count('new'), lowAccuracy, newN: count('new') });
   return {
     items: ordered,
     parts: { review: count('review'), weak: count('weak'), probe: count('probe'), new: count('new'), again: count('again'), kinds: weakParts },

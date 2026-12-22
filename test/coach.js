@@ -23,7 +23,7 @@ export default function run({ check }) {
   check(new Set(p.items.filter((x) => x.role !== 'again').map((x) => x.id)).size === p.items.length - p.parts.again, 'одно задание не попадает в занятие дважды');
   const gaps = p.items.map((x, i) => (x.role === 'new' ? p.items.findIndex((y) => y.role === 'again' && y.id === x.id) - i : null)).filter((x) => x !== null);
   check(gaps.length === 3 && gaps.every((g) => g >= 4 && g <= 8) && p.items.filter((x) => x.role === 'again').every((x) => x.lv === 2), `новое возвращается через 5–8 заданий на уровне 2: ${gaps.join(', ')}`);
-  check(p.why[0] === '12 слов и выражений пора повторить.' && /^Артикли: 4 ошибки за две недели, сегодня \d новых? предложени/.test(p.why[1]) && p.why.length <= 3, `объяснение: ${p.why.join(' ')}`);
+  check(/^Сегодня \d+ (слов|слова)\S* и выражени\S+ на повторение\.?/.test(p.why[0]) && /^Артикли: 4 ошибки за две недели, сегодня \d новых? предложени/.test(p.why[1]) && p.why.length <= 3, `объяснение: ${p.why.join(' ')}`);
   check(p.minutes === 7 && p.items.every((x) => x.id && x.role && x.module && x.type), 'минуты и поля заданий');
   check(JSON.stringify(build(stateWith(12, T), weakArticles())) === JSON.stringify(p), 'один seed — одно занятие');
 
@@ -32,10 +32,10 @@ export default function run({ check }) {
   check(build(stateWith(12, T), served).items.every((x) => x.role !== 'weak' || !ids.includes(x.id)), 'предложение, показанное меньше 14 дней назад, не берётся');
 
   const pile = build(stateWith(60, T - 10, 30), weakArticles());
-  check(pile.parts.new === 0 && pile.why.includes('Новых слов сегодня нет: сначала разберём накопившиеся повторения.'), 'большой завал: нового нет, и это сказано');
-  check(/из них вы почти забыли/.test(pile.why[0]), `почти забытые названы: ${pile.why[0]}`);
-  const news = [12, 21, 30].map((n) => build(stateWith(n, T), weakArticles()).parts.new);
-  check(news.join() === '3,2,0', `нового плавно меньше: при 12, 21 и 30 просроченных — ${news.join(', ')}`);
+  check(pile.parts.new === 0 && pile.why.includes('Новых слов сегодня нет: сначала разберём накопившиеся повторения.'), 'просрочено три занятия: нового нет, и это сказано');
+  check(/^Сегодня \d+ (слово и выражение|слова и выражения|слов и выражений) на повторение: выбран\S+ те?.*пора освежить\.$/.test(pile.why[0]) && !/60|забыли/.test(pile.why.join(' ')), `названо только сегодняшнее, без общего числа: ${pile.why[0]}`);
+  const news = [20, 40, 60].map((n) => build(stateWith(n, T), weakArticles()).parts.new);
+  check(news.join() === '3,2,0', `нового плавно меньше: при 20, 40 и 60 просроченных — ${news.join(', ')}`);
   const cardWeak = L.fresh();
   for (let i = 0; i < 4; i++) L.record(cardWeak, { kinds: ['meaning'], ok: false, day: T - 2 });
   check(build(stateWith(12, T), cardWeak).parts.weak === 0, 'вид, который тренируют карточки, отдельных слотов не занимает');

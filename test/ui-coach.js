@@ -71,7 +71,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   await p.click('#today-go');
   await p.waitForSelector('#c-step');
   const total = composed.items.length;
-  check(p.url().endsWith('#/today') && (await text(p, '#w-count')) === `1 / ${total}` && (await p.getAttribute('#c-step', 'data-id')) === composed.items[0].id, `открывается то же занятие: 1 / ${total}`);
+  check(p.url().endsWith('#/today') && (await text(p, '#c-count')) === `1 / ${total}` && (await p.getAttribute('#c-step', 'data-id')) === composed.items[0].id, `открывается то же занятие: 1 / ${total}`);
   check((await p.locator('#tabs').isHidden()) && await noOverflow(p), 'без нижнего меню и горизонтальной прокрутки');
 
   // ошибаемся в первом упражнении урока, которое попадётся, и запоминаем его
@@ -88,10 +88,10 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   }
   const mid = await session(p);
   check(mid.i === 4 && mid.results.length === 4, 'ход занятия сохраняется');
-  const nextId = await p.getAttribute('#c-step', 'data-id'), count = await text(p, '#w-count');
+  const nextId = await p.getAttribute('#c-step', 'data-id'), count = await text(p, '#c-count');
   await p.reload();
   await p.waitForSelector('#c-step');
-  check((await text(p, '#w-count')) === count && (await p.getAttribute('#c-step', 'data-id')) === nextId, `после перезагрузки — с того же задания (${count})`);
+  check((await text(p, '#c-count')) === count && (await p.getAttribute('#c-step', 'data-id')) === nextId, `после перезагрузки — с того же задания (${count})`);
   await home(p);
   check((await text(p, '#today-go')) === 'Продолжить занятие' && (await session(p)).i === 4, 'на главном — «Продолжить занятие»');
   await p.click('#today-go');
@@ -127,7 +127,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
 
   // ---------- второй раз в день ----------
   await home(p);
-  check((await text(p, '#today-go')) !== 'Начать занятие' && (await p.locator('#plan [data-plan="coach-more"]').count() + await p.locator('#today-go[data-action="coach-more"]').count()) === 1, 'после занятия: «Ещё 10 заданий»');
+  check((await text(p, '#today-go')) !== 'Начать занятие' && (await p.locator('#plan [data-plan="coach-more"]').count() + await p.locator('#today-go[data-action="coach-more"]').count()) === 1, 'после занятия: «Ещё N заданий»');
   await p.click('#plan [data-plan="coach-more"], #today-go[data-action="coach-more"]');
   await p.waitForSelector('#c-step');
   const second = await session(p);
@@ -174,6 +174,9 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check(q.errors.length === 0, `нет ошибок в консоли ${q.errors.join('; ')}`);
   await q.context().close();
 
+  // ---------- старый ученик: сохранение, записанное прежним приложением (test/srs-old.js, до v58) ----------
+  await oldStudent({ newPage, URL0, check, noOverflow, stored, view, t, shots: SHOTS });
+
   // ---------- с накопленным прогрессом и после перерыва ----------
   const r = await newPage(view);
   await r.goto(URL0);
@@ -186,10 +189,64 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   }, [t, LESSONS[0].id]);
   await home(r);
   check((await text(r, '#today-back')).startsWith('Вы не занимались 6 дней'), 'перерыв назван');
-  check(/40 слов и выражений пора повторить/.test(await text(r, '#today-box')) && (await text(r, '#today-go')) === 'Начать занятие', 'с прогрессом: объяснение с настоящим числом');
+  check(/Сегодня \d+ (слов|слова)[а-я ]* на повторение: выбраны те, что пора освежить/.test(await text(r, '#today-box')) && !/40 слов/.test(await text(r, '#today-box')) && (await text(r, '#today-go')) === 'Начать занятие', 'с прогрессом: названо сегодняшнее, без общего числа');
   check((await r.locator('#today-preview .gap').count()) === 1, 'предложение с пропуском');
   check((await r.locator('#plan [data-plan="lesson"]').count()) === 1 && (await r.locator('#plan [data-plan="story"]').count()) === 1, 'ниже — начатый урок и история');
   await shots(r, 'home-progress');
   check(r.errors.length === 0, `нет ошибок в консоли ${r.errors.join('; ')}`);
   await r.context().close();
+}
+
+async function oldStudent({ newPage, URL0, check, noOverflow, stored, view, t, shots }) {
+  const W = await import('../js/words.js');
+  const Old = await import('./srs-old.js');
+  const state = Old.fresh();
+  const ids = W.allDecks().flatMap((d) => d.ids).slice(0, 60);
+  ids.forEach((id, i) => {
+    Old.introduce(state, id, t - 40 + (i % 5));
+    for (let k = 0, day = t - 38 + (i % 5); k < i % 5 && day < t; k++, day += Old.INTERVALS[state.cards[id].box]) Old.grade(state, id, (i + k) % 7 !== 0, day);
+  });
+  const progress = { lessons: { [LESSONS[0].id]: { stars: 3, runs: 1, at: 1 }, [LESSONS[1].id]: { stars: 2, runs: 1, at: 2 } } };
+  const p = await newPage(view);
+  await p.goto(URL0);
+  await p.evaluate(([srs, progress, t]) => {
+    localStorage.clear();
+    localStorage.setItem('english-tutor-onboarded', '1');
+    localStorage.setItem('english-tutor-srs', srs);
+    localStorage.setItem('english-tutor-progress', progress);
+    localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 20, celebrated: 0, days: { [t - 2]: { c: 20, l: 0 } } }));
+  }, [JSON.stringify(state), JSON.stringify(progress), t]);
+  const home = async () => { await p.goto(URL0); await p.reload(); await p.waitForSelector('#home[data-ready]'); };
+  const shot = async (name) => {
+    if (!shots) return;
+    await p.waitForTimeout(450);
+    await p.screenshot({ path: join(shots, `c2-${name}.png`) });
+  };
+  await home();
+  check((await p.textContent('#today-go')).trim() === 'Начать занятие', 'старый ученик: на главном занятие дня');
+  await shot('home');
+  await p.click('#today-go');
+  await p.waitForSelector('#c-step');
+  for (let k = 0; k < 6; k++) await answer(p, { wrong: k === 1 });
+  const id = await p.getAttribute('#c-step', 'data-id'), count = await p.textContent('#c-count');
+  await p.click('#wscreen .bar .back'); // закрыть на середине
+  await p.waitForSelector('#home[data-ready]:not([hidden])');
+  check((await p.textContent('#today-go')).trim() === 'Продолжить занятие', 'закрыли на середине — «Продолжить»');
+  await p.click('#today-go');
+  await p.waitForSelector('#c-step');
+  check((await p.getAttribute('#c-step', 'data-id')) === id && (await p.textContent('#c-count')) === count, `то же задание (${count})`);
+  for (let k = 0; k < 60 && !(await p.locator('#coach-done').count()); k++) await answer(p);
+  await p.waitForSelector('#coach-done');
+  await shot('result');
+  await home();
+  const more = await p.textContent('[data-plan="coach-more"], [data-action="coach-more"]');
+  check(/Ещё \d+ задани/.test(more), `на главном: ${more.trim()}`);
+  await shot('home-done');
+  const after = (await stored(p, 'english-tutor-srs')).cards;
+  const lost = ids.filter((x) => !after[x] || after[x].seen < state.cards[x].seen || after[x].lapses < state.cards[x].lapses);
+  const kept = await stored(p, 'english-tutor-progress');
+  check(!lost.length && JSON.stringify(kept) === JSON.stringify(progress), `прогресс цел: ${ids.length} карточек и уроки (потеряно ${lost.length})`);
+  check(await noOverflow(p), 'нет горизонтальной прокрутки');
+  check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
+  await p.context().close();
 }

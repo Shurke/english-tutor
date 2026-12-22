@@ -15,8 +15,8 @@ export default async function run({ newPage, URL0, phone }) {
     await p.click('#tabs [data-tab="progress"]');
     await p.waitForSelector('#pg-empty');
     check((await p.locator('#wscreen .pg, #wscreen .cal, #wscreen .pg-chart').count()) === 0 && !/(^|\D)0(\D|$)/.test(await p.textContent('#wscreen')), 'новичку — без нулей и пустых графиков');
-    check((await p.getAttribute('#pg-start', 'href')) === '#/w/verbs-1' && await noOverflow(p), 'одна фраза и кнопка первого шага');
-    check(p.errors.length === 0, `без модуля тренера ошибок нет ${p.errors.join('; ')}`);
+    check((await p.getAttribute('#pg-start', 'href')) === '#/today' && await noOverflow(p), 'одна фраза и кнопка первого шага');
+    check(p.errors.length === 0, `новый экран без ошибок ${p.errors.join('; ')}`);
     await p.context().close();
   }
   const srs = { newDay: 0, newCount: 0, cards: {
@@ -49,7 +49,7 @@ export default async function run({ newPage, URL0, phone }) {
     const weak = await p.locator('#pg-weak [data-weak]').evaluateAll((a) => a.map((x) => x.dataset.weak));
     check(weak.join() === 'i:touch-base,w:allocate', 'что не получается — только от двух ошибок, по их числу');
     check((await p.locator('#pg-load .pg-chart li').count()) === 7 && (await p.locator('#pg-path').count()) === 1, 'повторения на 7 дней и путь к C1');
-    check((await p.locator('#pg-improved, #pg-memory').count()) === 0, 'без модуля тренера его разделов нет');
+    check((await p.locator('#pg-improved, #pg-memory').count()) === 0, 'пока ответов мало, разделов тренера нет');
     check(await noOverflow(p), 'нет горизонтальной прокрутки');
     await p.click('#wall [data-id="w:allocate"]');
     await p.waitForSelector('#wscreen .wcard');

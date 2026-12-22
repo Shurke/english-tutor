@@ -89,7 +89,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await text('#goal-text')) === 'Сегодня: 8 из 20 заданий', 'сегодня: 8 из 20 заданий');
   const pv = await p.evaluate(() => ({ text: document.querySelector('#today-preview')?.textContent, gap: !!document.querySelector('#today-preview .gap') }));
   check(pv.gap && !/allocate/i.test(pv.text), `повторение: предложение с пропуском, ответ не раскрыт (${pv.text})`);
-  check(/1 слово и выражение пора повторить/.test(await text('#today-box')), 'объяснение называет число повторений');
+  check(/Сегодня 1 слово и выражение на повторение/.test(await text('#today-box')), 'объяснение называет число повторений');
   await oneStep('есть повторения');
   await tab('course');
   check((await text('[data-module="words"] .status')) === 'Выучено 0 из 1500', 'статус слов');

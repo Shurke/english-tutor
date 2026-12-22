@@ -52,7 +52,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const p = await newPage(view);
     await seed(p, 'english-tutor-srs', { cards: { 'w:allocate': { box: 1, due: t - 1, seen: 1, lapses: 0, last: t - 2 }, 'w:clarify': { box: 1, due: t, seen: 1, lapses: 0, last: t - 2 } }, newDay: 0, newCount: 0 });
     await p.goto(URL0);
-    check((await p.textContent('#today-go')) === 'Начать занятие' && /2 слова и выражения пора повторить/.test(await p.textContent('#today-box')), 'при повторениях: занятие дня, они названы в объяснении');
+    check((await p.textContent('#today-go')) === 'Начать занятие' && /Сегодня 2 слова и выражения на повторение/.test(await p.textContent('#today-box')), 'при повторениях: занятие дня, они названы в объяснении');
     check((await p.locator('#plan a').count()) <= 2, 'ниже не больше двух второстепенных');
     check((await p.locator('.week .pen').count()) === 0, 'без занятий галочек нет');
     await p.context().close();

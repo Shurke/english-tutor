@@ -47,9 +47,10 @@ export default function run({ check }) {
   check(day.main.id === 'coach' && day.main.href === '#/today' && day.main.button === 'Начать занятие' && ids(day) === 'coach,lesson,story', 'занятие дня — главный шаг, под ним начатый урок и история');
   check(buildPlan({ coach: { ...coach, started: true } }).main.button === 'Продолжить занятие', 'прерванное занятие — «Продолжить»');
   check(ids(buildPlan({ coach, checkpoint: 'continue', lesson: lesson(true), story })) === 'coach,checkpoint,story' && ids(buildPlan({ coach, lesson: lesson(false), deck, newLeft: 40, reading })) === 'coach', 'вторым — только начатое: контрольная или урок');
-  const after = buildPlan({ due: 12, lesson: lesson(false), deck: next, newLeft: 40, quick: 20, coach: { done: true }, story });
+  const after = buildPlan({ due: 12, lesson: lesson(false), deck: next, newLeft: 40, quick: 20, coach: { done: true, count: 10 }, story });
   check(ids(after) === 'lesson,coach-more,story' && after.items[0].button === 'Ещё 10 заданий' && after.items[0].href === '#/today/more', 'после занятия: урок главный, «Ещё 10 заданий» второстепенным; повторения и колоды не предлагаются');
-  check(ids(buildPlan({ coach: { done: true } })) === 'coach-more' && buildPlan({ coach: { done: true, started: true } }).main.button === 'Продолжить занятие', 'больше нечего — ещё занятие');
+  check(ids(buildPlan({ coach: { done: true, count: 4 } })) === 'coach-more' && buildPlan({ coach: { done: true, count: 4 } }).main.button === 'Ещё 4 задания' && buildPlan({ coach: { done: true, started: true } }).main.button === 'Продолжить занятие', 'больше нечего — ещё занятие, на кнопке настоящее число');
+  check(!buildPlan({ coach: { done: true, count: 0 } }).main && ids(buildPlan({ lesson: lesson(true), coach: { done: true, count: 0 } })) === 'lesson', 'собрать нечего — кнопки «Ещё» нет');
 
   const home = homePlan(P.fresh());
   check(home.main.id === 'coach' && home.main.button === 'Начать занятие' && home.main.count > 0 && home.main.why.length && home.main.parts.every((x) => x.kind && x.count && x.title) && home.back === null, 'новый ученик: первое занятие с объяснением');

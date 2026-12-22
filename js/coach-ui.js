@@ -7,6 +7,7 @@ import { lessonById } from './lessons.js';
 import * as CS from './coach-session.js';
 import { renderExercise } from './exercise-ui.js';
 import { bar } from './deck-ui.js';
+import { sessionBar } from './session-bar.js';
 import { recordAnswer, isWeak } from './answer-log.js';
 import { getLearner } from './learner-store.js';
 import { weakest } from './learner.js';
@@ -36,14 +37,16 @@ export function renderCoach(host, mode) {
   const body = h('div', { id: 'c-step' });
   if (!s.items.length) return empty(host);
   if (s.done) return result(host, s);
-  host.replaceChildren(bar('#/', true), h('h2', { class: 'lesson-title' }, 'Занятие'), body);
+  const track = sessionBar('#/', 'c-count');
+  host.replaceChildren(track.header, h('h2', { class: 'sr-only' }, 'Занятие'), body);
+  // продолжаем прерванное: чёрточки уже отвеченных заданий
+  s.results.slice(0, s.i).forEach((r, k) => { track.set(k, s.items.length); track.mark(!!r.ok); });
 
   function render() {
     const it = CS.current(s);
     if (!it) { CS.finalize(s); return result(host, s); }
     const t = today(), card = state.cards[it.id];
-    document.getElementById('w-meter').style.width = `${(s.i / s.items.length) * 100}%`;
-    document.getElementById('w-count').textContent = `${s.i + 1} / ${s.items.length}`;
+    track.set(s.i, s.items.length);
     window.scrollTo(0, 0);
     const lv = it.role === 'new' ? 1 : it.role === 'again' ? 2 : card?.lv;
     const ex = S.sourceOf(it.id).exercise(it.id, { box: card?.box ?? 1, lv, avoid: card?.ex, rng: Math.random });
@@ -55,6 +58,7 @@ export function renderCoach(host, mode) {
     if (label) body.prepend(h('p', { class: 'phase' }, label));
     renderExercise(inner, ex, {
       onAnswer: (ok, info = {}) => {
+        track.mark(ok || isWeak(info));
         if (!it.retry) {
           recordAnswer({ id: it.id, ex, lessonId: it.id.startsWith('x:') ? it.id.split(':')[1] : null, ok, info, source: 'coach', apply: schedule(it, t) });
           logActivity({ cards: 1 });
@@ -102,9 +106,10 @@ function result(host, s) {
   const lesson = weak && teachingLessons(weak.id).map(lessonById).find((l) => l && !P.isDone(done, l.id));
   if (lesson) res.append(h('p', {}, h('a', { id: 'coach-lesson', href: `#/l/${lesson.id}` }, `Урок: ${lesson.title}`)));
 
+  const more = CS.nextCount(progressNow());
   res.append(h('div', { class: 'actions' },
-    h('button', { type: 'button', class: 'btn primary', id: 'coach-more', onclick: () => renderCoach(host, 'more') }, 'Ещё 10 заданий'),
-    h('a', { class: 'btn', href: '#/' }, 'На главный экран')));
+    more ? h('button', { type: 'button', class: 'btn primary', id: 'coach-more', onclick: () => renderCoach(host, 'more') }, CS.moreLabel(more)) : null,
+    h('a', { class: more ? 'btn' : 'btn primary', href: '#/' }, 'На главный экран')));
   host.replaceChildren(bar('#/'), res);
   window.scrollTo(0, 0);
 }

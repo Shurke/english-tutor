@@ -1,6 +1,7 @@
 // Проверки движка повторений (js/srs.js), данных слов и генерации упражнений (js/words.js).
 // Подключается из test/run.js; можно запускать и отдельно: `node test/srs.js`.
 import * as S from '../js/srs.js';
+import * as M from '../js/memory.js';
 import * as W from '../js/words.js';
 import * as Old from './srs-old.js';
 import { pickVoice } from '../js/speak.js';
@@ -65,7 +66,9 @@ export async function run() {
   check(q.length === 4 && q[0] === 't:a' && q[1] === 't:d' && new Set(q.slice(2)).size === 2 && q.slice(2).every((x) => x === 't:b' || x === 't:f'), `просроченные первыми, дальше сегодняшние: ${q.join(' ')}`);
   check(JSON.stringify(S.dueIds(st, T)) === JSON.stringify(q), 'порядок внутри дня стабилен');
   check(S.dueIds(st, T, 2).join() === 't:b,t:a', `не помещаются: сначала те, где повторение даст больше всего: ${S.dueIds(st, T, 2).join()}`);
-  check(S.dueIds(st, T, 1).join() === 't:f', `завал больше трёх порций: сначала те, что ещё можно спасти: ${S.dueIds(st, T, 1).join()}`);
+  const worth = (id, c) => M.gainOf({ s: c.s ?? S.INTERVALS[c.box], d: c.d ?? 5 }, T - c.last) * S.retrievability(c, T);
+  const best = ['t:a', 't:b', 't:d', 't:f'].sort((a, b) => worth(b, st.cards[b]) - worth(a, st.cards[a]))[0];
+  check(S.dueIds(st, T, 1).join() === best, `завал больше трёх порций: вероятность вспомнить × польза повторения: ${S.dueIds(st, T, 1).join()}`);
   check(S.dueCount(st, T) === 4, 'dueCount считает всех, без лимита');
   const s0 = S.stats(st, T);
   check(JSON.stringify(s0) === JSON.stringify({ total: 6, learned: 1, learning: 5, dueToday: 4, dueTomorrow: 1 }), `stats: ${JSON.stringify(s0)}`);
@@ -81,7 +84,8 @@ export async function run() {
   for (let k = 0; k < 100; k++) big.cards['t:' + k] = { box: 1, due: T - (k % 7), seen: 0, lapses: 0, last: 0 };
   for (let k = 0; k < 100; k++) big.cards['t:' + k].last = T - 1 - (k % 50);
   const bq = S.dueIds(big, T);
-  check(bq.length === S.SESSION_MAX && bq.every((id, i) => i === 0 || S.retrievability(S.load(big).cards[bq[i - 1]], T) >= S.retrievability(S.load(big).cards[id], T)), `сессия не длиннее ${S.SESSION_MAX}, по убыванию вероятности вспомнить`);
+  const full = S.load(big).cards, value = (id) => M.gainOf({ s: full[id].s ?? S.INTERVALS[full[id].box], d: full[id].d ?? 5 }, T - full[id].last) * S.retrievability(full[id], T);
+  check(bq.length === S.SESSION_MAX && bq.every((id, i) => i === 0 || value(bq[i - 1]) >= value(id) - 1e-12), `сессия не длиннее ${S.SESSION_MAX}, по убыванию «вспомнить × польза»`);
   // источники вперемешку
   S.registerSource('u', fake);
   const mix = S.fresh();

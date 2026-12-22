@@ -12,6 +12,7 @@ import { cardsOn } from './activity.js';
 import { addSession } from './learner.js';
 import { kindById } from './mistakes.js';
 import { selectedSpheres } from './topics.js';
+import { plural } from './dom.js';
 
 export const KEY = 'english-tutor-session';
 export const MIN_SIZE = 10, MAX_SIZE = 30, DEFAULT_SEC = 20;
@@ -77,6 +78,14 @@ export function ensure(progress, { more = false } = {}) {
   if (s.items.length) write(s);
   return s;
 }
+
+/** Сколько заданий соберётся в следующее занятие сегодня; 0 — собрать нечего. */
+export function nextCount(progress) {
+  const day = today(), saved = read(day), learner = ensureSeeded();
+  const n = saved?.done ? saved.n + 1 : learner.sess.filter((x) => x.day === day).length + 1;
+  return create({ day, n, size: MIN_SIZE, key: '', state: getState(), learner, progress }).items.length;
+}
+export const moreLabel = (count) => `Ещё ${count} ${plural(count, 'задание', 'задания', 'заданий')}`;
 
 /** Закончено ли сегодня хотя бы одно занятие. */
 export const doneToday = (day = today()) => getLearner().sess.some((x) => x.day === day);

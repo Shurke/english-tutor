@@ -32,7 +32,7 @@ const POS = { verbs: 'глаголы', nouns: 'существительные', 
 export function actionText(a) {
   if (a.id === 'coach') return { button: a.started ? 'Продолжить занятие' : 'Начать занятие', title: 'Занятие на сегодня', sub: '' };
   if (a.id === 'coach-more') {
-    const t = a.started ? 'Продолжить занятие' : 'Ещё 10 заданий';
+    const t = a.started ? 'Продолжить занятие' : CS.moreLabel(a.count);
     return { button: t, title: t, sub: '' };
   }
   if (a.id === 'story') return { button: a.title, title: a.title, sub: a.sub };
@@ -71,7 +71,7 @@ export function actionText(a) {
  *   4. следующий текст из «Чтения»;
  *   5. урок «Общего английского»;
  *   6. контрольная, когда подошёл срок;
- *   если ничего из этого нет — «Ещё 10 заданий», оно же первое из второстепенных.
+ *   если ничего из этого нет — «Ещё N заданий», оно же первое из второстепенных (собрать нечего — его нет).
  * Без занятия (coach = null: тренировать нечего) перед уроками идут повторение и новые слова, а в конце — быстрое занятие.
  * ctx: { due, lesson | null, deck | null, newLeft, quick (сколько карточек) | 0, reading | null, checkpoint: 'due' | 'continue' | null,
  *        coach: { done, started, minutes, count, parts, why, preview } | null, story: { href, title, sub } | null }
@@ -96,7 +96,8 @@ export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, qu
     main = { id: 'coach', href: '#/today', module: 'coach', ...rest };
     items = [list.find((a) => (a.id === 'checkpoint' && a.resume) || (a.id === 'lesson' && a.started)), tale];
   } else if (coach) {
-    const more = { id: 'coach-more', href: coach.started ? '#/today' : '#/today/more', module: 'coach', started: coach.started };
+    const more = coach.started || coach.count
+      ? { id: 'coach-more', href: coach.started ? '#/today' : '#/today/more', module: 'coach', started: coach.started, count: coach.count } : null;
     main = list[0] ?? more;
     items = [main === more ? null : more, tale];
   } else {
@@ -150,8 +151,8 @@ function nextDeck(state) {
 /** Занятие дня для главного экрана: собранное сохраняется и открывается на #/today тем же самым. */
 function coachLine(progress, state, t) {
   if (CS.doneToday(t)) {
-    const s = CS.read(t);
-    return { done: true, started: !!s && !s.done && s.i > 0 };
+    const s = CS.read(t), started = !!s && !s.done && s.i > 0;
+    return { done: true, started, count: started ? 0 : CS.nextCount(progress) };
   }
   const s = CS.ensure(progress);
   if (!s.items.length) return null;

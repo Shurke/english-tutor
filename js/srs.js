@@ -183,13 +183,14 @@ export const dueCount = (state, today) => liveEntries(state).filter(([, c]) => c
 /**
  * Карточки к повторению: просроченные первыми, дальше по дню; в одном дне — вперемешку (стабильно в течение дня).
  * Если их больше лимита, сначала те, где повторение сегодня даст больше всего знания (M.gainOf). Если завал
- * больше трёх порций, всё не разобрать: сначала те, что ещё можно спасти (по убыванию вероятности вспомнить).
+ * больше трёх порций, всё не разобрать: вес умножается на вероятность вспомнить — впереди то, что ещё можно спасти
+ * и где повторение при этом что-то даст (по одной вероятности брали бы то, что и так помнится).
  * boost — префиксы карточек слабого вида: им в этой очереди приоритет.
  */
 export function dueIds(state, today, limit = SESSION_MAX, boost = []) {
   const due = liveEntries(state).filter(([, c]) => c.due <= today);
-  const score = (c) => (due.length > 3 * limit ? retrievability(c, today)
-    : M.gainOf({ s: c.s ?? INTERVALS[c.box], d: c.d ?? 5 }, today - c.last, factor(personal, levelOf(c))));
+  const gain = (c) => M.gainOf({ s: c.s ?? INTERVALS[c.box], d: c.d ?? 5 }, today - c.last, factor(personal, levelOf(c)));
+  const score = (c) => gain(c) * (due.length > 3 * limit ? retrievability(c, today) : 1);
   const r = due.length > limit ? new Map(due.map(([id, c]) => [id, score(c) * (boost.some((p) => id.startsWith(p)) ? 1.25 : 1)])) : null;
   return due
     .sort((a, b) => (r ? r.get(b[0]) - r.get(a[0]) : 0) || a[1].due - b[1].due || hash(a[0] + today) - hash(b[0] + today) || (a[0] < b[0] ? -1 : 1))

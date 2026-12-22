@@ -68,7 +68,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: {
       'w:allocate': { box: 1, due: t - 2, seen: 1, lapses: 0, last: t - 3 }, 'w:clarify': { box: 4, due: t, seen: 3, lapses: 0, last: t - 16 }, 'w:delegate': { box: 2, due: t + 1, seen: 1, lapses: 0, last: t - 2 } }, newDay: 0, newCount: 0 })), t);
     await p.reload();
-    check(/2 слова и выражения пора повторить/.test(await p.textContent('#today-box')), 'две карточки к повторению названы в объяснении занятия');
+    check(/Сегодня 2 слова и выражения на повторение/.test(await p.textContent('#today-box')), 'две карточки к повторению названы в объяснении занятия');
     check(await noOverflow(p), 'блок помещается в 375px');
     await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-home.png') });
     // всё повторено
@@ -170,7 +170,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     };
     await p.evaluate(([cards]) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards, newDay: 0, newCount: 0 })), [cards]);
     await p.reload();
-    check(/5 слов и выражений пора повторить/.test(await p.textContent('#today-box')), 'на главном: 5 карточек (идиомы без источника и завтрашнее не считаются)');
+    check(/Сегодня 5 слов и выражений на повторение/.test(await p.textContent('#today-box')), 'на главном: 5 карточек (идиомы без источника и завтрашнее не считаются)');
     await p.goto(URL0 + '#/review');
     await p.waitForSelector('#r-step');
     check((await p.textContent('#r-count')).trim() === '1 / 5', 'сессия из 5 карточек');

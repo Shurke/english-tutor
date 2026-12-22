@@ -121,7 +121,7 @@ function habitBlock() {
 
 const WEAK = 5;
 function weakBlock(state, info) {
-  const rows = info?.enough
+  const rows = info?.enough && info.work.length
     ? info.work.map((w) => h('li', {}, h('a', { class: 'row', href: w.href, 'data-work': w.id },
       h('span', { class: 'txt' }, w.text), icon('chevron'))))
     : weakCards(state).filter((w) => w.lapses >= 2).map((w) => { // одна ошибка ещё ничего не значит
