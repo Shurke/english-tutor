@@ -173,7 +173,7 @@ function renderModule(m) {
     box.prepend(h('a', { class: 'row', href: '#/everyday', id: 'everyday-link' },
       h('span', { class: 'ico', 'aria-hidden': 'true' }, icon('talk')),
       h('span', { class: 'txt' }, h('b', {}, 'Сценарии с диалогами'),
-        h('small', {}, done ? `Пройдено сценариев: ${done}` : 'Быт, еда, поездки, здоровье, общение: сценарии по темам'))));
+        h('small', {}, done ? `Пройдено сценариев: ${done}` : 'Быт, еда, поездки, здоровье, общение'))));
   }
   show('module');
 }

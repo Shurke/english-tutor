@@ -175,7 +175,7 @@ export function renderCheck(root) {
       list.length
         ? h('ul', { class: 'freq' }, ...list.map((f) => h('li', {}, h('span', { class: `lvl lvl-${f.level}` }, LEVELS[f.level]), h('b', {}, f.title),
           h('small', {}, `в ${f.checks} из последних проверок, всего ${f.total}`))))
-        : h('p', { class: 'sub' }, 'Появятся, когда одно и то же правило сработает минимум в двух ваших проверках. Помним последние 20 текстов.'));
+        : h('p', { class: 'sub' }, 'Появятся, когда одно и то же правило сработает минимум в двух ваших проверках. Хранятся последние 20 текстов.'));
   }
   function drawHistory() {
     const list = getHistory();

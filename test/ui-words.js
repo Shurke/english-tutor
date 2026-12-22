@@ -215,6 +215,11 @@ export default async function run({ browser, URL0, newPage, phone }) {
     check((await p.locator('#wscreen .wstats, #words-review').count()) === 0 && (await p.locator('[data-deck="verbs-1"] .go').count()) === 1, 'новичку без счётчиков и кнопки повторения, у колоды стрелка');
     await p.goto(URL0 + '#/review');
     const t = today();
+    await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:allocate': { box: 5, due: t + 1, seen: 5, lapses: 0, last: t - 30, s: 35, d: 5, lv: 2 } }, newDay: 0, newCount: 0 })), t);
+    await p.reload();
+    await p.waitForSelector('#review-empty');
+    check((await p.textContent('#review-empty')).includes('Всё повторено') && (await p.textContent('#review-empty')).includes('Следующие повторения — завтра: 1.'), 'с карточками без очереди — «Всё повторено» и дата');
+    check((await p.evaluate(() => getComputedStyle(document.querySelector('#review-empty')).textAlign)) === 'left', 'пустой экран по левому краю');
     await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:allocate': { box: 5, due: t, seen: 5, lapses: 0, last: t - 30, s: 35, d: 5, lv: 2 } }, newDay: 0, newCount: 0 })), t);
     await p.reload();
     check(await visible(p, '#typed'), 'карточка из высокой коробки — ввод с клавиатуры');

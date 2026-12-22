@@ -10,4 +10,5 @@
 .pl-sum { margin: 0 0 14px; }
 .pl-sum .btn { margin-top: 10px; }
 #placement-link { margin: 12px 0; border-block: 1px solid var(--hair-2); }
+.wstats + #placement-link { margin-top: -12px; border-top: 0; } /* без кнопки между ними не должно быть двух линий подряд */
 /* предложение теста на главном: одна строка под «Словами», не карточка */
