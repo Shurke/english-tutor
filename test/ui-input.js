@@ -70,7 +70,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   const tr = typed[0];
   await p.waitForSelector('#typed');
   check((await p.getAttribute('#typed', 'lang')) === 'en' && (await p.getAttribute('#typed', 'autocapitalize')) === 'off' && (await p.getAttribute('#typed', 'autocorrect')) === 'off', 'поле: lang=en, без автокоррекции и автокапитализации');
-  check((await p.textContent('.tf-key b')).toLowerCase() === tr.key && (await p.textContent('.typed-step')).includes(tr.before), 'transform: ключевое слово и начало предложения показаны');
+  check((await p.textContent('.typed-step .task b')).toLowerCase() === tr.key && (await p.textContent('.typed-step')).includes(tr.before), 'transform: ключевое слово и начало предложения показаны');
   await p.focus('#typed');
   await p.waitForTimeout(500);
   await shot('transform-focus');

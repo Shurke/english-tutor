@@ -52,7 +52,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
     return { bad: bad.slice(0, 5), shown, none, tasks: [...tasks] };
   }, t);
   check(all.bad.length === 0 && all.shown > 500, `инструкция и предложение совпадают с экраном задания: ${all.shown} заданий, без предложения ${all.none} ${all.bad.join('; ')}`);
-  check(['Составьте предложение', 'Вставьте одно слово', 'Переведите на английский', 'Дополните', 'Найдите ошибку и выберите исправленное предложение'].every((x) => all.tasks.includes(x)), `инструкции: ${all.tasks.join(' · ')}`);
+  check(['Составьте предложение', 'Вставьте в предложение одно слово', 'Переведите на английский', 'Дополните', 'Найдите ошибку и выберите исправленное предложение'].every((x) => all.tasks.includes(x)), `инструкции: ${all.tasks.join(' · ')}`);
 
   // ---------- собранные занятия: «Сегодня» → первое задание ----------
   const lessonIds = await p.evaluate(async () => (await import('./js/lessons.js')).LESSONS.flatMap((l) => l.steps.map((s, k) => (s.answers || s.options ? `x:${l.id}:${k}` : null))).filter(Boolean));
