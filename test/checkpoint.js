@@ -3,6 +3,7 @@ import BANK from '../js/data/checkpoint.js';
 import { LESSONS } from '../js/lessons.js';
 import * as A from '../js/answer-check.js';
 import * as C from '../js/checkpoint.js';
+import { correctText } from '../js/check.js';
 import * as P from '../js/path-ui.js';
 import * as W from '../js/checkpoint-work.js';
 import KINDS_OF from '../js/data/checkpoint-kinds.js';
@@ -188,6 +189,21 @@ export default function run({ check, fail }) {
   const first = q.filter((x) => x.i !== undefined).map((x) => x.i);
   const next = W.buildQueue({ ...failed, fixed: first }, items, { pool, rng: () => 0.5 });
   check(next.length > 0 && next.every((x) => x.i === undefined || !first.includes(x.i)), 'занятие продолжается: исправленное не повторяется');
+
+  const rich = (x) => x.id || pool(W.kindOf('A', x.i)).length >= W.POOL_MIN;
+  check(q.every(rich) && q[1].id && q.filter((x) => x.id).length >= 8, 'занятие начинается с видов, где есть другие предложения');
+  for (const v of C.VARIANTS) { // всё снова неверно: «Ещё» не повторяет то же самое
+    const its = C.itemsOf(BANK[v]), e = C.newEntry(100, v, its.map((it) => (it.step ? 'zzz' : 0))), seenItems = new Set(), sizes = [];
+    for (let n = 0; n < 2; n++) {
+      const list = W.buildQueue(e, its, { pool });
+      sizes.push(list.length);
+      for (const x of list) if (x.id) e.used[x.kind] = [...(e.used[x.kind] ?? []), x.id]; else { e.tries[x.i] = (e.tries[x.i] ?? 0) + 1; seenItems.add(x.i); }
+    }
+    check(seenItems.size === 30 && Math.max(...sizes) <= 20, `${v}: все ответы неверные — за два занятия показаны все 30 заданий (${sizes.join(' и ')})`);
+    check(C.loadKept(JSON.stringify([e]), 35)[0].tries[0] === e.tries[0] && W.buildQueue(e, its, { pool }).length > 0, `${v}: попытки сохраняются, занятия не кончаются`);
+  }
+  const low = Object.values(BANK).flatMap((b) => b.transform).filter((s) => !/^[A-Z“]/.test(correctText(s)));
+  check(!low.length && correctText(items[4].step).startsWith('Hardly had we'), 'верный ответ в начале предложения — с заглавной');
 
   // ошибки контрольной не идут в повторение
   const src = ['js/checkpoint.js', 'js/checkpoint-ui.js'];

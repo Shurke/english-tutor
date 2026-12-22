@@ -47,29 +47,38 @@ export function markModel(entry, learner, items) {
 }
 
 /**
- * Занятие по ошибкам: каждое неисправленное задание ещё раз ({ i }) и сразу после него другое предложение на то же
- * правило ({ id, kind }). Видов с большим числом ошибок — первыми; не больше EXTRA_MAX предложений на вид за всё время.
+ * Занятие по ошибкам: неисправленное задание ещё раз ({ i }) и сразу после него другое предложение на то же правило
+ * ({ id, kind }); за всё время не больше EXTRA_MAX предложений на вид. Порядок: сначала задания, которых в проработке ещё
+ * не было, среди них — виды, где есть другие предложения, потом виды с большим числом ошибок. Предложения не вытесняют
+ * задания: каждое успевает показаться за столько занятий, сколько нужно самим заданиям (30 — за два).
  * pool(kind) → id предложений, avoid — id из сегодняшнего занятия.
  */
 export function buildQueue(entry, items, { pool, avoid = new Set(), rng = Math.random }) {
-  const byKind = new Map();
+  const kinds = new Map();
   for (const i of errorsOf(entry, items)) {
     const k = kindOf(entry.variant, i);
-    (byKind.get(k) ?? byKind.set(k, []).get(k)).push(i);
+    if (!kinds.has(k)) {
+      const ids = pool(k), used = entry.used[k] ?? [], rich = ids.length >= POOL_MIN;
+      const ranked = !rich ? [] : ids.filter((id) => !used.includes(id))
+        .map((id) => ({ id, r: (avoid.has(id) ? 2 : 0) + rng() })).sort((a, b) => a.r - b.r).map((x) => x.id);
+      kinds.set(k, { kind: k, rich, ranked, used: used.length, all: [] });
+    }
+    kinds.get(k).all.push(i);
   }
+  const tries = (i) => entry.tries?.[i] ?? 0;
+  const order = [...kinds.values()].sort((a, b) => b.rich - a.rich || b.all.length - a.all.length)
+    .flatMap((k) => k.all.filter((i) => !entry.fixed.includes(i)).map((i) => ({ i, k })))
+    .sort((a, b) => tries(a.i) - tries(b.i)); // сортировка устойчивая: внутри одного числа попыток порядок видов сохраняется
+  const fresh = order.filter((x) => !tries(x.i)).length;
+  let room = fresh ? Math.ceil(fresh / BATCH) * BATCH - fresh : BATCH; // сколько предложений помещается, не отодвигая новые задания
   const out = [];
-  for (const [kind, all] of [...byKind].sort((a, b) => b[1].length - a[1].length)) {
-    const used = entry.used[kind] ?? [];
-    const ids = pool(kind);
-    const ranked = ids.length < POOL_MIN ? [] : ids.filter((id) => !used.includes(id))
-      .map((id) => ({ id, r: (avoid.has(id) ? 2 : 0) + rng() })).sort((a, b) => a.r - b.r);
-    let quota = Math.min(EXTRA_MAX, all.length) - used.length;
-    for (const i of all) {
-      if (entry.fixed.includes(i)) continue;
-      const chunk = [{ i }];
-      if (quota > 0 && ranked.length) { chunk.push({ id: ranked.shift().id, kind }); quota--; }
-      if (out.length + chunk.length > BATCH) return out;
-      out.push(...chunk);
+  for (const { i, k } of order) {
+    if (out.length === BATCH) break;
+    out.push({ i });
+    if (room > 0 && out.length < BATCH && k.ranked.length && k.used < Math.min(EXTRA_MAX, k.all.length)) {
+      out.push({ id: k.ranked.shift(), kind: k.kind });
+      k.used++;
+      room--;
     }
   }
   return out;

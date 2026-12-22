@@ -4,7 +4,7 @@ import { h } from './dom.js';
 import { TYPED_TASK, givenWord } from './task-text.js';
 import { checkAnswer, answersOf } from './answer-check.js';
 import { reasonInfo } from './answer-attempt.js';
-import { correctText } from './check.js';
+import { correctText, opening } from './check.js';
 import { answerInfo } from './answer-info.js';
 import { signal, feedbackEl, filled, underlined, nextButton, reveal, typingField, formId } from './answer-ui.js';
 import { markupEl, rewritten } from './markup.js';
@@ -98,15 +98,15 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
 
   /** Ответ на месте поля: в предложении с пропуском — слово, иначе своя строка с правкой. */
   function line(res, disputed = false) {
-    const mine = res.core || input.value.trim();
+    const mine = opening(step, res.core || input.value.trim()), best = res.best && opening(step, res.best);
     const typed = input.value.trim();
     const fixed = res.typo ? typed.replace(new RegExp(res.typo.got, 'i'), res.typo.want) : null;
     if (goal === 'cloze' || goal === 'wordform') return filled(typed, fixed ?? res.best, !fixed && (res.ok || disputed));
     if (fixed) return markupEl(typed, fixed);
     if (res.ok || disputed || !res.best) return underlined(goal === 'transform' ? mine : typed);
     // внутри предложения две строки не поставить: там зачёркнутое и нужное стоят рядом
-    if (goal === 'transform' && rewritten(mine, res.best)) return filled(mine, res.best, false);
-    return markupEl(mine, res.best);
+    if (goal === 'transform' && rewritten(mine, best)) return filled(mine, best, false);
+    return markupEl(mine, best);
   }
 
   /** «Не знаю»: верный ответ на месте поля и пояснение; ни «Неверно», ни зачёркивания. */
@@ -118,7 +118,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     altNote.hidden = true;
     host.classList.remove('typing');
     const expected = answersOf(step)[0];
-    input.after(goal === 'translate' ? underlined(step.shown ?? expected) : filled(expected, '', true));
+    input.after(goal === 'translate' ? underlined(step.shown ?? expected) : filled(opening(step, expected), '', true));
     const fb = feedbackEl({ ok: false, right: correctText(step) });
     fb.classList.replace('wrong', 'unsure');
     fb.querySelector('.verdict').textContent = 'Без ответа.';
@@ -136,7 +136,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     const reason = reasonInfo(step, value, res);
     const unsure = !!reason.unsure; // такого варианта нет в ответах, но ошибка не доказана: без красного и без «Неверно»
     if (!unsure) input.classList.add(res.ok ? 'right' : 'wrong');
-    let shown = unsure ? h('p', { class: 'markup', lang: 'en' }, res.core || value.trim()) : line(res);
+    let shown = unsure ? h('p', { class: 'markup', lang: 'en' }, opening(step, res.core || value.trim())) : line(res);
     input.hidden = true;
     input.after(shown);
     const fb = unsure ? feedbackEl({ ok: false, note: 'Такого варианта нет в ответах. Сравните с образцом.' })
@@ -154,10 +154,10 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
 
     if (res.ok) {
       onAnswer(true, info);
-      if (res.also) fb.append(h('p', { class: 'why also' }, res.also.say), h('p', { class: 'sample' }, 'Образец: ', h('span', { lang: 'en' }, expected)));
+      if (res.also) fb.append(h('p', { class: 'why also' }, res.also.say), h('p', { class: 'sample' }, 'Образец: ', h('span', { lang: 'en' }, opening(step, expected))));
       if (res.typo) fb.append(h('p', { class: 'typo sr-only' }, h('span', { lang: 'en' }, `${res.typo.got} → ${res.typo.want}`)));
     } else {
-      if (unsure) fb.append(h('p', { class: 'sample' }, 'Образец: ', h('span', { lang: 'en' }, expected)));
+      if (unsure) fb.append(h('p', { class: 'sample' }, 'Образец: ', h('span', { lang: 'en' }, opening(step, expected))));
       const why = res.trap?.say ?? res.diag?.say; // сначала причина
       if (why) fb.append(h('p', { class: 'why' }, why));
       const also = unsure ? null : res.diag?.also?.say; // вторая ошибка в том же ответе

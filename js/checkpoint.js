@@ -54,7 +54,7 @@ export function loadRun(raw, size) {
 // ---------- сохранённые ответы ----------
 /**
  * Запись: { day, variant, a (ответы по порядку), done (проход закончен), replay (ответы даны заново при разборе),
- * mine (номера, где ученик настоял на своём), fixed (проработанные), used { вид: [id] }, work (начатое занятие), marked (в модели) }.
+ * mine (номера, где ученик настоял на своём), fixed (проработанные), tries { номер: сколько раз был в проработке }, used { вид: [id] }, work (начатое занятие), marked (в модели) }.
  */
 export function loadKept(raw, size) {
   let list = null;
@@ -66,13 +66,14 @@ export function loadKept(raw, size) {
     if (!base) return null;
     const work = e.work && Array.isArray(e.work.q) && Number.isInteger(e.work.pos) ? e.work : null;
     const used = e.used && typeof e.used === 'object' && !Array.isArray(e.used) ? e.used : {};
-    return { ...base, replay: e.replay === true, mine: nums(e.mine), fixed: nums(e.fixed), used, work, marked: !!e.marked };
+    const tries = e.tries && typeof e.tries === 'object' && !Array.isArray(e.tries) ? e.tries : {};
+    return { ...base, tries, replay: e.replay === true, mine: nums(e.mine), fixed: nums(e.fixed), used, work, marked: !!e.marked };
   }).filter(Boolean).sort((x, y) => x.day - y.day).slice(-KEPT_MAX);
 }
 export const sameCheckpoint = (a, b) => a.day === b.day && a.variant === b.variant;
 /** Добавить или заменить запись той же контрольной. */
 export const putEntry = (list, entry) => [...list.filter((e) => !sameCheckpoint(e, entry)), entry].sort((x, y) => x.day - y.day).slice(-KEPT_MAX);
-export const newEntry = (day, variant, a, extra = {}) => ({ day, variant, a, done: true, replay: false, mine: [], fixed: [], used: {}, work: null, marked: false, ...extra });
+export const newEntry = (day, variant, a, extra = {}) => ({ day, variant, a, done: true, replay: false, mine: [], fixed: [], tries: {}, used: {}, work: null, marked: false, ...extra });
 /** Законченный ход переносится к сохранённым ответам; неоконченный и пустой не трогаются. */
 export function keepRun(list, run) {
   if (!run?.done) return list;

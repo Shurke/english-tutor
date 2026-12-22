@@ -160,6 +160,7 @@ function work(host, entry) {
       return renderTyped(screen('Задание из контрольной'), { ...it.step, cardId: `cp:${entry.variant}:${x.i}` }, {
         last, onNext: render, giveUp: true,
         onAnswer: (ok, info = {}) => {
+          entry.tries[x.i] = (entry.tries[x.i] ?? 0) + 1;
           if ((ok || isWeak(info)) && !entry.fixed.includes(x.i)) entry.fixed.push(x.i);
           done(ok, info); // задание контрольной карточку не заводит
         },

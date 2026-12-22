@@ -211,5 +211,26 @@ export default async function run({ newPage, URL0, check, noOverflow, playStep }
   await p.click('#cp-back');
   await p.waitForSelector('.cp-item');
   check((await p.locator('.cp-item').count()) === 4, 'после проработки разбор открывается снова');
+
+  // почти всё неверно: занятие с начала и с середины; ответ в начале предложения — с заглавной
+  await p.evaluate(([day, answers]) => localStorage.setItem('english-tutor-checkpoint-answers', JSON.stringify([{ day, variant: 'A', a: answers, done: true, replay: true }])),
+    [t, items.map((it) => (it.step ? '' : null))]);
+  await open('#/checkpoint/review', '.cp-item');
+  check(/Hardly had we finished the call when/.test(await p.textContent('.cp-list')), 'разбор: верный ответ начинается с заглавной');
+  await open(`#/checkpoint/work/${t}`, '#typed');
+  check(/1 из 20/.test(await p.textContent('#cp-phase')) && !/___/.test(await p.textContent('.tf-text')), 'проработка начинается не со словообразования');
+  await shot('work1');
+  const jump = async (pos) => {
+    await p.evaluate((k) => { const key = 'english-tutor-checkpoint-answers', a = JSON.parse(localStorage.getItem(key)); a[0].work.pos = k; localStorage.setItem(key, JSON.stringify(a)); }, pos);
+    await open(`#/checkpoint/work/${t}`, '#cp-phase');
+  };
+  await jump(13);
+  check(/14 из 20/.test(await p.textContent('#cp-phase')), 'проработка продолжается с 14-го задания');
+  await shot('work14');
+  const plan = await p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-checkpoint-answers'))[0].work.q);
+  await jump(plan.findIndex((x) => x.i === 4));
+  await p.click('#btn-skip');
+  check((await p.textContent('.filled')) === 'Hardly had we finished the call', '«Не знаю»: ответ в начале предложения — с заглавной');
+  await shot('capital');
   await p.close();
 }

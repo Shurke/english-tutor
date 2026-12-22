@@ -5,7 +5,7 @@ import { bar } from './deck-ui.js';
 import { sessionBar } from './session-bar.js';
 import { summary } from './summary-ui.js';
 import { mark } from './pen.js';
-import { correctText } from './check.js';
+import { correctText, opening } from './check.js';
 import { transformLines, taskLine } from './typed-ui.js';
 import BANK from './data/checkpoint.js';
 import * as C from './checkpoint.js';
@@ -190,7 +190,7 @@ export function reviewItem(it, v, status, num) {
   const head = h('p', { class: 'cp-ex', lang: 'en' }, it.step ? (it.step.goal === 'transform' ? `${it.step.text} (${it.step.key.toUpperCase()})` : it.step.goal === 'wordform' ? `${it.step.text} (${it.step.base})` : it.step.text) : it.q.text);
   const mine = it.step ? v || null : v === null ? null : it.q.options[v];
   const right = it.step ? correctText(it.step) : it.q.options[it.q.answer];
-  const more = it.step && it.step.answers.length > 1 ? h('p', { class: 'sub small' }, 'Допустимо: ', h('span', { lang: 'en' }, it.step.answers.join(' / '))) : null;
+  const more = it.step && it.step.answers.length > 1 ? h('p', { class: 'sub small' }, 'Допустимо: ', h('span', { lang: 'en' }, it.step.answers.map((a) => opening(it.step, a)).join(' / '))) : null;
   // свой ответ зачёркнут, верный подчёркнут той же ручкой, что и в занятиях
   const pen = (kind, label, text) => h('p', { class: kind === 'under' ? 'cp-right' : 'cp-mine' }, h('span', { class: 'sr-only' }, label),
     h('span', { lang: 'en', ...(kind ? { 'data-pen': kind } : {}) }, text));
