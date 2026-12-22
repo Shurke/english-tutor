@@ -19,7 +19,11 @@ export const MAX_BOX = INTERVALS.length - 1;
 export const LEARNED_BOX = 5;
 export const NEW_PER_DAY = 40;
 export const SESSION_MAX = 30;
+// с какой вероятностью ученик ещё должен помнить карточку в день повторения: ниже 0.85 неудачи слишком часты,
+// а при 0.9 повторений столько, что на новое не остаётся времени (test/sim.js)
+export const CARD_RETENTION = 0.85;
 const DAY_MS = 86400000;
+export const TUNE = { order: 'rdesc' };
 
 /** Номер локального дня: одинаковый для всех моментов между местными полуночами (переход на летнее время не мешает). */
 export function dayOf(date = new Date()) {
@@ -143,7 +147,7 @@ export function grade(state, id, ok, today, opts = {}) {
     return c;
   }
   c.box = boxOf(c.s);
-  let days = M.scheduleDays(c.s, { k: factor(k, c.lv), id, day: today });
+  let days = M.scheduleDays(c.s, { k: factor(k, c.lv), id, day: today, retention: CARD_RETENTION });
   if (g >= 3 && levelled(id) && (opts.lvAsked ?? c.lv) >= c.lv && ((c.lv === 1 && c.s >= 3) || (c.lv === 2 && c.s >= 10))) {
     c.lv++;
     days = Math.max(1, Math.round(days * 0.6)); // новый уровень труднее: проверяем раньше
@@ -183,7 +187,11 @@ export const dueCount = (state, today) => liveEntries(state).filter(([, c]) => c
  */
 export function dueIds(state, today, limit = SESSION_MAX) {
   const due = liveEntries(state).filter(([, c]) => c.due <= today);
-  const r = due.length > limit ? new Map(due.map(([id, c]) => [id, retrievability(c, today)])) : null;
+  const score = {
+    rdesc: (c) => retrievability(c, today), rasc: (c) => -retrievability(c, today), due: null,
+    gain: (c) => M.gainOf({ s: c.s ?? INTERVALS[c.box], d: c.d ?? 5 }, today - c.last, factor(personal, levelOf(c))),
+  }[TUNE.order];
+  const r = score && due.length > limit ? new Map(due.map(([id, c]) => [id, score(c)])) : null;
   return due
     .sort((a, b) => (r ? r.get(b[0]) - r.get(a[0]) : 0) || a[1].due - b[1].due || hash(a[0] + today) - hash(b[0] + today) || (a[0] < b[0] ? -1 : 1))
     .slice(0, limit)

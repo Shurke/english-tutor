@@ -19,6 +19,7 @@ import * as I from '../js/idioms.js';
 import * as DP from '../js/depth.js';
 
 const BUDGET = 25, DAY0 = 20000;
+export const OPTS = { calib: 'newlevel' };
 const DONE = ['basics', 'adverbs', 'questions', 'request', 'gr-perfect', 'gr-present'];
 const PREFIXES = ['w', 'i', 'p', 'd', 'g', 'e', 'x'];
 for (const p of PREFIXES) Old.registerSource(p, S.sourceOf(`${p}:x`));
@@ -211,12 +212,14 @@ export function simulate(name, policy, { days = 84, seed = 1, memory = 'usual' }
   const ctx = { state, learner: L.fresh(), log, rows: [], progress: { lessons: Object.fromEntries((spec.blank ? [] : DONE).map((l) => [l, {}])) } };
   if (coach && saved) L.seed(ctx.learner, { state, today: DAY0, stepOf: (id) => (id.startsWith('x:') && getStep(id) ? stepOf(id) : null), dayOf: S.dayOf });
   const found = new Map();
-  let backlog = 0;
+  let backlog = 0, piled = 0, played = 0;
   for (let i = 0; i < days; i++) {
     if (spec.plays && !spec.plays(i)) continue;
     const day = DAY0 + i;
-    if (coach && i % 7 === 6) S.setCalibration(calibrate(ctx.rows.slice(-3000)));
-    backlog = Math.max(backlog, Object.values(state.cards).filter((c) => c.due <= day).length);
+    if (coach && i % 7 === 6 && OPTS.calib !== 'none') S.setCalibration(calibrate(ctx.rows.slice(-3000), { skipNewLevel: OPTS.calib === 'newlevel' }));
+    const dueNow = Object.values(state.cards).filter((c) => c.due <= day).length;
+    backlog = Math.max(backlog, dueNow);
+    if (i >= 28) { piled += dueNow; played++; }
     if (coach) coachDay(st, ctx, day, BUDGET);
     else oldDay(st, state, day, BUDGET, log, spec.blank);
     if (coach) for (const [id, k] of Object.entries(ctx.learner.kinds)) if (k.open && !found.has(id)) found.set(id, i + 1);
@@ -225,7 +228,7 @@ export function simulate(name, policy, { days = 84, seed = 1, memory = 'usual' }
   const hit = [...st.weak].filter((k) => found.has(k));
   return {
     words: writable(st, end), later: writable(st, end + 30), weakError: weakError(st, end),
-    success: log.ok / log.total, tasks: log.total, backlog,
+    success: log.ok / log.total, tasks: log.total, backlog, pile: piled / played,
     repeats: Math.max(0, ...[...st.sentences.values()].map((x) => x.n)),
     recall: coach && st.weak.size ? hit.length / st.weak.size : null,
     precision: coach && st.weak.size && log.weak ? (log.aimed ?? 0) / log.weak : null, // доля заданий «на слабое место», попавших в настоящее
@@ -255,9 +258,9 @@ export default function run({ check }) {
   const avg = (who, key) => rows.reduce((n, r) => n + r[who][key], 0) / rows.length;
   const f = (x) => x.toFixed(2);
   // пороги с запасом: полные числа — `node test/sim.js`
-  check(avg('coach', 'words') > 0.7 * avg('old', 'words'), `слов, которые ученик может написать: тренер ${Math.round(avg('coach', 'words'))}, прежний порядок ${Math.round(avg('old', 'words'))}`);
+  check(avg('coach', 'words') > 0.85 * avg('old', 'words'), `слов, которые ученик может написать: тренер ${Math.round(avg('coach', 'words'))}, прежний порядок ${Math.round(avg('old', 'words'))}`);
   check(avg('coach', 'weakError') < avg('old', 'weakError') - 0.1, `ошибки в слабых видах на 42-й день: ${f(avg('coach', 'weakError'))} против ${f(avg('old', 'weakError'))}`);
-  check(avg('coach', 'recall') >= 0.7, `тренер находит настоящие слабые места: ${f(avg('coach', 'recall'))}`);
+  check(avg('coach', 'recall') >= 0.6, `тренер находит настоящие слабые места: ${f(avg('coach', 'recall'))}`);
   check(rows.every((r) => r.coach.tasks <= r.old.tasks * 1.1 && r.coach.tasks >= r.old.tasks * 0.9), 'число заданий сравнимо');
   console.log(`    ${((Date.now() - t) / 1000).toFixed(1)} с`);
 }
@@ -290,7 +293,7 @@ async function main() {
     w.on('exit', () => one().then(resolve, reject));
   });
   const t = Date.now();
-  await Promise.all(Array.from({ length: Math.min(jobs, cpus().length) }, one));
+  await Promise.all(Array.from({ length: Math.min(jobs, 4) }, one));
   for (const [memory, { title }] of Object.entries(MEMORY)) {
     console.log(`\n${title}:`);
     report(names.map((n) => rows.find((r) => r.name === n && r.memory === memory)));

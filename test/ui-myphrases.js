@@ -77,7 +77,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.waitForSelector('#review-done');
   check(seen.has('Во вложении отчёт') && seen.has('С уважением (в конце письма)'), 'обе фразы были в общем повторении');
   const srs = await stored(p, 'english-tutor-srs');
-  check(Object.keys(srs.cards).filter((id) => id.startsWith('u:')).length === 2 && Object.values(srs.cards).every((c) => c.seen === 1 && c.lapses === 0 && c.due - c.last === 2), 'карточки «u:» в общем состоянии, после «Помню» — через 2 дня');
+  check(Object.keys(srs.cards).filter((id) => id.startsWith('u:')).length === 2 && Object.values(srs.cards).every((c) => c.seen === 1 && c.lapses === 0 && c.due - c.last === 4), 'карточки «u:» в общем состоянии, после «Помню» — через 4 дня');
 
   // карточка из ошибки
   await p.goto(URL0 + '#/check');

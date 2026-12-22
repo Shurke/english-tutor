@@ -40,9 +40,9 @@ export async function run() {
   check(c.box === 1 && c.lapses === 1 && c.due === day + 1 && c.seen === 9 && c.lv === 2, 'ошибка: коробка 1, уровень −1, завтра снова');
   check(c.s > 2 && c.s < prev.s, `после ошибки знание не обнуляется: s ${prev.s} → ${c.s}`);
   const c2 = S.grade(st, 't:new', true, day);
-  check(c2.box === 1 && c2.s === 2.31 && c2.due === day + 2 && st.newCount === 1, 'неизвестная карточка заводится сама и в счёт новых не идёт');
+  check(c2.box === 1 && c2.s === 2.31 && c2.due === day + 4 && st.newCount === 1, 'неизвестная карточка заводится сама и в счёт новых не идёт');
   const c4 = S.grade(st, 't:typed', true, day, { typed: true });
-  check(c4.s === 8.3 && c4.due - day === 5 && c4.lv === 2, `новую сразу набрали верно: оценка 4, уровень 2, срок ${c4.due - day} дн.`);
+  check(c4.s === 8.3 && c4.due - day === 10 && c4.lv === 2, `новую сразу набрали верно: оценка 4, уровень 2, срок ${c4.due - day} дн.`);
   const held = { ...c4 };
   S.hold(st, 't:typed', day + 8);
   check(st.cards['t:typed'].due === day + 9 && st.cards['t:typed'].lv === held.lv && st.cards['t:typed'].box === held.box, 'hold: коробка и уровень на месте, срок завтра');

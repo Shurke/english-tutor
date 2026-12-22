@@ -16,27 +16,32 @@ export default function run({ check }) {
   check(first.parts.probe === 10 && first.parts.new === 6 && first.parts.again === 6 && new Set(first.items.filter((x) => x.role === 'probe').map((x) => x.kind)).size === 10, 'первое занятие: 10 проб разных видов и 6 новых слов');
   check(/первое занятие/.test(first.why[0]), 'первое занятие так и объяснено');
 
-  const p = build(stateWith(30, T), weakArticles());
+  const p = build(stateWith(12, T), weakArticles());
   const role = (r) => p.items.filter((x) => x.role === r);
   check(p.items.length === 20 && p.parts.review >= 9 && p.parts.weak >= 2 && p.parts.weak <= 6 && p.parts.probe >= 1 && p.parts.new === 3, `доли: ${JSON.stringify({ ...p.parts, kinds: undefined })}`);
   check(new Set(role('weak').map((x) => x.text)).size === role('weak').length && role('weak').every((x) => x.kind === 'articles'), 'слабое место: разные предложения одного вида');
   check(new Set(p.items.filter((x) => x.role !== 'again').map((x) => x.id)).size === p.items.length - p.parts.again, 'одно задание не попадает в занятие дважды');
   const gaps = p.items.map((x, i) => (x.role === 'new' ? p.items.findIndex((y) => y.role === 'again' && y.id === x.id) - i : null)).filter((x) => x !== null);
   check(gaps.length === 3 && gaps.every((g) => g >= 4 && g <= 8) && p.items.filter((x) => x.role === 'again').every((x) => x.lv === 2), `новое возвращается через 5–8 заданий на уровне 2: ${gaps.join(', ')}`);
-  check(p.why[0] === '30 слов и выражений пора повторить.' && /^Артикли: 4 ошибки за две недели, сегодня \d новых? предложени/.test(p.why[1]) && p.why.length <= 3, `объяснение: ${p.why.join(' ')}`);
+  check(p.why[0] === '12 слов и выражений пора повторить.' && /^Артикли: 4 ошибки за две недели, сегодня \d новых? предложени/.test(p.why[1]) && p.why.length <= 3, `объяснение: ${p.why.join(' ')}`);
   check(p.minutes === 7 && p.items.every((x) => x.id && x.role && x.module && x.type), 'минуты и поля заданий');
-  check(JSON.stringify(build(stateWith(30, T), weakArticles())) === JSON.stringify(p), 'один seed — одно занятие');
+  check(JSON.stringify(build(stateWith(12, T), weakArticles())) === JSON.stringify(p), 'один seed — одно занятие');
 
   const served = weakArticles(), ids = role('weak').map((x) => x.id);
   for (const id of ids) L.serve(served, id, T - 3);
-  check(build(stateWith(30, T), served).items.every((x) => x.role !== 'weak' || !ids.includes(x.id)), 'предложение, показанное меньше 14 дней назад, не берётся');
+  check(build(stateWith(12, T), served).items.every((x) => x.role !== 'weak' || !ids.includes(x.id)), 'предложение, показанное меньше 14 дней назад, не берётся');
 
   const pile = build(stateWith(60, T - 10, 30), weakArticles());
-  check(pile.parts.new === 0 && pile.why.includes('Новых слов сегодня нет: сначала разберём повторения после перерыва.'), 'большой завал: нового нет, и это сказано');
+  check(pile.parts.new === 0 && pile.why.includes('Новых слов сегодня нет: сначала разберём накопившиеся повторения.'), 'большой завал: нового нет, и это сказано');
   check(/из них вы почти забыли/.test(pile.why[0]), `почти забытые названы: ${pile.why[0]}`);
+  const news = [12, 21, 30].map((n) => build(stateWith(n, T), weakArticles()).parts.new);
+  check(news.join() === '3,2,0', `нового плавно меньше: при 12, 21 и 30 просроченных — ${news.join(', ')}`);
+  const cardWeak = L.fresh();
+  for (let i = 0; i < 4; i++) L.record(cardWeak, { kinds: ['meaning'], ok: false, day: T - 2 });
+  check(build(stateWith(12, T), cardWeak).parts.weak === 0, 'вид, который тренируют карточки, отдельных слотов не занимает');
   const sloppy = weakArticles();
   for (let i = 0; i < 12; i++) L.record(sloppy, { kinds: ['present'], ok: i % 2 === 0, day: T - 1 });
-  check(build(stateWith(30, T), sloppy).parts.new === 2, 'точность ниже 75 %: нового вдвое меньше');
+  check(build(stateWith(12, T), sloppy).parts.new === 2, 'точность ниже 75 %: нового вдвое меньше');
   const idle = build(stateWith(30, T + 20), L.fresh());
   check(idle.parts.new >= 4 && idle.items.length >= 16, `повторять нечего — больше нового и проб: ${JSON.stringify({ ...idle.parts, kinds: undefined })}`);
 
