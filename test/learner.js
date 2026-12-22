@@ -78,6 +78,10 @@ export default async function run({ check }) {
     for (const info of [{ hinted: true }, { disputed: true }, { near: true }, { typo: true }, { synonym: true }]) A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: false, info, source: 'review', apply: grade(false) });
     learner = L.load(mem.get(L.KEY));
     check(getState().cards[id].lapses === 1 && learner.misses[0].rightDay === null && learner.kinds.prepositions.w[L.weekOf(today())][1] === 1, 'подсказка, спор, «не та конструкция», опечатка, синоним: не ошибка и не перелом');
+    const kindsWas = JSON.stringify(learner.kinds);
+    A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: true, info: { given: 'upon', also: true }, source: 'review', apply: grade(true) });
+    learner = L.load(mem.get(L.KEY));
+    check(JSON.stringify(learner.kinds) === kindsWas && learner.misses.length === 1 && learner.misses[0].rightDay === null, 'засчитанный другой вариант: не ошибка и не доказательство, место не закрыто');
     A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: true, source: 'review', apply: grade(true) });
     check(TA.list().length === 1 && TA.list()[0].ru === 'в понедельник', 'верный ответ в другой день — перелом');
     const errs = () => L.load(mem.get(L.KEY)).kinds.prepositions.w[L.weekOf(today())].join();

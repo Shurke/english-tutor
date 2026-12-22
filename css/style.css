@@ -181,6 +181,7 @@ h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.015em; }
 
 /* Задание: короткая инструкция серым, предложение — крупно */
 .task { font-size: 17px; margin: 0 0 14px; font-weight: 400; color: var(--muted); }
+.task b { font-weight: 600; color: var(--ink); }
 .task .ru { display: block; font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; color: var(--ink); margin-top: 8px; }
 .task .hint { display: block; font-size: 14px; margin-top: 2px; }
 .wrong-sentence { margin: 0 0 18px; font-size: 26px; line-height: 1.3; overflow-wrap: anywhere; }

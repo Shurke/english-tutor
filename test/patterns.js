@@ -19,7 +19,7 @@ async function collect() {
     if (!o || typeof o !== 'object' || seen.has(o) || o instanceof Set) return;
     seen.add(o);
     if (o instanceof Map) { for (const v of o.values()) walk(v); return; }
-    if (Array.isArray(o.accept) || o.near || o.traps) steps.push(o);
+    if (Array.isArray(o.accept) || o.also || o.near || o.traps) steps.push(o);
     for (const v of Object.values(o)) walk(v);
   };
   const modules = [...files(join(ROOT, 'js/data')), ...['lessons', 'everyday', 'checkpoint'].map((n) => join(ROOT, `js/${n}.js`))];
@@ -177,7 +177,7 @@ export default async function testPatterns({ check, fail }) {
   let templates = 0;
   for (const step of steps) {
     // near ученику показывают как «верно, но…»: он тоже должен быть грамотным
-    for (const t of [...(step.accept ?? []), ...list(step.near)]) {
+    for (const t of [...(step.accept ?? []), ...list(step.also), ...list(step.near)]) {
       templates++;
       for (const p of problems(t)) oops(`${p} — ${t.slice(0, 140)}`);
     }
