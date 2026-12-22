@@ -44,7 +44,7 @@ export default async function run({ check }) {
   check(d('order', 'Слова верные, порядок другой: «have never».', diag('I have never seen it', 'I never have seen it')), 'разбор: порядок слов');
   check(d('form', 'Нужна другая форма: «works», а не «work».', diag('She works here', 'She work here')), 'разбор: форма слова');
   check(d('missing', 'Пропущено «to» перед go.', diag('I want to go home', 'I want go home')), 'разбор: пропущенное to');
-  check(d('extra', null, diag('I sent the report', 'I sent the big report')), 'разбор: лишнее слово без объяснения');
+  check(d('extra', 'В этом варианте слово «big» лишнее.', diag('I sent the report', 'I sent the big report')), 'разбор: лишнее слово — осторожно, «в этом варианте»');
   check(d('word', null, diag('She works here', 'He lives there')), 'разбор: причина не ясна — молчим');
   check(diag('might not have received', 'may not have received', { key: 'MIGHT' }).kind === 'key', 'разбор: нет ключевого слова');
   await import('../js/words.js'); // словарь для различения опечатки и другого слова
@@ -70,6 +70,21 @@ export default async function run({ check }) {
   }
   rep(`ни один вариант не взаимозаменяем с другим (${W.totalWords()} слов)`, bad.slice(0, 5));
   rep('перевод есть у каждого примера', noRu.slice(0, 5));
+
+  // ---- две ошибки и обороты (trust-5) ----
+  const L = await import('../js/lessons.js');
+  const says = (id, i, v) => { const r = A.checkAnswer(L.lessonById(id).steps[i], v); return { ok: r.ok, list: [r.trap?.say ?? r.diag?.say, r.diag?.also?.say].filter(Boolean), r }; };
+  const two = says('request', 12, 'Could you to send me the report until Friday?');
+  check(two.list.length === 2 && /by/.test(two.list[0]) && /без to/.test(two.list[1]), 'две ошибки: ловушка узнана рядом с другой, второе пояснение о другой');
+  const art = says('meeting', 13, 'Unfortunately, I have to reschedule meeting on next week.');
+  check(art.r.diag.say && art.r.diag.also?.say && art.r.diag.kind && art.r.diag.also.kind, 'две ошибки: у каждой свой вид и пояснение');
+  const expect = [['followup', 13, 'Did you have a chance to look on our proposal?', /«at» или «over»/], ['request', 13, 'I will appreciate it if you will confirm receipt.', /без will/],
+    ['disagree', 13, 'Perhaps we should to consider other option.', /без to/], ['escalate', 13, 'Please look on this issue urgent.', /urgently/], ['intro', 12, 'Let me to introduce myself: I am head of sales.', /После let/],
+    ['decline', 13, 'Thank you for invitation, but I will not can attend.', /модальных/], ['clarify', 13, 'Do I understand correct that the deadline is Friday?', /correctly/],
+    ['clarify', 13, 'Do I understand correctly that deadline will be on Friday?', /вместо «deadline will be» — «the deadline is»/], ['g-home', 11, 'The heating in our apartment does not working.', /нужен be/]];
+  rep('обороты с понятной причиной', expect.filter(([id, i, v, re]) => !says(id, i, v).list.some((x) => re.test(x))).map((x) => `${x[2]} → ${says(x[0], x[1], x[2]).list.join(' // ')}`));
+  check(!says('escalate', 13, 'Please look on this issue urgent.').list.some((x) => /не ставят/.test(x)), 'on this issue — не «перед this предлог не ставят»');
+  check(!says('request', 12, 'Yesterday our dog ate a shoe near the river.').list.length, 'ответ далёк от верного — не гадаем');
 
   // ---- слово в предложении (inSentence) ----
   const noTr = [], wrongSay = [];

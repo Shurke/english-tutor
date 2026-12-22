@@ -119,6 +119,8 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
       buzz([30, 40, 30]);
       const why = res.trap?.say ?? res.diag?.say; // сначала причина
       if (why) fb.append(h('p', { class: 'why' }, why));
+      const also = res.diag?.also?.say; // вторая ошибка в том же ответе
+      if (also) fb.append(h('p', { class: 'why' }, also));
       if (res.keyMissing && res.trap) fb.append(h('p', {}, 'Нужно использовать слово ', h('b', { lang: 'en' }, step.key), ' без изменений.'));
       if (res.diff) {
         fb.append(h('p', { class: 'yours' }, 'Ваш ответ: ', diffLine(res.diff.user, 'dw-bad')),

@@ -75,6 +75,12 @@ export default async function run({ newPage, URL0, phone, check }) {
   c = await card('w:allocate');
   check(c.lapses === 1, 'near, затем неверный ответ — ошибка записана');
 
+  // две ошибки — два пояснения отдельными строками
+  await review('x:request:12', 4);
+  await type('Could you to send me the report until Friday?');
+  await p.waitForSelector('#feedback.wrong');
+  check(await p.locator('#feedback .why').count() === 2, 'две ошибки в ответе: два пояснения');
+
   // перевод под пропуском
   const w = getWord('w:allocate');
   await p.goto(URL0 + '#/');

@@ -8,7 +8,7 @@
 // формат шаблонов «[a|b c|]» — js/answer-graph.js.
 import { canon } from './normalize-en.js';
 import { compile, accepts, align } from './answer-graph.js';
-import { diagnose, isRealWord } from './answer-diag.js';
+import { diagnose, isRealWord, sameLemma, adverbOf } from './answer-diag.js';
 
 const QUOTES = /[“”«»"]/g;
 const APOS = /[’‘`´ʼ]/g;
@@ -82,8 +82,9 @@ function closest(input, answers) {
   for (const u of variants(input, { loose: true })) {
     for (const a of answers) {
       const r = align(graphOf(a), u);
-      const same = r.ops.filter((o) => o.op === 'eq').length;
-      if (!best || r.cost < best.cost || (r.cost === best.cost && same > best.same)) best = { ...r, same, template: a };
+      // при равенстве: больше совпавших слов, затем меньше замен на совсем другое слово
+      const same = r.ops.filter((o) => o.op === 'eq').length, other = r.ops.filter((o) => o.op === 'sub' && !sameLemma(o.u, o.a) && !adverbOf(o.u, o.a)).length;
+      if (!best || r.cost < best.cost || (r.cost === best.cost && (same > best.same || (same === best.same && other < best.other)))) best = { ...r, same, other, template: a };
     }
   }
   return best;
@@ -150,6 +151,46 @@ export function nearest(input, answers) {
   return { answer, diff: wordDiff(input, answer), ops: c.ops, cost: c.cost };
 }
 
+// ---------- ловушка рядом с другой ошибкой ----------
+const at = (list, seq) => list.findIndex((_, i) => seq.every((w, k) => list[i + k] === w));
+/**
+ * Есть ли во вводе то самое место, которым ловушка отличается от верного ответа (вместе с соседними словами).
+ * → номера этих слов ученика или null. Надёжность: все расхождения ловушки на месте и она ближе к вводу, чем верный ответ.
+ */
+function trapSpot(input, traps, answers) {
+  for (const u of variants(input, { loose: true })) {
+    const right = Math.min(...answers.map((a) => align(graphOf(a), u).cost));
+    for (const t of traps) {
+      const near = align(graphOf(t), u);
+      if (near.cost >= right) continue;
+      const path = near.ops.filter((o) => o.a !== undefined).map((o) => o.a);
+      const good = answers.map((a) => align(graphOf(a), path)).sort((x, y) => x.cost - y.cost)[0];
+      const ops = good.ops.filter((o) => o.op !== 'skip');
+      const spans = []; // [с, по] в словах пути ловушки, по одному соседу с каждой стороны
+      let k = 0;
+      for (const o of ops) {
+        if (o.op !== 'eq') spans.push([Math.max(0, k - 1), Math.min(path.length, k + (o.u === undefined ? 1 : 2))]);
+        if (o.u !== undefined) k++;
+      }
+      if (!spans.length) continue;
+      const found = new Set();
+      const all = spans.every(([from, to]) => {
+        const seq = path.slice(from, to), i = seq.length > 1 ? at(u, seq) : -1;
+        if (i >= 0) seq.forEach((_, j) => found.add(i + j));
+        return i >= 0;
+      });
+      if (all) return found;
+    }
+  }
+  return null;
+}
+/** Ловушка уже объясняет своё место: вторым пояснением идёт только ошибка из другого. */
+const withTrap = (diag, trap, rest) => {
+  if (!trap) return diag;
+  const { also, ...main } = diag;
+  return rest?.say ? { ...main, also: { kind: rest.kind, say: rest.say } } : main;
+};
+
 // ---------- проверка шага ----------
 /** Список допустимых ответов шага. */
 export const answersOf = (step) => step.answers ?? [];
@@ -211,14 +252,22 @@ export function checkAnswer(step, input) {
   const near = step.near?.find((n) => find(n.answers));
   if (near) return { ...res, near: { say: near.say } };
   const base = sd.core || String(input ?? '');
-  const trap = step.traps?.find((t) => find(t.answers));
+  let trap = step.traps?.find((t) => find(t.answers)), inTrap = new Set();
+  if (!trap) { // кроме типичной ошибки в ответе есть другая: узнаём ловушку по месту, где она расходится с верным ответом
+    for (const t of step.traps ?? []) {
+      const at = trapSpot(base, t.answers, all);
+      if (at) { trap = t; inTrap = at; break; }
+    }
+  }
   if (!trap) {
     const typo = step.goal === 'translate' || step.typo ? findTypo(base, all) : null;
     if (typo) return { ...res, ok: true, typo };
   }
   const n = nearest(base, all);
   const keyMissing = step.goal === 'transform' && !!step.key && !variants(input)[0].includes(canon(step.key.toLowerCase()).join(' '));
-  return { ...res, best: n?.answer ?? answers[0] ?? '', diff: n?.diff ?? null, keyMissing, trap: trap ? { say: trap.say } : null, diag: diagnose(step, n, keyMissing) };
+  const fits = (list) => all.some((a) => accepts(graphOf(a), list));
+  const diag = (skip) => diagnose(step, n, keyMissing, skip, fits);
+  return { ...res, best: n?.answer ?? answers[0] ?? '', diff: n?.diff ?? null, keyMissing, trap: trap ? { say: trap.say } : null, diag: withTrap(diag(), trap, inTrap.size ? diag(inTrap) : null) };
 }
 
 // ---------- фразы и идиомы: «touch base (with sb)», «chase sb/sth up», «a / b» ----------
