@@ -42,7 +42,7 @@ export function describe(id) {
   if (id.startsWith('b:')) {
     const b = getPractice(id);
     const lessonId = b ? kindById(b.kind).lessons[0] : null;
-    return b ? { id, type: b.step.goal, module: 'order', lessonId, about: lessonId, text: correctText(b.step) } : null;
+    return b ? { id, type: b.step.goal, module: lessonId ? 'order' : 'vocab', lessonId, about: lessonId, text: correctText(b.step) } : null;
   }
   if (id.startsWith('w:')) { const it = W.getWord(id); return it ? { id, type: 'word', module: 'words', text: it.w, key: it.w, note: it.note } : null; }
   if (id.startsWith('i:')) { const it = I.getIdiom(id); return it ? { id, type: 'idiom', module: 'idioms', text: it.en } : null; }
@@ -149,7 +149,7 @@ export function buildSession({ state, today, done, count = 20, seed = 1 }) {
       if ((perModule[it.module] ?? 0) < cap) add(it);
     }
   };
-  const nCards = () => [...chosen.values()].filter((x) => !x.lessonId).length;
+  const nCards = () => [...chosen.values()].filter((x) => !isStepLike(x.id)).length;
   const nEx = () => chosen.size - nCards();
   fill(diverse(exercises), exQuota, nEx);
   fill(cards, cardQuota, nCards);

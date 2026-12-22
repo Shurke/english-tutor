@@ -126,7 +126,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     // данные нужны переводу по нажатию (js/tap-words.js): их просят только после отрисовки урока
     await p.waitForTimeout(900);
     const early = await p.evaluate(() => performance.getEntriesByType('resource')
-      .filter((e) => /data\/(verbs|nouns|adjectives|idioms)\.js|\/(words|idioms|tap-words)\.js/.test(e.name) && !(e.startTime >= window.__lesson))
+      .filter((e) => /data\/(verbs|nouns|adjectives|idioms)\.js|\/js\/(words|idioms|tap-words)\.js/.test(e.name) && !(e.startTime >= window.__lesson))
       .map((e) => e.name.split('/js/')[1]));
     check(!early.length, `до отрисовки урока данные слов и идиом не запрошены ${early.join(' ')}`);
     await p.context().close();

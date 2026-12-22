@@ -4,6 +4,7 @@
 import D from './data/depth.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
 import { shuffle } from './words.js';
+import { formsOf } from './word-forms.js';
 
 export const DECK_SIZE = 15;
 /** Ввод с клавиатуры (с коробки 3): шаги со вводом из js/typed-ui.js, проверка — js/answer-check.js. */
@@ -54,7 +55,16 @@ export function fill(text, answer) {
   return { text: text.replace('___', answer), before: text.slice(0, i), hit: answer, after: text.slice(i + 3) };
 }
 export const split = (text) => { const i = text.indexOf('___'); return { before: text.slice(0, i), after: text.slice(i + 3) }; };
-export const filled = (it) => fill(it.text, it.answers[0]).text;
+export const filled = (it) => fill(it.text, it.ask[0]).text;
+
+const straight = (s) => s.replace(/’/g, "'");
+/** Есть ли в тексте слово (или «carry out») целиком. */
+export const mentions = (text, word) => new RegExp(`(^|[^A-Za-z])${escapeRe(straight(word))}(?![A-Za-z])`, 'i').test(straight(text));
+/** Остальные употребимые варианты сочетания для строки «Ещё говорят»; пусто, если заметка их уже называет. */
+export function alsoSaid(it, asked) {
+  const rest = it.ask.filter((a) => a !== asked);
+  return rest.every((a) => mentions(it.note, a)) ? [] : rest.map((a) => fill(it.text, a).text);
+}
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Официальный вариант, который стоит в exFormal: { variant, before, after } или null. */
@@ -66,6 +76,15 @@ export function formalSpan(it) {
   return null;
 }
 
+/**
+ * Официальный вариант, про который пример: его и спрашиваем. В exFormal может стоять не первый из formal («try» → endeavor)
+ * и не в начальной форме («indicates»).
+ */
+export function shownFormal(it) {
+  const used = (v) => { const [head, ...rest] = v.split(' '); return formsOf(head).some((f) => mentions(it.exFormal, [f, ...rest].join(' '))); };
+  return formalSpan(it)?.variant ?? it.formal.find(used) ?? it.formal[0];
+}
+
 // ---------- упражнения ----------
 // Упражнение — как у слов (js/words.js): choice с options/answer/correct и reveal для карточки после ответа.
 // Ввод — шаг со вводом (type: 'step'), его рисует js/typed-ui.js: { goal: 'cloze'|'wordform', text, answers, base?, hint?, note }.
@@ -74,16 +93,18 @@ const pickOpts = (right, wrong, rng) => { const o = shuffle([right, ...wrong], r
 const one = (arr, rng) => arr[Math.floor(rng() * arr.length)];
 
 function collocExercise(it, id, mode, rng) {
-  const right = one(it.answers, rng), { before, after } = split(it.text), whole = fill(it.text, it.answers[0]);
-  const reveal = { title: whole.text, ru: it.ru, note: it.note, speak: whole.text };
+  // в выборе вопрос берёт одно из слов, и разбор показывает именно его; при вводе спрошенного слова нет — первое
+  const right = mode === 'type' ? it.ask[0] : one(it.ask, rng), { before, after } = split(it.text), whole = fill(it.text, right);
+  const reveal = { title: whole.text, ru: it.ru, note: it.note, also: alsoSaid(it, right), speak: whole.text };
   const base = { id, item: it, reveal };
   if (mode === 'type') {
     // коллокации с тем же text, но другим смыслом: их ответ при вводе — не ошибка, а подсказка (alts)
-    const alts = BY_KIND.colloc.filter((x) => x.id !== it.id && x.text === it.text).map((x) => ({ answers: x.answers.filter((a) => !it.answers.includes(a)), ru: x.ru })).filter((a) => a.answers.length);
-    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите слово, которое сочетается', text: it.text, answers: it.answers, hint: it.ru, note: it.note, ...(alts.length ? { alts } : {}) } };
+    const alts = [...Object.entries(it.not ?? {}).map(([w, ru]) => ({ answers: [w], ru })),
+      ...BY_KIND.colloc.filter((x) => x.id !== it.id && x.text === it.text).map((x) => ({ answers: x.answers.filter((a) => !it.answers.includes(a) && !it.not?.[a]), ru: x.ru }))].filter((a) => a.answers.length);
+    return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите слово, которое сочетается', text: it.text, answers: [...it.ask, ...it.answers.filter((a) => !it.ask.includes(a))], hint: it.ru, note: it.note, ...(alts.length ? { alts } : {}) } };
   }
   return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, stemSub: it.ru, sentence: { before, hit: fill(it.text, right).hit, after },
-    ...pickOpts(right, shuffle(it.wrong, rng).slice(0, 3), rng), optLang: 'en', correct: it.answers.join(' / ') };
+    ...pickOpts(right, shuffle(it.wrong, rng).slice(0, 3), rng), optLang: 'en', correct: it.ask.join(' / ') };
 }
 
 function familyExercise(it, id, mode, rng) {
@@ -104,23 +125,24 @@ function pairExercise(it, id, mode, rng) {
   const s = one(it.items, rng), whole = fill(s.text, s.answer);
   const reveal = { title: it.words.join(' / '), ru: null, ex: whole.text, parts: whole, note: it.diff, speak: whole.text };
   const base = { id, item: it, reveal };
-  if (mode === 'type') return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите подходящее слово', text: s.text, answers: [s.answer], note: it.diff } };
+  // там, где годятся оба слова пары, в выборе второго нет, а при вводе он засчитывается
+  const answers = s.wrong ? [s.answer, ...it.words.filter((w) => w !== s.answer)] : [s.answer];
+  if (mode === 'type') return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите подходящее слово', text: s.text, answers, note: it.diff } };
   const { before, after } = split(s.text);
   return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, sentence: { before, hit: fill(s.text, s.answer).hit, after },
-    ...pickOpts(s.answer, it.words.filter((w) => w !== s.answer), rng), optLang: 'en', correct: s.answer };
+    ...pickOpts(s.answer, s.wrong ? [s.wrong] : it.words.filter((w) => w !== s.answer), rng), optLang: 'en', correct: answers.join(' / ') };
 }
 
 /** Ввод для регистра возможен, только если официальный вариант стоит в exFormal целиком (его и заменяем пропуском). */
 export const typedOk = (it) => it.kind === 'register' ? !!formalSpan(it) : true;
 
 function registerExercise(it, id, mode, rng) {
-  const sp = formalSpan(it);
+  const sp = formalSpan(it), right = shownFormal(it);
   const reveal = { title: `${it.plain} → ${it.formal.join(' / ')}`, ru: null, ex: it.exFormal, parts: sp ? { before: sp.before, hit: sp.hit, after: sp.after } : null, note: it.note, speak: it.exFormal };
   const base = { id, item: it, reveal };
   if (mode === 'type' && sp) {
     return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите официальный вариант', text: `${sp.before}___${sp.after}`, answers: it.formal, hint: `Официальнее, чем «${it.plain}»`, note: it.note } };
   }
-  const right = it.formal[0];
   const pool = BY_KIND.register.filter((x) => x.id !== it.id && !x.formal.some((f) => it.formal.includes(f)) && !(x.formal[0].split(' ')[0] === right.split(' ')[0]));
   const wrong = [...new Set(shuffle(pool, rng).map((x) => x.formal[0]))].filter((w) => w !== right).slice(0, 2);
   return { ...base, kind: 'choice', type: 'choice', prompt: `Как сказать официальнее, вместо «${it.plain}»?`, stem: it.ex, stemLang: 'en',
@@ -143,7 +165,7 @@ export function describeText(it) {
   if (it.kind === 'colloc') return filled(it);
   if (it.kind === 'family') return it.base;
   if (it.kind === 'pair') return it.words.join(' / ');
-  return `${it.plain} → ${it.formal[0]}`;
+  return `${it.plain} → ${shownFormal(it)}`;
 }
 
 registerSource('d', {
@@ -155,6 +177,6 @@ registerSource('d', {
     if (it.kind === 'colloc') return { text: filled(it), sub: it.ru };
     if (it.kind === 'family') return { text: it.base, sub: Object.values(it.forms).join(', ') };
     if (it.kind === 'pair') return { text: it.words.join(' / '), sub: 'похожие слова' };
-    return { text: `${it.plain} → ${it.formal[0]}`, sub: 'официальный стиль' };
+    return { text: `${it.plain} → ${shownFormal(it)}`, sub: 'официальный стиль' };
   },
 });

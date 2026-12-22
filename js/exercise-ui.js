@@ -37,6 +37,7 @@ function revealCard(r, big = false) {
   if (r.ex) card.append(exampleEl(r, 'wc-ex', r.parts ?? null));
   if (r.exRu) card.append(h('p', { class: 'wc-exru' }, r.exRu));
   if (r.alt) card.append(h('p', { class: 'wc-alt' }, 'В письме лучше: ', h('span', { lang: 'en' }, r.alt)));
+  if (r.also?.length) card.append(h('p', { class: 'wc-alt wc-also' }, 'Ещё говорят: ', h('span', { lang: 'en' }, r.also.join(', '))));
   if (r.note) card.append(h('p', { class: 'note' }, r.note));
   return card;
 }

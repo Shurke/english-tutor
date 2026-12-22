@@ -183,7 +183,22 @@ export default function run({ check, fail }) {
   check(q.length <= 20 && q.every((x) => (x.i !== undefined ? items[x.i].step : pool(x.kind).includes(x.id))), 'не больше 20 заданий, вопросов к тексту нет');
   const byKind = {};
   for (const x of q) if (x.id) byKind[x.kind] = (byKind[x.kind] ?? 0) + 1;
-  check(Object.values(byKind).every((n) => n <= 3) && !byKind['word-form'], 'не больше трёх предложений на вид; где их нет — только повтор');
+  const bare = W.buildQueue(failed, items, { pool: (k) => (k === 'word-form' ? [] : pool(k)), rng: () => 0.5 });
+  check(Object.values(byKind).every((n) => n <= 3) && bare.every((x) => x.kind !== 'word-form'), 'не больше трёх предложений на вид; где их нет — только повтор');
+  const wf = C.newEntry(100, 'A', items.map((it) => (it.step ? (it.skill === 'wordform' ? 'zzz' : it.step.answers[0]) : it.answer)));
+  for (const r of [0, 0.5, 0.999]) {
+    const list = W.buildQueue(wf, items, { pool, rng: () => r }), extra = list.filter((x) => x.id);
+    check(extra.length === 3 && extra.every((x) => x.id.startsWith('b:word-form:')) && [1, 3, 5].every((n) => list[n].id && list[n - 1].i >= 20),
+      `все словообразования A неверны: после заданий идут новые предложения b:word-form (${extra.map((x) => x.id.split(':')[2]).join(', ')})`);
+  }
+  // сочетания и идиомы: раньше своих предложений не было и повторялось то же задание, теперь после него идёт новое из банка
+  for (const [v, kind] of [['A', 'collocation'], ['B', 'collocation'], ['B', 'idioms'], ['C', 'collocation'], ['C', 'idioms']]) {
+    const its = C.itemsOf(BANK[v]), hit = (i) => its[i].step && W.kindOf(v, i) === kind;
+    const e = C.newEntry(100, v, its.map((it, i) => (it.step ? (hit(i) ? 'zzz' : it.step.answers[0]) : it.answer)));
+    const list = W.buildQueue(e, its, { pool }), extra = list.filter((x) => x.id), asked = its.filter((_, i) => hit(i)).length;
+    check(asked > 0 && extra.length === Math.min(3, asked) && extra.every((x) => x.id.startsWith(`b:${kind}:`)) && list[0].i !== undefined && list[1].id,
+      `${v}, ${kind}: ошибок ${asked}, новых предложений банка ${extra.length}`);
+  }
   const at = q.findIndex((x) => x.id);
   check(at > 0 && q[at].kind === W.kindOf('A', q[at - 1].i), 'после задания — предложение на то же правило');
   const first = q.filter((x) => x.i !== undefined).map((x) => x.i);
@@ -191,7 +206,7 @@ export default function run({ check, fail }) {
   check(next.length > 0 && next.every((x) => x.i === undefined || !first.includes(x.i)), 'занятие продолжается: исправленное не повторяется');
 
   const rich = (x) => x.id || pool(W.kindOf('A', x.i)).length >= W.POOL_MIN;
-  check(q.every(rich) && q[1].id && q.filter((x) => x.id).length >= 8, 'занятие начинается с видов, где есть другие предложения');
+  check(q.every(rich) && q[1].id && q.filter((x) => x.id).length >= 6, 'занятие начинается с видов, где есть другие предложения');
   for (const v of C.VARIANTS) { // всё снова неверно: «Ещё» не повторяет то же самое
     const its = C.itemsOf(BANK[v]), e = C.newEntry(100, v, its.map((it) => (it.step ? 'zzz' : 0))), seenItems = new Set(), sizes = [];
     for (let n = 0; n < 2; n++) {

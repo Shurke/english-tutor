@@ -49,8 +49,7 @@ export default function run({ check, fail }) {
   const badP = D.pair.filter((p) => p.words.length < 2 || p.words.length > 3 || !p.diff || p.items.length < 3 || p.items.length > 4
     || p.items.some((i) => GAPS(i.text) !== 1 || !p.words.includes(i.answer)));
   check(!badP.length, `пары: 2–3 слова, объяснение, 3–4 предложения, один пропуск, ответ входит в words ${badP.map((p) => p.id).join(', ')}`);
-  // farther — только вариант выбора: о расстоянии верны оба слова, поэтому такого предложения нет
-  const unusedWord = D.pair.filter((p) => p.words.some((w) => w !== 'farther' && !p.items.some((i) => i.answer === w)));
+  const unusedWord = D.pair.filter((p) => p.words.some((w) => !p.items.some((i) => i.answer === w)));
   check(!unusedWord.length, `в предложениях пары встречается каждое слово пары ${unusedWord.map((p) => p.id).join(', ')}`);
 
   // ---------- регистр ----------
@@ -84,7 +83,7 @@ export default function run({ check, fail }) {
         continue;
       }
       const fine = ex && ex.type === 'choice' && ex.options.length >= 2 && ex.options.length <= 4 && new Set(ex.options).size === ex.options.length
-        && ex.answer >= 0 && ex.options[ex.answer] && ex.reveal && (ex.reveal.note || ex.reveal.ex) && (ex.sentence || ex.stem);
+        && ex.answer >= 0 && ex.options[ex.answer] && ex.reveal && (ex.reveal.note || ex.reveal.ex || ex.reveal.also?.length) && (ex.sentence || ex.stem);
       if (!fine) bad.push(`${id}/${box}`); else shapes++;
     }
   }
@@ -107,6 +106,14 @@ export default function run({ check, fail }) {
   check(D.register.filter((r) => r.plain === 'about').length === 2 && X.getItem('d:r:about-regarding') && X.getItem('d:r:about-approximately'), 'about разделено на две пары');
   const ws = X.makeExercise('d:f:decide', 'type', rngFrom(1)).step;
   check(ws.goal === 'wordform' && ws.base === 'DECIDE' && !checkAnswer(ws, ws.base.toLowerCase()).ok, 'ввод формы слова: wordform, основа не принимается');
+  // о расстоянии верны оба слова: в выборе второго не предлагаем, при вводе принимаем
+  const far = D.pair.find((p) => p.words.includes('farther'));
+  for (let i = 0; i < far.items.length; i++) {
+    const rng2 = () => { let first = true; const rest = rngFrom(i + 1); return () => (first ? (first = false, (i + 0.5) / far.items.length) : rest()); };
+    const c = X.makeExercise(`d:p:${far.id}`, 'choice', rng2()), t = X.makeExercise(`d:p:${far.id}`, 'type', rng2()).step;
+    if (c.options[c.answer] !== 'farther') continue;
+    check(!c.options.includes('further') && checkAnswer(t, 'further').ok && checkAnswer(t, 'farther').ok && !checkAnswer(t, 'far').ok, `расстояние: ${t.text}`);
+  }
   const ps = X.makeExercise('d:p:its-it_s', 'type', rngFrom(1)).step;
   check(ps.answers.every((a) => checkAnswer(ps, a.replace("'", '’')).ok), 'пара its/it\'s: кривой апостроф принимается');
 
