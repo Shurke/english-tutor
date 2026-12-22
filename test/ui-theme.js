@@ -42,6 +42,11 @@ export default async function ({ newPage, URL0, check, noOverflow, stored }) {
     await p.click('[data-theme-choice="dark"]');
     await p.emulateMedia({ colorScheme: 'light' });
     check(is(await state(p), DARK), 'выбрана тёмная при светлой системе');
+    await p.goto(URL0);
+    const [menu, mark] = await p.locator('#tabs').evaluate((n) => [getComputedStyle(n).backgroundColor, getComputedStyle(n, '::before').backgroundColor]);
+    const sum = (rgb) => rgb.match(/\d+/g).slice(0, 3).reduce((a, b) => a + +b, 0);
+    check(menu === 'rgb(27, 31, 29)' && mark === 'rgb(45, 51, 47)' && sum(mark) > sum(menu), 'выбранная тёмная: меню и отметка вкладки тёмные, отметка светлее меню');
+    await p.goto(URL0 + '#/settings');
     await p.click('[data-theme-choice="system"]');
     s = await state(p);
     check(asSystem(s) && s.bg === LIGHT.bg && s.bar === 'default', '«Системная» возвращает системную');

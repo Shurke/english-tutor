@@ -141,6 +141,10 @@ export function run() {
     for (const surface of ['bg', 'pane', 'well', 'key', 'float']) {
       for (const k of ['ink', 'muted', 'accent', 'good', 'bad']) pairs.push([`${k} на --${surface}`, c(k), c(surface)]);
     }
+    for (const surface of ['key-on', 'key-hover']) {
+      const [fill] = fillColors(v[surface], v); // в светлой теме это var(...)
+      for (const k of ['ink', 'muted', 'accent', 'good', 'bad']) pairs.push([`${k} на --${surface}`, c(k), fill]);
+    }
     for (const [label, fg, bgc] of pairs) {
       const r = contrast(fg, bgc);
       check(r >= 4.5 || (label.startsWith('star') && r >= 3), `${name}: ${label} — ${r.toFixed(2)}:1`);

@@ -3,7 +3,7 @@
 #tabs { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr);
   width: min(420px, calc(100% - 24px)); padding: 5px; transform: translateX(-50%); border-radius: 22px; background: var(--float); box-shadow: var(--e-float); }
 #tabs::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 17px;
-  background: var(--key); box-shadow: var(--e-key); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 160ms ease-out; }
+  background: var(--key-on); box-shadow: var(--e-key); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 160ms ease-out; }
 #tabs:has(a:nth-child(2)[aria-current="page"]) { --i: 1; }
 #tabs:has(a:nth-child(3)[aria-current="page"]) { --i: 2; }
 #tabs:has(a:nth-child(4)[aria-current="page"]) { --i: 3; }

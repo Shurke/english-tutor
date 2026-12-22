@@ -76,7 +76,7 @@
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; padding: 3px; border-radius: var(--r-md); background: var(--well); box-shadow: var(--e-well); }
 .seg-btn { min-height: 48px; border: 0; border-radius: var(--r-sm); background: transparent; font-size: 18px; font-weight: 600; cursor: pointer; }
 .seg-theme .seg-btn { font-size: 15px; padding: 4px; }
-.seg-btn.on { background: var(--key); box-shadow: var(--e-key); }
+.seg-btn.on { background: var(--key-on); box-shadow: var(--e-key); }
 
 /* ---------- плашки и сообщения ---------- */
 .banner {
