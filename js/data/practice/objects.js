@@ -128,7 +128,7 @@ export default {
         traps: [{ answers: ['came an old reference letter across'], say: 'Этот глагол не разделяют: дополнение после across.' }] }),
     'takes-after': C('My daughter takes ___ her grandmother: they are both very stubborn.', ['after'],
       'Take after («быть похожим на родных») не разделяется: дополнение после after.'),
-    'run-into': O('Вчера в аэропорту я случайно встретил бывшего коллегу.', ['I ran into a former colleague at the airport yesterday.', 'Yesterday I ran into a former colleague at the airport.', 'I ran into a former colleague yesterday at the airport.', 'At the airport yesterday I ran into a former colleague.', 'Yesterday at the airport I ran into a former colleague.'],
+    'run-into': O('Вчера в аэропорту я случайно встретил бывшего коллегу.', ['I ran into a former colleague at the airport yesterday.', 'Yesterday I ran into a former colleague at the airport.', 'I ran into a former colleague yesterday at the airport.', 'At the airport yesterday I ran into a former colleague.', 'Yesterday at the airport I ran into a former colleague.', 'At the airport I ran into a former colleague yesterday.'],
       'Run into неразделяемый. Порядок: кого — где — когда.'),
 
     // --- дополнение, потом место и время ---

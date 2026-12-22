@@ -11,6 +11,7 @@ export default {
       'Оценка (lovely) раньше факта (little, size).',
       { accept: ['we rented a marvellous small flat downtown',
           'we rented a [lovely|wonderful|charming|beautiful] [little|small] [flat|apartment] [in the centre|in the city centre|in the town centre|downtown]',
+          'we have rented a wonderful [little|small] [flat|apartment] [in the centre|in the city centre]',
           'we [took|have rented] a lovely [little|small] [flat|apartment] [in the centre|in the city centre|in the town centre|downtown]',
           'we rented a [delightful|gorgeous|great|marvellous|cute] [little|small] [flat|apartment] in the [centre|city centre]'],
         traps: [{ answers: ['we [rented|took] a [little|small] [lovely|wonderful|charming|beautiful] [flat|apartment] in the [centre|city centre|town centre]'], say: 'Сначала мнение, потом размер: a lovely little flat.' }] }),
