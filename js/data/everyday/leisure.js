@@ -250,7 +250,7 @@ export default (s) => ({
         s.translate('К сожалению, билеты уже распроданы.',
           ['Unfortunately, the tickets are already sold out.', 'Unfortunately, tickets are already sold out.', 'Unfortunately, the tickets have already sold out.'],
           'Sold out: распродано. Already ставят перед причастием.',
-      { accept: ['[unfortunately|sadly][,] the tickets are [already|] gone', '[unfortunately|sadly|I am afraid][,] [the|] tickets [are|have|have been] [already|] sold out',
+      { accept: ['[unfortunately|sadly][,] the tickets are [already|] gone', '[unfortunately|sadly|I am afraid][,] [the|] tickets [are|have] [already|] sold out',
         '[unfortunately|sadly|I am afraid][,] [the|] tickets [are|have] sold out already'] }),
         s.translate('Раз игру отменили, я хотела бы получить билет на другой день.',
           ['I’d like a rain check, since the game was canceled.', 'I’d like to get a rain check since the game was canceled.', 'Can I get a rain check, since the game was canceled?'],

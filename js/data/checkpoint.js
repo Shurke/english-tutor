@@ -279,7 +279,7 @@ const C_ = {
       { accept: ['it was [a|] lack of communication'] }),
     T('I realized how serious the problem was only after the audit.', 'only', 'It was', 'I realized how serious the problem was.', ['only after the audit that'],
       'Расщеплённое предложение: It was only after… that…',
-      { accept: ['only [after|following] the audit was [over|completed|finished] that', 'only following the audit that', 'only when the audit was [over|completed|finished] that'],
+      { accept: ['only after the audit was [over|completed|finished] that', 'only following the audit that', 'only when the audit was [over|completed|finished] that'],
         traps: [{ answers: ['only after the audit'], say: 'В расщеплённом предложении после выделенной части нужно that.' }] }),
     T('I would prefer you not to share the draft yet.', 'rather', 'I would', 'share the draft yet.', ['rather you did not', 'rather you do not'],
       'Would rather + подлежащее + Past Simple: I would rather you did not…',

@@ -191,8 +191,7 @@ ${ex('The new campaign <b>appears to have</b> increased sales.', '<b>It would ap
       'Largely — «в основном»: прилагательное large даёт наречие largely.',
       { traps: [{ answers: ['large'], say: 'Слово определяет consistent, значит нужно наречие.' }] }),
     cloze('The new process works well in most cases, but to some ___ it still depends on the team.', ['extent', 'degree'],
-      'To some extent / to some degree — «в какой-то мере».',
-      { accept: ['measure'] }),
+      'To some extent / to some degree — «в какой-то мере».'),
     read(`<p>Смягчение нужно там, где вы делаете вывод, прогноз или критикуете чужую работу. Оно мешает там, где читателю нужно действие: просьбы, сроки, инструкции, статус.</p>
 ${ex('Please send the report by Friday.', '*I was just wondering whether it might be possible for you to perhaps send the report by Friday.', 'The draft seems a bit long; we might shorten the second section.')}
 <p>Факты (даты, цифры, решения) не смягчают: пишите <i>The meeting is at 10</i>, а не <i>It would appear that the meeting is at 10</i>. Если смягчение стоит везде, читатель не поймёт, в чём вы уверены.</p>`),

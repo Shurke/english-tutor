@@ -84,7 +84,7 @@ export default (s) => ({
         s.translate('Мне нужно перенести приём на следующую неделю.',
           ['I need to reschedule my appointment for next week.', 'I have to reschedule my appointment for next week.', 'I need to push back my appointment to next week.'],
           'Reschedule my appointment for: перенести на какое-то время. Next week без предлога.',
-      { accept: ['[I need to|I have to|I would like to] change my appointment to next week', '[can I|could I] [reschedule|move] my appointment [to|for] next week', '[I need to|I have to|I would like to] reschedule my [appointment|visit] [for|to] next week',
+      { accept: ['[I need to|I have to|I would like to] change my appointment to next week', '[can I|could I] reschedule my appointment [to|for] next week', '[can I|could I] move my appointment to next week', '[I need to|I have to|I would like to] reschedule my [appointment|visit] [for|to] next week',
         '[I need to|I have to|I would like to] move my [appointment|visit] to next week', '[I need to|I have to|I would like to] [postpone|push|push back] my [appointment|visit] [to|until|till] next week', '[I need to|I have to] push my [appointment|visit] back [to|until] next week'] }),
       ],
     },

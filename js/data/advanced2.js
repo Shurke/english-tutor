@@ -173,7 +173,7 @@ ${ex('We <b>were going to</b> launch in May, but the regulator asked us to wait.
     pre(transform('We planned to launch in May, but the regulator asked us to wait.', 'going', 'We', 'launch in May, but the regulator asked us to wait.',
       ['were going to'],
       'Был план, который не сбылся: were going to + инфинитив.',
-      { accept: ['were [originally|] going to [originally|]', 'originally were going to', 'had [originally|] been going to'],
+      { accept: ['were [originally|] going to', 'were going to originally', 'originally were going to', 'had [originally|] been going to'],
         near: [{ answers: ['were planning to', 'had planned to'], say: 'Верно, но используйте ключевое слово.' }],
         traps: [{ answers: ['are going to'], say: 'План был в прошлом: время надо сдвинуть.' }, { answers: ['was going to'], say: 'С we глагол be — в другой форме.' }] })),
     choose('Выберите форму: «Anna joined the company in 2015. Five years later she ___ head of sales.»', 'would become',

@@ -251,7 +251,7 @@ export default (s) => ({
         s.translate('Мне кажется, я тяну больше своей доли.',
           ['I feel like I’m doing more than my fair share.', 'I feel like I do more than my fair share.', 'It feels like I’m doing more than my fair share.'],
           'Fair share — справедливая доля. I feel like… — мягкий способ пожаловаться.',
-      { accept: ['[I feel like|I think|I feel] I [am doing|do|am pulling|am carrying] more than my [fair share of the [work|chores]|share of the [work|chores]|weight|part]', '[I feel like|I think [that|]|I feel [that|]|it seems to me [that|]] I [am doing|do|am carrying|am pulling] more than my [fair|] share', 'it feels like I [am doing|do] more than my [fair|] share'] }),
+      { accept: ['[I feel like|I think|I feel] I [am doing|do|am pulling|am carrying] more than my [fair|] share of the [work|chores]', '[I feel like|I think|I feel] I [am pulling|pull] more than my weight', '[I feel like|I think [that|]|I feel [that|]|it seems to me [that|]] I [am doing|do|am carrying|am pulling] more than my [fair|] share', 'it feels like I [am doing|do] more than my [fair|] share'] }),
         s.translate('Давай разберёмся, кто чем занимается.',
           ['Let’s sort out who does what.', 'Let’s figure out who does what.', 'Let’s work out who does what.'],
           'Sort out, figure out, work out — «разобраться». После who глагол в форме does.',
