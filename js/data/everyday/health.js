@@ -246,7 +246,7 @@ export default (s) => ({
         s.cloze('I’m running ___ on my allergy pills.', ['low'], 'Run low on: запас подходит к концу.',
       { accept: ['short'],
         traps: [{ answers: ['out'], say: 'Запас «кончается» — run out, но с другим предлогом после.' }] }),
-        s.wordform('Check the ___ date on the bottle.', 'EXPIRE', ['expiration'], 'От глагола expire образуется существительное expiration: срок годности.'),
+        s.wordform('Check the ___ date on the bottle.', 'EXPIRE', ['expiration', 'expiry'], 'От глагола expire образуется существительное expiration: срок годности. Британцы говорят expiry date.'),
         s.translate('Есть ли побочные эффекты, о которых мне стоит знать?',
           ['Are there any side effects I should know about?', 'Are there any side effects that I should know about?', 'Are there any side effects I should be aware of?'],
           'Are there any side effects: с any в вопросе. Предлог about остаётся в конце.',

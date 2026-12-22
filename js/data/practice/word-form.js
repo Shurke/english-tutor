@@ -28,7 +28,7 @@ export default {
       { near: [near('permit', 'Permit — это документ с разрешением. Согласие начальника — permission.')], traps: [trap(['permition', 'permision'], 'Пишется permission: -t меняется на -ss, дальше -ion.')] }),
     agreement: W('Both sides signed the ___ on Friday.', 'AGREE', ['agreement'],
       'После the нужно существительное: agree → agreement, «соглашение». Суффикс -ment.',
-      { near: [near('agreements', 'Стороны подписали одно соглашение.')], traps: [trap(['agreament', 'agrement'], 'Оба e остаются: agreement.')] }),
+      { also: [{ answers: ['agreements'], say: 'Верно. Если соглашение одно — the agreement.' }], traps: [trap(['agreament', 'agrement'], 'Оба e остаются: agreement.')] }),
     requirement: W('Fluent German is a ___ for this role, not just a nice bonus.', 'REQUIRE', ['requirement'],
       'После a нужно существительное: require → requirement, «требование». Суффикс -ment, e остаётся.',
       { also: [{ answers: ['prerequisite'], say: 'Тоже верно: prerequisite — «обязательное условие», того же латинского корня. Прямая форма от require — requirement.' }], traps: [trap(['requirment'], 'E перед -ment не выпадает: requirement.'), trap('requisition', 'Requisition — это заявка на получение чего-либо. Требование — requirement.')] }),
