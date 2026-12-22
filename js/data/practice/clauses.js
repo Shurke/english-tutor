@@ -75,7 +75,7 @@ export default {
       { accept: ['it is all I know about [this|the] [vacancy|job|position]',
           '[that|this] is [all|everything] [that|] I know about [this|the|that] [vacancy|job|position|role|opening]'],
         traps: [{ answers: ['[that|this|it] is [all|everything] what I know about [this|the] [vacancy|job|position|role|opening]'], say: 'После all и everything не ставят what.' }] }),
-    'who-recommended': O('Коллега, которая нас порекомендовала, уже уволилась.', ['The colleague who recommended us has already left.'],
+    'who-recommended': O('Коллега, которая нас порекомендовала, уже уволилась.', ['The colleague who recommended us has already left.', 'The colleague who recommended us has left already.', 'The colleague who recommended us already has left.'],
       'Who с подлежащим внутри придаточного; главное — has already left.'),
     'which-comment': C('He arrived two hours late, ___ annoyed everyone.', ['which'],
       'Which после запятой относится ко всей предыдущей части.',
