@@ -57,8 +57,7 @@ export function renderCoach(host, mode) {
     const t = today(), card = state.cards[it.id];
     track.set(s.i, s.items.length);
     window.scrollTo(0, 0);
-    const lv = it.role === 'new' ? 1 : it.role === 'again' ? 2 : card?.lv;
-    const ex = S.sourceOf(it.id).exercise(it.id, { box: card?.box ?? 1, lv, avoid: card?.ex, rng: Math.random });
+    const ex = CS.exerciseFor(s, s.i, card);
     const inner = h('div');
     body.dataset.id = it.id;
     body.dataset.role = it.retry ? 'retry' : it.role;

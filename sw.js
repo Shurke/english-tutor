@@ -1,6 +1,6 @@
 // Офлайн и мгновенный запуск: отвечаем из кэша сразу, а свежую версию тихо докачиваем в фоне
 // (stale-while-revalidate). Обновление видно со следующего открытия; после изменения файлов меняйте VERSION.
-const VERSION = 'english-tutor-v90';
+const VERSION = 'english-tutor-v91';
 const ASSETS = [
   'js/deck-row.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
@@ -38,7 +38,8 @@ const ASSETS = [
   'js/data/story/ep01.js', 'js/data/story/ep02.js', 'js/data/story/ep03.js', 'js/data/story/ep04.js', 'js/data/story/ep05.js', 'js/data/story/ep06.js', 'js/data/story/ep07.js', 'js/data/story/ep08.js', // серии сериала (пишет test/story-import.js)
   'css/story.css', 'js/story.js', 'js/story-ui.js', 'js/story-audio.js', 'js/story-entry.js', 'js/data/story/index.js', 'js/data/story/lexicon.js',
   'js/normalize-en.js', 'js/answer-graph.js', 'js/answer-diag.js', 'js/word-forms.js', 'js/disputes.js',
-  'js/pen.js', 'js/long-text.js', 'js/theory.js', 'js/home-preview.js', 'js/turnaround-ui.js',
+  'js/pen.js', 'js/long-text.js', 'js/theory.js', 'js/home-preview.js',
+  'js/next-task.js', 'js/task-text.js', 'js/turnaround-ui.js',
   'js/word-wall.js',
   'js/memory.js', 'js/mistakes.js', 'js/learner.js', 'js/learner-store.js', 'js/answer-log.js', 'js/turnarounds.js', 'js/coach-words.js', 'js/coach.js',
   'js/first-ui.js', 'css/firstrun.css', 'css/settings.css',

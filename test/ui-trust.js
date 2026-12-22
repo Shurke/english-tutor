@@ -176,7 +176,13 @@ export default async function run({ newPage, URL0, phone, check }) {
   // перевод под пропуском
   const w = getWord('w:allocate');
   await p.goto(URL0 + '#/');
-  await review('w:allocate', 2, () => p.evaluate(() => { Math.random = () => 0.9; }));
+  // вид упражнения в повторении задан днём и числом показов: подбираем число, при котором это пропуск
+  await review('w:allocate', 2, async () => { await p.evaluate(async (day) => {
+    const { reviewExercise } = await import('./js/next-task.js');
+    const state = JSON.parse(localStorage.getItem('english-tutor-srs')), card = state.cards['w:allocate'];
+    while (card.seen < 200 && !reviewExercise('w:allocate', card, day).sentence) card.seen++;
+    localStorage.setItem('english-tutor-srs', JSON.stringify(state));
+  }, today()); await p.reload(); });
   check((await p.textContent('.xcard .stem-sub')) === w.exRu, 'под пропуском — перевод предложения');
   await p.click('.opt >> nth=0');
   check(await p.locator('#feedback .wc-exru').count() === 0, 'после ответа перевод второй раз не показан');
