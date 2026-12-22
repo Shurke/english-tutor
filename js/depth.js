@@ -125,10 +125,12 @@ function pairExercise(it, id, mode, rng) {
   const s = one(it.items, rng), whole = fill(s.text, s.answer);
   const reveal = { title: it.words.join(' / '), ru: null, ex: whole.text, parts: whole, note: it.diff, speak: whole.text };
   const base = { id, item: it, reveal };
-  if (mode === 'type') return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите подходящее слово', text: s.text, answers: [s.answer], note: it.diff } };
+  // там, где годятся оба слова пары, в выборе второго нет, а при вводе он засчитывается
+  const answers = s.wrong ? [s.answer, ...it.words.filter((w) => w !== s.answer)] : [s.answer];
+  if (mode === 'type') return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите подходящее слово', text: s.text, answers, note: it.diff } };
   const { before, after } = split(s.text);
   return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, sentence: { before, hit: fill(s.text, s.answer).hit, after },
-    ...pickOpts(s.answer, it.words.filter((w) => w !== s.answer), rng), optLang: 'en', correct: s.answer };
+    ...pickOpts(s.answer, s.wrong ? [s.wrong] : it.words.filter((w) => w !== s.answer), rng), optLang: 'en', correct: answers.join(' / ') };
 }
 
 /** Ввод для регистра возможен, только если официальный вариант стоит в exFormal целиком (его и заменяем пропуском). */
