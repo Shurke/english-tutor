@@ -247,7 +247,7 @@ export default {
     // --- подлежащее — глагол — дополнение ---
     'director-signed': T('The contract was signed by our director.', 'our', '', 'the contract.', ['our director signed', 'our director has signed'],
       'Русское «договор подписал директор» переворачиваем: по-английски сначала тот, кто подписал.',
-      { accept: ['our director had signed'],
+      { ask: 'Начните с того, кто это сделал.', accept: ['our director had signed'],
         traps: [{ answers: ['our director have signed'], say: 'Директор один: has, а не have.' },
           { answers: ['signed our director'], say: 'Сначала кто, потом что сделал: our director signed.' },
           { answers: ['our director was signed'], say: 'Пассив здесь не нужен: our director signed.' },

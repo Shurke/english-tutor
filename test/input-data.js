@@ -222,7 +222,7 @@ function checkExtra({ check, oops }) {
       for (const p of g.answers) for (const x of open(p)) if (!A.checkAnswer(s, x).also) fail(`${w}: also «${x}» не засчитывается с заметкой`);
     }
     // в transform «ещё раз» — это ответ без данного слова; с ним — только когда смысл другой или часть потеряна
-    const lost = /потерял|потеряно|пропало|изменил|почти нет|что отменить|куда обращаться|не видно|«можем»|Нужно|нужно/;
+    const lost = /обойдитесь без|без who|Не называйте|потерял|потеряно|пропало|изменил|почти нет|что отменить|куда обращаться|не видно|«можем»|Нужно|нужно/;
     if (s.goal === 'transform') {
       for (const g of s.near ?? []) {
         for (const p of g.answers) for (const x of open(p)) if (A.words(x).includes(s.key.toLowerCase()) && !lost.test(g.say) && !w.startsWith('контрольная')) fail(`${w}: near «${x}» со словом ${s.key} без объяснения, что не так`);
