@@ -1,4 +1,4 @@
-// Карточка «Резервная копия» в «Настройках»: сохранить копию прогресса в файл и восстановить из файла. Логика — js/backup.js.
+// Резервная копия в группе «Ваши данные» «Настроек»: сохранить копию прогресса в файл и восстановить из файла. Логика — js/backup.js.
 import { h } from './dom.js';
 import * as B from './backup.js';
 
@@ -69,9 +69,7 @@ export function backupSettingsCard() {
   });
 
   draw();
-  return h('div', { class: 'card', id: 'backup-card' },
-    h('h3', { class: 'sec first' }, 'Резервная копия'),
-    h('p', {}, 'Весь прогресс и «Мои фразы» хранятся только на этом устройстве. Копию можно сохранить в «Файлы» и восстановить из неё.'),
+  return h('div', { class: 'data-block', id: 'backup-card' },
     last, remind,
     h('div', { class: 'actions' },
       h('button', { type: 'button', class: 'btn primary', id: 'backup-save', onclick: save }, 'Сохранить копию'),

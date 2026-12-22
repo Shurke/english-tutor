@@ -1,0 +1,27 @@
+/* «Настройки»: строки с галочкой ручкой, переключатели «да/нет», группа «Ваши данные» */
+.tick-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--hair); cursor: pointer; }
+.tick-row:last-child { border-bottom: 0; }
+.tick-row .txt { flex: 1; min-width: 0; }
+.tick-row b { display: block; font-size: 17px; }
+.tick-row .sub { display: block; margin: 0; font-size: 14px; }
+.tick-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tick-slot { flex: none; width: 24px; height: 24px; }
+.tick-row:has(.tick-input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* переключатель как на iPhone, чернильный */
+.switch-row { align-items: center; }
+.switch-row input[type=checkbox] {
+  appearance: none; -webkit-appearance: none; order: 2; flex: none; position: relative;
+  width: 51px; height: 31px; margin: 0 0 0 auto; border-radius: var(--r-pill); background: var(--card-2); cursor: pointer;
+}
+.switch-row input[type=checkbox]::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px #0004; transition: transform .15s;
+}
+.switch-row input[type=checkbox]:checked { background: var(--ink); }
+.switch-row input[type=checkbox]:checked::after { transform: translateX(20px); background: var(--bg); }
+@media (prefers-reduced-motion: reduce) { .switch-row input[type=checkbox]::after { transition: none; } }
+
+#data-group .data-block { margin-top: 16px; }
+#data-group h4 { margin: 0; font-size: 17px; }
+#data-group ul { padding-left: 20px; }

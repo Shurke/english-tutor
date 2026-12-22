@@ -44,6 +44,7 @@ const myUi = () => import('./myphrases-ui.js');
 const dictUi = () => import('./dictation-ui.js');
 const checkpointUi = () => import('./checkpoint-ui.js');
 const topicsUi = () => import('./topics-ui.js');
+const firstUi = () => import('./first-ui.js');
 const readingUi = () => import('./reading-ui.js');
 const everydayUi = () => import('./everyday-ui.js');
 const storyUi = () => import('./story-ui.js');
@@ -319,7 +320,9 @@ function route() {
       onTab = 'progress';
     });
   }
-  if (kind === 'spheres') return lazyScreen(topicsUi, (m, host, mode) => m.renderSpheres(host, mode));
+  if (kind === 'spheres') {
+    return id === 'first' ? lazyScreen(firstUi, (m, host) => m.renderFirst(host)) : lazyScreen(topicsUi, (m, host) => m.renderSpheres(host));
+  }
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
   if (kind === 'checkpoint') return lazyScreen(checkpointUi, (m, host) => m.renderCheckpoint(host));
   if (kind === 'placement') return lazyScreen(placementUi, (m, host) => m.renderPlacement(host));
@@ -353,10 +356,12 @@ function route() {
     return show('check');
   } else if (kind === 'settings') {
     renderSettings($('#settings'));
+    // порядок групп: Тема, Сколько заданий в день, Быстрое занятие, Примеры к словам, Звуки ответов, Ваши данные
     $('#settings #goal-status').closest('.card').after(quickSettingsCard());
+    const data = $('#data-group');
+    data.querySelector('p').after(backupSettingsCard());
     const disputes = disputesCard();
-    if (disputes) $('#settings').append(disputes);
-    $('#settings').append(backupSettingsCard());
+    if (disputes) data.append(disputes);
     return show('settings');
   }
   renderRoot('home');
@@ -380,7 +385,7 @@ $('#wscreen').addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
 });
-/** Первый запуск: ни прогресса, ни занятий — один раз показываем «Ваша сфера». */
+/** Первый запуск: ни прогресса, ни занятий — один раз показываем три вводных экрана. */
 async function start() {
   try {
     const { isFirstRun, markOnboarded, wasOnboarded } = await import('./tracks.js');

@@ -276,11 +276,12 @@ export function renderSettings(root) {
           keyInput.value = ''; keyInput.placeholder = 'sk-ant-…'; status.textContent = 'Ключ удалён с этого устройства.';
         } }, 'Удалить ключ')),
       status),
-    h('div', { class: 'card' },
-      h('h3', { class: 'sec first' }, 'Данные на устройстве'),
-      h('p', {}, 'История проверок (последние 20 текстов) и черновики хранятся только здесь.'),
-      h('button', { type: 'button', class: 'btn', id: 'btn-clear', onclick: () => {
-        ls.set(S.HISTORY_KEY, '[]'); ls.set(S.DRAFTS_KEY, '{}'); document.querySelector('#clear-status').textContent = 'История и черновики очищены.';
-      } }, 'Очистить историю и черновики'),
-      h('p', { class: 'sub', id: 'clear-status', role: 'status' })));
+    h('div', { class: 'card', id: 'data-group' },
+      h('h3', { class: 'sec first' }, 'Ваши данные'),
+      h('p', {}, 'Всё хранится только на этом устройстве, поэтому время от времени сохраняйте копию.'),
+      h('div', { class: 'data-block' },
+        h('button', { type: 'button', class: 'btn ghost', id: 'btn-clear', onclick: () => {
+          ls.set(S.HISTORY_KEY, '[]'); ls.set(S.DRAFTS_KEY, '{}'); document.querySelector('#clear-status').textContent = 'История и черновики очищены.';
+        } }, 'Очистить историю проверок и черновики'),
+        h('p', { class: 'sub', id: 'clear-status', role: 'status' }))));
 }

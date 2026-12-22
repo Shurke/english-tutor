@@ -20,9 +20,9 @@ export function quickSettingsCard() {
     onclick: () => { try { localStorage.setItem(KEY, String(n)); } catch { /* ignore */ } draw(n); status.textContent = `В занятии будет ${n} заданий.`; },
   }, String(n))));
   draw(quickSize());
-  const timed = h('input', { type: 'checkbox', id: 'quick-timed', onchange: () => { setTimed(timed.checked); status.textContent = timed.checked ? 'Включён режим «На время».' : 'Режим «На время» выключен.'; } });
+  const timed = h('input', { type: 'checkbox', role: 'switch', id: 'quick-timed', onchange: () => { setTimed(timed.checked); status.textContent = timed.checked ? 'Включён режим «На время».' : 'Режим «На время» выключен.'; } });
   timed.checked = timedOn();
   const timedRow = h('label', { class: 'switch-row' }, timed, h('span', {}, h('b', {}, 'На время'),
-    h('span', { class: 'sub' }, 'На ответ 10 секунд, на перефразирование и перевод 20. Если ответить верно, но медленно, карточка вернётся на повторение раньше. Ответ после конца времени считается ошибкой.')));
+    h('span', { class: 'sub' }, '10 секунд на ответ (20 на перевод и перефразирование), опоздание считается ошибкой.')));
   return h('div', { class: 'card' }, h('h3', { class: 'sec first' }, 'Быстрое занятие'), h('p', {}, 'Сколько заданий в одном занятии.'), group, timedRow, status);
 }

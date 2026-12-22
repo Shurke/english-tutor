@@ -32,8 +32,8 @@ export function disputesCard() {
   const copy = h('button', { type: 'button', class: 'btn', id: 'disputes-copy', onclick: async () => {
     try { await navigator.clipboard.writeText(asText(list)); status.textContent = 'Список скопирован.'; } catch { status.textContent = 'Не удалось скопировать.'; }
   } }, 'Скопировать список');
-  return h('div', { class: 'card', id: 'disputes-card' },
-    h('h3', {}, `Спорные ответы: ${list.length}`),
+  return h('div', { class: 'data-block', id: 'disputes-card' },
+    h('h4', {}, `Спорные ответы: ${list.length}`),
     h('ul', {}, ...list.slice().reverse().map((e) => h('li', {}, h('span', { lang: 'en' }, e.answer), h('p', { class: 'sub' }, e.task)))),
     h('div', { class: 'actions' }, copy), status);
 }

@@ -1,0 +1,58 @@
+// Первый запуск (#/spheres/first): три коротких экрана — проба задания, сфера примеров, с чего начать.
+// Показ один раз и только без прогресса решает js/app.js.
+import { h, mixed } from './dom.js';
+import { mark } from './pen.js';
+import { spheresPicker } from './topics-ui.js';
+
+const WORDS = ['I', 'am', 'agree', 'with', 'you.'];
+const EXTRA = 'am';
+
+export function renderFirst(host) {
+  const show = (...kids) => {
+    host.replaceChildren(h('div', { class: 'firstrun' },
+      h('header', { class: 'first-top' }, h('a', { class: 'first-skip', id: 'first-skip', href: '#/' }, 'Пропустить')),
+      ...kids));
+    window.scrollTo(0, 0);
+  };
+  const focus = () => { const el = host.querySelector('h1'); el.tabIndex = -1; el.focus({ preventScroll: true }); };
+  const next = (go) => h('div', { class: 'dock' }, h('button', { type: 'button', class: 'btn primary', id: 'first-next', onclick: () => { go(); focus(); } }, 'Дальше'));
+
+  function probe() {
+    const note = h('div', { class: 'first-note', id: 'first-note', role: 'status' });
+    let solved = false;
+    const words = WORDS.map((w) => {
+      const word = h('span', {}, w);
+      const btn = h('button', { type: 'button', class: 'first-word' }, word);
+      btn.addEventListener('click', () => {
+        if (solved) return;
+        if (w !== EXTRA) { note.replaceChildren(h('p', {}, 'Это слово на месте. Посмотрите, где два глагола подряд.')); return; }
+        solved = true;
+        mark(word, 'strike');
+        btn.setAttribute('aria-label', `${w}, лишнее слово`);
+        note.replaceChildren(
+          h('p', {}, ...mixed('Agree уже глагол, am не нужно.')),
+          h('p', { class: 'sub' }, 'Так устроены занятия: короткие задания на настоящих фразах. Ошибки возвращаются, пока не станут верными ответами.'));
+        host.querySelector('.firstrun').append(next(sphere));
+      });
+      return btn;
+    });
+    show(h('h1', { class: 'first-task' }, 'Одно слово здесь лишнее. Нажмите на него.'),
+      h('p', { class: 'first-sentence', lang: 'en' }, ...words.flatMap((el, i) => (i ? [' ', el] : [el]))),
+      note);
+  }
+
+  function sphere() {
+    show(h('h1', {}, 'О чём вам нужны примеры?'), spheresPicker(), next(start));
+  }
+
+  function start() {
+    show(h('h1', {}, 'С чего начнём?'),
+      h('div', { class: 'first-ways' },
+        h('a', { class: 'btn primary', id: 'first-placement', href: '#/placement' }, 'Проверить, какие слова я уже знаю'),
+        h('p', { class: 'sub' }, 'Тест на 5–7 минут'),
+        h('a', { class: 'btn', id: 'first-words', href: '#/w/verbs-1' }, 'Начать с первых слов'),
+        h('a', { class: 'btn ghost', id: 'first-look', href: '#/' }, 'Просто посмотреть приложение')));
+  }
+
+  probe();
+}
