@@ -1,5 +1,5 @@
 // «Занятие» (#/today): задания, собранные тренером (js/coach.js), и итог. Ход и счёт — js/coach-session.js.
-import { h, mixed } from './dom.js';
+import { h } from './dom.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
 import * as P from './progress.js';
@@ -12,10 +12,18 @@ import { recordAnswer, isWeak } from './answer-log.js';
 import { getLearner } from './learner-store.js';
 import { weakest } from './learner.js';
 import { teachingLessons } from './mistakes.js';
-import { list as turnarounds } from './turnarounds.js';
+import { summary, nextStep, turnedToday } from './summary-ui.js';
+import { sessionMemory } from './session-memory.js';
 import { logActivity } from './activity-store.js';
 
 const NEW_LABEL = { word: 'Новое слово', idiom: 'Новое выражение', phrase: 'Новая фраза', depth: 'Новое сочетание', everyday: 'Новое слово' };
+// ошибки и исправления занятия для экрана итога — только в памяти; после перезагрузки остаётся то, что записано в ходе занятия
+let memory = null, memoryOf = '';
+function memoryFor(s) {
+  const key = `${s.day}:${s.n}`;
+  if (memoryOf !== key) { memory = sessionMemory(); memoryOf = key; }
+  return memory;
+}
 const progressNow = () => {
   try { return P.load(localStorage.getItem(P.KEY)); } catch { return P.fresh(); }
 };
@@ -37,6 +45,7 @@ export function renderCoach(host, mode) {
   const body = h('div', { id: 'c-step' });
   if (!s.items.length) return empty(host);
   if (s.done) return result(host, s);
+  const mem = memoryFor(s);
   const track = sessionBar('#/', 'c-count');
   host.replaceChildren(track.header, h('h2', { class: 'sr-only' }, 'Занятие'), body);
   // продолжаем прерванное: чёрточки уже отвеченных заданий
@@ -59,6 +68,7 @@ export function renderCoach(host, mode) {
     renderExercise(inner, ex, {
       onAnswer: (ok, info = {}) => {
         track.mark(ok || isWeak(info));
+        mem.note(it.id, ok || isWeak(info), info, { ex });
         if (!it.retry) {
           recordAnswer({ id: it.id, ex, lessonId: it.id.startsWith('x:') ? it.id.split(':')[1] : null, ok, info, source: 'coach', apply: schedule(it, t) });
           logActivity({ cards: 1 });
@@ -76,40 +86,27 @@ export function renderCoach(host, mode) {
 }
 
 function empty(host) {
-  host.replaceChildren(bar('#/'), h('div', { class: 'card result empty', id: 'coach-empty' },
-    h('h2', {}, 'Сейчас тренировать нечего'),
-    h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/' }, 'На главный экран'))));
+  const go = h('a', { class: 'btn primary', href: '#/' }, 'На главный экран');
+  host.replaceChildren(bar('#/'), h('div', { class: 'coach-empty', id: 'coach-empty' }, h('h2', {}, 'Сейчас тренировать нечего'), go));
+  // главный шаг «Сегодня»; если он снова занятие, остаётся ссылка на главный экран
+  nextStep().then((a) => { if (a && !a.href.startsWith('#/today')) { go.setAttribute('href', a.href); go.textContent = a.label; } });
 }
 
 function result(host, s) {
   const t = today(), state = getState(), learner = getLearner();
   const { n, ok, wrong } = CS.score(s);
-  const res = h('div', { class: 'card result' },
-    h('h2', { id: 'coach-done' }, 'Занятие завершено'),
-    h('p', { id: 'coach-score' }, `Верно с первого раза: ${ok} из ${n}`));
-
-  const seen = new Set(s.results.map((r) => r.id));
-  const fixed = turnarounds(Infinity, learner).filter((m) => m.rightDay === t && seen.has(m.id)).slice(0, 3);
-  if (fixed.length) {
-    res.append(h('h3', {}, 'Теперь верно'), h('ul', { class: 'pg-list', id: 'coach-fixed' }, ...fixed.map((m) => h('li', {},
-      h('p', { lang: 'en' }, h('s', {}, m.wrong)), h('p', { lang: 'en' }, m.right)))));
-  }
-  const back = wrong.filter((id) => state.cards[id]?.due === t + 1 && S.isLive(id)).slice(0, 5);
-  if (back.length) {
-    res.append(h('h3', {}, 'Вернётся завтра'), h('ul', { class: 'chips', id: 'coach-back' }, ...back.map((id) => {
-      const l = S.sourceOf(id).label(id);
-      return h('li', {}, ...mixed(id.startsWith('x:') ? l.text : `${l.text} — ${l.sub}`));
-    })));
-  }
-  const weak = weakest(learner, t)[0];
+  const mem = memoryFor(s);
   const done = progressNow();
+  const weak = weakest(learner, t)[0];
   const lesson = weak && teachingLessons(weak.id).map(lessonById).find((l) => l && !P.isDone(done, l.id));
-  if (lesson) res.append(h('p', {}, h('a', { id: 'coach-lesson', href: `#/l/${lesson.id}` }, `Урок: ${lesson.title}`)));
-
-  const more = CS.nextCount(progressNow());
-  res.append(h('div', { class: 'actions' },
-    more ? h('button', { type: 'button', class: 'btn primary', id: 'coach-more', onclick: () => renderCoach(host, 'more') }, CS.moreLabel(more)) : null,
-    h('a', { class: more ? 'btn' : 'btn primary', href: '#/' }, 'На главный экран')));
-  host.replaceChildren(bar('#/'), res);
-  window.scrollTo(0, 0);
+  const more = CS.nextCount(done);
+  // идентификаторы заданий берём из хода занятия: он переживает перезагрузку
+  const seen = new Set(s.results.map((r) => r.id));
+  summary({
+    host, sub: 'Занятие', total: n, right: ok, ids: { title: 'coach-done' }, since: mem.startedAt,
+    own: mem.own(), fixed: mem.fixed(), turned: turnedToday(seen, mem.fixedIds()), back: mem.back(state, t, wrong),
+    extra: [lesson ? h('p', { class: 'sum-note sum-lesson' }, h('a', { id: 'coach-lesson', href: `#/l/${lesson.id}` }, `Урок: ${lesson.title}`)) : null],
+    next: more ? { label: CS.moreLabel(more), id: 'coach-more', onclick: () => renderCoach(host, 'more') } : nextStep(),
+    close: '#/', links: [{ label: 'На главный экран', href: '#/' }],
+  });
 }

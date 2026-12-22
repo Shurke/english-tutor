@@ -11,6 +11,9 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, pla
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const view = { ...phone, viewport: { width: 390, height: 844 } };
   const t = dayOf(new Date());
+  // до цели дня остался один ответ: она выполнится в этом занятии
+  const nearGoal = (p) => p.evaluate((day) => localStorage.setItem('english-tutor-activity', JSON.stringify({ goal: 10, celebrated: 0, days: { [day]: { c: 9, l: 0 } } })), t);
+  const quiet = async (p, what) => check((await p.locator('.sum-goal').count()) === 1 && (await p.locator('.toast').count()) === 0, `${what}: цель дня строкой, плашки нет`);
   const shot = async (p, name) => {
     if (!SHOTS) return;
     for (const [scheme, w, h, tag] of [['light', 390, 844, 'light-390'], ['dark', 390, 844, 'dark-390'], ['light', 375, 667, 'light-375']]) {
@@ -115,6 +118,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, pla
     await p.goto(URL0);
     const card = { box: 2, due: t, seen: 1, lapses: 0, last: t - 3 };
     await p.evaluate((c) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: c, newDay: 0, newCount: 0 })), { 'w:allocate': card, 'w:defer': card, 'w:escalate': card });
+    await nearGoal(p);
     await p.goto(URL0 + '#/review');
     await p.reload();
     let missed = false;
@@ -132,6 +136,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, pla
     check(!/We(’|')ve allocate /.test(await p.locator('#wscreen .sum-right').allTextContents().then((x) => x.join(' '))), 'в исправленном предложении слово в нужной форме');
     check(/^(\d из 3 верно|Без ошибок: 3 из 3)$/.test(f.title) && f.back + again === due, `повторение из трёх: ${f.title}, названы ровно те, чей срок завтра (${f.back + again} из ${due})`);
     check(/Следующие повторения/.test(f.text) === (due === 0), 'строка о следующих повторениях — только когда нет «Вернутся завтра»');
+    await quiet(p, 'повторение');
     await shot(p, 'review');
     await p.context().close();
   }
@@ -158,7 +163,10 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, pla
   {
     const p = await newPage(view);
     await p.addInitScript(VOICE); // на CI (Linux) английского голоса нет
+    await p.goto(URL0);
+    await nearGoal(p);
     await p.goto(URL0 + '#/dictation');
+    await p.reload();
     await p.click('#dict-start');
     for (let k = 0; k < 30; k++) {
       await p.waitForSelector('#dict-input, #dict-done');
@@ -169,6 +177,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, pla
     }
     await p.waitForSelector('.sum-next:visible');
     check((await p.locator('.sum-back li p.dict-err').count()) > 0 && !(await p.textContent('.sum')).includes('Вернутся завтра'), 'диктант: частые ошибки, без обещаний про завтра');
+    await quiet(p, 'диктант');
     await shot(p, 'dictation');
     await p.context().close();
   }
@@ -177,6 +186,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, pla
     await p.goto(URL0);
     const card = { box: 2, due: t, seen: 1, lapses: 0, last: t - 3 };
     await p.evaluate((c) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: c, newDay: 0, newCount: 0 })), { 'w:allocate': card, 'w:defer': card });
+    await nearGoal(p);
     await p.goto(URL0 + '#/quick');
     await p.reload();
     for (let k = 0; k < 60; k++) {
@@ -192,6 +202,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, pla
     const f = await facts(p, '#wscreen');
     check(/из \d+/.test(f.title) && f.primary === 1, `быстрое занятие: ${f.title}`);
     await shot(p, 'quick');
+    check((await p.locator('.toast').count()) === 0, 'быстрое занятие: плашки нет');
     await p.context().close();
   }
   {

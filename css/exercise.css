@@ -14,6 +14,7 @@
 .sbar-line i.cur { background: var(--muted); }
 .sbar-line i.right { background: var(--good); }
 .sbar-line i.wrong { background: var(--bad); }
+.sbar-line.tight { gap: 1px; }
 .sbar-line.solid { gap: 0; background: var(--hair-2); border-radius: 2px; }
 .sbar-line.solid i { flex: none; width: 0; background: var(--ink); }
 

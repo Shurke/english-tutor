@@ -19,9 +19,9 @@ export default function ({ check }) {
 
   check(dayWords(20000, 20000) === 'сегодня' && dayWords(19999, 20000) === 'вчера' && dayWords(Date.UTC(2026, 11, 3) / 86400000, 20900) === '3 декабря', 'даты словами');
   const u = underButton({ main: { why: 'Одно.' }, note: 'Около 8 мин. Всего к повторению: 45.' });
-  check(u.note === 'Около 8 минут. Всего к повторению: 45.' && u.why.join() === 'Одно.', 'время из пояснения, why строкой');
+  check(u.time === 'Около 8 минут' && u.note === 'Всего к повторению: 45.' && u.why.join() === 'Одно.', 'время из пояснения отдельно, why строкой');
   const m = underButton({ main: { minutes: 1, why: ['а', 'б', 'в', 'г'], reasons: ['х'] }, note: '' });
-  check(m.note === 'Около 1 минуты', 'время из плана');
+  check(m.time === 'Около 1 минуты' && m.note === '', 'время из плана');
   check(m.why.length === 3 && underButton({ main: null, note: 'Всё повторено.' }).note === 'Всё повторено.', 'why массивом, не больше трёх');
 
   const js = readdirSync(new URL('../js', import.meta.url)).filter((f) => f.endsWith('.js'));

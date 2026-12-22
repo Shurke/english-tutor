@@ -15,6 +15,7 @@ export function sessionTrack(id, noun = 'Задание') {
   function draw() {
     const solid = n > DASH_MAX;
     line.classList.toggle('solid', solid);
+    line.classList.toggle('tight', !solid && n > 30); // иначе на 375 чёрточка уже 6px
     if (line.childElementCount !== (solid ? 1 : n)) line.replaceChildren(...Array.from({ length: solid ? 1 : n }, () => h('i')));
     if (solid) line.firstChild.style.width = `${(i / n) * 100}%`;
     else [...line.children].forEach((dash, k) => { dash.className = results[k] ?? (k < i ? 'done' : k === i ? 'cur' : ''); });

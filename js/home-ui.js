@@ -34,7 +34,8 @@ export function underButton({ main, note }) {
   const rest = m ? note.slice(m[0].length) : note;
   const time = minutes ? `Около ${minutesWord(minutes)}` : '';
   return {
-    note: [time && (rest ? `${time}.` : time), rest].filter(Boolean).join(' '),
+    time,
+    note: rest,
     why: [main?.why ?? []].flat().filter(Boolean).slice(0, 3),
   };
 }
@@ -51,8 +52,11 @@ export function renderToday(host, plan, preview) {
     box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id }, main.button));
   }
   const under = underButton(plan);
-  if (under.note) box.append(h('p', { class: 'today-note', id: 'today-note' }, under.note));
-  for (const line of under.why) box.append(h('p', { class: 'today-why' }, line));
+  // сначала сколько времени, потом каждая причина своей строкой
+  const facts = [under.time && h('li', { class: 'today-time', id: under.note ? 'today-time' : 'today-note' }, under.time),
+    under.note && h('li', { class: 'today-note', id: 'today-note' }, under.note),
+    ...under.why.map((line) => h('li', { class: 'today-why' }, line))].filter(Boolean);
+  if (facts.length) box.append(h('ul', { class: 'today-facts' }, ...facts));
   if (items.length) {
     box.append(h('ul', { class: 'plan', id: 'plan', 'aria-label': 'Другие занятия на сегодня' }, ...items.map((a) => h('li', {},
       row({ href: a.href, 'data-plan': a.id }, null, h('b', a.id === 'story' ? { lang: 'en' } : {}, a.title), a.sub ? h('small', {}, ...mixed(a.sub)) : null)))));

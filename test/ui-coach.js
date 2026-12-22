@@ -112,10 +112,10 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   const done = await session(p);
   const learner = await stored(p, 'english-tutor-learner');
   check(done.done && learner.sess.length === 1 && learner.sess[0].n === done.results.filter((r) => !r.retry).length, 'занятие записано в модель ученика один раз');
-  const score = await text(p, '#coach-score');
-  check(new RegExp(`^Верно с первого раза: \\d+ из ${learner.sess[0].n}$`).test(score), `итог: ${score}`);
-  check((await p.locator('#coach-back li').count()) >= 1 && (await p.locator('#coach-back li').count()) <= 5, '«Вернётся завтра»: есть, не больше пяти');
-  check((await p.locator('#coach-fixed').count()) === 0, 'в первый день «Теперь верно» нет');
+  const score = await text(p, '#coach-done');
+  check(new RegExp(`^(\\d+ из ${learner.sess[0].n} верно|Без ошибок: ${learner.sess[0].n} из ${learner.sess[0].n})$`).test(score), `итог: ${score}`);
+  check((await p.locator('.sum-back li, .sum-fixed li').count()) >= 1, 'ошибка названа: в «исправлено» или в «вернутся»');
+  check((await p.locator('.sum-turned').count()) === 0, 'в первый день «раньше с ошибкой» нет');
   const log = await stored(p, 'english-tutor-log');
   const activity = await stored(p, 'english-tutor-activity');
   check(log.filter((r) => r[7] === 'coach').length === learner.sess[0].n && Object.values(activity.days)[0].c === learner.sess[0].n, 'каждый ответ записан и идёт в цель дня, повторы — нет');
@@ -169,7 +169,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   await q.waitForSelector('#coach-done');
   const [turn] = await list();
   check(turn?.wrong === 'We have been working with this supplier from 2019.' && turn.right === 'We have been working with this supplier since 2019.' && turn.rightDay === turn.wrongDay + 1, `перелом записан: ${JSON.stringify(turn)}`);
-  check((await q.textContent('#coach-fixed')).includes('since 2019'), 'и показан в итоге: «Теперь верно»');
+  check((await q.textContent('.sum-turned')).includes('since 2019') && (await q.textContent('.sum-turned')).includes('Вчера здесь была ошибка'), 'и показан в итоге: раньше с ошибкой, теперь верно');
   await shots(q, 'result-fixed');
   check(q.errors.length === 0, `нет ошибок в консоли ${q.errors.join('; ')}`);
   await q.context().close();
