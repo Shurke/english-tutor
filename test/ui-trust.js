@@ -134,7 +134,7 @@ export default async function run({ newPage, URL0, phone, check }) {
   await answer(OTHER);
   await p.click('#btn-next');
   c = await card('x:request:12');
-  check(c.lapses === 1 && (await lastLog())?.[2] === 0, '«Дальше» в нейтральном виде: не засчитано');
+  check(c.lapses === 0 && c.box === 4 && c.due === today() + 1 && (await lastLog())?.[2] === 0, '«Дальше» в нейтральном виде: не засчитано, но у карточки ничего не отнято — придёт завтра');
   for (const [name, v] of [['уверенная ошибка', 'Could you send me report by Friday?'], ['ловушка', 'Could you send me the report until Friday?'], ['бессмыслица', 'purple banana dances tomorrow']]) {
     await answer(v);
     const r = await look();

@@ -186,7 +186,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   await u.waitForSelector('#typed');
   await u.fill('#typed', 'Could you send me the report by Friday afternoon?');
   await u.press('#typed', 'Enter');
-  await u.waitForSelector('#feedback.wrong');
+  await u.waitForSelector('#feedback.unsure'); // нейтральный вид: не «Неверно»
   await u.click('#btn-next');
   const um = await stored(u, 'english-tutor-learner'), row = (await stored(u, 'english-tutor-log')).at(-1);
   const card = (await stored(u, 'english-tutor-srs')).cards['x:request:12'];
