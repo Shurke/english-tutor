@@ -4,7 +4,7 @@
 // — часть навыка, там опечатки не прощаются.
 // Написание British / American, дефисы известных слов и числа — js/normalize-en.js.
 // В допустимых ответах sb / sth / sb’s — любые слова (от нуля до трёх) на их месте: так сверяются фразы и идиомы.
-// Кроме answers у шага могут быть accept (шаблоны, засчитываются, не показываются сами по себе), near и traps: { answers, say };
+// Кроме answers у шага могут быть accept (шаблоны, засчитываются, не показываются сами по себе), near и traps: { answers, say, exact? };
 // формат шаблонов «[a|b c|]» — js/answer-graph.js.
 import { canon } from './normalize-en.js';
 import { compile, accepts, align } from './answer-graph.js';
@@ -321,6 +321,7 @@ export function checkAnswer(step, input) {
   let trap = step.traps?.find((t) => find(t.answers)), inTrap = new Set();
   if (!trap) { // кроме типичной ошибки в ответе есть другая: узнаём ловушку по месту, где она расходится с верным ответом
     for (const t of step.traps ?? []) {
+      if (t.exact) continue; // только дословно: по месту такая ловушка путает причину
       const at = trapSpot(base, t.answers, all, t.say);
       if (at) { trap = t; inTrap = at; break; }
     }
