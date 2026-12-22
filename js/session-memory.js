@@ -2,6 +2,7 @@
 // (js/summary-ui.js). Берётся из info.given / info.expected (js/answer-info.js).
 import * as S from './srs.js';
 import { isWeak, isUnsure, phrases } from './answer-log.js';
+import { isExerciseId } from './card-id.js';
 
 const RU = /[а-яё]/i;
 // задания, где ученик сам собирает или пишет предложение
@@ -62,7 +63,7 @@ export function sessionMemory() {
       return [...ids].filter((id) => state.cards[id]?.due === today + 1).map((id) => {
         const label = S.sourceOf(id)?.label(id), m = missed.get(id) ?? doubt.get(id);
         // у упражнений на предложения важнее само предложение, у слов и фраз — слово с переводом
-        if (/^(x:|r:|e:[^:]+:s\d)/.test(id) && m?.right) return { id, en: m.right, ru: m.ru };
+        if (isExerciseId(id) && m?.right) return { id, en: m.right, ru: m.ru };
         return label ? { id, en: label.text, ru: label.sub } : null;
       }).filter(Boolean);
     },
