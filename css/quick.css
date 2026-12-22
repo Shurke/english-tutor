@@ -5,11 +5,12 @@
 .dock.two .btn { max-width: none; }
 .q-blocks { margin: 8px 0 0; padding: 0; list-style: none; text-align: left; }
 .q-blocks .row { min-height: 52px; border-bottom: 0; }
-.q-blocks li { border-bottom: 1px solid var(--hair); padding-bottom: 6px; }
+.q-blocks li { padding: 0 16px 6px; }
+.q-blocks li + li { border-top: 1px solid var(--hair); }
 .q-lesson { display: flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent); }
 .q-blocks .sub { margin: 0; padding: 4px; }
 .wtopic { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 0; }
-.wtopic select { min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--card); border: 0; border-radius: var(--r-md); }
+.wtopic select { min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--well); box-shadow: var(--e-well); border: 0; border-radius: var(--r-md); }
 .topic-words { margin: 8px 0 0; padding: 0; list-style: none; }
 .topic-words li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
 .topic-words small { display: block; color: var(--muted); font-size: 14px; }

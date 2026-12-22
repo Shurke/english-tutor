@@ -1,5 +1,6 @@
 // Интерфейс и навигация: главный экран (модули), экран модуля (уроки), экран урока и итог.
 // Данные уроков — js/lessons.js, проверка ответов и ход урока — js/check.js, прогресс — js/progress.js.
+import './press.js';
 import { MODULES, moduleById, lessonById } from './lessons.js';
 import { newSession, currentStep, currentIndex, submit, advance } from './check.js';
 import { renderStepExercise } from './step-ui.js';
