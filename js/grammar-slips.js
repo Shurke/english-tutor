@@ -54,6 +54,7 @@ breaks brings builds buys catches deals digs draws drinks drives falls feeds fig
 leads means meets pays rides rings rises runs sells shakes shoots sings sleeps spends stands steals swims takes tears throws wakes wears wins
 left saw felt found rose fell ground wound lay bit dug shot spoke thought paid made sold lost cut led said broken given
 closed complete correct open tired interested married used supposed reserved
+cooks copies studies surveys
 agreed planned required attached prepared advanced limited fixed finished`.split(/\s+/));
 
 const set = (s) => new Set(s.split(' '));
@@ -101,7 +102,8 @@ function clauses(tokens) {
 
 const afterMid = (w, k) => { while (MID.has(w[k])) k++; return k; };
 /** Начинается ли здесь вопрос или инверсия: начало части, вопросительное слово, never / seldom / only …. */
-const asking = (w, i) => i === 0 || WH.has(w[i - 1]) || FRONT.has(w[i - 1]) || /^(long|much|many|often|far|time|then|circumstances)$/.test(w[i - 1])
+// FRONT только в начале части: «those who never did it knew» — не инверсия
+const asking = (w, i) => i === 0 || WH.has(w[i - 1]) || (i <= 2 && FRONT.has(w[i - 1])) || /^(long|much|many|often|far|time|then|circumstances)$/.test(w[i - 1])
   || (w[0] === 'only' && i > 1) || (w[0] === 'not' && w[1] === 'only' && i === 2);
 /** Подлежащее — местоимение в начале части или после союза, где это точно не дополнение. */
 const subjectAt = (w, i) => i === 0 || /^(and|but|because|although|why|when|so)$/.test(w[i - 1]);
@@ -128,7 +130,8 @@ function scan(w, all) {
       if (asking(w, i)) {
         let s = i + 1;
         if (w[s] === 'not') s++;
-        if (SUBJ.has(w[s]) || OBJ.has(w[s])) {
+        // «who did it knew the risks», «what did the damage was the flood»: после who / what судим только при I, he, she, we, they
+        if (/^(who|what|which)$/.test(w[i - 1]) && !set('i he she we they').has(w[s])) { /* пропускаем */ } else if (SUBJ.has(w[s]) || OBJ.has(w[s])) {
           const v = afterMid(w, s + 1);
           if (notBase(w[v]) && !/^(left|found|felt|saw|rose|fell|ground|wound|lay)$/.test(w[v]) && !(OBJ.has(w[s]) && THIRD.has(w[v]))) hit([i, v], 'form', form(w[v]));
         } else if (DET.has(w[s])) {
@@ -136,6 +139,8 @@ function scan(w, all) {
           for (let v = s + 2; v <= s + 3 && v < w.length; v++) {
             if (DET.has(w[v - 1]) || SUBJ.has(w[v - 1]) || /^(who|that|which|not|of|in|on|at|to|for|with|and|or)$/.test(w[v - 1])) break;
             const x = afterMid(w, v);
+            // дальше есть начальная форма — это и есть главный глагол: «does the report John wrote include it?»
+            if (w.slice(x + 1).some((y) => BASE.has(y))) break;
             if (notBase(w[x]) && !NOUNY.has(w[x]) && !DONE.has(w[x])) { hit([i, x], 'form', form(w[x])); break; }
             if (notBase(w[x]) && THIRD.has(w[x]) && !NOUNY.has(w[x])) { hit([i, x], 'form', form(w[x])); break; }
           }
@@ -145,7 +150,9 @@ function scan(w, all) {
 
     // ---- модальный + to / форма с -s, -ed, прошедшая ----
     if (MODAL.has(a)) {
-      const subject = SUBJ.has(w[i - 1]) || (asking(w, i) && SUBJ.has(b));
+      // «doing what we can helps», «all he can loses»: модальный без своего глагола
+      const elliptic = w.slice(0, i).some((x) => /^(what|whatever|all|everything|anything|as)$/.test(x));
+      const subject = !elliptic && (SUBJ.has(w[i - 1]) || (asking(w, i) && SUBJ.has(b)));
       if (subject) {
         const k = afterMid(w, SUBJ.has(w[i - 1]) ? i + 1 : i + 2);
         const v = w[k];
@@ -169,7 +176,7 @@ function scan(w, all) {
       if (start || inverted) {
         const k = afterMid(w, inverted ? i + 2 : i + 1);
         const v = w[k];
-        if (PAST.has(v) && !DONE.has(v) && !BASE.has(v)) {
+        if (PAST.has(v) && !DONE.has(v) && !BASE.has(v) && v !== 'rose') {
           const done = [...DONE].find(([, base]) => base === PAST.get(v))?.[0];
           if (done) hit([i, k], 'form', `После ${a} — третья форма: ${done}, а не ${v}.`);
         } else if (BASE.has(v) && !DONE.has(v) && !PAST.has(v) && !NOUNY.has(third(v)) && !/^(be|have|do|go)$/.test(v)) {
@@ -196,13 +203,16 @@ function scan(w, all) {
         if (PREP.has(w[k])) break;
       }
     }
-    if (COUNT.has(a) && !/^(number|flight|room|unit|chapter|page|platform|gate|and|or|line|option|the|a|an)$/.test(w[i - 1])) {
+    // «at ten interview with HR» — время на часах
+    if (COUNT.has(a) && !/^(at|by|before|after|until|number|flight|room|unit|chapter|page|platform|gate|and|or|line|option|the|a|an)$/.test(w[i - 1])) {
       for (let k = i + 1; k <= i + 2 && k < w.length; k++) {
         if (ONE.has(w[k])) { if (ends(k + 1)) hit([i, k], 'form', `После ${a} — множественное число, а ${w[k]} — одно.`); break; }
         if (PREP.has(w[k]) || DET.has(w[k]) || w[k] === 'one') break;
       }
     }
-    if (a === 'how' && b === 'much' && /^(people|applicants|candidates|interviews|emails|meetings|times|days|hours|weeks|years)$/.test(c)) {
+    if (a === 'how' && b === 'much' && /^(people|applicants|candidates|interviews|emails|meetings|times|days|hours|weeks|years)$/.test(c)
+      // «how much people earn», «how much emails stress him» — верно
+      && /^(did|do|does|are|were|applied|came|responded|attended)$/.test(w[i + 3])) {
       hit([i + 1, i + 2], 'form', `${c} можно посчитать: how many, а не how much.`);
     }
 
@@ -210,7 +220,8 @@ function scan(w, all) {
     if (subjectAt(w, i) && !/^(of|than)$/.test(w[i - 1])) {
       const k = afterMid(w, i + 1);
       if (/^(they|we|you)$/.test(a) && w[k] === 'was') hit([i, k], 'form', `С ${a} — were, а не was.`);
-      if (/^(i|he|she|it)$/.test(a) && w[k] === 'were' && !unreal) hit([i, k], 'form', `С ${a === 'i' ? 'I' : a} — was, а не were.`);
+      // «my wife and I were» — подлежащих двое
+      if (/^(i|he|she|it)$/.test(a) && w[k] === 'were' && !unreal && w[i - 1] !== 'and') hit([i, k], 'form', `С ${a === 'i' ? 'I' : a} — was, а не were.`);
       // he arrive
       if (THIRD_SUBJ.has(a) && (i === 0 || /^(because|although|when)$/.test(w[i - 1]))) {
         const v = w[k];
@@ -238,7 +249,9 @@ function scan(w, all) {
     if (WRONG_PAST[a]) hit([i], 'form', `Это неправильный глагол: ${WRONG_PAST[a]}, а не ${a}.`);
     if (a === 'despite' && b === 'of') hit([i, i + 1], 'preposition', 'После despite нет of: despite the rain или in spite of the rain.');
     if (a === 'in' && b === 'case' && c === 'if') hit([i, i + 2], 'extra', 'In case уже значит «на случай если»: if не нужно.');
-    if (/^(discuss|discussed|discusses|discussing)$/.test(a) && b === 'about') hit([i, i + 1], 'preposition', 'Discuss берёт дополнение без about.');
+    if (/^(discuss|discussed|discusses|discussing)$/.test(a) && b === 'about'
+      // discussed about ten candidates — «около десяти»
+      && !(COUNT.has(c) || /^(a|an|one|half|\d+)$/.test(c ?? ''))) hit([i, i + 1], 'preposition', 'Discuss берёт дополнение без about.');
   }
   return out;
 }

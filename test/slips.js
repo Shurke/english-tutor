@@ -57,7 +57,9 @@ export default async function testSlips({ check }) {
   const fine = ['Never did I see such a thing', 'Seldom have our guests complained', 'Only had he arrived late', 'Little does she know',
     'When will they make a decision?', 'The work I did changed everything', 'All I had went into it', 'If I were you', 'I suggest he go now',
     'The advice I gave you was good', 'Have him call me', 'Had we left earlier, we would be there', 'What I did was leave', 'Does your work suit you',
-    'From May to June', 'There is a lot of news', 'Let it go', 'Can he and she come', 'It is not nothing', 'I need more faster computers'];
+    'From May to June', 'Those who did it knew the risks', 'What did the damage was the flood', 'Those who never did it went home',
+    'Does the report John wrote include it', 'Doing what we can helps', 'My wife and I were there', 'We discussed about ten candidates',
+    'I know how much emails stress him', 'How much people earn varies', 'We have rose bushes', 'At ten interview with HR', 'There is a lot of news', 'Let it go', 'Can he and she come', 'It is not nothing', 'I need more faster computers'];
   const claimed = fine.flatMap((s) => slips(s).map((f) => `${s} → ${f.say}`));
   check(!claimed.length, `верное не трогаем${claimed.length ? `: ${claimed.join(' | ')}` : ''}`);
 }
