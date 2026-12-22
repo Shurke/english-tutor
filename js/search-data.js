@@ -13,6 +13,7 @@ import EPISODES from './data/story/index.js';
 import * as S from './story.js';
 import { getCards } from './myphrases.js';
 import { Index } from './search.js';
+import { getState } from './srs-store.js';
 
 const card = (id) => `#/progress/${encodeURIComponent(id)}`;
 
@@ -47,7 +48,11 @@ export const SETTINGS = [
 
 export function builder() {
   const index = new Index(), steps = [];
-  const add = (e) => index.add(e);
+  const same = (index.same = new Map()); // слово → все его записи
+  const add = (e) => {
+    if (e.kind === 'word') { const k = e.title.toLowerCase(); same.set(k, [...(same.get(k) ?? []), e]); }
+    return index.add(e);
+  };
   /** Список по частям: ни один шаг не должен занимать поток надолго. */
   const chunk = (list, fn, size = 150) => { for (let i = 0; i < list.length; i += size) steps.push(() => list.slice(i, i + size).forEach(fn)); };
 
@@ -64,14 +69,14 @@ export function builder() {
   for (const list of LISTS) {
     steps.push(() => { for (const d of wordDecks(list.id)) add({ kind: 'lesson', title: `${list.title}, колода ${d.n}`, sub: '', href: `#/w/${d.id}`, deck: true }); });
     // перевод берём общий (пример из сферы для поиска не нужен)
-    chunk(list.items, (it) => add({ kind: 'word', title: it.w, sub: it.ru, en: true, href: card(wid(it.w)) }));
+    chunk(list.items, (it) => add({ kind: 'word', title: it.w, sub: it.ru, en: true, href: card(wid(it.w)), id: wid(it.w) }));
   }
   steps.push(() => {
     for (const d of V.decks()) add({ kind: 'lesson', title: `Неправильные глаголы ${d.group.title.split(':')[0]}, колода ${d.n}`, sub: '', href: `#/g/${d.id}`, deck: true });
   });
   chunk(V.decks().flatMap((d) => d.ids), (id) => {
     const v = V.getVerb(id);
-    add({ kind: 'word', title: v.base, sub: v.ru, more: V.formsLine(v).replace(/\//g, ' '), note: V.formsLine(v), en: true, href: card(id) });
+    add({ kind: 'word', title: v.base, sub: v.ru, more: V.formsLine(v).replace(/\//g, ' '), note: V.formsLine(v), en: true, href: card(id), id, verb: true });
   });
   steps.push(() => { for (const d of I.decks()) add({ kind: 'lesson', title: d.title, sub: 'Идиомы', href: `#/i/${d.id}` }); });
   chunk(IDIOMS, (x) => add({ kind: 'idiom', title: x.en, sub: x.ru, en: true, href: card(I.iid(x.id)) }));
@@ -83,7 +88,7 @@ export function builder() {
       for (const s of b.scenarios) add({ kind: 'lesson', title: s.title, sub: s.summary, more: b.title, href: `#/everyday/${b.id}/${s.id}` });
     });
     chunk(b.scenarios.flatMap((s) => s.vocab.map((v) => [s, v])), ([s, v]) =>
-      add({ kind: /\s/.test(v.en) ? 'phrase' : 'word', title: v.en, sub: v.ru, en: true, href: card(`e:${s.id}:${v.id}`) }));
+      add({ kind: /\s/.test(v.en) ? 'phrase' : 'word', title: v.en, sub: v.ru, en: true, href: card(v.key), id: v.key }));
   }
   chunk(TEXTS, (t) => add({
     kind: 'text', title: t.title, sub: `${t.genre}, ${t.level === 'c1' ? 'C1' : 'B2+'}`,
@@ -100,6 +105,14 @@ export function fresh(index) {
   let store = S.fresh();
   try { store = S.load(localStorage.getItem(S.KEY)); } catch { /* localStorage недоступен */ }
   for (const e of index.entries) if (e.kind === 'story') e.open = !!store.eps[e.n];
+  // из одинаковых слов показываем то, что ученик уже учит (самое свежее), иначе неправильный глагол
+  const { cards } = getState();
+  for (const list of index.same.values()) {
+    if (list.length < 2) continue;
+    const learnt = list.filter((e) => cards[e.id]).sort((a, b) => cards[b.id].last - cards[a.id].last);
+    const show = learnt[0] ?? list.find((e) => e.verb) ?? list[0];
+    for (const e of list) e.show = show;
+  }
   const mine = new Index();
   for (const c of getCards()) mine.add({ kind: 'phrase', title: c.en, sub: c.ru, en: true, href: card(c.id) });
   return mine;

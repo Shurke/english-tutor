@@ -95,7 +95,12 @@ export const GROUPS = [
 export function search(indexes, query, { per = 6, max = 20 } = {}) {
   const found = indexes.flatMap((i) => i.find(query)).sort((a, b) => a.score - b.score);
   const groups = new Map();
-  for (const { entry, score } of found) {
+  const seen = new Set();
+  for (const f of found) {
+    // одно слово в нескольких списках — одна строка, с выбранной карточкой (entry.show)
+    const entry = f.entry.show ?? f.entry, { score } = f;
+    if (seen.has(entry)) continue;
+    seen.add(entry);
     let g = groups.get(entry.kind);
     if (!g) groups.set(entry.kind, (g = { kind: entry.kind, title: GROUPS.find(([k]) => k === entry.kind)[1], best: score, items: [] }));
     if (g.items.length < per) g.items.push(entry);
@@ -117,5 +122,5 @@ export function entryFor(byHref, hash) {
   return null;
 }
 export function recentEntries(byHref, hashes) {
-  return [...new Set(hashes.map((x) => entryFor(byHref, x)).filter(Boolean))].slice(0, RECENT_MAX);
+  return [...new Set(hashes.map((x) => entryFor(byHref, x)).map((e) => e?.show ?? e).filter(Boolean))].slice(0, RECENT_MAX);
 }

@@ -34,5 +34,15 @@ export default async function ({ check }) {
     ['переезд офиса', '#/r/office-move'], ['umbrella green', '#/s/1'], ['темная', '#/settings'], ['aisle', 'e%3Afood-grocery%3Aaisle']]) {
     check(found(q).some((x) => x.includes(href)), `«${q}» находит ${href}`);
   }
+  // одно слово в двух списках — одна строка
+  const { fresh } = await import('../js/search-data.js');
+  const { getState } = await import('../js/srs-store.js');
+  const rows = () => search([index], 'undergo').flatMap((x) => x.items).filter((e) => e.title === 'undergo').map((e) => e.id);
+  fresh(index);
+  check(rows().join() === 'g:undergo', `«undergo» один раз, без прогресса — неправильный глагол (${rows()})`);
+  getState().cards['w:undergo'] = { box: 2, due: 1, seen: 1, lapses: 0, last: 1 };
+  fresh(index);
+  check(rows().join() === 'w:undergo', 'есть прогресс по слову — открывается его карточка');
+  delete getState().cards['w:undergo'];
   check(!index.entries.some((e) => e.kind === 'story' && e.more?.includes(e.hidden)) && !found('зонт потерял').some((x) => x.startsWith('#/s/')), 'анонсы серий не находятся, пока серия не открыта');
 }

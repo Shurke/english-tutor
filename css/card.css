@@ -1,0 +1,22 @@
+/* Карточка слова поверх экрана (js/card-ui.js). Окно — само по себе лист: карточка внутри без своих краёв. */
+#card { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 640px; max-height: 85dvh; padding: 0; border: 0; border-radius: 22px 22px 0 0;
+  background: var(--float); color: var(--ink); box-shadow: var(--e-window); overflow: hidden; outline: none; }
+#card[open] { display: flex; flex-direction: column; animation: card-in 160ms ease-out; }
+#card::backdrop { background: rgb(var(--shade) / .32); }
+html:has(#card[open]) { overflow: hidden; }
+@keyframes card-in { from { opacity: .4; transform: translateY(32px); } }
+.cd-grab { flex: none; width: 36px; height: 5px; margin: 8px auto 0; border-radius: var(--r-pill); background: var(--hair-2); }
+.cd-close { position: absolute; top: 8px; right: 6px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-sm); background: var(--float); color: var(--muted); cursor: pointer; }
+.cd-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px calc(20px + env(safe-area-inset-bottom)); }
+#card .wcard { margin: 0; padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+#card .wcard > :first-child { margin-top: 0; padding-right: 36px; }
+.cd-when { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--hair-2); color: var(--muted); font-size: 14px; }
+
+@media (min-width: 700px) {
+  #card { inset: 0 auto auto 0; margin: 0; width: 400px; max-height: min(80vh, 640px); border-radius: 18px; }
+  #card::backdrop { background: rgb(var(--shade) / .08); }
+  .cd-grab { display: none; }
+  .cd-body { padding-bottom: 20px; }
+}
+/* фокус вернулся на то, что нажали пальцем или мышью: рамка там ни к чему */
+[data-quiet]:focus, [data-quiet]:focus-visible { outline: none; }

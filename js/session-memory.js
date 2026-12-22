@@ -37,7 +37,7 @@ export function sessionMemory() {
           if (first && text && !RU.test(text)) sentences.set(id, { text: text[0].toUpperCase() + text.slice(1), ru: s.ru ?? s.hint ?? '' });
         } else if (ex?.type === 'type' || ex?.type === 'forms') {
           const label = S.sourceOf(id)?.label(id);
-          if (label) words.set(id, { text: label.text, ru: label.sub });
+          if (label) words.set(id, { id, text: label.text, ru: label.sub });
         }
       }
       const right = ok || isWeak(info);
