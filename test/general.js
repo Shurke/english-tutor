@@ -60,7 +60,8 @@ export default function run({ check, fail }) {
   for (const p of PHRASES) {
     if (!/^[a-z0-9-]+$/.test(p.id) || !/[а-яё]/i.test(p.ru) || !/[а-яё]/i.test(p.exRu) || (p.note && !/[а-яё]/i.test(p.note))) bad(`${p.id}: поля`);
     if (!G.findPhrase(p.ex, p.en)) bad(`${p.id}: фразы нет в примере`);
-    const twin = PHRASES.find((x) => x !== p && x.situation === p.situation && overlaps(x.ru, p.ru));
+    // «без рецепта» и «рецепт на лекарство» — общее слово, но значения противоположные (в выборе они всё равно не встают рядом)
+    const twin = PHRASES.find((x) => x !== p && x.situation === p.situation && overlaps(x.ru, p.ru) && [x.id, p.id].sort().join() !== 'over-the-counter,prescription');
     if (twin) bad(`${p.id} и ${twin.id}: похожий перевод в одной колоде`);
     for (const kind of ['en-ru', 'ru-en', 'cloze']) {
       let seed = 1;
@@ -76,5 +77,5 @@ export default function run({ check, fail }) {
   const state = S.load(null), id = G.phid(PHRASES[0].id);
   S.introduce(state, id, 100);
   check(S.isLive(id) && S.sourceOf(id).label(id).text === PHRASES[0].en && describe(id).module === 'phrases', 'карточка «p:» живая и видна повторению и быстрому занятию');
-  check([1, 2, 3, 5].every((box) => S.sourceOf(id).exercise(id, { box, rng: () => 0.9 })) && S.sourceOf(id).exercise(id, { box: 4, rng: () => 0.9 }).type === 'recall', 'с ростом коробки выбор сменяется вспоминанием');
+  check([1, 2, 3, 5].every((box) => S.sourceOf(id).exercise(id, { box, rng: () => 0.9 })) && S.sourceOf(id).exercise(id, { box: 4, rng: () => 0.9 }).step?.answers.length > 0, 'с ростом коробки выбор сменяется вводом');
 }

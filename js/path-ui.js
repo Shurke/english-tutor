@@ -34,7 +34,7 @@ export function pathEl() {
     box.append(h('p', { class: 'sub', id: 'path-empty' }, 'Контрольных ещё не было. Раз в 28 дней: 15–20 минут, четыре навыка.'));
   }
   const pl = PL.summary(PL.readHistory()).last;
-  box.append(h('p', { class: 'pl-line', id: 'path-vocab' }, pl ? `Словарь по входному тесту: B2 ${pl.b2}%, C1 ${pl.c1}%.` : 'Словарь: входной тест не проходили.'),
+  box.append(h('p', { class: 'pl-line', id: 'path-vocab' }, pl ? `Словарь по входному тесту: B2 ${pl.b2}%, C1 ${pl.c1}%${pl.v === 2 ? '' : ' (по старым правилам)'}.` : 'Словарь: входной тест не проходили.'),
     h('p', { class: 'pl-line', id: 'path-goal' }, goalLine(hist)));
   const wait = C.daysUntil(hist, t);
   if (run && !run.done) box.append(h('a', { class: 'btn primary', href: '#/checkpoint', id: 'path-go' }, 'Продолжить контрольную'));

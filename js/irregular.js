@@ -61,7 +61,9 @@ export function formOptions(v) {
 // ---------- упражнения ----------
 function revealOf(v) {
   const e = example(v);
-  return { title: formsLine(v), ru: v.ru, ex: e.text, parts: e, exRu: '', speak: [v.base, variants(v.past)[0], variants(v.pp)[0]].join(', '), why: `Группа ${groupOf(v).title}` };
+  // из вариантов («was/were») произносим тот, что стоит в примере: его и спрашивает выбор формы
+  const said = (s) => variants(s).find((f) => f === e.hit.toLowerCase()) ?? variants(s)[0];
+  return { title: formsLine(v), ru: v.ru, ex: e.text, parts: e, exRu: '', speak: [v.base, said(v.past), said(v.pp)].join(', '), why: `Группа ${groupOf(v).title}` };
 }
 
 /** kind: 'choose' — форма в предложении (выбор), 'forms' — ввести past и participle по начальной форме. */

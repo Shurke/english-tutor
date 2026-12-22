@@ -215,7 +215,7 @@ export default {
           { answers: ['[please|] read carefully it the contract'], say: 'Порядок: read the contract carefully.', exact: true }] }),
     'take-medicine': T('Every morning, after breakfast, take one of these tablets.', 'take', '', 'after breakfast every morning.', ['take one of these tablets', 'take one of these pills'],
       'Порядок: глагол — дополнение — когда. Дополнение не отрывают от глагола.',
-      { accept: ['please take one of these [tablets|pills]',
+      { ask: 'Начните с самого действия.', accept: ['please take one of these [tablets|pills]',
           '[please|] take one of the [tablets|pills]'],
         traps: [{ answers: ['take after breakfast one of these tablets'], say: 'Дополнение идёт сразу после take.' },
           { answers: ['take after breakfast every morning one of these [tablets|pills]'], say: 'Сначала что принимать, потом когда.', exact: true },

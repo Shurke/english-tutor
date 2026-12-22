@@ -3,6 +3,10 @@ import { compose, requeue } from '../js/coach.js';
 import * as S from '../js/srs.js';
 import * as L from '../js/learner.js';
 import * as W from '../js/words.js';
+import * as I from '../js/idioms.js';
+import * as DP from '../js/depth.js';
+
+const poolIds = (prefix) => (prefix === 'i:' ? I.decks().flatMap((d) => d.ids) : DP.idsOf(DP.KINDS.find((k) => k.code === 'c')));
 
 export default function run({ check }) {
   console.log('\nСборка занятия (test/coach.js)');
@@ -39,6 +43,16 @@ export default function run({ check }) {
   const cardWeak = L.fresh();
   for (let i = 0; i < 4; i++) L.record(cardWeak, { kinds: ['meaning'], ok: false, day: T - 2 });
   check(build(stateWith(12, T), cardWeak).parts.weak === 0, 'вид, который тренируют карточки, отдельных слотов не занимает');
+  // сочетания и идиомы: в занятии и карточки к повторению, и новые предложения банка
+  for (const [kind, prefix] of [['collocation', 'd:c:'], ['idioms', 'i:']]) {
+    const l = L.fresh();
+    for (let i = 0; i < 4; i++) L.record(l, { kinds: [kind], ok: false, day: T - 2 });
+    const cards = poolIds(prefix).slice(0, 6), state = stateWith(12, T);
+    for (const id of cards) state.cards[id] = { box: 2, due: T, seen: 2, lapses: 1, last: T - 5, s: 3, d: 5, lv: 1 };
+    const day = build(state, l), weak = day.items.filter((x) => x.role === 'weak');
+    const review = day.items.filter((x) => x.role === 'review' && x.id.startsWith(prefix));
+    check(weak.length >= 2 && weak.every((x) => x.id.startsWith(`b:${kind}:`)) && review.length === cards.length, `${kind}: карточек к повторению ${review.length}, новых предложений ${weak.length}`);
+  }
   const sloppy = weakArticles();
   for (let i = 0; i < 12; i++) L.record(sloppy, { kinds: ['present'], ok: i % 2 === 0, day: T - 1 });
   check(build(stateWith(12, T), sloppy).parts.new === 2, 'точность ниже 75 %: нового вдвое меньше');

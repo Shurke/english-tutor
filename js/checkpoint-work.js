@@ -60,7 +60,8 @@ export function buildQueue(entry, items, { pool, avoid = new Set(), rng = Math.r
     if (!kinds.has(k)) {
       const ids = pool(k), used = entry.used[k] ?? [], rich = ids.length >= POOL_MIN;
       const ranked = !rich ? [] : ids.filter((id) => !used.includes(id))
-        .map((id) => ({ id, r: (avoid.has(id) ? 2 : 0) + rng() })).sort((a, b) => a.r - b.r).map((x) => x.id);
+        // форма слова: сначала новые предложения банка, потом два старых шага уроков
+        .map((id) => ({ id, r: (avoid.has(id) ? 2 : 0) + (k === 'word-form' && !id.startsWith('b:') ? 1 : 0) + rng() })).sort((a, b) => a.r - b.r).map((x) => x.id);
       kinds.set(k, { kind: k, rich, ranked, used: used.length, all: [] });
     }
     kinds.get(k).all.push(i);

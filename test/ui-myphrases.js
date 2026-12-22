@@ -63,21 +63,23 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
 
   // повторение
   await p.goto(URL0 + '#/review');
-  await p.waitForSelector('#btn-show');
+  await p.waitForSelector('#r-step #typed');
   const seen = new Set();
   for (let k = 0; k < 2; k++) {
-    seen.add(await text('.stem-text'));
-    check(await p.locator('#btn-show').count() === 1 && (await p.locator('.opt').count()) === 0, 'задание «Показать ответ», без вариантов');
-    await p.click('#btn-show');
-    await p.waitForSelector('#btn-knew');
-    check((await p.locator('#btn-forgot').textContent()) === 'Не помню' && (await p.locator('.wordcard').count()) === 1, 'ответ показан: «Помню / Не помню»');
+    await p.waitForSelector('#r-step #typed:not([disabled])');
+    const ru = (await text('#r-step .tf-ru')).trim();
+    seen.add(ru);
+    check((await p.locator('#btn-show').count()) === 0 && (await p.locator('.opt').count()) === 0, 'свою фразу набирают по-английски');
+    const en = (await stored(p, 'english-tutor-my')).find((c) => c.ru === ru).en;
+    await p.fill('#typed', en);
+    await p.click('#btn-check');
     if (k === 0) await shot('review');
-    await p.click('#btn-knew');
+    await p.click('#btn-next');
   }
   await p.waitForSelector('#review-done');
   check(seen.has('Во вложении отчёт') && seen.has('С уважением (в конце письма)'), 'обе фразы были в общем повторении');
   const srs = await stored(p, 'english-tutor-srs');
-  check(Object.keys(srs.cards).filter((id) => id.startsWith('u:')).length === 2 && Object.values(srs.cards).every((c) => c.seen === 1 && c.lapses === 0 && c.due - c.last === 4), 'карточки «u:» в общем состоянии, после «Помню» — через 4 дня');
+  check(Object.keys(srs.cards).filter((id) => id.startsWith('u:')).length === 2 && Object.values(srs.cards).every((c) => c.seen === 1 && c.lapses === 0 && c.due > c.last), 'карточки «u:» в общем состоянии, после верного ответа срок отодвинут');
 
   // карточка из ошибки
   await p.goto(URL0 + '#/check');

@@ -74,11 +74,11 @@ export default function run({ check }) {
   Q.applyAnswer(st, { id: 'w:allocate', fresh: true }, false, t);
   check(st.cards['w:allocate'].box === 1 && st.newCount === 1, 'новое слово вводится и считается в лимите');
 
-  // Testing: с 3-й коробки выбор из вариантов сменяется припоминанием
+  // Testing: с 3-й коробки выбор из вариантов сменяется вводом
   const src = S.sourceOf('w:allocate');
   check([1, 2].every((box) => src.exercise('w:allocate', { box }).type === 'choice'), 'коробки 1–2: выбор');
-  check(src.exercise('w:allocate', { box: 3, rng: () => 0.1 }).type === 'recall' && src.exercise('w:allocate', { box: 3, rng: () => 0.9 }).type === 'type', 'коробка 3: вспомнить перевод или ввести');
-  check(src.exercise('w:allocate', { box: 4 }).type === 'type', 'коробка 4+: ввод');
-  check(S.sourceOf('i:x').exercise(I.decks()[0].ids[0], { box: 3, rng: () => 0.6 }).type === 'recall', 'идиомы с 3-й коробки — тоже припоминание');
+  check([3, 4].every((box) => src.exercise('w:allocate', { box }).type === 'type'), 'с коробки 3 — ввод');
+  const idiom = I.decks()[0].ids[0];
+  check(S.sourceOf('i:x').exercise(idiom, { box: 3, rng: () => 0.6 }).step?.answers.length > 0, 'идиомы с 3-й коробки набирают');
   check(topicLapses({ cards: { a: { lapses: 2 }, b: { lapses: 0 } } }, [{ title: 'x', ids: ['a'] }, { title: 'y', ids: ['b'] }]).map((r) => r.title).join() === 'x', 'ошибки по темам: только темы с ошибками');
 }

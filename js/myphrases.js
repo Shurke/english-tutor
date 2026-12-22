@@ -10,12 +10,13 @@ import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import { findSpan } from './idioms.js';
 import { plural } from './dom.js';
-import { expandPhrase } from './answer-check.js';
+import { shuffle, typable, TYPED_FROM } from './words.js';
+import { recallStep, registerPool } from './recall.js';
+import PHRASES from './data/phrases.js';
 
 export const KEY = 'english-tutor-my';
 export const MY_NEW_PER_DAY = 20;
 export const MAX_CARDS = 1000;
-export const TYPED_BOX = 3; // с этой коробки карточка спрашивается вводом с клавиатуры
 export const LIMITS = { en: 200, ru: 300, ex: 400, wrong: 200 };
 
 const str = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
@@ -176,28 +177,25 @@ export const getCard = (id) => getCards().find((c) => c.id === id);
 export const clozeOf = (c) => (c.ex ? findSpan(c.ex, c.en) : null);
 
 /**
- * Задание из карточки. Коробка 1 — вспомнить фразу по русскому («Вы писали: …», если карточка из ошибки);
- * с коробки 2 и если в примере есть сама фраза — пример с пропуском. Ответ: «Показать ответ» → «Помню / Не помню».
- * С коробки 3 (TYPED_BOX) — перевод набором: русское → набрать en (режим translate из answer-check, опечатка в одну букву прощается).
+ * Задание из карточки: перевод набором по русскому (опечатка в одну букву прощается), «Вы писали: …» — в пояснении.
+ * Длинное предложение дословно не набрать: выбор из вариантов (другие свои фразы и фразы из разговорника).
  */
-export function makeExercise(id, { box = 1 } = {}) {
+export function makeExercise(id, { box = 1, rng = Math.random } = {}) {
   const c = getCard(id);
   if (!c) return null;
-  const sub = c.wrong ? `Вы писали: ${c.wrong}` : null;
-  const reveal = { title: c.en, ru: c.ru, ex: c.ex, parts: clozeOf(c), exRu: '', speak: c.en };
-  const f = box >= 2 ? clozeOf(c) : null;
-  if (box >= TYPED_BOX) {
-    const note = c.wrong ? `Вы писали: ${c.wrong}` : null;
-    return { id, type: 'step', kind: 'typed', item: c, step: { goal: 'translate', ru: c.ru, answers: expandPhrase(c.en), shown: c.en, note } };
-  }
-  const base = { id, kind: 'recall', type: 'recall', item: c, reveal };
-  if (f) return { ...base, kind: 'cloze', prompt: 'Вспомните пропущенное в примере', stem: c.ru, stemLang: 'ru', stemSub: sub, sentence: { before: f.before, after: f.after } };
-  return { ...base, prompt: 'Вспомните фразу по-английски', stem: c.ru, stemLang: 'ru', stemSub: sub };
+  const note = c.wrong ? `Вы писали: ${c.wrong}` : null;
+  if (typable(c)) return { id, type: 'step', kind: 'typed', item: c, step: recallStep(c, { withExample: box >= TYPED_FROM, note }) };
+  const mine = getCards().filter((x) => x.id !== id).map((x) => x.en);
+  const wrong = [...shuffle(mine, rng), ...shuffle(PHRASES.map((x) => x.en), rng)].filter((x) => x.toLowerCase() !== c.en.toLowerCase()).slice(0, 3);
+  const options = shuffle([c.en, ...wrong], rng);
+  return { id, type: 'choice', kind: 'ru-en', item: c, prompt: 'Выберите фразу по-английски', stem: c.ru, stemLang: 'ru', stemSub: note,
+    options, answer: options.indexOf(c.en), optLang: 'en', reveal: { title: c.en, ru: c.ru, ex: c.ex, parts: clozeOf(c), exRu: '', speak: c.en } };
 }
 
+registerPool(() => getCards());
 S.registerSource('u', {
   getItem: getCard,
-  exercise: (id, { box = 1 } = {}) => makeExercise(id, { box }),
+  exercise: (id, { box, rng } = {}) => makeExercise(id, { box, rng }),
   label: (id) => { const c = getCard(id); return c ? { text: c.en, sub: c.ru } : null; },
 });
 

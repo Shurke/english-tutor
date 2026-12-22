@@ -63,7 +63,7 @@ export function depthCard(it) {
   if (it.kind === 'colloc') {
     const whole = filled(it);
     card.append(head(whole), h('p', { class: 'wc-ru' }, it.ru));
-    if (it.answers.length > 1) card.append(h('p', { class: 'wc-colhead' }, 'Тоже верно'), h('ul', { class: 'chips', lang: 'en' }, ...it.answers.slice(1).map((a) => h('li', {}, fill(it.text, a).text))));
+    if (it.ask.length > 1) card.append(h('p', { class: 'wc-colhead' }, 'Тоже верно'), h('ul', { class: 'chips', lang: 'en' }, ...it.ask.slice(1).map((a) => h('li', {}, fill(it.text, a).text))));
     card.append(h('p', { class: 'wc-colhead' }, 'Так обычно ошибаются'), h('ul', { class: 'chips wrong-chips', lang: 'en' }, ...it.wrong.map((w) => h('li', {}, fill(it.text, w).text))));
   } else if (it.kind === 'family') {
     card.append(head(it.base), h('dl', { class: 'forms', lang: 'en' }, ...formEntries(it).flatMap((f) => [h('dt', { lang: 'ru' }, f.label), h('dd', {}, f.word)])));

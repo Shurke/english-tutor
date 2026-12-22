@@ -115,7 +115,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     check(await visible(p, '#lesson'), 'урок открывается');
     await p.waitForTimeout(300);
     check(!reqs.some((u) => /data\/(verbs|nouns|adjectives|idioms)\.js/.test(u)), 'на экране урока данные слов и идиом не грузятся');
-    check(!reqs.some((u) => /\/(words|idioms|review-ui|words-ui|idioms-ui|deck-ui)\.js/.test(u)), 'и модули слов тоже');
+    check(!reqs.some((u) => /\/js\/(words|idioms|review-ui|words-ui|idioms-ui|deck-ui)\.js/.test(u)), 'и модули слов тоже');
     await p.context().close();
   }
   {

@@ -62,7 +62,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
         const fields = [...e.target.querySelectorAll('input[type=text], textarea')];
         if (!fields.length || fields.some((f) => f.value.trim())) timer.stop();
       }, true);
-      inner.addEventListener('click', (e) => { if (e.target.closest('.opt, #btn-show')) timer.stop(); }, true);
+      inner.addEventListener('click', (e) => { if (e.target.closest('.opt')) timer.stop(); }, true);
       tick = setInterval(() => (strip.el.isConnected ? strip.update() : clearInterval(tick)), 100);
     }
     renderExercise(inner, ex, {

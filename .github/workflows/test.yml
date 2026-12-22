@@ -11,6 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,6 +22,7 @@ jobs:
   # части идут параллельно; что вместе это весь список, проверяет test/parts.js
   ui:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -33,7 +35,14 @@ jobs:
       # Playwright ставится только здесь, в репозиторий зависимости не попадают
       - run: npm i --no-save playwright@1.63.0
       # --with-deps ставит системные шрифты и библиотеки: без них вёрстка на GitHub могла бы измениться
-      - run: npx playwright install --with-deps --only-shell chromium
+      # установка иногда зависает: до трёх попыток по 3 минуты
+      - run: |
+          for i in 1 2 3; do
+            timeout -k 10 180 npx playwright install --with-deps --only-shell chromium && exit 0
+            echo "Попытка $i не удалась."
+            [ "$i" -lt 3 ] && sleep 10
+          done
+          exit 1
       - run: node test/ui.js --part ${{ matrix.part }}/4
 
   # Сайт публикуется только после зелёных test и ui и только из main основного репозитория.

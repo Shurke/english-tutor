@@ -182,6 +182,13 @@ export function nearest(input, answers, shown = answers) {
   return { answer, diff: wordDiff(input, answer), ops: c.ops, cost: c.cost };
 }
 
+/** Общего с вариантом больше половины слов (слово в другой форме — тоже общее). */
+function close(n) {
+  if (!n) return false;
+  const same = n.ops.filter((o) => o.op === 'eq' || (o.op === 'sub' && sameLemma(o.u, o.a))).length;
+  return same * 2 > words(n.answer).length;
+}
+
 // ---------- ловушка рядом с другой ошибкой ----------
 const at = (list, seq) => list.findIndex((_, i) => seq.every((w, k) => list[i + k] === w));
 /**
@@ -358,7 +365,9 @@ export function checkAnswer(step, input) {
     const typo = step.goal === 'translate' || step.typo ? findTypo(base, all) : null;
     if (typo) return { ...res, ok: true, typo };
   }
-  const n = nearest(base, all, answers.length ? answers : all);
+  // ближайший вариант показываем, только если с ним совпало больше половины слов; иначе основной, про него написана заметка
+  let n = nearest(base, all, answers.length ? answers : all);
+  if (answers.length && !close(n)) n = nearest(base, [answers[0]]) ?? n;
   const keyMissing = step.goal === 'transform' && !!step.key && !variants(input)[0].includes(canon(step.key.toLowerCase()).join(' '));
   const fits = (list) => all.some((a) => accepts(graphOf(a), list));
   const inARow = (list) => all.some((a) => follows(graphOf(a), list));
