@@ -111,9 +111,16 @@ export default async function ({ newPage, URL0, phone, check }) {
     check(!reqs.some((u) => /data\/(verbs|nouns|adjectives|idioms|everyday|depth)|answer-check/.test(u)), `${w}px: большие данные до кнопки не запрошены`);
     const top = () => p.evaluate(() => Math.round(document.querySelector('#today-go').getBoundingClientRect().top));
     const before = await top();
+    // блок стоит целиком: ни предложения, ни пустого места под него — кнопка сразу под датой
+    const gap = () => p.evaluate(() => Math.round(document.querySelector('#today-go').getBoundingClientRect().top - document.querySelector('#today-date').getBoundingClientRect().bottom));
+    check((await gap()) < 60, `${w}px: над кнопкой нет пустоты (${await gap()}px)`);
     release();
     await p.waitForSelector('#home[data-ready]');
-    check((await p.locator('#today-box .preview').count()) === 1 && (await top()) === before, `${w}px: расчёт пришёл, кнопка не сдвинулась`);
+    check((await p.locator('#today-box .preview').count()) === 0 && (await top()) === before, `${w}px: расчёт пришёл, блок не изменился`);
+    await p.click('#tabs [data-tab="course"]');
+    await p.click('#tabs [data-tab="home"]');
+    await p.waitForSelector('#home[data-ready]');
+    check((await top()) === before, `${w}px: и после возврата на «Сегодня» кнопка там же`);
     check((await p.evaluate(() => window.__cls)) < 0.001, `${w}px: «Сегодня» без сдвига вёрстки (${await p.evaluate(() => window.__cls.toFixed(3))})`);
     // второй запуск в тот же день: экран из памяти, целиком и тоже без сдвига
     await p.reload();

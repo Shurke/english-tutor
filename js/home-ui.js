@@ -47,16 +47,8 @@ export function underButton({ main, note }) {
   };
 }
 
-// Место под предложение при самом первом открытии: оно появляется следом за кнопкой и не должно её сдвигать.
-const ROOM = 150;
-const RESERVE = `display:flex;flex-direction:column;justify-content:flex-end;min-height:${ROOM}px`;
-/** Не помещается — уходит перевод, потом строка с инструкцией: кнопка остаётся на месте. Со второго запуска — целиком. */
-function fit(el) {
-  for (const part of ['.pv-ru', '.pv-task']) if (el.offsetHeight > ROOM) el.querySelector(part)?.remove();
-}
-
 /** Блок главного шага: перерыв, предложение, кнопка, пояснение и второстепенные шаги (plan — из plan.homePlan). */
-export function renderToday(host, plan, preview, reserve = false) {
+export function renderToday(host, plan, preview) {
   const { main, items, back } = plan;
   const box = h('section', { class: 'today', 'aria-label': 'Что делать сейчас', id: 'today-box' });
   const away = back?.days;
@@ -64,12 +56,7 @@ export function renderToday(host, plan, preview, reserve = false) {
   if (plan.coachDone) box.append(h('p', { class: 'back-line', id: 'today-done' }, 'Занятие на сегодня закончено.'));
   if (main) {
     const { head, go } = main.view;
-    let what = head ? headEl(head) : preview && previewEl(preview, main.href);
-    const slot = reserve && !head;
-    if (slot) {
-      what ??= h('div', { class: 'preview', 'aria-hidden': 'true' });
-      what.setAttribute('style', RESERVE);
-    }
+    const what = head ? headEl(head) : preview && previewEl(preview, main.href);
     if (what) box.append(what);
     box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id }, go));
   }
@@ -84,7 +71,6 @@ export function renderToday(host, plan, preview, reserve = false) {
       row({ href: a.href, 'data-plan': a.id }, null, h('b', a.id === 'story' ? { lang: 'en' } : {}, a.title), a.sub ? h('small', {}, ...mixed(a.sub)) : null)))));
   }
   host.replaceChildren(box);
-  if (reserve) { const el = box.querySelector('.preview'); if (el) fit(el); }
 }
 
 /** Последняя тихая строка: контрольная или тест слов. */
