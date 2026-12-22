@@ -131,6 +131,14 @@ function paint(data) {
   if (data.sections) fillProgram($('#modules'), data.sections);
 }
 
+/**
+ * Пока вместо «На сегодня» заглушка, то, что стоит ниже, не видно: иначе оно прыгает, когда приходит настоящий блок.
+ * Прозрачность, а не hidden: место занято, а появление без сдвига.
+ */
+function below(visible) {
+  for (const id of ['a2hs-hint', 'goal-slot', 'turnaround', 'today-foot']) { const el = document.getElementById(id); if (el) el.style.opacity = visible ? '' : '0'; }
+}
+
 /** Экраны «Сегодня», «Курс» и «Практика» рисуются одним проходом, показывается выбранный. */
 function renderRoot(tab = 'home') {
   const token = ++homeToken;
@@ -140,7 +148,7 @@ function renderRoot(tab = 'home') {
   if (!$('#today').firstChild) {
     const start = C.first();
     if (start) { reserve = start.blank; paint(start.data); }
-    else $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true' }));
+    else { $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true', style: 'margin-top:30px' })); below(false); }
   } else if (painted) fillProgram($('#modules'), JSON.parse(painted).sections ?? {});
   setNav(tab);
   show(tab, kept[tab]);
@@ -158,12 +166,13 @@ async function fillHome(token, tab) {
     const data = await homeData(progress);
     if (token !== homeToken) return;
     if (JSON.stringify(data) !== painted) paint(data);
+    below(true);
     C.remember(data);
     // «раньше с ошибкой» стоит выше последней строки: сначала он, потом строка, чтобы ничего не сдвигалось
     try { await (await turnaroundUi()).renderTurnaround($('#turnaround')); } catch (e) { console.error(e); }
     if (token !== homeToken) return;
     renderOffer($('#today-foot'), data.offer);
-  } catch (e) { console.error(e); $('#today').replaceChildren(); painted = ''; }
+  } catch (e) { console.error(e); $('#today').replaceChildren(); painted = ''; below(true); }
   if (token === homeToken && onTab === tab && kept[tab]) window.scrollTo(0, kept[tab]);
   if (token === homeToken) for (const id of ROOTS) $('#' + id).dataset.ready = '1';
   warmRest();
@@ -325,6 +334,6 @@ function start() {
   } catch { /* без экрана первого запуска */ }
   route();
 }
+initPwa(); // до start: подсказка про «Домой» должна быть на месте, когда решается, что пока не показывать
 start();
-initPwa();
 afterPaint().then(() => import('./long-text.js')).then((m) => m.watchLongText($('#main'))).catch(() => {});

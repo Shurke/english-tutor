@@ -120,5 +120,18 @@ export default async function ({ newPage, URL0, phone, check }) {
     check(!p.errors.length, `ошибок в консоли нет ${p.errors.join(' | ')}`);
     await p.context().close();
   }
+  { // ученик с занятиями в новый день: запомненного экрана нет, и всё равно ничего не прыгает
+    const p = await newPage(view);
+    await shifts(p);
+    await p.addInitScript(() => {
+      try { localStorage.setItem('english-tutor-activity', '{"goal":20,"days":{}}'); localStorage.removeItem('et-home-cache'); } catch { /* нет хранилища */ }
+    });
+    await p.route('**/js/home-data.js', async (route) => { await new Promise((r) => setTimeout(r, 300)); await route.continue(); });
+    await p.goto(URL0);
+    await p.waitForTimeout(300);
+    const cls = await p.evaluate(() => window.__cls);
+    check(cls < 0.001 && (await p.evaluate(() => getComputedStyle(document.querySelector('#goal-slot')).opacity)) === '1', `без запомненного экрана «Сегодня» тоже без сдвига (${cls.toFixed(3)})`);
+    await p.context().close();
+  }
   return 0;
 }
