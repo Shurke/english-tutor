@@ -142,9 +142,11 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check(await q.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).every((v) => Number(v) < 40)), 'тёмная тема');
   // все серии с пропущенными письмами: раскрываются целиком и помещаются в 320px
   let wide = 0, texts = '';
+  // уйти из читалки до записи в хранилище: она дописывает место чтения с задержкой и затёрла бы подложенное
+  await go(q, '#/story', '#st-list');
   await q.evaluate(() => localStorage.setItem('english-tutor-story', JSON.stringify({ v: 1, texts: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((i) => [`w${i}`, { skip: true }])) })));
   for (let i = 1; i <= 8; i++) {
-    await go(q, `#/s/${i}`, i === 8 ? '#st-fin' : '#st-next');
+    await go(q, `#/s/${i}`, `#st-body[data-ep="${i}"] + #st-end > ${i === 8 ? '#st-fin' : '#st-next'}`);
     if (!(await noOverflow(q))) wide++;
     texts += await q.textContent('#st-body');
   }
