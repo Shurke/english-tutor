@@ -3,14 +3,14 @@
 import { spawn } from 'node:child_process';
 import { problems, REPORT } from './ui-parts.js';
 
-export function runJobs(script, names, n) {
+export function runJobs(script, names, n, args = []) {
   const children = [];
   const stopAll = () => children.forEach((c) => c.kill());
   process.on('exit', stopAll);
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(130));
 
   const results = Array.from({ length: n }, (_, i) => new Promise((resolve) => {
-    const c = spawn(process.execPath, [script, '--part', `${i + 1}/${n}`], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const c = spawn(process.execPath, [script, '--part', `${i + 1}/${n}`, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
     children.push(c);
     const chunks = [];
     for (const s of [c.stdout, c.stderr]) s.on('data', (d) => chunks.push(d));

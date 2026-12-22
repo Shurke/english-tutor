@@ -68,7 +68,7 @@ export default ({ check }) => {
     put('js/app.js', 'fine\n');
     check(commit() && passes('push', '-q', 'origin', 'main'), 'pre-push: исправленный коммит уходит в main');
     const uiArgs = () => readFileSync(join(base, 'ui.args'), 'utf8').trim().split('\n');
-    check(uiArgs().every((a) => a === '--jobs 4'), 'pre-push: ui.js запускается с --jobs 4; ui.js, не знающий аргумента, идёт целиком');
+    check(uiArgs().every((a) => a === '--jobs 4'), 'pre-push: старый ui.js (без --wide-font) запускается один раз с --jobs 4 и идёт целиком');
     const tree = git('rev-parse', 'HEAD^{tree}').trim();
     check(existsSync(join(repo, '.git/test-passed/ui', tree)), 'pre-push: прошедшее дерево запомнено');
 
@@ -79,9 +79,23 @@ export default ({ check }) => {
     put('test/ui.js', "console.log('Playwright не найден');\n");
     check(commit() && !passes('push', '-q', 'origin', 'main'), 'pre-push: «Playwright не найден» не пропускает');
     git('checkout', '-q', 'HEAD~2', '--', 'test/ui.js');
+
+    // ui.js, знающий --wide-font: два прогона, отметка только после обоих
+    const argsFile = JSON.stringify(join(base, 'ui.args'));
+    const wideStub = `// --wide-font\nconst a = process.argv.slice(2).join(' ');\nrequire('fs').appendFileSync(${argsFile}, a + '\\n');\n`
+      + `if (a.includes('--wide-font') && require('fs').readFileSync('js/app.js', 'utf8').includes('NARROW')) process.exit(1);\n`;
+    put('test/ui.js', wideStub);
+    put('js/app.js', 'NARROW\n');
+    version(3);
+    writeFileSync(join(base, 'ui.args'), '');
+    const marks = () => ['ui', 'ui-both'].filter((d) => existsSync(join(repo, '.git/test-passed', d, git('rev-parse', 'HEAD^{tree}').trim())));
+    check(commit() && !passes('push', '-q', 'origin', 'main'), 'pre-push: падает только с широким шрифтом — в main не уходит');
+    check(uiArgs().join('; ') === '--jobs 4; --jobs 4 --wide-font' && !marks().length, 'pre-push: прошедший один прогон из двух не запоминается');
+    put('js/app.js', 'wide ok\n');
+    check(commit() && passes('push', '-q', 'origin', 'main') && marks().join() === 'ui-both', 'pre-push: прошли оба прогона — уходит и запоминается');
     put('js/app.js', 'more\n');
     check(commit() && !passes('push', '-q', 'origin', 'main'), 'pre-push: без подъёма VERSION в main не уходит');
-    version(3);
+    version(4);
     check(commit(), 'коммит с новой VERSION');
     rmSync(join(repo, 'node_modules'), { recursive: true });
     check(!passes('push', '-q', 'origin', 'main'), 'pre-push: без Playwright в main не уходит');

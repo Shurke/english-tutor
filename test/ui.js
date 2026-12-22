@@ -1,7 +1,8 @@
 // Сквозные проверки интерфейса в настоящем браузере: `node test/ui.js`.
 // Нужен только Playwright с Chromium (в CI ставится отдельным шагом, в репозиторий не добавляется).
 // Сервер — встроенный node:http, без зависимостей.
-// `--part k/n` — одна часть из n, `--jobs N` — все части сразу в N процессах (test/ui-jobs.js).
+// `--part k/n` — одна часть из n, `--jobs N` — все части сразу в N процессах (test/ui-jobs.js),
+// `--wide-font` — со шрифтами той ширины, что на GitHub (test/ui-wide.js).
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -12,6 +13,7 @@ import { tokensOf, capFirst } from '../js/check.js';
 import { isTyped, playTyped, playUpgrade } from './ui-input.js';
 import { pick, partArg, jobsArg, REPORT } from './ui-parts.js';
 import { runJobs } from './ui-jobs.js';
+import { widen, widthMismatches, WIDE_SKIP } from './ui-wide.js';
 import { watchFont } from './ui-font.js';
 import { plainQuotes } from './ui-plain.js';
 
@@ -43,13 +45,14 @@ const server = createServer(async (req, res) => {
     const file = path.endsWith('/') ? path + 'index.html' : path;
     const body = await readFile(join(ROOT, file));
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
-    res.end(body);
+    res.end(wide && extname(file) === '.css' ? widen(String(body), file) : body);
   } catch { res.writeHead(404); res.end(); }
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const URL0 = `http://127.0.0.1:${server.address().port}/`;
 
 const jobs = jobsArg(process.argv); // с --jobs этот процесс только раздаёт части, браузер ему не нужен
+const wide = process.argv.includes('--wide-font');
 
 // проверки считаем по напечатанным строкам: у файлов свои функции check
 let checks = 0;
@@ -276,18 +279,27 @@ const FILES = [
   { name: 'ui-trust', weight: 4, run: async () => { await (await import('./ui-trust.js')).default(ctx); } },
 ];
 
+const RUN = wide ? FILES.filter((f) => !WIDE_SKIP.includes(f.name)) : FILES;
+
 // process.exit сразу после записи в канал может обрезать конец вывода (а в нём отчёт части)
 const exit = (code) => new Promise(() => process.stdout.write('', () => process.exit(code)));
-if (jobs) await exit(await runJobs(fileURLToPath(import.meta.url), FILES.map((f) => f.name), jobs));
+if (jobs) await exit(await runJobs(fileURLToPath(import.meta.url), RUN.map((f) => f.name), jobs, wide ? ['--wide-font'] : []));
 
 const [k, n] = partArg(process.argv);
 const done = [];
-for (const f of process.env.ONLY ? FILES.filter((x) => process.env.ONLY.split(',').some((o) => x.name === o || x.name === 'ui-' + o)) : pick(FILES, k, n)) {
+for (const f of process.env.ONLY ? RUN.filter((x) => process.env.ONLY.split(',').some((o) => x.name === o || x.name === 'ui-' + o)) : pick(RUN, k, n)) {
   console.log(`— ${f.name}`);
   const t0 = Date.now(), before = checks;
   await f.run();
   done.push({ name: f.name, seconds: Math.round((Date.now() - t0) / 100) / 10, checks: checks - before });
   console.log(`— ${f.name}: ${Math.round((Date.now() - t0) / 1000)} с`);
+}
+if (wide) { // подмена действительно сработала
+  const p = await browser.newPage(); // не newPage: пробные строки не должны попасть в проверку «русский не Avenir»
+  await p.goto(URL0);
+  const off = await widthMismatches(p);
+  check(!off.length, `шрифты по ширине как на GitHub${off.length ? `: ${off.join('; ')}` : ''}`);
+  await p.close();
 }
 check(!ruEn.size, `на открытых экранах русский текст не набран английским шрифтом${ruEn.size ? `: ${[...ruEn].slice(0, 12).join(' | ')}` : ''}`);
 

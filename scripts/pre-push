@@ -1,8 +1,9 @@
 #!/bin/sh
 # english-tutor: проверки перед пушем. Всё проверяется на отправляемом коммите, а не на рабочей папке.
-# Любая ветка: node test/run.js. main: ещё свежесть main на сервере, VERSION в sw.js и node test/ui.js --jobs 4.
+# Любая ветка: node test/run.js. main: ещё свежесть main на сервере, VERSION в sw.js и node test/ui.js --jobs 4
+# дважды: как обычно и с --wide-font (шрифты той ширины, что на GitHub).
 # Удаление веток и теги не проверяются; удалить main нельзя.
-# Прошедшие деревья запоминаются в .git/test-passed/{run,ui}/ и повторно не проверяются.
+# Прошедшие деревья запоминаются в .git/test-passed/{run,ui,ui-both}/ и повторно не проверяются.
 # Установка: sh scripts/install-hooks.sh
 
 zero=0000000000000000000000000000000000000000
@@ -40,6 +41,17 @@ report() {
 }
 
 remember() { mkdir -p "$passed/$1" && : >"$passed/$1/$2"; }
+
+# прогон ui.js на распакованном коммите; не прошёл — пуш отменяется
+# части в нескольких процессах; ui.js без --jobs (старые ветки) аргумент не читает и идёт целиком
+check_ui() {
+  if ! run_test test/ui.js --jobs 4 "$@"; then
+    report
+    grep -q "Executable doesn't exist" "$tmp/test.log" && echo "Нет браузера. Установить: $(install_hint)" >&2
+    stop "node test/ui.js${1:+ $1} не прошёл на коммите $local_sha"
+  fi
+  ! grep -q 'Playwright не найден' "$tmp/test.log" || stop "test/ui.js не нашёл Playwright. Установить: $(install_hint)"
+}
 
 # где лежит Playwright: в этой рабочей папке или в основной
 find_playwright() {
@@ -87,19 +99,18 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   fi
 
   [ "$remote_ref" = "refs/heads/main" ] || continue
-  [ ! -f "$passed/ui/$tree" ] || continue
+  # ui.js с --wide-font прогоняется дважды: шрифты Mac (ближе к айфону) и ширины шрифтов GitHub.
+  # Старые ветки без этого режима — один раз, и отметка у них своя.
+  kinds=ui wide=
+  if git grep -q -e '--wide-font' "$local_sha" -- test/ui.js; then kinds=ui-both wide=--wide-font; fi
+  [ ! -f "$passed/$kinds/$tree" ] || continue
   unpack "$local_sha"
   # без Playwright test/ui.js молча пропускает проверки, поэтому здесь это отказ
   modules=$(find_playwright) || stop "нет Playwright для node test/ui.js. Установить: $(install_hint)"
   ln -s "$modules" "$tmp/tree/node_modules" || stop "не подключить Playwright"
   echo "pre-push: node test/ui.js, это несколько минут…" >&2
-  # части в нескольких процессах; ui.js без --jobs (старые ветки) аргумент не читает и идёт целиком
-  if ! run_test test/ui.js --jobs 4; then
-    report
-    grep -q "Executable doesn't exist" "$tmp/test.log" && echo "Нет браузера. Установить: $(install_hint)" >&2
-    stop "node test/ui.js не прошёл на коммите $local_sha"
-  fi
-  ! grep -q 'Playwright не найден' "$tmp/test.log" || stop "test/ui.js не нашёл Playwright. Установить: $(install_hint)"
-  remember ui "$tree"
+  check_ui
+  [ -z "$wide" ] || { echo "pre-push: то же с широким шрифтом, как на GitHub…" >&2; check_ui "$wide"; }
+  remember "$kinds" "$tree"
 done
 exit 0

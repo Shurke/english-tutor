@@ -1,12 +1,13 @@
 // Части UI-прогона: объединение равно полному набору, в ui.js перечислены все файлы проверок браузера.
 import { readFileSync, readdirSync } from 'node:fs';
 import { pick, partArg, jobsArg, problems, REPORT } from './ui-parts.js';
+import { widen, WIDE_SKIP } from './ui-wide.js';
 
 export default function ({ check }) {
   console.log('Части UI-прогона (test/parts.js)');
   const src = readFileSync(new URL('ui.js', import.meta.url), 'utf8');
   const files = [...src.matchAll(/\{ name: '([\w-]+)', weight: (\d+)/g)].map((m) => ({ name: m[1], weight: +m[2] }));
-  const onDisk = readdirSync(new URL('.', import.meta.url)).filter((f) => /^ui-.+\.js$|-ui\.js$/.test(f) && !['ui-parts.js', 'ui-jobs.js', 'idioms-ui.js', 'ui-plain.js'].includes(f)).map((f) => f.slice(0, -3));
+  const onDisk = readdirSync(new URL('.', import.meta.url)).filter((f) => /^ui-.+\.js$|-ui\.js$/.test(f) && !['ui-parts.js', 'ui-jobs.js', 'ui-wide.js', 'idioms-ui.js', 'ui-plain.js'].includes(f)).map((f) => f.slice(0, -3));
   check(['core', ...onDisk].sort().join() === files.map((f) => f.name).sort().join(), `в ui.js перечислены все файлы проверок (${onDisk.length})`);
   let ok = true;
   for (let n = 1; n <= 5; n++) {
@@ -37,4 +38,12 @@ export default function ({ check }) {
   const inCi = matrix.flatMap((k) => (k >= 1 && k <= total ? pick(files, k, total) : [])).map((f) => f.name);
   check(inCi.sort().join() === files.map((f) => f.name).sort().join(), 'части из workflow вместе дают весь список');
   check(/fail-fast: false/.test(yml) && /needs: \[test, ui\]/.test(yml), 'workflow: части идут до конца, deploy ждёт все');
+
+  // --wide-font: подменяются все объявления шрифта приложения — новое со своим списком не останется узким незамеченным
+  const css = readdirSync(new URL('../css/', import.meta.url)).filter((f) => f.endsWith('.css'))
+    .map((f) => widen(readFileSync(new URL(`../css/${f}`, import.meta.url), 'utf8'), f)).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '');
+  const own = [...css.matchAll(/(?<![\w-])(?:font-family|font|--font[\w-]*):\s*([^;}]+)/g)].map((m) => m[1].trim())
+    .filter((v) => !/^(inherit|var\(--font-en\)|Arial, sans-serif|"Avenir GH"(, sans-serif)?)$/.test(v));
+  check(!own.length, `--wide-font: все шрифты приложения подменены${own.length ? `: ${own.join(' | ')}` : ''}`);
+  check(WIDE_SKIP.every((n) => files.some((f) => f.name === n)), `--wide-font: пропускаются только проверки шрифта (${WIDE_SKIP.join(', ')})`);
 }
