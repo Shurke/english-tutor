@@ -140,7 +140,8 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
       // словарная запись фразы («touch base (with sb)») говорит больше, чем одно вписанное предложение
       if (step.shown && /[(/]|\bsb\b|\bsth\b/.test(step.shown)) fb.append(h('p', { class: 'full', lang: 'en' }, step.shown));
       const more = answersOf(step).filter((a) => (unsure ? bare(a) !== bare(expected) : a !== res.best)).slice(0, 2);
-      if (goal === 'translate' && more.length) fb.append(h('p', { class: 'sub' }, 'Ещё можно: ', h('span', { lang: 'en' }, more.join(' / '))));
+      // показан не основной вариант — основной называем первым: заметка написана про него
+      if ((goal === 'translate' || res.best !== answersOf(step)[0]) && more.length && !unsure) fb.append(h('p', { class: 'sub' }, 'Ещё можно: ', h('span', { lang: 'en' }, more.join(' / '))));
     }
     const note = step.note ?? step.explain;
     if (note) fb.append(h('p', { class: 'note-text' }, note));
