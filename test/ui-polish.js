@@ -110,12 +110,25 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const p = await newPage(view);
     const reqs = [];
     p.on('request', (r) => reqs.push(new URL(r.url()).pathname));
+    // когда урок отрисован: кадр с первым шагом уже на экране
+    await p.addInitScript(() => {
+      const tick = () => {
+        if (document.querySelector('#lesson:not([hidden]) #step > *')) setTimeout(() => { window.__lesson = performance.now(); });
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     await p.route('**/js/data/{verbs,nouns,adjectives,idioms}.js', async (route) => { await new Promise((r) => setTimeout(r, 700)); route.continue(); });
     await p.goto(URL0 + `#/l/${LESSONS.find((l) => l.module === 'order').id}`);
-    check(await visible(p, '#lesson'), 'урок открывается');
+    check(await visible(p, '#lesson') && (await p.locator('#step > *').count()) > 0, 'урок открывается, не дожидаясь данных слов');
     await p.waitForTimeout(300);
-    check(!reqs.some((u) => /data\/(verbs|nouns|adjectives|idioms)\.js/.test(u)), 'на экране урока данные слов и идиом не грузятся');
-    check(!reqs.some((u) => /\/(words|idioms|review-ui|words-ui|idioms-ui|deck-ui)\.js/.test(u)), 'и модули слов тоже');
+    check(!reqs.some((u) => /\/(review-ui|words-ui|idioms-ui|deck-ui)\.js/.test(u)), 'модули колод на экране урока не грузятся');
+    // данные нужны переводу по нажатию (js/tap-words.js): их просят только после отрисовки урока
+    await p.waitForTimeout(900);
+    const early = await p.evaluate(() => performance.getEntriesByType('resource')
+      .filter((e) => /data\/(verbs|nouns|adjectives|idioms)\.js|\/(words|idioms|tap-words)\.js/.test(e.name) && !(e.startTime >= window.__lesson))
+      .map((e) => e.name.split('/js/')[1]));
+    check(!early.length, `до отрисовки урока данные слов и идиом не запрошены ${early.join(' ')}`);
     await p.context().close();
   }
   {
