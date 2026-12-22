@@ -137,7 +137,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
         n++;
       }
       check(n >= 15 && (await p.locator('#deck-done').count()) === 1, `${kind}: колода пройдена верными ответами (${n}, шагов ${total})`);
-      check((await p.textContent('#deck-done')) === 'Без ошибок', `${kind}: без ошибок`);
+      check((await p.textContent('#deck-done')).startsWith('Без ошибок'), `${kind}: без ошибок`);
     }
     const st = await srsOf(p);
     check(Object.keys(st.cards).filter((id) => id.startsWith('d:f:')).length === 15 && Object.keys(st.cards).filter((id) => id.startsWith('d:p:')).length === 15, 'карточки видов лежат в повторениях');

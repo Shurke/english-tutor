@@ -78,8 +78,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await answerAny(p, n % 2 === 0);
   }
   await p.waitForSelector('#quick-done');
-  check(/Верно \d+ из 10/.test(await p.textContent('#quick-score')), 'итог: верно из всего');
-  check((await p.locator('.q-blocks a.row').count()) > 0, 'ошибки по блокам со ссылками');
+  check(/\d+ из 10/.test(await p.textContent('#quick-done')), 'итог: верно из всего');
+  check((await p.locator('.sum-back li').count()) > 0, 'ошибки: что вернётся завтра');
   check(overflow === 0 && await noOverflow(p), 'занятие помещается по ширине');
   await p.screenshot({ path: join(tmpdir(), 'quick-done.png') });
   const act = await stored(p, 'english-tutor-activity');

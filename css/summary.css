@@ -1,0 +1,19 @@
+/* Итог занятия (js/summary-ui.js) */
+.sum { padding-bottom: 96px; }
+.sum-title { margin: 8px 0 6px; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.sum-sub, .sum-note { margin: 0 0 4px; color: var(--muted); }
+.sum-sec { margin-top: 28px; }
+.sum-sec h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.sum-sec ul { margin: 0; padding: 0; list-style: none; }
+.sum-sec p { margin: 0; }
+.sum-fixed li, .sum-turned li { margin-bottom: 14px; }
+.sum-wrong, .sum-right { font-size: 20px; line-height: 1.6; }
+.sum-wrong { color: var(--muted); }
+.sum-ru { color: var(--muted); font-size: 14px; }
+.sum-back li { padding: 10px 0; border-top: 1px solid var(--hair); }
+.sum-en { font-size: 17px; line-height: 1.4; }
+.sum-en [lang="en"] { font-weight: 600; }
+
+.sum-dock .sum-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 24px; max-width: 600px; margin: 4px auto -8px; }
+.sum-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; text-decoration: none; cursor: pointer; }
+html:not(.tabbing) .sum-dock .sum-link:focus-visible { outline: none; }

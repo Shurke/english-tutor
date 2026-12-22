@@ -13,7 +13,7 @@ const ASSETS = [
   'js/lesson-resume.js',
   'js/features.js', 'js/theme.js',
   'js/answer-check.js', 'js/typed-ui.js',
-  'css/exercise.css', 'js/answer-ui.js', 'js/answer-info.js', 'js/markup.js', 'js/sound.js', 'js/session-bar.js', 'css/input.css', 'js/data/input-kit.js', 'js/data/input-grammar.js', 'js/data/input-order.js', 'js/data/input-translate.js',
+  'css/exercise.css', 'css/summary.css', 'js/summary-ui.js', 'js/session-memory.js', 'js/answer-ui.js', 'js/answer-info.js', 'js/markup.js', 'js/sound.js', 'js/session-bar.js', 'css/input.css', 'js/data/input-kit.js', 'js/data/input-grammar.js', 'js/data/input-order.js', 'js/data/input-translate.js',
   'js/icons.js', 'css/tabs.css', 'js/tabs.js', 'js/progress-stats.js', 'js/progress-ui.js', 'css/progress.css',
   'js/data/advanced.js', 'js/data/advanced2.js', 'js/arrange-ui.js', 'js/precheck.js', 'js/precheck-ui.js', 'css/advanced.css',
   'css/checkpoint.css', 'js/checkpoint.js', 'js/checkpoint-ui.js', 'js/path-ui.js', 'js/data/checkpoint.js',

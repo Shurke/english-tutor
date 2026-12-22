@@ -173,7 +173,7 @@ console.log('Модуль и первый урок');
   check((await p.textContent('#lesson-count')).trim() === '1 / 1', 'в повторе одно упражнение');
   await playStep(p, lesson.steps[firstOrder]);
   await p.waitForSelector('#result:not([hidden])');
-  check((await p.locator('#result-mark .pen.tick').count()) === 1 && !(await p.textContent('#result')).includes('★'), 'итог: галочка ручкой вместо звёзд');
+  check(/^\d+ из \d+ верно$/.test(await p.textContent('#result-title')) && !(await p.textContent('#result')).includes('★'), 'итог: факт крупно, без звёзд');
   const saved = await stored(p);
   check(saved?.lessons?.[lesson.id]?.stars === 2, 'прогресс записан в localStorage (english-tutor-progress)');
 
@@ -190,7 +190,7 @@ console.log('Модуль и первый урок');
   await p.goto(URL0 + '#/l/' + lesson.id);
   for (const st of lesson.steps) await playStep(p, st);
   await p.waitForSelector('#result:not([hidden])');
-  check((await p.textContent('#result-title')) === 'Без ошибок', 'без ошибок — так и написано');
+  check((await p.textContent('#result-title')) === 'Урок пройден без ошибок', 'без ошибок — так и написано');
   check((await stored(p)).lessons[lesson.id].stars === 3, 'сохранены три звезды');
   await p.goto(URL0 + '#/m/order');
   check((await p.textContent(`#lessons [data-lesson="${lesson.id}"] .end`)) === 'без ошибок', 'в списке уроков подпись «без ошибок»');

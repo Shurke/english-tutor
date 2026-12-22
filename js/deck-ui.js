@@ -11,6 +11,8 @@ import { logActivity } from './activity-store.js';
 import { recordAnswer } from './answer-log.js';
 import { icon } from './icons.js';
 import { sessionBar } from './session-bar.js';
+import { summary, nextStep, turnedToday } from './summary-ui.js';
+import { sessionMemory } from './session-memory.js';
 
 const BACK_TO = { '#/': 'Сегодня', '#/course': 'Курс', '#/practice': 'Практика' };
 /** Панель «назад» экранов со списками. */
@@ -30,7 +32,9 @@ export function runDeck(host, spec) {
   const steps = spec.ids.map((id) => ({ t: 'intro', id }));
   for (const round of spec.rounds) steps.push(...round.map((r) => ({ t: 'ex', ...r })));
   const missed = new Set();
-  let i = 0, mistakes = 0;
+  let i = 0, mistakes = 0, slips = 0; // mistakes — слов с ошибкой, slips — ответов с ошибкой
+  const memory = sessionMemory();
+  const total = spec.rounds.reduce((n, r) => n + r.length, 0);
   const body = h('div', { id: 'w-step' });
 
   const track = sessionBar(spec.backHref, 'w-count');
@@ -59,8 +63,10 @@ export function runDeck(host, spec) {
         // в модель ученика и журнал; сроки карточки колода не трогает: она вводит их в конце
         if (!s.retry) recordAnswer({ id: s.id, ex, ok, info, source: 'deck' });
         track.mark(ok || !!info.synonym);
+        memory.note(s.id, ok || !!info.synonym, info, { ex });
         if (!ok && !info.synonym && !s.retry) {
           if (!missed.has(s.id)) mistakes++;
+          slips++;
           missed.add(s.id);
           steps.push({ t: 'ex', id: s.id, kind: s.kind, retry: true });
         }
@@ -74,15 +80,12 @@ export function runDeck(host, spec) {
     for (const id of spec.ids) if (S.introduce(state, id, t)) added++;
     saveState();
     logActivity({ cards: spec.ids.length });
-    host.replaceChildren(bar(spec.backHref), h('div', { class: 'card result' },
-      h('h2', { id: 'deck-done' }, mistakes === 0 ? 'Без ошибок' : 'Колода пройдена'),
-      h('p', {}, mistakes === 0 ? `Всё с первого раза (${spec.ids.length}).` : `Ошибки с первого раза: ${mistakes}. Эти карточки вернутся в повторении.`),
-      h('p', {}, added ? `${spec.unit(added)} добавлено в повторения. Первое повторение — завтра.` : 'Эти карточки уже были в повторениях.'),
-      h('div', { class: 'actions' },
-        spec.next ? h('a', { class: 'btn primary', href: spec.next.href }, spec.next.label) : null,
-        h('a', { class: spec.next ? 'btn' : 'btn primary', href: spec.backHref }, 'К спискам'),
-        h('a', { class: 'btn ghost', href: '#/' }, 'На «Сегодня»'))));
-    window.scrollTo(0, 0);
+    summary({
+      host, sub: spec.title, total, right: total - slips, ids: { title: 'deck-done' },
+      notes: [added ? `${spec.unit(added)} добавлено в повторения. Первое повторение — завтра.` : 'Всё это уже было в повторениях.'],
+      fixed: memory.fixed(), back: memory.back(state, t), turned: turnedToday(memory.seen(), memory.fixedIds()),
+      next: nextStep(), close: spec.backHref, links: [{ label: 'К спискам', href: spec.backHref }],
+    });
   }
 
   host.replaceChildren(track.header, h('h2', { class: 'sr-only' }, spec.title), body);

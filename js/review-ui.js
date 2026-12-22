@@ -1,5 +1,5 @@
 // «Повторение на сегодня»: ежедневная сессия по карточкам из всех источников (слова, потом идиомы).
-import { h, plural, mixed } from './dom.js';
+import { h, plural } from './dom.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
 import './words.js'; // регистрирует источник карточек «w:»
@@ -11,6 +11,8 @@ import './everyday.js'; // и «e:» (повседневный английск�
 import { syncNow } from './myphrases.js'; // и «u:» (мои фразы)
 import { renderExercise } from './exercise-ui.js';
 import { recordAnswer } from './answer-log.js';
+import { summary, nextStep, turnedToday } from './summary-ui.js';
+import { sessionMemory } from './session-memory.js';
 import { logActivity } from './activity-store.js';
 import { icon } from './icons.js';
 import { sessionBar } from './session-bar.js';
@@ -44,6 +46,7 @@ export function startReview(host) {
   const steps = arrange(ids.map(describe).filter(Boolean)).map(({ id }) => ({ id }));
   const firstTry = new Map(); // id → верно с первого раза
   let i = 0;
+  const memory = sessionMemory();
   const body = h('div', { id: 'r-step' });
   const track = sessionBar('#/practice', 'r-count');
   host.replaceChildren(track.header, h('h2', { class: 'sr-only' }, 'Повторение'), body);
@@ -63,6 +66,7 @@ export function startReview(host) {
       last: i === steps.length - 1,
       onAnswer: (ok, info = {}) => {
         track.mark(ok || !!info.synonym);
+        memory.note(s.id, ok || !!info.synonym, info, { ex });
         if (s.retry) return;
         firstTry.set(s.id, ok);
         recordAnswer({ id: s.id, ex, ok, info, source: 'review',
@@ -76,22 +80,16 @@ export function startReview(host) {
 
   function finish() {
     const total = ids.length, right = ids.filter((id) => firstTry.get(id)).length;
-    const wrong = ids.filter((id) => !firstTry.get(id));
     const left = S.dueCount(state, t);
     const nt = nextText(state, t);
-    const res = h('div', { class: 'card result' },
-      h('h2', { id: 'review-done' }, right === total ? 'Без ошибок' : 'Повторение завершено'),
-      h('p', { id: 'review-score' }, `Верно с первого раза: ${right} из ${total}`));
-    if (wrong.length) {
-      res.append(h('p', { class: 'sub' }, 'Вернутся завтра:'),
-        h('ul', { class: 'chips' }, ...wrong.map((id) => { const l = S.sourceOf(id).label(id); return h('li', {}, ...mixed(`${l.text} — ${l.sub}`)); })));
-    }
-    res.append(h('p', { id: 'review-next' }, left > 0 ? `Ещё к повторению: ${cards(left)}.` : nt ? `Следующие повторения — ${nt}.` : 'Следующие повторения пока не запланированы.'));
-    res.append(h('div', { class: 'actions' },
-      left > 0 ? h('button', { type: 'button', class: 'btn primary', onclick: () => startReview(host) }, 'Повторить ещё') : null,
-      h('a', { class: left > 0 ? 'btn' : 'btn primary', href: '#/practice' }, 'К практике')));
-    host.replaceChildren(bar(), res);
-    window.scrollTo(0, 0);
+    const note = left > 0 ? `Ещё к повторению: ${cards(left)}.` : nt ? `Следующие повторения — ${nt}.` : 'Следующие повторения пока не запланированы.';
+    summary({
+      host, sub: 'Повторение', total, right, ids: { title: 'review-done' },
+      notes: [h('p', { class: 'sum-note', id: 'review-next' }, note)],
+      fixed: memory.fixed(), back: memory.back(state, t, ids.filter((id) => !firstTry.get(id))), turned: turnedToday(memory.seen(), memory.fixedIds()),
+      next: left > 0 ? { label: 'Повторить ещё', onclick: () => startReview(host) } : nextStep(),
+      close: '#/practice', links: [{ label: 'К практике', href: '#/practice' }],
+    });
   }
   render();
 }

@@ -102,7 +102,7 @@ export default async function run({ newPage, URL0, phone }) {
     await p.waitForSelector('#deck-done');
     check(kinds['ru-en'] >= n && kinds.cloze >= n - 1 && kinds.style >= 3 && kinds.particle >= 1, `круги: ${JSON.stringify(kinds)}`);
     check(cards.some((c) => c.includes('В письме лучше')) && cards.every((c) => /уместно|разговоре|Официально/i.test(c)), 'после style-упражнения показаны пометка стиля и замена для письма');
-    check((await p.textContent('#deck-done')) === 'Колода пройдена', 'итог: одна ошибка — «Колода пройдена»');
+    check(/^\d+ из \d+ верно$/.test(await p.textContent('#deck-done')), 'итог: одна ошибка — сколько верно');
     const st = await srsOf(p);
     check(Object.keys(st.cards).length === n && Object.keys(st.cards).every((id) => id.startsWith('i:') && st.cards[id].box === 1), `все ${n} идиом в повторениях, коробка 1`);
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);

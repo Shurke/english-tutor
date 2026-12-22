@@ -13,12 +13,13 @@ import { newSession, currentStep, currentIndex, submit, advance } from './check.
 import { renderStepExercise } from './step-ui.js';
 import { recordAnswer, isWeak } from './answer-log.js';
 import { runDeck, bar } from './deck-ui.js';
+import { summary, nextStep, turnedToday } from './summary-ui.js';
+import { sessionMemory } from './session-memory.js';
 import { sessionBar } from './session-bar.js';
 import { exampleEl, speakButton } from './exercise-ui.js';
 import { hasDialogAudio, playDialog, stopAudio, RATES } from './everyday-audio.js';
 import { shuffle } from './words.js';
 import { logActivity } from './activity-store.js';
-import { tick } from './pen.js';
 import { icon } from './icons.js';
 
 const ROOT = '#/everyday';
@@ -275,6 +276,7 @@ function renderPractice(host, b, sc) {
       else if (o.weak && state.cards[id]) S.hold(state, id, today());
     } });
   };
+  const memory = sessionMemory();
   const next = () => { advance(session); render(); };
 
   function render() {
@@ -296,6 +298,7 @@ function renderPractice(host, b, sc) {
       wrongNote: session.phase === 'main' ? 'Это упражнение повторим в конце.' : null,
       onAnswer: (ok, info = {}) => {
         track.mark(ok || isWeak(info));
+        memory.note(E.sid(sc.id, currentIndex(session)), ok, info, { step });
         if (session.phase === 'main') remember(currentIndex(session), ok, info);
         submit(session, ok || isWeak(info));
       },
@@ -309,16 +312,14 @@ function renderPractice(host, b, sc) {
     saveProg(prog);
     settle(prog, sc);
     logActivity({ lessons: 1 });
-    const box = h('div', {}, tick({ size: 56, animate: true }));
-    const nxt = b.scenarios[b.scenarios.findIndex((x) => x.id === sc.id) + 1];
-    host.replaceChildren(bar(href(b.id, sc.id)), h('div', { class: 'card result' }, box,
-      h('h2', { id: 'practice-done' }, n === 0 ? 'Без ошибок' : 'Практика пройдена'),
-      h('p', {}, n === 0 ? 'Всё с первого раза.' : `Ошибок с первого раза: ${n}. Эти упражнения вернутся в повторении.`),
-      h('div', { class: 'actions' },
-        nxt ? h('a', { class: 'btn primary', href: href(b.id, nxt.id) }, `Дальше: ${nxt.title}`) : null,
-        h('a', { class: nxt ? 'btn' : 'btn primary', href: href(b.id, sc.id) }, 'К сценарию'),
-        h('a', { class: 'btn ghost', href: href(b.id) }, `К блоку «${b.title}»`))));
-    window.scrollTo(0, 0);
+    const total = sc.steps.filter((s) => s.goal !== 'read' && s.goal !== 'write').length;
+    summary({
+      host, sub: `Практика: ${sc.title}`, total, right: total - n, ids: { title: 'practice-done' },
+      fixed: memory.fixed(), back: memory.back(getState(), today(), session.failed.map((k) => E.sid(sc.id, k))),
+      turned: turnedToday(memory.seen(), memory.fixedIds()),
+      next: nextStep(), close: href(b.id, sc.id),
+      links: [{ label: 'К сценарию', href: href(b.id, sc.id) }, { label: `К блоку «${b.title}»`, href: href(b.id) }],
+    });
   }
   render();
 }

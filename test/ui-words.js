@@ -128,7 +128,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     check(await visible(p, '.phase') && (await p.textContent('.phase')).includes('ошибки'), 'в конце повторяется упражнение с ошибкой');
     check((await answer(p)) === 'Верно', 'повтор пройден');
     await p.waitForSelector('#deck-done');
-    check((await p.textContent('#deck-done')) === 'Колода пройдена', 'итог колоды: «Колода пройдена» (была одна ошибка)');
+    check(/^\d+ из \d+ верно$/.test(await p.textContent('#deck-done')), 'итог колоды: сколько верно (была одна ошибка)');
     const st = await srsOf(p), t = today();
     const ids = Object.keys(st.cards);
     check(ids.length === total && ids.every((id) => st.cards[id].box === 1 && st.cards[id].due === t + 1), `все ${total} слов в повторениях: коробка 1, срок — завтра`);
@@ -186,7 +186,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     check((await p.textContent('.phase')).includes('Ещё раз'), 'неверная карточка возвращается в конец сессии');
     await answer(p);
     await p.waitForSelector('#review-done');
-    check((await p.textContent('#review-score')).includes('4 из 5'), 'итог: верно 4 из 5');
+    check((await p.textContent('#review-done')).includes('4 из 5'), 'итог: верно 4 из 5');
     const st = await srsOf(p);
     const byDue = Object.entries(st.cards).filter(([id]) => id.startsWith('w:') && id !== 'w:minor');
     check(byDue.length === 5 && byDue.every(([, c]) => c.last === t && c.seen === 3), 'прогресс записан для всех пяти');
@@ -227,7 +227,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await answer(p);
     // с подсказкой — не «вспомнил», но и не ошибка: коробка на месте, срок завтра
     const held = (await srsOf(p)).cards['w:allocate'];
-    check((await p.textContent('#review-score')).includes('0 из 1') && held.box === 5 && held.lapses === 0 && held.due === t + 1, 'с подсказкой карточка остаётся в коробке и вернётся завтра');
+    check((await p.textContent('#review-done')).includes('0 из 1') && held.box === 5 && held.lapses === 0 && held.due === t + 1, 'с подсказкой карточка остаётся в коробке и вернётся завтра');
     await p.context().close();
   }
 

@@ -3,6 +3,7 @@ import { h, plural } from './dom.js';
 import { today } from './srs-store.js';
 import { bar } from './deck-ui.js';
 import { sessionBar } from './session-bar.js';
+import { summary } from './summary-ui.js';
 import { correctText } from './check.js';
 import { transformLines } from './typed-ui.js';
 import BANK from './data/checkpoint.js';
@@ -148,17 +149,20 @@ function result(host, run, hist, itemsIn) {
     C.writeRun({ ...run, done: true });
   }
   const d = C.deltas(history), goal = C.goalState(history);
-  host.replaceChildren(bar(BACK, 'Прогресс'), h('h2', { id: 'cp-result' }, `Результат, вариант ${run.variant}`),
-    h('ul', { class: 'cp-skills', id: 'cp-skills' }, ...C.SKILLS.map((s) => h('li', { 'data-skill': s.id },
-      h('span', { class: 'cp-name' }, s.title),
-      h('b', { class: sc[s.id] >= C.GOAL ? 'cp-ok' : '' }, `${sc[s.id]} %`),
-      h('small', {}, `${sc.counts[s.id].right} из ${sc.counts[s.id].total}${d ? `, с прошлой ${signed(d[s.id])}` : ''}`)))),
-    h('p', { class: 'pl-text', id: 'cp-goal' }, goalText(goal)),
-    h('p', { class: 'sub' }, `Следующая контрольная ${formatDay(C.nextDay(history))}.`),
-    h('h3', { class: 'cp-h' }, 'Разбор'),
-    ...C.SKILLS.map((s) => review(s, items, run, sc)),
-    h('div', { class: 'actions' }, h('a', { class: 'btn primary', id: 'cp-close', href: '#/progress', onclick: () => C.clearRun() }, 'К прогрессу')));
-  window.scrollTo(0, 0);
+  summary({
+    host, sub: `Контрольная, вариант ${run.variant}`, total: items.length, right: sc.items.filter((x) => x.ok).length, ids: { title: 'cp-result' },
+    extra: [
+      h('ul', { class: 'cp-skills', id: 'cp-skills' }, ...C.SKILLS.map((s) => h('li', { 'data-skill': s.id },
+        h('span', { class: 'cp-name' }, s.title),
+        h('b', { class: sc[s.id] >= C.GOAL ? 'cp-ok' : '' }, `${sc[s.id]} %`),
+        h('small', {}, `${sc.counts[s.id].right} из ${sc.counts[s.id].total}${d ? `, с прошлой ${signed(d[s.id])}` : ''}`)))),
+      h('p', { class: 'pl-text', id: 'cp-goal' }, goalText(goal)),
+      h('p', { class: 'sub' }, `Следующая контрольная ${formatDay(C.nextDay(history))}.`),
+      h('h3', { class: 'cp-h' }, 'Разбор'),
+      ...C.SKILLS.map((s) => review(s, items, run, sc)),
+    ],
+    next: { label: 'К прогрессу', href: '#/progress', id: 'cp-close', onclick: () => C.clearRun() }, close: BACK,
+  });
 }
 
 export function goalText(g) {

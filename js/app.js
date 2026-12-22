@@ -3,6 +3,8 @@
 import { MODULES, moduleById, lessonById } from './lessons.js';
 import { newSession, currentStep, currentIndex, submit, advance } from './check.js';
 import { renderStepExercise } from './step-ui.js';
+import { summary, nextStep, turnedToday } from './summary-ui.js';
+import { sessionMemory } from './session-memory.js';
 import { sessionTrack } from './session-bar.js';
 import { soundSettingsCard } from './sound.js';
 import { xid } from './lesson-cards.js';
@@ -17,7 +19,6 @@ import { renderActivity } from './activity-ui.js';
 import { renderToday, renderOffer, renderProgram, fillProgram } from './home-ui.js';
 import { renderTurnaround } from './turnaround-ui.js';
 import { cardSection } from './section-status.js';
-import { tick } from './pen.js';
 import { watchLongText } from './long-text.js';
 import * as Resume from './lesson-resume.js';
 import { hasPre } from './precheck.js';
@@ -176,6 +177,7 @@ function renderModule(m) {
 
 // ---------- урок ----------
 let session = null;
+let memory = sessionMemory(); // ошибки и исправления этого занятия — для экрана итога
 const track = sessionTrack('lesson-count');
 $('#lesson .bar').append(track.el);
 
@@ -201,6 +203,7 @@ function startLesson(lesson) {
 
 function beginLesson(lesson, saved = null) {
   session = saved ?? newSession(lesson);
+  memory = sessionMemory();
   track.reset();
   $('#lesson-phase').textContent = PHASE_RETRY;
   show('lesson');
@@ -213,6 +216,7 @@ function startPrecheck(lesson) {
   show('lesson');
   phase.textContent = 'Входная проверка: без теории';
   track.reset();
+  memory = sessionMemory();
   renderPrecheck($('#step'), {
     lesson,
     onAnswer: (k, ok, info) => { track.mark(ok || isWeak(info)); rememberAnswer(lesson, k, ok, info, 'pre'); },
@@ -227,14 +231,9 @@ function startPrecheck(lesson) {
 }
 
 function finishKnown(lesson) {
-  const m = moduleById(lesson.module);
   P.markKnown(progress, lesson.id);
   save();
-  $('#result-mark').replaceChildren(tick({ size: 56, animate: true }));
-  $('#result-title').textContent = 'Урок отмечен пройденным';
-  $('#result-text').textContent = `«${lesson.title}»: проверка без ошибок. Если захотите, пройдите урок с теорией ещё раз.`;
-  showResultLinks(lesson, m);
-  show('result');
+  showResult(lesson, { title: 'Урок отмечен пройденным', notes: ['Проверка без ошибок. Если захотите, пройдите урок с теорией ещё раз.'] });
 }
 
 function dock(label, onclick, props = {}) {
@@ -269,6 +268,7 @@ function renderStep() {
       wrongNote: s.phase === 'main' ? 'Это упражнение повторим в конце урока.' : null,
       onAnswer: (ok, info = {}) => {
         track.mark(ok || isWeak(info));
+        memory.note(xid(s.lesson.id, currentIndex(s)), ok, info, { step });
         if (s.phase === 'main') rememberAnswer(s.lesson, currentIndex(s), ok, info, 'lesson'); // повтор в конце не считаем дважды
         submit(s, ok || isWeak(info));
       },
@@ -277,30 +277,29 @@ function renderStep() {
 }
 
 function finishSession() {
-  const lesson = session.lesson, m = moduleById(lesson.module);
+  const lesson = session.lesson, n = session.mistakes;
+  const total = lesson.steps.filter((s) => s.goal !== 'read' && s.goal !== 'write').length;
   Resume.clear(lesson.id);
-  P.finishLesson(progress, lesson.id, session.mistakes);
+  P.finishLesson(progress, lesson.id, n);
   save();
   logActivity({ lessons: 1 });
-  const n = session.mistakes;
-  $('#result-mark').replaceChildren(tick({ size: 56, animate: true }));
-  $('#result-title').textContent = n === 0 ? 'Без ошибок' : 'Урок пройден';
-  $('#result-text').textContent = n === 0
-    ? `«${lesson.title}»: всё с первого раза.`
-    : `«${lesson.title}»: ${n} ${plural(n, 'ошибка', 'ошибки', 'ошибок')} с первого раза. Эти упражнения вернутся в повторении.`;
-  showResultLinks(lesson, m);
-  show('result');
+  showResult(lesson, {
+    title: n === 0 ? 'Урок пройден без ошибок' : undefined, total, right: total - n,
+    fixed: memory.fixed(), back: memory.back(getState(), today(), session.failed.map((k) => xid(lesson.id, k))),
+  });
   if (n === 0) buzz([15, 30, 15]);
 }
 
-/** Кнопки итога: следующий урок модуля, пройти заново, к списку. */
-function showResultLinks(lesson, m) {
-  const nxt = m.lessons[m.lessons.findIndex((l) => l.id === lesson.id) + 1];
-  const nextBtn = $('#result-next');
-  nextBtn.hidden = !nxt;
-  if (nxt) { nextBtn.setAttribute('href', `#/l/${nxt.id}`); nextBtn.textContent = `Дальше: ${nxt.title}`; }
-  $('#result-again').setAttribute('href', `#/l/${lesson.id}`);
-  $('#result-list').setAttribute('href', `#/m/${m.id}`);
+/** Итог урока; главная кнопка — следующий шаг с «Сегодня». */
+function showResult(lesson, data) {
+  const turned = turnedToday(memory.seen(), memory.fixedIds());
+  summary({
+    host: $('#result'), sub: `«${lesson.title}»`, turned, ...data, ids: { title: 'result-title' },
+    next: nextStep().then((a) => a && { ...a, id: 'result-next' }),
+    close: `#/m/${lesson.module}`,
+    links: [{ label: 'К урокам', href: `#/m/${lesson.module}`, id: 'result-list' }, { label: 'Пройти заново', href: `#/l/${lesson.id}`, id: 'result-again' }],
+  });
+  show('result');
 }
 
 // ---------- маршруты ----------
@@ -386,11 +385,6 @@ $('#tabs').addEventListener('click', (e) => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 window.addEventListener('hashchange', route);
-// «Пройти заново»: адрес тот же, hashchange не сработает — запускаем вручную
-$('#result').addEventListener('click', (e) => {
-  const a = e.target.closest('a');
-  if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
-});
 $('#wscreen').addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }

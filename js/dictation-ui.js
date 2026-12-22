@@ -16,6 +16,7 @@ import { logActivity } from './activity-store.js';
 import { signal, feedbackEl, underlined, nextButton, reveal, typingField, formId } from './answer-ui.js';
 import { markupEl } from './markup.js';
 import { sessionBar } from './session-bar.js';
+import { summary, nextStep } from './summary-ui.js';
 import { localize } from './topics.js';
 
 const KEY = 'english-tutor-dictation-level';
@@ -134,17 +135,17 @@ function run(host, items) {
 
   function finish() {
     const s = D.summarize(results);
-    host.replaceChildren(bar(), h('div', { class: 'card result' },
-      h('h2', { id: 'dict-done' }, 'Диктант завершён'),
-      h('p', { id: 'dict-score' }, `Средняя точность: ${D.percent(s.avg)}`),
-      h('p', { class: 'sub', id: 'dict-perfect' }, `Без ошибок: ${s.perfect} из ${s.count}`),
-      s.top.length ? h('div', { id: 'dict-errors' }, h('h3', { class: 'sec' }, 'Самые частые ошибки'),
-        h('ul', { class: 'q-blocks' }, ...s.top.map((x) => h('li', { 'data-type': x.type }, h('p', { class: 'dict-err' }, h('span', {}, x.label),
-          h('span', { class: 'end' }, `${x.n} ${plural(x.n, 'раз', 'раза', 'раз')}`)))))) : h('p', { id: 'dict-clean' }, 'Ошибок в словах не было.'),
-      h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn primary', id: 'dict-restart', onclick: () => start(host) }, 'Ещё диктант'),
-        h('a', { class: 'btn', href: '#/practice' }, 'К практике'))));
-    window.scrollTo(0, 0);
+    const errors = s.top.length
+      ? h('section', { class: 'sum-sec', id: 'dict-errors' }, h('h3', {}, 'Самые частые ошибки'),
+        h('ul', { class: 'sum-back' }, ...s.top.map((x) => h('li', { 'data-type': x.type }, h('p', { class: 'dict-err' }, h('span', {}, x.label),
+          h('span', { class: 'end' }, `${x.n} ${plural(x.n, 'раз', 'раза', 'раз')}`))))))
+      : h('p', { class: 'sum-note', id: 'dict-clean' }, 'Ошибок в словах не было.');
+    summary({
+      host, sub: 'Диктант', total: s.count, right: s.perfect, ids: { title: 'dict-done' },
+      notes: [h('p', { class: 'sum-note', id: 'dict-score' }, `Средняя точность: ${D.percent(s.avg)}`)],
+      extra: [errors], next: nextStep(), close: '#/practice',
+      links: [{ label: 'Ещё диктант', id: 'dict-restart', onclick: () => start(host) }, { label: 'К практике', href: '#/practice' }],
+    });
   }
   render();
 }

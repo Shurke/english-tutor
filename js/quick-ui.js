@@ -1,11 +1,13 @@
 // Экран «Быстрое занятие» (#/quick): задания вперемешку и итог по блокам.
-import { h, plural, mixed } from './dom.js';
+import { h } from './dom.js';
 import { icon } from './icons.js';
 import { sessionBar } from './session-bar.js';
+import { summary, nextStep, turnedToday } from './summary-ui.js';
+import { sessionMemory } from './session-memory.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
 import * as P from './progress.js';
-import { MODULES, LESSONS, lessonById } from './lessons.js';
+import { LESSONS, lessonById } from './lessons.js';
 import { buildSession, applyAnswer, isBlank } from './quick.js';
 import { renderExercise } from './exercise-ui.js';
 import { recordAnswer, isWeak } from './answer-log.js';
@@ -15,10 +17,6 @@ import { timedOn, limitFor, makeTimer, judge } from './timed.js';
 
 const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const NEW_LABEL = { word: 'Новое слово', idiom: 'Новая идиома' };
-const BLOCKS = [...MODULES.map((m) => ({ id: m.id, title: m.title, href: `#/m/${m.id}` })), { id: 'verbs', title: 'Неправильные глаголы', href: '#/irregular' },
-  { id: 'phrases', title: 'Разговорные фразы', href: '#/phrases' }, { id: 'my', title: 'Мои фразы', href: '#/my' },
-  { id: 'depth', title: 'Глубина слов', href: '#/m/words' }];
-
 const bar = () => h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/practice', 'aria-label': 'Назад' }, icon('back'), 'Практика'));
 
 export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
@@ -35,6 +33,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
   }
   const items = buildSession({ state, today: t, done, count: quickSize(), seed });
   const wrong = [];
+  const memory = sessionMemory();
   const timed = timedOn();
   let late = 0, tick = null;
   let i = 0;
@@ -72,6 +71,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
         const ms = timer?.stop();
         const j = weak ? { ok: true, promote: false, pace: null } : timer ? judge(ok, ms, limit) : { ok, promote: ok, pace: null };
         track.mark(j.ok);
+        memory.note(it.id, j.ok, info, { ex });
         recordAnswer({ id: it.id, ex, lessonId: it.lessonId, ok: j.ok, late: ok && !j.ok, info, source: 'quick', apply: (st, o) => {
           if (!it.fresh && st.cards[it.id] && j.ok && !j.promote) S.hold(st, it.id, t); // и медленный верный ответ
           else applyAnswer(st, it, j.ok, t, j.promote, o);
@@ -105,30 +105,14 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
     } };
   }
 
-  function blockEl(b) {
-    const mine = wrong.filter((it) => it.module === b.id);
-    if (!mine.length) return null;
-    const lessons = [...new Set(mine.map((it) => it.lessonId).filter(Boolean))].map(lessonById);
-    const cards = mine.filter((it) => !it.lessonId);
-    return h('li', { 'data-block': b.id },
-      h('a', { class: 'row', href: b.href }, h('span', { class: 'txt' }, h('b', {}, b.title)),
-        h('span', { class: 'end' }, `${mine.length} ${plural(mine.length, 'ошибка', 'ошибки', 'ошибок')}`), icon('chevron')),
-      ...lessons.map((l) => h('a', { class: 'q-lesson', href: `#/l/${l.id}` }, l.title)),
-      cards.length ? h('p', { class: 'sub' }, ...mixed(cards.map((it) => it.text).join(', '))) : null);
-  }
-
   function finish() {
-    const right = items.length - wrong.length;
-    host.replaceChildren(bar(), h('div', { class: 'card result' },
-      h('h2', { id: 'quick-done' }, wrong.length ? 'Занятие завершено' : 'Без ошибок'),
-      h('p', { id: 'quick-score' }, `Верно ${right} из ${items.length}`),
-      late ? h('p', { class: 'sub', id: 'quick-late' }, `Не уложились во время: ${late}`) : null,
-      wrong.length ? h('p', { class: 'sub' }, 'Где были ошибки. Эти задания вернутся в повторении завтра.') : null,
-      wrong.length ? h('ul', { class: 'q-blocks' }, ...BLOCKS.map(blockEl)) : null,
-      h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn primary', id: 'quick-again', onclick: () => startQuick(host, Date.now(), now) }, 'Ещё занятие'),
-        h('a', { class: 'btn', href: '#/practice' }, 'К практике'))));
-    window.scrollTo(0, 0);
+    summary({
+      host, sub: 'Быстрое занятие', total: items.length, right: items.length - wrong.length, ids: { title: 'quick-done' },
+      notes: [late ? h('p', { class: 'sum-note', id: 'quick-late' }, `Не уложились во время: ${late}`) : null],
+      fixed: memory.fixed(), back: memory.back(state, t), turned: turnedToday(memory.seen(), memory.fixedIds()),
+      next: nextStep(), close: '#/practice',
+      links: [{ label: 'Ещё занятие', id: 'quick-again', onclick: () => startQuick(host, Date.now(), now) }, { label: 'К практике', href: '#/practice' }],
+    });
   }
   render();
 }

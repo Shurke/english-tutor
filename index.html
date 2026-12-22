@@ -58,6 +58,7 @@
   <link rel="stylesheet" href="css/settings.css">
   <link rel="stylesheet" href="css/firstrun.css">
   <link rel="stylesheet" href="css/exercise.css">
+  <link rel="stylesheet" href="css/summary.css">
 </head>
 <body>
   <main id="main">
@@ -133,19 +134,8 @@
     <section id="check" class="screen" hidden></section>
     <section id="settings" class="screen" hidden></section>
 
-    <!-- Итог урока -->
-    <section id="result" class="screen" hidden>
-      <div class="card result">
-        <div id="result-mark"></div>
-        <h2 id="result-title"></h2>
-        <p id="result-text"></p>
-        <div class="actions">
-          <a id="result-next" class="btn primary" href="#/">Дальше</a>
-          <a id="result-again" class="btn" href="#/">Пройти заново</a>
-          <a id="result-list" class="btn ghost" href="#/">К урокам</a>
-        </div>
-      </div>
-    </section>
+    <!-- Итог урока (js/summary-ui.js) -->
+    <section id="result" class="screen" hidden></section>
   </main>
   <nav id="tabs" aria-label="Разделы" hidden>
     <a data-tab="home" href="#/"><span data-icon="home"></span><span>Сегодня</span></a>

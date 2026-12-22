@@ -32,7 +32,7 @@ export const isWeak = (info = {}) => !!(info.hinted || info.synonym || info.near
 const meaningful = (s) => typeof s === 'string' && (s.match(/\p{L}/gu)?.length ?? 0) >= 2;
 
 /** Правильный ответ и ответ ученика целыми предложениями, где это возможно. */
-function phrases(id, ex, step, info) {
+export function phrases(id, ex, step, info) {
   const given = info.given;
   if (step) return { right: fullAnswer(step), wrong: meaningful(given) ? fullAnswer(step, given) : null, ru: step.ru ?? step.hint ?? '' };
   const label = S.sourceOf(id)?.label(id);
