@@ -5,10 +5,14 @@ import { bar } from './deck-ui.js';
 import { sessionBar } from './session-bar.js';
 import { summary } from './summary-ui.js';
 import { mark } from './pen.js';
-import { correctText } from './check.js';
+import { correctText, opening } from './check.js';
 import { transformLines, taskLine } from './typed-ui.js';
 import BANK from './data/checkpoint.js';
 import * as C from './checkpoint.js';
+import * as W from './checkpoint-work.js';
+import { checkAnswer } from './answer-check.js';
+import { ensureSeeded } from './answer-log.js';
+import { saveLearner } from './learner-store.js';
 import { formatDay } from './placement.js';
 
 const BACK = '#/progress';
@@ -21,12 +25,11 @@ const paragraphs = (text) => text.split('\n\n').map((p) => h('p', { lang: 'en' }
 
 export function renderCheckpoint(host) {
   const hist = C.readHistory(), t = today();
+  const kept = C.readKept(); // законченный ход переносится в сохранённые ответы
   let run = C.readRun(C.SIZE);
-  if (run?.done) {
-    if (run.day === t) return result(host, run, hist); // тот же день: итог можно открыть заново
-    C.clearRun();
-    run = null;
-  }
+  if (run?.done) run = null; // перенести не удалось: ход остаётся, но уже сохранён в kept
+  const last = kept.at(-1);
+  if (!run && last?.day === t && !last.replay) return result(host, { ...last, done: true }, hist); // тот же день: итог можно открыть заново
   const wait = C.daysUntil(hist, t);
   if (run) return intro(host, hist, run);
   if (wait > 0) return waiting(host, hist, wait, t);
@@ -38,7 +41,8 @@ function waiting(host, hist, wait, t) {
   host.replaceChildren(bar(BACK, 'Прогресс'), h('h2', {}, 'Контрольная'),
     h('p', { class: 'pl-text', id: 'cp-wait' }, `Следующая контрольная ${formatDay(t + wait)}, через ${days(wait)}. Раз в 28 дней: так видно, как меняется уровень.`),
     h('p', { class: 'sub', id: 'cp-last' }, `Прошлая, ${formatDay(last.day)}: ${C.SKILLS.map((s) => `${s.title.toLowerCase()} ${last[s.id]}%`).join(', ')}.`),
-    h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: BACK }, 'К прогрессу')));
+    h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/checkpoint/review', id: 'cp-open-review' }, 'Разобрать контрольную'),
+      h('a', { class: 'btn ghost', href: BACK }, 'К прогрессу')));
 }
 
 function intro(host, hist, run) {
@@ -144,7 +148,10 @@ function result(host, run, hist, itemsIn) {
     history = C.addRecord(hist, C.recordOf(run.day, run.variant, sc));
     C.writeHistory(history);
     C.writeRun({ ...run, done: true });
+    C.readKept(); // сразу в сохранённые ответы
   }
+  const entry = C.readKept().find((e) => C.sameCheckpoint(e, run));
+  if (entry) markModel(entry); // настоящие ошибки — в модель ученика, один раз
   const d = C.deltas(history), goal = C.goalState(history);
   summary({
     host, sub: `Контрольная, вариант ${run.variant}`, total: items.length, right: sc.items.filter((x) => x.ok).length, ids: { title: 'cp-result' },
@@ -158,7 +165,8 @@ function result(host, run, hist, itemsIn) {
       h('h3', { class: 'cp-h' }, 'Разбор'),
       ...C.SKILLS.map((s) => review(s, items, run, sc)),
     ],
-    next: { label: 'К прогрессу', href: '#/progress', id: 'cp-close', onclick: () => C.clearRun() }, close: BACK,
+    next: { label: 'К прогрессу', href: '#/progress', id: 'cp-close' }, close: BACK,
+    links: [{ label: 'Разобрать контрольную', href: '#/checkpoint/review', id: 'cp-open-review' }],
   });
   requestAnimationFrame(() => { for (const el of host.querySelectorAll('[data-pen]')) mark(el, el.dataset.pen, { animate: false }); });
 }
@@ -172,21 +180,35 @@ export function goalText(g) {
 
 function review(skill, items, run, sc) {
   const rows = items.map((it, i) => ({ it, i })).filter((x) => x.it.skill === skill.id);
-  const li = ({ it, i }, k) => {
-    const ok = sc.items[i].ok, v = run.a[i];
-    const head = h('p', { class: 'cp-ex', lang: 'en' }, it.step ? (it.step.goal === 'transform' ? `${it.step.text} (${it.step.key.toUpperCase()})` : it.step.goal === 'wordform' ? `${it.step.text} (${it.step.base})` : it.step.text) : it.q.text);
-    const mine = it.step ? v || null : v === null ? null : it.q.options[v];
-    const right = it.step ? correctText(it.step) : it.q.options[it.q.answer];
-    const more = it.step && it.step.answers.length > 1 ? h('p', { class: 'sub small' }, 'Допустимо: ', h('span', { lang: 'en' }, it.step.answers.join(' / '))) : null;
-    // свой ответ зачёркнут, верный подчёркнут той же ручкой, что и в занятиях
-    const pen = (kind, label, text) => h('p', { class: kind === 'under' ? 'cp-right' : 'cp-mine' }, h('span', { class: 'sr-only' }, label),
-      h('span', { lang: 'en', 'data-pen': kind }, text));
-    return h('li', { class: `cp-item ${ok ? 'ok' : 'bad'}`, 'data-ok': ok ? '1' : '0' },
-      h('p', { class: 'cp-num' }, `${k + 1}.`, h('span', { class: 'sr-only' }, ok ? ' Верно' : ' Неверно')), head,
-      ok || mine === null ? null : pen('strike', 'Ваш ответ: ', mine),
-      mine === null ? h('p', { class: 'sub small' }, 'без ответа') : null,
-      pen('under', 'Верно: ', right), more,
-      h('p', { class: 'note-text' }, it.step ? it.step.note : it.q.note));
-  };
-  return h('section', { class: 'cp-review' }, h('h4', {}, `${skill.title}: ${sc[skill.id]}%`), h('ol', { class: 'cp-list' }, ...rows.map(li)));
+  return h('section', { class: 'cp-review' }, h('h4', {}, `${skill.title}: ${sc[skill.id]}%`),
+    h('ol', { class: 'cp-list' }, ...rows.map(({ it, i }, k) => reviewItem(it, run.a[i], W.statusOf(it, run.a[i], run.mine?.includes(i)), k + 1))));
+}
+
+/** Строка разбора. status: 'ok', 'bad' или 'unsure' (такого варианта нет в ответах, но ошибка не доказана). */
+export function reviewItem(it, v, status, num) {
+  const ok = status === 'ok';
+  const head = h('p', { class: 'cp-ex', lang: 'en' }, it.step ? (it.step.goal === 'transform' ? `${it.step.text} (${it.step.key.toUpperCase()})` : it.step.goal === 'wordform' ? `${it.step.text} (${it.step.base})` : it.step.text) : it.q.text);
+  const mine = it.step ? v || null : v === null ? null : it.q.options[v];
+  const right = it.step ? correctText(it.step) : it.q.options[it.q.answer];
+  const more = it.step && it.step.answers.length > 1 ? h('p', { class: 'sub small' }, 'Допустимо: ', h('span', { lang: 'en' }, it.step.answers.map((a) => opening(it.step, a)).join(' / '))) : null;
+  // свой ответ зачёркнут, верный подчёркнут той же ручкой, что и в занятиях
+  const pen = (kind, label, text) => h('p', { class: kind === 'under' ? 'cp-right' : 'cp-mine' }, h('span', { class: 'sr-only' }, label),
+    h('span', { lang: 'en', ...(kind ? { 'data-pen': kind } : {}) }, text));
+  const trap = status === 'bad' && it.step && mine ? checkAnswer(it.step, mine).trap?.say : null;
+  return h('li', { class: `cp-item ${status}`, 'data-ok': ok ? '1' : '0' },
+    h('p', { class: 'cp-num' }, `${num}.`, h('span', { class: 'sr-only' }, ok ? ' Верно' : status === 'bad' ? ' Неверно' : ' Не доказано')), head,
+    ok || mine === null ? null : pen(status === 'bad' ? 'strike' : '', 'Ваш ответ: ', mine),
+    mine === null ? h('p', { class: 'sub small' }, 'без ответа') : null,
+    status === 'unsure' ? h('p', { class: 'sub small' }, 'Такого варианта нет в ответах, но ошибка не доказана.') : null,
+    pen('under', 'Верно: ', right), more,
+    trap ? h('p', { class: 'why' }, trap) : null,
+    h('p', { class: 'note-text' }, it.step ? it.step.note : it.q.note));
+}
+
+/** Ошибки законченной контрольной — в модель ученика по видам, один раз (метка в сохранённой записи). */
+export function markModel(entry) {
+  if (entry.marked || entry.replay) return;
+  const learner = ensureSeeded();
+  if (!W.markModel(entry, learner, C.itemsOf(BANK[entry.variant]))) return;
+  if (C.saveEntry(entry)) saveLearner(learner); // без метки не пишем: иначе запишется дважды
 }

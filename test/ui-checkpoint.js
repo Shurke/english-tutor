@@ -5,11 +5,14 @@ import { join } from 'node:path';
 import BANK from '../js/data/checkpoint.js';
 import * as C from '../js/checkpoint.js';
 import { dayOf } from '../js/srs.js';
+import { getStep } from '../js/lesson-cards.js';
+import { getPractice } from '../js/practice.js';
+import { getItem } from '../js/everyday.js';
 
 const SHOTS = join(tmpdir(), 'english-tutor-shots');
 mkdirSync(SHOTS, { recursive: true });
 
-export default async function run({ newPage, URL0, check, noOverflow }) {
+export default async function run({ newPage, URL0, check, noOverflow, playStep }) {
   console.log('Контрольная (test/ui-checkpoint.js)');
   const p = await newPage({ viewport: { width: 390, height: 844 } });
   const t = dayOf(new Date());
@@ -103,10 +106,10 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check(await noOverflow(p), 'прогресс без горизонтальной прокрутки');
   await p.screenshot({ path: join(SHOTS, 'checkpoint-path.png') });
 
-  // до срока контрольная не открывается
+  // в тот же день законченная контрольная открывается по тому же адресу; в другой день — дата следующей
   await p.goto(URL0 + '#/checkpoint');
-  await p.waitForSelector('#cp-wait');
-  check((await p.locator('#cp-start').count()) === 0 && /Следующая контрольная/.test(await p.textContent('#cp-wait')), 'раньше срока вход закрыт, показана дата');
+  await p.waitForSelector('#cp-result');
+  check((await p.locator('#cp-start').count()) === 0 && (await p.locator('#cp-open-review').count()) === 1, 'тот же день: итог и ссылка на разбор, нового входа нет');
   await home();
   check((await p.locator('#today-checkpoint').count()) === 0, 'главный: после контрольной строки нет');
 
@@ -114,5 +117,120 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await seed([rec(t - 60, 'A', 85), rec(t - 30, 'B', 90)]);
   await p.goto(URL0 + '#/progress'); await p.reload(); await p.waitForSelector('#pg-path');
   check(/Достигнута/.test(await p.textContent('#path-goal')) && (await p.locator('#path-go').count()) === 1, 'путь: цель достигнута, контрольную можно пройти');
+  // ответы стёрты прежней версией: есть только проценты (состояние на телефоне)
+  const old = { day: t, variant: 'A', transform: 20, cloze: 30, wordform: 20, reading: 100 };
+  await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k !== 'english-tutor-onboarded') localStorage.removeItem(k); });
+  await seed([old]);
+  const open = async (hash, sel) => { await p.goto(URL0 + hash); await p.reload(); await p.waitForSelector(sel); };
+  const shot = async (name) => {
+    await p.waitForTimeout(700); // экран въезжает
+    for (const scheme of ['light', 'dark']) {
+      await p.emulateMedia({ colorScheme: scheme });
+      await p.screenshot({ path: join(SHOTS, `cp-${name}-${scheme}.png`) });
+    }
+    await p.emulateMedia({ colorScheme: 'light' });
+  };
+  await open('#/progress', '#path-review');
+  check(/Разобрать контрольную/.test(await p.textContent('#path-review')), 'путь: кнопка «Разобрать контрольную»');
+  await p.locator('#pg-path').scrollIntoViewIfNeeded();
+  await shot('path');
+  await open('#/checkpoint', '#cp-wait');
+  check(await p.evaluate(() => document.querySelector('#cp-open-review').classList.contains('primary')), 'экран ожидания: разбор — главная кнопка');
+  await shot('wait');
+  await p.click('#cp-open-review');
+  await p.waitForSelector('#cp-lost');
+  check(/не сохранились, поэтому пройдём задания ещё раз/.test(await p.textContent('#cp-lost')) && /30 заданий/.test(await p.textContent('#cp-left')), 'ответов нет: одна строка и 30 заданий');
+  check((await p.locator('.cp-item').count()) === 0, 'верных ответов до прохода не видно');
+  await shot('lost');
+  await p.click('#cp-replay');
+
+  const order = [...Array(10).keys()].concat([...Array(10).keys()].map((i) => i + 20), [...Array(10).keys()].map((i) => i + 10));
+  const answer = async (value) => {
+    await p.waitForSelector('#typed:not([disabled])');
+    await p.fill('#typed', value);
+    await p.click('#btn-check');
+    await p.click('#btn-next');
+  };
+  await p.waitForSelector('#typed');
+  await shot('task');
+  await p.fill('#typed', 'zzz zzz');
+  await p.click('#btn-check');
+  await p.waitForSelector('.feedback');
+  check((await p.locator('.feedback .note-text').count()) === 1, 'после ответа сразу верный ответ и пояснение');
+  await p.click('#btn-next');
+  await answer(items[1].step.answers[0]);
+  await p.waitForSelector('#typed');
+  // «Не знаю»: сразу верный ответ и пояснение, без оценки; в модель вид не пишется
+  const kindsNow = () => p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('english-tutor-learner') || '{}').kinds ?? {}));
+  const before = await kindsNow();
+  await p.click('#btn-skip');
+  await p.waitForSelector('.feedback');
+  check((await p.locator('.feedback.wrong, .mk-cut').count()) === 0 && (await p.locator('.filled .mk-ok').isVisible()), '«Не знаю»: верный ответ на месте поля, без «Неверно» и зачёркивания');
+  check((await p.locator('.feedback .note-text').count()) === 1 && (await p.locator('#btn-skip').count()) === 0, '«Не знаю»: пояснение, осталась одна кнопка');
+  check((await kindsNow()) === before, '«Не знаю»: модель ученика не меняется');
+  await shot('skip');
+  await p.click('#btn-next');
+  await p.waitForSelector('#typed:not([disabled])');
+  await open('#/checkpoint/review', '#cp-replay');
+  check(/Осталось 27 из 30/.test(await p.textContent('#cp-left')), 'вышел и вернулся: осталось 27 из 30');
+  await p.click('#cp-replay');
+  await p.waitForSelector('#typed');
+  check(/4 из 30/.test(await p.textContent('#cp-phase')), 'продолжение с того же места');
+  // ещё две ошибки: перестановка в word-form и cloze
+  for (const [k, i] of order.entries()) if (k >= 3) await answer(i === 10 || i === 20 ? 'zzz' : items[i].step.answers[0]);
+  await p.waitForSelector('#cp-replayed');
+  check(/26 из 30/.test(await p.textContent('#cp-replayed')) && /не меняются/.test(await p.textContent('#cp-same')), 'итог прохода: 26 из 30, проценты не меняются');
+  check(JSON.stringify(await hist()) === JSON.stringify([old]), 'история не изменилась');
+  await shot('done');
+  await p.click('#cp-list');
+  await p.waitForSelector('.cp-item');
+  check((await p.locator('.cp-item').count()) === 4, 'разбор: четыре ошибки списком');
+  check(!/%/.test((await p.locator('.cp-review h4').allTextContents()).join()), 'после повторного прохода процентов контрольной у навыков нет');
+  check(await noOverflow(p), 'разбор без горизонтальной прокрутки');
+  await shot('errors');
+
+  // проработка: задание, потом другое предложение на то же правило
+  await p.click('#cp-work');
+  await p.waitForSelector('#typed');
+  check((await p.locator('#btn-skip').count()) === 1, 'в проработке тоже есть «Не знаю»');
+  check(/Задание из контрольной/.test(await p.textContent('#cp-phase')), 'проработка начинается с задания контрольной');
+  const n = Number((await p.textContent('#cp-phase')).match(/из (\d+)/)[1]);
+  check(n >= 5 && n <= 8, `в проработке ошибки и другие предложения (${n})`);
+  const queue = await p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-checkpoint-answers'))[0].work.q);
+  const stepOf = (id) => (id.startsWith('x:') ? getStep(id) : id.startsWith('b:') ? getPractice(id) : getItem(id)).step;
+  for (const [k, x] of queue.entries()) {
+    await p.waitForFunction((m) => document.querySelector('#cp-phase')?.textContent.includes(`· ${m} из`), k + 1);
+    if (x.i !== undefined) await answer(items[x.i].step.answers[0]);
+    else {
+      check(/То же правило/.test(await p.textContent('#cp-phase')), 'после задания — другое предложение на то же правило');
+      await playStep(p, stepOf(x.id));
+    }
+  }
+  await p.waitForSelector('#cp-worked');
+  await shot('worked');
+  await p.click('#cp-back');
+  await p.waitForSelector('.cp-item');
+  check((await p.locator('.cp-item').count()) === 4, 'после проработки разбор открывается снова');
+
+  // почти всё неверно: занятие с начала и с середины; ответ в начале предложения — с заглавной
+  await p.evaluate(([day, answers]) => localStorage.setItem('english-tutor-checkpoint-answers', JSON.stringify([{ day, variant: 'A', a: answers, done: true, replay: true }])),
+    [t, items.map((it) => (it.step ? '' : null))]);
+  await open('#/checkpoint/review', '.cp-item');
+  check(/Hardly had we finished the call when/.test(await p.textContent('.cp-list')), 'разбор: верный ответ начинается с заглавной');
+  await open(`#/checkpoint/work/${t}`, '#typed');
+  check(/1 из 20/.test(await p.textContent('#cp-phase')) && !/___/.test(await p.textContent('.tf-text')), 'проработка начинается не со словообразования');
+  await shot('work1');
+  const jump = async (pos) => {
+    await p.evaluate((k) => { const key = 'english-tutor-checkpoint-answers', a = JSON.parse(localStorage.getItem(key)); a[0].work.pos = k; localStorage.setItem(key, JSON.stringify(a)); }, pos);
+    await open(`#/checkpoint/work/${t}`, '#cp-phase');
+  };
+  await jump(13);
+  check(/14 из 20/.test(await p.textContent('#cp-phase')), 'проработка продолжается с 14-го задания');
+  await shot('work14');
+  const plan = await p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-checkpoint-answers'))[0].work.q);
+  await jump(plan.findIndex((x) => x.i === 4));
+  await p.click('#btn-skip');
+  check((await p.textContent('.filled')) === 'Hardly had we finished the call', '«Не знаю»: ответ в начале предложения — с заглавной');
+  await shot('capital');
   await p.close();
 }

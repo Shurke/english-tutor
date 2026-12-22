@@ -28,11 +28,14 @@ export function joinParts(parts) {
   return parts.filter(Boolean).join(' ').replace(/\s+([.,?!:;…)\]”’»])/g, '$1').replace(/([(\[“‘«])\s+/g, '$1').replace(/(^|\s)(["'])\s+(?=\S)/g, '$1$2');
 }
 
+/** transform с пустым началом: ответ открывает предложение и показывается с заглавной (в данных он со строчной). */
+export const opening = (step, answer) => (step.goal === 'transform' && !step.before ? capFirst(answer) : answer);
+
 /** Правильный ответ текстом — его показываем при ошибке. */
 export function correctText(step) {
   if (step.goal === 'order') return step.answers[0];
   if (step.goal === 'choose' || step.goal === 'fix' || step.goal === 'reply') return step.options[step.answer];
-  if (step.goal === 'transform') return joinParts([step.before, step.answers[0], step.after]);
+  if (step.goal === 'transform') return joinParts([step.before, opening(step, step.answers[0]), step.after]);
   if (step.goal === 'cloze' || step.goal === 'wordform') return step.text.replace('___', step.answers[0]).replace(/\s+([.,?!:;])/g, '$1');
   if (step.goal === 'translate') return step.shown ?? step.answers[0];
   if (step.goal === 'upgrade') return step.models[0];
