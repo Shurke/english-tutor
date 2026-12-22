@@ -23,7 +23,7 @@ const ASSETS = [
   'css/checkpoint.css', 'js/checkpoint.js', 'js/checkpoint-ui.js', 'js/path-ui.js', 'js/data/checkpoint.js',
   'js/checkpoint-work.js', 'js/checkpoint-review-ui.js', 'js/data/checkpoint-kinds.js',
   'js/data/grammar.js', 'js/data/irregular.js', 'js/irregular.js', 'js/irregular-ui.js', 'js/forms-input.js', 'css/grammar.css',
-  'js/quick.js', 'js/quick-ui.js', 'js/quick-settings.js', 'js/lesson-cards.js', 'js/step-ui.js', 'css/quick.css',
+  'js/quick.js', 'js/quick-ui.js', 'js/quick-settings.js', 'js/lesson-cards.js', 'js/step-ui.js', 'js/drag.js', 'css/quick.css',
   'css/screens.css', 'js/data/general.js', 'js/data/phrases.js', 'js/phrases.js', 'js/phrases-ui.js',
   'js/placement.js', 'js/placement-ui.js',
   'js/myphrases.js', 'js/myphrases-ui.js', 'js/backup.js', 'js/backup-ui.js',

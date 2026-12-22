@@ -281,6 +281,7 @@ const FILES = [
   { name: 'ui-coach', weight: 20, run: async () => { await (await import('./ui-coach.js')).default(ctx); } },
   { name: 'ui-search', weight: 8, run: async () => { await (await import('./ui-search.js')).default(ctx); } },
   { name: 'ui-card', weight: 8, run: async () => { await (await import('./ui-card.js')).default(ctx); } },
+  { name: 'ui-drag', weight: 25, run: async () => { await (await import('./ui-drag.js')).default(ctx); } },
   { name: 'ui-tapwords', weight: 5, run: async () => { await (await import('./ui-tapwords.js')).default(ctx); } },
   { name: 'ui-trust', weight: 4, run: async () => { await (await import('./ui-trust.js')).default(ctx); } },
 ];

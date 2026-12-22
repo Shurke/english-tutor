@@ -83,26 +83,43 @@ function renderOrder(host, step, answered) {
   const slots = toks.map((b) => h('span', { class: 'slot' }, b));
   bank.append(...slots);
 
+  /** Показать picked: слова в ответе по порядку, в банке на месте ушедших — пустые места. */
+  function place() {
+    toks.forEach((b, k) => {
+      if (!picked.includes(k)) { if (b.parentNode !== slots[k]) slots[k].replaceChildren(b); }
+      else if (!slots[k].querySelector('.ghost')) slots[k].replaceChildren(h('span', { class: 'tok ghost', 'aria-hidden': 'true' }, step.words[k]));
+    });
+    picked.forEach((wi, i) => { if (answer.children[i] !== toks[wi]) answer.insertBefore(toks[wi], answer.children[i] ?? null); });
+    // Первое слово собранного предложения — с заглавной, в конце — знак препинания
+    toks.forEach((b, k) => { b.textContent = picked[0] === k ? capFirst(step.words[k]) : step.words[k]; });
+    if (picked.length) answer.append(endMark); else endMark.remove();
+    check.disabled = picked.length !== step.words.length;
+  }
   function toggle(wi) {
+    drag?.cancel();
     if (locked) return;
     const btn = toks[wi], at = picked.indexOf(wi), focused = document.activeElement === btn;
     fly(btn, () => {
-      if (at < 0) {
-        picked.push(wi);
-        slots[wi].replaceChildren(h('span', { class: 'tok ghost', 'aria-hidden': 'true' }, step.words[wi]));
-        answer.append(btn);
-      } else {
-        picked.splice(at, 1);
-        slots[wi].replaceChildren(btn);
-      }
-      // Первое слово собранного предложения — с заглавной, в конце — знак препинания
-      toks.forEach((b, k) => { b.textContent = picked[0] === k ? capFirst(step.words[k]) : step.words[k]; });
-      if (picked.length) answer.append(endMark); else endMark.remove();
+      if (at < 0) picked.push(wi); else picked.splice(at, 1);
+      place();
     });
     if (focused) btn.focus({ preventScroll: true });
-    check.disabled = picked.length !== step.words.length;
   }
+  // Перенос пальцем и мышью — отдельным модулем: без него всё работает нажатиями
+  let drag = null;
+  import('./drag.js').then(({ attachDrag }) => {
+    if (!locked) drag = attachDrag({
+      answer, bank, toks, endMark, picked: () => picked, locked: () => locked,
+      move: (wi, at) => {
+        const was = picked.indexOf(wi);
+        if (was >= 0) picked.splice(was, 1);
+        if (at != null) picked.splice(at, 0, wi);
+        place();
+      },
+    });
+  }).catch(() => {});
   function onCheck() {
+    drag?.cancel();
     locked = true;
     const words = picked.map((wi) => step.words[wi]);
     const ok = checkOrder(step, words);

@@ -89,7 +89,10 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: var(--radius);
   background: var(--float); box-shadow: var(--e-float);
 }
-.banner p { flex: 1 1 220px; margin: 0; font-size: 15px; }
+.banner p { flex: 1000 1 auto; margin: 0; font-size: 15px; } /* в одну строку всё лишнее место — тексту */
+/* две равные кнопки; не помещаются рядом с текстом — уходят под него во всю ширину */
+.banner-actions { flex: 1 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.banner-btn { white-space: nowrap; }
 .banner-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-md); background: var(--key); box-shadow: var(--e-key); font-weight: 600; cursor: pointer; }
 .banner-btn.primary { background: var(--primary); color: var(--primary-ink); box-shadow: var(--e-ink); }
 body:has(.dock) #a2hs-banner, body:has(.dock) #update-banner { bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -116,6 +119,7 @@ body:has(.dock) .banner { bottom: calc(88px + env(safe-area-inset-bottom)); }
 .card.hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--hair-2); }
 .hint p { flex: 1 1 220px; margin: 0; font-size: 14px; }
 .hint .banner-btn { padding: 0 8px; margin-right: -8px; background: none; box-shadow: none; color: var(--ink); } /* главная кнопка на экране одна */
+body:has(.sum-links) #update-banner { bottom: calc(128px + env(safe-area-inset-bottom)); } /* на итогах под кнопкой ещё ссылки */
 body:has(.banner) main { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
 
 /* Выбор сфер: «Примеры к словам» */

@@ -214,6 +214,30 @@ export default async function run({ newPage, URL0, phone, browser }) {
     check(small.length === 0, 'кнопки плашки ≥ 44px');
     await p.click('#update-banner button:has-text("Позже")');
     check(!(await p.locator('#update-banner').count()), '«Позже» убирает плашку');
+
+    // ни одна кнопка не остаётся одна: обе в строке текста или обе под ним, одной ширины; кнопка урока не под плашкой
+    const layout = () => p.evaluate(() => {
+      const box = (s) => document.querySelector(s).getBoundingClientRect();
+      const text = box('#update-banner p'), banner = box('#update-banner'), main = document.querySelector('#lesson .dock .btn').getBoundingClientRect();
+      const [a, b] = [...document.querySelectorAll('#update-banner button')].map((x) => ({ ...x.getBoundingClientRect().toJSON(), name: x.textContent }));
+      const below = a.top >= text.bottom - 1;
+      return {
+        pair: a.name === 'Позже' && b.name === 'Обновить' && Math.abs(a.top - b.top) < 1 && Math.abs(a.width - b.width) < 1 && a.right <= b.left,
+        fits: a.left >= banner.left && b.right <= banner.right && (below ? b.right - a.left > banner.width - 40 : text.right <= a.left),
+        oneRow: !below, free: banner.bottom <= main.top,
+      };
+    });
+    await p.goto(URL0 + '#/l/basics');
+    await p.waitForSelector('#lesson .dock .btn');
+    await p.evaluate(async () => (await import('./js/pwa.js')).showUpdateBanner());
+    for (const big of [false, true]) { // крупный шрифт Safari увеличивает только текст
+      if (big) await p.addStyleTag({ content: '.banner p { font-size: 22px !important } .banner-btn, .dock .btn { font-size: 24px !important }' });
+      for (const [width, height] of [[375, 667], [390, 844], [402, 874], [430, 932], [1280, 800]]) {
+        await p.setViewportSize({ width, height });
+        const l = await layout();
+        check(l.pair && l.fits && l.free && (big || l.oneRow === (width === 1280)), `${width}px${big ? ', крупный шрифт' : ''}: две равные кнопки ${l.oneRow ? 'в строке с текстом' : 'под текстом'}, кнопка урока открыта ${JSON.stringify(l)}`);
+      }
+    }
     await p.context().close();
     const q = await newPage({ ...view, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/123.0 Mobile/15E148 Safari/604.1' });
     await q.goto(URL0);

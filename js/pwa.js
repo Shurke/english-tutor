@@ -26,7 +26,11 @@ const btn = (label, cls, onclick) => {
 export function showUpdateBanner() {
   if (document.getElementById('update-banner')) return;
   const el = banner('update-banner', 'Доступно обновление', []);
-  el.append(btn('Обновить', 'banner-btn primary', () => location.reload()), btn('Позже', 'banner-btn', () => el.remove()));
+  // кнопки переносятся под текст только вдвоём (css/polish.css): одна не остаётся на другой строке
+  const actions = document.createElement('div');
+  actions.className = 'banner-actions';
+  actions.append(btn('Позже', 'banner-btn', () => el.remove()), btn('Обновить', 'banner-btn primary', () => location.reload()));
+  el.append(actions);
 }
 
 /** Подсказка живёт внутри главного экрана (не поверх уроков): карточка под шапкой, закрывается кнопкой. */
