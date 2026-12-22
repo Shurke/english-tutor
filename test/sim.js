@@ -13,6 +13,8 @@ import { compose, requeue } from '../js/coach.js';
 import { buildSession, rngFrom } from '../js/quick.js';
 import { kindsOf, cardKind, KINDS } from '../js/mistakes.js';
 import { getStep } from '../js/lesson-cards.js';
+import { getPractice } from '../js/practice.js';
+import { isStepId } from '../js/card-id.js';
 import * as E from '../js/everyday.js';
 import * as W from '../js/words.js';
 import * as I from '../js/idioms.js';
@@ -39,9 +41,9 @@ export const STUDENTS = {
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const gauss = (rng) => Math.sqrt(-2 * Math.log(rng() || 1e-9)) * Math.cos(2 * Math.PI * rng());
 const forget = (t, s) => (t <= 0 ? 0.98 : Math.exp(-((t / s) ** 0.7)));
-const isStep = (id) => /^(x:|e:[^:]+:s\d)/.test(id);
 const stepOf = (id) => {
   if (id.startsWith('x:')) { const x = getStep(id); return { step: x.step, lessonId: x.lesson.id }; }
+  if (id.startsWith('b:')) return { step: getPractice(id).step, lessonId: null };
   return { step: E.getItem(id).step, lessonId: id.split(':')[1] };
 };
 const isChoice = (step) => ['choose', 'fix', 'reply'].includes(step.goal);
@@ -104,7 +106,7 @@ function preload(st, seed, memory) {
   for (const id of ids) {
     const box = 1 + Math.floor(rng() * 6), iv = Old.INTERVALS[box], last = DAY0 - Math.floor(rng() * iv);
     cards[id] = { box, due: last + iv, seen: box + 1, lapses: rng() < 0.25 ? 1 : 0, last };
-    if (!isStep(id)) st.put(id, { S: (2.5 + rng()) * iv * st.m * (memory.s0 / 6), rho: 0.55, last });
+    if (!isStepId(id)) st.put(id, { S: (2.5 + rng()) * iv * st.m * (memory.s0 / 6), rho: 0.55, last });
   }
   return { cards, newDay: 0, newCount: 0 };
 }
@@ -118,7 +120,7 @@ function oldDay(st, state, day, budget, log, isBlankStudent) {
   let used = 0;
   const answer = (ok) => { used++; log.total++; if (ok) log.ok++; };
   const exercise = (id, typed) => {
-    if (!isStep(id)) return st.recall(id, day, typed);
+    if (!isStepId(id)) return st.recall(id, day, typed);
     const x = stepOf(id);
     return st.solve(id, day, kindsOf(x.step, x.lessonId), isChoice(x.step));
   };
@@ -168,7 +170,7 @@ function coachDay(st, ctx, day, budget) {
       log.total++;
       let ok, level, kinds, t = 0, s = 0;
       const card = state.cards[it.id];
-      if (isStep(it.id)) {
+      if (isStepId(it.id)) {
         const x = stepOf(it.id);
         level = isChoice(x.step) ? 1 : 2;
         kinds = kindsOf(x.step, x.lessonId);
@@ -209,7 +211,7 @@ export function simulate(name, policy, { days = 84, seed = 1, memory = 'usual' }
   const coach = policy === 'coach';
   const state = coach ? S.load(saved) : Old.load(saved);
   const ctx = { state, learner: L.fresh(), log, rows: [], progress: { lessons: Object.fromEntries((spec.blank ? [] : DONE).map((l) => [l, {}])) } };
-  if (coach && saved) L.seed(ctx.learner, { state, today: DAY0, stepOf: (id) => (id.startsWith('x:') && getStep(id) ? stepOf(id) : null), dayOf: S.dayOf });
+  if (coach && saved) L.seed(ctx.learner, { state, today: DAY0, stepOf: (id) => ((id.startsWith('x:') && getStep(id)) || getPractice(id) ? stepOf(id) : null), dayOf: S.dayOf });
   const found = new Map();
   let backlog = 0, piled = 0, played = 0, fit = null;
   for (let i = 0; i < days; i++) {

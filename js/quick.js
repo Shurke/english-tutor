@@ -14,6 +14,8 @@ import * as U from './myphrases.js'; // источник «u:» — «Мои ф�
 import * as DP from './depth.js'; // источник «d:» — глубина слов
 import * as RD from './reading.js'; // источник «r:» — вопросы по текстам
 import { xid, getStep } from './lesson-cards.js';
+import { getPractice } from './practice.js';
+import { kindById } from './mistakes.js';
 
 export const NEW_SHARE = 0.2;
 
@@ -28,11 +30,19 @@ export function rngFrom(seed) { // mulberry32: один seed — одна и т�
 }
 
 // ---------- задания ----------
+// задания уроков и банка: в подборе занятия идут в долю упражнений, а не карточек
+const isStepLike = (id) => id.startsWith('x:') || id.startsWith('b:');
+
 /** Описание задания по id карточки (или null, если таких данных больше нет). */
 export function describe(id) {
   if (id.startsWith('x:')) {
     const s = getStep(id);
     return s ? { id, type: s.step.goal, module: s.lesson.module, lessonId: s.lesson.id, about: s.step.review ?? s.lesson.id, text: correctText(s.step) } : null;
+  }
+  if (id.startsWith('b:')) {
+    const b = getPractice(id);
+    const lessonId = b ? kindById(b.kind).lessons[0] : null;
+    return b ? { id, type: b.step.goal, module: 'order', lessonId, about: lessonId, text: correctText(b.step) } : null;
   }
   if (id.startsWith('w:')) { const it = W.getWord(id); return it ? { id, type: 'word', module: 'words', text: it.w, key: it.w, note: it.note } : null; }
   if (id.startsWith('i:')) { const it = I.getIdiom(id); return it ? { id, type: 'idiom', module: 'idioms', text: it.en } : null; }
@@ -111,8 +121,8 @@ export function buildSession({ state, today, done, count = 20, seed = 1 }) {
     || (isDue(a) ? a.card.due - b.card.due : 0) || weakness(a) - weakness(b) || a.r - b.r;
 
   const liveIds = Object.keys(state.cards).filter(S.isLive);
-  const exercises = known([...new Set([...doneSteps(done), ...liveIds.filter((id) => id.startsWith('x:'))])]).sort(order);
-  const cards = known(liveIds.filter((id) => !id.startsWith('x:'))).sort(order);
+  const exercises = known([...new Set([...doneSteps(done), ...liveIds.filter(isStepLike)])]).sort(order);
+  const cards = known(liveIds.filter((id) => !isStepLike(id))).sort(order);
 
   const freshWant = Math.min(Math.floor(count * NEW_SHARE), S.newLeft(state, today));
   // из одного модуля — не больше 40 %, иначе чередовать нечем (пока есть чем заменить); новое не вытесняет то, что пора повторить
