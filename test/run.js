@@ -217,7 +217,7 @@ await (await import('./advanced.js')).default({ check, fail }); // «Продв�
 (await import('./answer-check.js')).default({ check }); // ответы с клавиатуры
 (await import('./input-data.js')).default({ check, fail }); // шаги с вводом: данные
 (await import('./checkfix.js')).default({ check, fail });
-(await import('./depth.js')).default({ check, fail }); // глубина слов
+await (await import('./depth.js')).default({ check, fail }); // глубина слов
 (await import('./recall.js')).default({ check }); // повторение фраз: пропуск или подсказка
 await (await import('./asked.js')).default({ check, fail }); // разбор — про спрошенный ответ
 

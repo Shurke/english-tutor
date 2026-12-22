@@ -27,7 +27,7 @@ const ASSETS = [
   'css/screens.css', 'js/data/general.js', 'js/data/phrases.js', 'js/phrases.js', 'js/phrases-ui.js',
   'js/placement.js', 'js/placement-ui.js',
   'js/myphrases.js', 'js/myphrases-ui.js', 'js/backup.js', 'js/backup-ui.js',
-  'css/depth.css', 'js/data/depth.js', 'js/depth.js', 'js/depth-ui.js',
+  'css/depth.css', 'js/data/depth.js', 'js/data/depth-extra.js', 'js/depth.js', 'js/depth-ui.js',
   'css/upgrade.css', 'js/upgrade.js', 'js/upgrade-ui.js', 'js/timed.js', 'js/data/upgrade.js',
   'js/dictation.js', 'js/dictation-ui.js',
   'css/reading.css', 'js/reading.js', 'js/reading-ui.js', 'js/data/reading.js', 'js/data/reading-kit.js', 'js/data/reading-a.js', 'js/data/reading-b.js', 'js/data/reading-c.js',
