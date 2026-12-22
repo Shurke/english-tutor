@@ -37,6 +37,7 @@ import { LEVELS } from './writecheck.js';
 import { listStats, sumStats, lessonStats, load7, weakCards, topicLapses, wallCards, wallCount, density } from './progress-stats.js';
 import { wallEl } from './word-wall.js';
 import './lesson-cards.js'; // источник «x:» — ошибки уроков
+import { kindById } from './mistakes.js'; // здесь же источник «b:» — банк предложений
 
 // Сведения тренера: модуля может не быть, тогда его разделов на экране нет.
 const coach = await import('./insights.js').catch(() => null);
@@ -127,7 +128,7 @@ function weakBlock(state, info) {
     : weakCards(state).filter((w) => w.lapses >= 2).map((w) => { // одна ошибка ещё ничего не значит
       const l = S.sourceOf(w.id).label(w.id);
       const [kind, key] = w.id.split(':');
-      const href = kind === 'x' ? `#/l/${key}` : kind === 'r' ? `#/r/${key}` : `#/progress/${encodeURIComponent(w.id)}`; // упражнение — ведём в урок
+      const href = kind === 'x' ? `#/l/${key}` : kind === 'b' ? `#/l/${kindById(key).lessons[0]}` : kind === 'r' ? `#/r/${key}` : `#/progress/${encodeURIComponent(w.id)}`; // упражнение — ведём в урок
       return h('li', {}, h('a', { class: 'row', href, 'data-weak': w.id },
         h('span', { class: 'txt' }, h('b', { lang: 'en' }, l.text), h('small', {}, l.sub)),
         h('span', { class: 'end' }, `${w.lapses} ${plural(w.lapses, 'ошибка', 'ошибки', 'ошибок')}`), icon('chevron')));

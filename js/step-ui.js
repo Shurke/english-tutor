@@ -4,6 +4,7 @@ import { checkOrder, checkChoice, correctText, capFirst, assemble, TYPED } from 
 import { answerInfo } from './answer-info.js';
 import { nearest } from './answer-check.js';
 import { renderTyped } from './typed-ui.js';
+import { ORDER_TASK, REPLY_TASK, FIX_TASK } from './task-text.js';
 import { signal, feedbackEl, inkOptions, underlined, nextButton, reveal } from './answer-ui.js';
 import { markupEl } from './markup.js';
 import { renderArrange } from './arrange-ui.js';
@@ -37,11 +38,11 @@ export function renderStepExercise(host, step, { onAnswer, onNext, wrongNote = n
 
 function renderChoice(host, step, answered) {
   if (step.goal === 'reply') {
-    host.append(h('p', { class: 'task' }, 'Что ответить?'),
+    host.append(h('p', { class: 'task' }, REPLY_TASK),
       h('p', { class: 'reply-line', lang: 'en' }, step.line,
         canSpeak() ? h('button', { type: 'button', class: 'speak', 'aria-label': 'Прослушать реплику', onclick: () => speak(step.line) }, icon('sound')) : null));
   } else if (step.goal === 'fix') {
-    host.append(h('p', { class: 'task' }, 'Найдите ошибку и выберите исправленное предложение'),
+    host.append(h('p', { class: 'task' }, FIX_TASK),
       h('p', { class: 'wrong-sentence', lang: 'en' }, step.bad));
   } else {
     host.append(h('p', { class: 'task' }, step.text));
@@ -118,6 +119,6 @@ function renderOrder(host, step, answered) {
   }
 
   host.append(
-    h('p', { class: 'task' }, 'Составьте предложение', h('span', { class: 'ru' }, step.ru)),
+    h('p', { class: 'task' }, ORDER_TASK, h('span', { class: 'ru' }, step.ru)),
     answer, bank, dockEl);
 }

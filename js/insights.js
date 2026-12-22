@@ -16,10 +16,10 @@ import { kindById, teachingLessons } from './mistakes.js';
 import { lessonById } from './lessons.js';
 import * as P from './progress.js';
 import { plural } from './dom.js';
+import { isExerciseId } from './card-id.js';
 
 export const RECENT_WEEKS = 3;
 const MIN_ANSWERS = 8, SURE = 0.9, MEMORY_DAYS = 30, MEMORY_MIN = 30, ENOUGH = 20;
-const EXERCISE = /^(x:|r:|e:[^:]+:s\d)/;
 
 /**
  * Ответы вида до последних трёх недель и за них: [[всего, ошибок], [всего, ошибок]].
@@ -90,7 +90,7 @@ function workList(learner, progress, today) {
 
 /** Доля верных среди повторений карточек за 30 дней и какую ждала модель памяти. */
 function memoryLine(log, today) {
-  const rows = log.filter((r) => Array.isArray(r) && today - r[0] < MEMORY_DAYS && r[3] >= 1 && r[4] > 0 && !EXERCISE.test(r[1]));
+  const rows = log.filter((r) => Array.isArray(r) && today - r[0] < MEMORY_DAYS && r[3] >= 1 && r[4] > 0 && !isExerciseId(r[1]));
   if (rows.length < MEMORY_MIN) return null;
   const mean = (f) => rows.reduce((a, r) => a + f(r), 0) / rows.length;
   return { recalled: mean((r) => (r[2] ? 1 : 0)), expected: mean((r) => M.retrievabilityOf(r[3], r[4])), reviews: rows.length };
@@ -100,7 +100,7 @@ function memoryLine(log, today) {
 export function wordLevels(srs) {
   const out = { recognise: 0, produce: 0, use: 0, solid: 0 };
   for (const [id, c] of Object.entries(srs.cards)) {
-    if (EXERCISE.test(id) || !S.isLive(id)) continue;
+    if (isExerciseId(id) || !S.isLive(id)) continue;
     out[['recognise', 'produce', 'use'][S.levelOf(c) - 1]]++;
     if ((c.s ?? S.INTERVALS[c.box]) >= S.INTERVALS[S.LEARNED_BOX]) out.solid++;
   }

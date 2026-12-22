@@ -31,19 +31,7 @@ const TASK = {
   translate: 'Переведите на английский',
 };
 
-const asserts = (d) => !!d && d.sure !== false;
 const bare = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-
-/**
- * Проверка не уверена, что это ошибка: перевод или перефразирование без ловушки и без доказанной причины,
- * и не меньше половины слов ученика есть в ближайшем образце (иначе это не ответ).
- */
-export function notSure(step, res) {
-  if (res.ok || res.near || res.trap || res.keyMissing || !['translate', 'transform'].includes(step.goal)) return false;
-  if (asserts(res.diag) || asserts(res.diag?.also)) return false;
-  const words = res.diff?.user ?? [];
-  return words.length > 0 && words.filter((w) => w.ok).length * 2 >= words.length;
-}
 
 /**
  * Нарисовать шаг с вводом в конец host. onAnswer(ok, info) — когда результат окончательный: после неверного ответа он зависит
@@ -121,7 +109,8 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
   }
 
   function show(value, res) {
-    const unsure = notSure(step, res); // такого варианта нет в ответах, но ошибка не доказана: без красного и без «Неверно»
+    const reason = reasonInfo(step, value, res);
+    const unsure = !!reason.unsure; // такого варианта нет в ответах, но ошибка не доказана: без красного и без «Неверно»
     if (!unsure) input.classList.add(res.ok ? 'right' : 'wrong');
     let shown = unsure ? h('p', { class: 'markup', lang: 'en' }, res.core || value.trim()) : line(res);
     input.hidden = true;
@@ -133,7 +122,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     const weakTypo = step.typo ? res.typo : null; // слово в предложении: опечатка — результат слабый (у translate — обычный верный)
     // засчитанный по шаблону ответ показывать нечем: берём образец
     const expected = res.best && !/[[\]|]/.test(res.best) ? res.best : answersOf(step)[0];
-    const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...reasonInfo(step, value, res) };
+    const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...reason };
     const nextBtn = nextButton({ last, onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } });
     dock.replaceChildren(nextBtn);
     if (!unsure) signal(res.ok);

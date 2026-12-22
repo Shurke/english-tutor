@@ -236,6 +236,7 @@ await (await import('./story.js')).default({ check, fail }); // сериал «N
 (await import('./parts.js')).default({ check }); // деление UI-прогона на части
 for (const m of ['./memory.js', './mistakes.js', './learner.js', './coach.js', './coach-session.js', './sim.js']) await (await import(m)).default({ check, fail }); // личный тренер
 (await import('./markup.js')).default({ check }); // правка в своём предложении
+(await import('./practice.js')).default({ check, fail }); // банк предложений для слабых мест
 
 await (await import('./shown.js')).default({ check }); // «Правильно:» — знаки и заглавные
 await (await import('./diag-honest.js')).default({ check }); // пояснение не утверждает неверного
