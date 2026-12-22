@@ -134,8 +134,10 @@ export async function open(id, at, from, byKey = false) {
   card.el.classList.remove('enter');
   body.replaceChildren(card.el, h('p', { class: 'cd-when' }, whenText(getState().cards[id], today())));
   dialog.setAttribute('aria-label', card.title);
+  dialog.dataset.id = id;
   if (!dialog.open) {
-    opener = from ?? document.activeElement;
+    // слово в тексте фокуса не берёт: возвращаем туда, где он был
+    opener = from?.matches('a, button, [tabindex]') ? from : document.activeElement;
     if (!byKey) quiet(opener);
     dialog.style.cssText = '';
     dialog.showModal();

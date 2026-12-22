@@ -41,6 +41,7 @@ const lessonUi = () => import('./lesson-ui.js');
 const settingsUi = () => import('./settings-ui.js');
 const turnaroundUi = () => import('./turnaround-ui.js');
 const searchUi = () => import('./search-ui.js');
+const tapWords = () => import('./tap-words.js'); // перевод по нажатию; с ним и карточка слова
 const homeDataUi = () => import('./home-data.js');
 // Примеры выбранных сфер: их ждут экраны с данными, но не первая отрисовка.
 let spheresReady = null;
@@ -66,8 +67,8 @@ let warmed = false;
 function warmRest() {
   if (warmed) return;
   warmed = true;
-  const queue = [...new Set(Object.values(SCREEN_UI))];
-  queue.push(turnaroundUi, () => import('./card-ui.js'), () => searchUi().then((m) => spheres().then(m.prepare))); // индекс поиска — последним, в простое
+  const queue = [tapWords, ...new Set(Object.values(SCREEN_UI))];
+  queue.push(turnaroundUi, () => searchUi().then((m) => spheres().then(m.prepare))); // индекс поиска — последним, в простое
   const next = () => { const load = queue.shift(); if (load) load().catch(() => {}).then(() => idle(next)); };
   setTimeout(() => idle(next), 1000); // сразу после первой отрисовки не мешаем: ученик ещё читает экран
 }
@@ -256,6 +257,8 @@ async function lazy(importer, paint, tab = null) {
   }
   if (n !== seq) return;
   pending(false);
+  // перевод по нажатию — сразу после первой отрисовки экрана, не дожидаясь простоя
+  if (mod) afterPaint().then(tapWords).catch(() => {}); // без него экран тот же, только слова не нажимаются
   warmRest();
 }
 
