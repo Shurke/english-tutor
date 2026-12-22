@@ -10,6 +10,7 @@ import { describe } from '../js/quick.js';
 import * as S from '../js/srs.js';
 import { isStepId, isExerciseId } from '../js/card-id.js';
 import { expandPattern } from './input-data.js';
+import { formsOf } from '../js/word-forms.js';
 import { lint, expandStep, LIMIT } from './practice-expand.mjs';
 import { WRONG, RIGHT, NEAR } from './practice-cases.js';
 
@@ -133,6 +134,7 @@ export default function run({ check, fail }) {
 
   wordForms({ check, fail });
   phraseBanks({ check, fail });
+  shownAnswer({ check, fail });
 
   const all = BANK.flatMap((b) => practiceIds(b.kind));
   check(all.every((id) => isStepId(id) && isExerciseId(id) && S.isLive(id) && getPractice(id).step.kinds[0] === getPractice(id).kind), 'каждое задание — живая карточка-упражнение своего вида');
@@ -206,4 +208,29 @@ function phraseBanks({ check, fail }) {
     }
     check(bad === 0 && poolOf(kind).filter((id) => id.startsWith('b:')).length === 60, `${kindById(kind).title}: 60 предложений, пояснение о своей фразе, ловушки, контрольная не повторяется`);
   }
+}
+
+// ---------- все 200 лексических заданий: пояснение — про показанный ответ ----------
+function shownAnswer({ check, fail }) {
+  let n = 0, bad = 0;
+  const oops = (m) => { fail(m); bad++; };
+  const same = (a, b) => a === b || formsOf(a).has?.(b) || [...formsOf(a)].includes(b) || [...formsOf(b)].includes(a);
+  for (const { kind, items } of BANK.filter((b) => VOCAB.includes(b.kind))) for (const [key, step] of Object.entries(items)) {
+    n++;
+    const w = `b:${kind}:${key}`, note = words(step.note), sample = words(correctText(step));
+    if (step.goal === 'cloze' || step.goal === 'wordform') {
+      if (step.answers.length !== 1 || !note.includes(step.answers[0])) oops(`${w}: пояснение не называет показанный ответ ${step.answers[0]}`);
+      // остальные верные слова названы в пояснении («ещё говорят») или в своей заметке; написание -ise — то же слово
+      for (const a of (step.accept ?? []).flatMap((p) => expandPattern(p))) {
+        if (!note.includes(a) && a.replace(/is(e|es|ed)$/, 'iz$1') !== step.answers[0]) oops(`${w}: «${a}» принимается, но в пояснении не названо`);
+      }
+    } else {
+      const lost = words(headOf(step.note)).filter((x) => !HEAD_STOP.has(x) && x !== 'not' && !sample.some((y) => same(x, y)));
+      if (lost.length) oops(`${w}: в показанном ответе «${correctText(step)}» нет «${lost.join(', ')}» из пояснения`);
+    }
+    // ловушка не должна совпадать ни с одним засчитываемым ответом
+    const good = [...step.answers, ...(step.accept ?? []), ...(step.also ?? []).flatMap((a) => a.answers)];
+    for (const t of step.traps ?? []) for (const v of t.answers.flatMap((p) => expandPattern(p))) if (checkAnswer({ ...step, traps: [], answers: good, accept: [], also: [], near: [] }, v).ok) oops(`${w}: ловушка «${v}» засчитывается верной`);
+  }
+  check(n === 200 && bad === 0, `сочетания, идиомы, форма слова (${n}): пояснение о показанном ответе, другие верные слова названы, ловушки неверны`);
 }

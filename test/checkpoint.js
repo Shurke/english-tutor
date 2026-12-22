@@ -191,6 +191,14 @@ export default function run({ check, fail }) {
     check(extra.length === 3 && extra.every((x) => x.id.startsWith('b:word-form:')) && [1, 3, 5].every((n) => list[n].id && list[n - 1].i >= 20),
       `все словообразования A неверны: после заданий идут новые предложения b:word-form (${extra.map((x) => x.id.split(':')[2]).join(', ')})`);
   }
+  // сочетания и идиомы: раньше своих предложений не было и повторялось то же задание, теперь после него идёт новое из банка
+  for (const [v, kind] of [['A', 'collocation'], ['B', 'collocation'], ['B', 'idioms'], ['C', 'collocation'], ['C', 'idioms']]) {
+    const its = C.itemsOf(BANK[v]), hit = (i) => its[i].step && W.kindOf(v, i) === kind;
+    const e = C.newEntry(100, v, its.map((it, i) => (it.step ? (hit(i) ? 'zzz' : it.step.answers[0]) : it.answer)));
+    const list = W.buildQueue(e, its, { pool }), extra = list.filter((x) => x.id), asked = its.filter((_, i) => hit(i)).length;
+    check(asked > 0 && extra.length === Math.min(3, asked) && extra.every((x) => x.id.startsWith(`b:${kind}:`)) && list[0].i !== undefined && list[1].id,
+      `${v}, ${kind}: ошибок ${asked}, новых предложений банка ${extra.length}`);
+  }
   const at = q.findIndex((x) => x.id);
   check(at > 0 && q[at].kind === W.kindOf('A', q[at - 1].i), 'после задания — предложение на то же правило');
   const first = q.filter((x) => x.i !== undefined).map((x) => x.i);
