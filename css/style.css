@@ -208,6 +208,17 @@ h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.015em; }
 .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; min-height: 56px; }
 .tok { min-height: 48px; padding: 8px 14px; border: 0; border-radius: var(--r-sm); cursor: pointer; background: var(--key); box-shadow: var(--e-key); font-size: 19px; }
 .tok:disabled { cursor: default; }
+/* перенос (js/drag.js): вертикальный сдвиг остаётся прокруткой, долгое нажатие не открывает меню и не выделяет */
+.answer, .bank { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.answer { position: relative; }
+button.tok { touch-action: pan-y; }
+:is(.answer, .bank).dragging { transition: none; }
+.dragging .tok:not(.lifted), .dragging .end-mark, .bank.dragging { transition: transform 120ms ease-out; }
+:is(.answer, .bank) .tok.lifted.lifted:not(:disabled, .ghost) {
+  position: relative; z-index: 6; background: var(--key); box-shadow: var(--e-float); opacity: 1; cursor: grabbing; transition: none;
+}
+.slot.drag-home { border-radius: var(--r-sm); background: var(--well); box-shadow: var(--e-well); }
+.drag-gap { position: absolute; left: 0; top: 0; border-radius: var(--r-sm); background: var(--well); box-shadow: var(--e-well); pointer-events: none; }
 /* место слова, ушедшего в предложение: углубление того же размера */
 .tok.ghost { display: inline-block; color: transparent; background: var(--well); box-shadow: var(--e-well); cursor: default; user-select: none; }
 
