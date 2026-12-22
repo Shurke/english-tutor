@@ -85,14 +85,14 @@ export default async function run({ newPage, URL0, phone }) {
       if (badge !== want) check(false, `${it.en}: пометка «${badge}», ожидалась «${want}»`);
       if (it.style === 'spoken') { sawSpoken = true; if (!(await p.locator('.alt-box').textContent()).includes(it.alt.slice(0, 10))) check(false, `${it.en}: нет замены`); }
       if (it.note) { sawNote = true; if (!(await p.locator('.note').textContent()).includes('Подвох')) check(false, `${it.en}: нет подвоха`); }
-      if (!shot && it.style === 'spoken') { shot = true; check(await noOverflow(p), 'знакомство помещается в 375px'); await p.waitForTimeout(300); await p.screenshot({ path: join(SHOTS, 'idioms-intro.png') }); }
+      if (!shot && it.style === 'spoken') { shot = true; check(await noOverflow(p), 'знакомство помещается в 375px'); await p.screenshot({ path: join(SHOTS, 'idioms-intro.png'), animations: 'disabled' }); }
       await p.click('#btn-next');
     }
     check(sawSpoken && sawNote, 'в теме есть spoken-единицы с заменой и единицы с подвохом (проверены)');
     const kinds = {}, cards = [];
     let first = true, total = 0;
     while (!(await p.locator('#deck-done').count())) {
-      if (total === 0) { check(await noOverflow(p), 'упражнение помещается в 375px'); await p.waitForTimeout(300); await p.screenshot({ path: join(SHOTS, 'idioms-ex.png') }); }
+      if (total === 0) { check(await noOverflow(p), 'упражнение помещается в 375px'); await p.screenshot({ path: join(SHOTS, 'idioms-ex.png'), animations: 'disabled' }); }
       const r = await answer(p, first && (first = false, true));
       kinds[r.kind] = (kinds[r.kind] || 0) + 1;
       if (r.kind === 'style') cards.push(r.card);
@@ -155,7 +155,7 @@ export default async function run({ newPage, URL0, phone }) {
     await p.goto(URL0 + '#/i/chat');
     await p.waitForSelector('.wcard');
     check(await noOverflow(p), 'без горизонтальной прокрутки');
-    await p.waitForTimeout(200); await p.screenshot({ path: join(SHOTS, 'idioms-dark.png') });
+    await p.screenshot({ path: join(SHOTS, 'idioms-dark.png'), animations: 'disabled' });
     await p.context().close();
   }
   return failures;

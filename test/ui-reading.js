@@ -19,7 +19,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   const T = R.textById('vendor-delay');
   const p = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
   await p.addInitScript(MOCK);
-  const shot = async (name) => { await p.waitForTimeout(250); await p.screenshot({ path: join(SHOTS, `reading-${name}.png`) }); };
+  const shot = async (name) => { await p.screenshot({ path: join(SHOTS, `reading-${name}.png`), animations: 'disabled' }); };
   const text = async (sel) => (await p.textContent(sel)).trim();
 
   // ---- главный и список ----

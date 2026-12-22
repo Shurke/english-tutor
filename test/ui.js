@@ -1,6 +1,7 @@
 // Сквозные проверки интерфейса в настоящем браузере: `node test/ui.js`.
 // Нужен только Playwright с Chromium (в CI ставится отдельным шагом, в репозиторий не добавляется).
 // Сервер — встроенный node:http, без зависимостей.
+// `--part k/n` — одна часть из n, `--jobs N` — все части сразу в N процессах (test/ui-jobs.js).
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -9,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { MODULES, LESSONS as ALL_LESSONS } from '../js/lessons.js';
 import { tokensOf, capFirst } from '../js/check.js';
 import { isTyped, playTyped, playUpgrade } from './ui-input.js';
-import { pick, partArg } from './ui-parts.js';
+import { pick, partArg, jobsArg, REPORT } from './ui-parts.js';
+import { runJobs } from './ui-jobs.js';
 import { watchFont } from './ui-font.js';
 import { plainQuotes } from './ui-plain.js';
 
@@ -47,13 +49,22 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const URL0 = `http://127.0.0.1:${server.address().port}/`;
 
+const jobs = jobsArg(process.argv); // с --jobs этот процесс только раздаёт части, браузер ему не нужен
+
+// проверки считаем по напечатанным строкам: у файлов свои функции check
+let checks = 0;
+{
+  const log = console.log.bind(console);
+  console.log = (...a) => { if (/^\s*[✓✗] /.test(a.join(' '))) checks++; log(...a); };
+}
+
 let failures = 0;
 const ruEn = new Set(); // русский текст английским шрифтом, замеченный по ходу проверок
 const ok = (m) => console.log(`  ✓ ${m}`);
 const fail = (m) => { failures++; console.log(`  ✗ ${m}`); };
 const check = (cond, m) => (cond ? ok(m) : fail(m));
 
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+const browser = jobs ? null : await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 async function newPage({ onboarding = false, ...opts } = {}) {
   const ctx = await browser.newContext({ serviceWorkers: 'block', ...opts });
   // экран «Ваша сфера» (первый запуск) по умолчанию отмечен показанным: остальные проверки начинают с главного экрана
@@ -226,55 +237,64 @@ console.log('Прочие экраны');
 }
 
 const ctx = { browser, URL0, newPage, phone, check, visible, noOverflow, stored, playStep };
-// вес — примерные секунды, только для раскладки по частям
+// вес — секунды по замеру на ноутбуке (в конце прогона печатается время по файлам), только для раскладки по частям
 const FILES = [
-  { name: 'core', weight: 19, run: core },
+  { name: 'core', weight: 34, run: core },
   { name: 'ui-polish', weight: 6, run: async () => { failures += await (await import('./ui-polish.js')).default(ctx); } },
-  { name: 'ui-words', weight: 30, run: async () => { failures += await (await import('./ui-words.js')).default(ctx); } },
-  { name: 'ui-synonyms', weight: 2, run: async () => { failures += await (await import('./ui-synonyms.js')).default(ctx); } },
+  { name: 'ui-words', weight: 20, run: async () => { failures += await (await import('./ui-words.js')).default(ctx); } },
+  { name: 'ui-synonyms', weight: 1, run: async () => { failures += await (await import('./ui-synonyms.js')).default(ctx); } },
   { name: 'ui-progress', weight: 2, run: async () => { failures += await (await import('./ui-progress.js')).default(ctx); } },
-  { name: 'ui-idioms', weight: 15, run: async () => { failures += await (await import('./ui-idioms.js')).default(ctx); } },
-  { name: 'ui-grammar', weight: 4, run: async () => { await (await import('./ui-grammar.js')).default(ctx); } },
-  { name: 'ui-general', weight: 5, run: async () => { await (await import('./ui-general.js')).default(ctx); } },
-  { name: 'ui-input', weight: 13, run: async () => { await (await import('./ui-input.js')).default(ctx); } },
-  { name: 'ui-advanced', weight: 10, run: async () => { await (await import('./ui-advanced.js')).default(ctx); } },
-  { name: 'letters-ui', weight: 24, run: async () => { await (await import('./letters-ui.js')).run(ctx); } },
-  { name: 'ui-myphrases', weight: 4, run: async () => { await (await import('./ui-myphrases.js')).default(ctx); } },
-  { name: 'ui-quick', weight: 8, run: async () => { await (await import('./ui-quick.js')).default(ctx); } },
-  { name: 'ui-upgrade', weight: 13, run: async () => { await (await import('./ui-upgrade.js')).default(ctx); } },
-  { name: 'ui-dictation', weight: 4, run: async () => { await (await import('./ui-dictation.js')).default(ctx); } },
-  { name: 'ui-home', weight: 3, run: async () => { await (await import('./ui-home.js')).default(ctx); } },
-  { name: 'ui-placement', weight: 8, run: async () => { await (await import('./ui-placement.js')).default(ctx); } },
-  { name: 'ui-depth', weight: 20, run: async () => { await (await import('./ui-depth.js')).default(ctx); } },
+  { name: 'ui-idioms', weight: 17, run: async () => { failures += await (await import('./ui-idioms.js')).default(ctx); } },
+  { name: 'ui-grammar', weight: 9, run: async () => { await (await import('./ui-grammar.js')).default(ctx); } },
+  { name: 'ui-general', weight: 13, run: async () => { await (await import('./ui-general.js')).default(ctx); } },
+  { name: 'ui-input', weight: 18, run: async () => { await (await import('./ui-input.js')).default(ctx); } },
+  { name: 'ui-advanced', weight: 9, run: async () => { await (await import('./ui-advanced.js')).default(ctx); } },
+  { name: 'letters-ui', weight: 44, run: async () => { await (await import('./letters-ui.js')).run(ctx); } },
+  { name: 'ui-myphrases', weight: 5, run: async () => { await (await import('./ui-myphrases.js')).default(ctx); } },
+  { name: 'ui-quick', weight: 3, run: async () => { await (await import('./ui-quick.js')).default(ctx); } },
+  { name: 'ui-upgrade', weight: 17, run: async () => { await (await import('./ui-upgrade.js')).default(ctx); } },
+  { name: 'ui-dictation', weight: 5, run: async () => { await (await import('./ui-dictation.js')).default(ctx); } },
+  { name: 'ui-home', weight: 10, run: async () => { await (await import('./ui-home.js')).default(ctx); } },
+  { name: 'ui-placement', weight: 11, run: async () => { await (await import('./ui-placement.js')).default(ctx); } },
+  { name: 'ui-depth', weight: 26, run: async () => { await (await import('./ui-depth.js')).default(ctx); } },
   { name: 'ui-checkpoint', weight: 3, run: async () => { await (await import('./ui-checkpoint.js')).default(ctx); } },
-  { name: 'ui-reading', weight: 34, run: async () => { await (await import('./ui-reading.js')).default(ctx); } },
+  { name: 'ui-reading', weight: 36, run: async () => { await (await import('./ui-reading.js')).default(ctx); } },
   { name: 'ui-theme', weight: 1, run: async () => { await (await import('./ui-theme.js')).default(ctx); } },
   { name: 'ui-topics', weight: 1, run: async () => { await (await import('./ui-topics.js')).default(ctx); } },
-  { name: 'ui-tracks', weight: 4, run: async () => { await (await import('./ui-tracks.js')).default(ctx); } },
-  { name: 'ui-everyday', weight: 25, run: async () => { await (await import('./ui-everyday.js')).default(ctx); } },
-  { name: 'ui-tabs', weight: 8, run: async () => { await (await import('./ui-tabs.js')).default(ctx); } },
-  { name: 'ui-font', weight: 9, run: async () => { await (await import('./ui-font.js')).default(ctx); } },
-  { name: 'ui-story', weight: 20, run: async () => { await (await import('./ui-story.js')).default(ctx); } },
-  { name: 'ui-info', weight: 2, run: async () => { await (await import('./ui-info.js')).default(ctx); } },
-  { name: 'ui-summary', weight: 8, run: async () => { await (await import('./ui-summary.js')).default(ctx); } },
-  { name: 'ui-coachlook', weight: 6, run: async () => { await (await import('./ui-coachlook.js')).default(ctx); } },
-  { name: 'ui-rhythm', weight: 4, run: async () => { await (await import('./ui-rhythm.js')).default(ctx); } },
+  { name: 'ui-tracks', weight: 2, run: async () => { await (await import('./ui-tracks.js')).default(ctx); } },
+  { name: 'ui-everyday', weight: 19, run: async () => { await (await import('./ui-everyday.js')).default(ctx); } },
+  { name: 'ui-tabs', weight: 5, run: async () => { await (await import('./ui-tabs.js')).default(ctx); } },
+  { name: 'ui-font', weight: 30, run: async () => { await (await import('./ui-font.js')).default(ctx); } },
+  { name: 'ui-story', weight: 6, run: async () => { await (await import('./ui-story.js')).default(ctx); } },
+  { name: 'ui-info', weight: 4, run: async () => { await (await import('./ui-info.js')).default(ctx); } },
+  { name: 'ui-summary', weight: 52, run: async () => { await (await import('./ui-summary.js')).default(ctx); } },
+  { name: 'ui-coachlook', weight: 11, run: async () => { await (await import('./ui-coachlook.js')).default(ctx); } },
+  { name: 'ui-rhythm', weight: 2, run: async () => { await (await import('./ui-rhythm.js')).default(ctx); } },
   { name: 'ui-viewport', weight: 3, run: async () => { await (await import('./ui-viewport.js')).default(ctx); } },
   { name: 'ui-surface', weight: 3, run: async () => { await (await import('./ui-surface.js')).default(ctx); } },
-  { name: 'ui-coach', weight: 8, run: async () => { await (await import('./ui-coach.js')).default(ctx); } },
-  { name: 'ui-trust', weight: 1, run: async () => { await (await import('./ui-trust.js')).default(ctx); } },
+  { name: 'ui-coach', weight: 20, run: async () => { await (await import('./ui-coach.js')).default(ctx); } },
+  { name: 'ui-trust', weight: 4, run: async () => { await (await import('./ui-trust.js')).default(ctx); } },
 ];
 
+// process.exit сразу после записи в канал может обрезать конец вывода (а в нём отчёт части)
+const exit = (code) => new Promise(() => process.stdout.write('', () => process.exit(code)));
+if (jobs) await exit(await runJobs(fileURLToPath(import.meta.url), FILES.map((f) => f.name), jobs));
+
 const [k, n] = partArg(process.argv);
+const done = [];
 for (const f of process.env.ONLY ? FILES.filter((x) => process.env.ONLY.split(',').some((o) => x.name === o || x.name === 'ui-' + o)) : pick(FILES, k, n)) {
   console.log(`— ${f.name}`);
-  const t0 = Date.now();
+  const t0 = Date.now(), before = checks;
   await f.run();
+  done.push({ name: f.name, seconds: Math.round((Date.now() - t0) / 100) / 10, checks: checks - before });
   console.log(`— ${f.name}: ${Math.round((Date.now() - t0) / 1000)} с`);
 }
 check(!ruEn.size, `на открытых экранах русский текст не набран английским шрифтом${ruEn.size ? `: ${[...ruEn].slice(0, 12).join(' | ')}` : ''}`);
 
 await browser.close();
 server.close();
+console.log('\nВремя по файлам:');
+for (const f of [...done].sort((a, b) => b.seconds - a.seconds)) console.log(`${String(f.seconds).padStart(7)} с  ${f.name} (проверок: ${f.checks})`);
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
-process.exit(failures ? 1 : 0);
+if (process.argv.includes('--part')) console.log(REPORT + JSON.stringify({ part: `${k}/${n}`, failed: failures, checks, files: done }));
+await exit(failures ? 1 : 0);

@@ -1,6 +1,6 @@
 #!/bin/sh
 # english-tutor: проверки перед пушем. Всё проверяется на отправляемом коммите, а не на рабочей папке.
-# Любая ветка: node test/run.js. main: ещё свежесть main на сервере, VERSION в sw.js и node test/ui.js.
+# Любая ветка: node test/run.js. main: ещё свежесть main на сервере, VERSION в sw.js и node test/ui.js --jobs 4.
 # Удаление веток и теги не проверяются; удалить main нельзя.
 # Прошедшие деревья запоминаются в .git/test-passed/{run,ui}/ и повторно не проверяются.
 # Установка: sh scripts/install-hooks.sh
@@ -31,7 +31,7 @@ run_test() {
     for v in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
     # своя временная папка: скриншоты ui-тестов двух одновременных пушей не пересекаются
     mkdir -p "$tmp/t" && export TMPDIR="$tmp/t"
-    cd "$tmp/tree" && node "$1" >"$tmp/test.log" 2>&1 </dev/null
+    cd "$tmp/tree" && node "$@" >"$tmp/test.log" 2>&1 </dev/null
   )
 }
 
@@ -93,7 +93,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   modules=$(find_playwright) || stop "нет Playwright для node test/ui.js. Установить: $(install_hint)"
   ln -s "$modules" "$tmp/tree/node_modules" || stop "не подключить Playwright"
   echo "pre-push: node test/ui.js, это несколько минут…" >&2
-  if ! run_test test/ui.js; then
+  # части в нескольких процессах; ui.js без --jobs (старые ветки) аргумент не читает и идёт целиком
+  if ! run_test test/ui.js --jobs 4; then
     report
     grep -q "Executable doesn't exist" "$tmp/test.log" && echo "Нет браузера. Установить: $(install_hint)" >&2
     stop "node test/ui.js не прошёл на коммите $local_sha"

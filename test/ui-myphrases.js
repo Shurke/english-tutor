@@ -10,7 +10,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   mkdirSync(SHOTS, { recursive: true });
   const p = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
   await p.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); }); // на настольном Chromium — скачивание
-  const shot = async (name) => { await p.waitForTimeout(300); await p.screenshot({ path: join(SHOTS, `my-${name}.png`) }); };
+  const shot = async (name) => { await p.screenshot({ path: join(SHOTS, `my-${name}.png`), animations: 'disabled' }); };
   const text = (sel) => p.locator(sel).first().textContent();
   const my = () => stored(p, 'english-tutor-my');
 
