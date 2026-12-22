@@ -10,7 +10,7 @@ html:has(#card[open]) { overflow: hidden; }
 .cd-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px calc(20px + env(safe-area-inset-bottom)); }
 #card .wcard { margin: 0; padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
 #card .wcard > :first-child { margin-top: 0; padding-right: 36px; }
-.cd-when { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--hair); color: var(--muted); font-size: 14px; }
+.cd-when { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--hair-2); color: var(--muted); font-size: 14px; }
 
 @media (min-width: 700px) {
   #card { inset: 0 auto auto 0; margin: 0; width: 400px; max-height: min(80vh, 640px); border-radius: 18px; }
