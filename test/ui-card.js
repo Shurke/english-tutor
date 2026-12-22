@@ -50,6 +50,22 @@ export default async function ({ newPage, URL0, phone, check, noOverflow }) {
     check((await hash(p)) === '#/progress' && await p.evaluate(() => window.__screen === document.querySelector('#wscreen').firstChild), 'Esc закрывает, экран под окном не перерисован');
     check(await p.evaluate((s) => document.activeElement === document.querySelector(s), wall('w:amend')), 'фокус вернулся на слово');
 
+    // рамка вокруг слова: после касания её нет, после клавиатуры есть
+    const ring = (id) => p.evaluate((s) => getComputedStyle(document.querySelector(s)).outlineStyle, wall(id));
+    await p.tap(wall('w:budget'));
+    await shown(p);
+    await p.click('#card .cd-close');
+    await gone(p);
+    check((await ring('w:budget')) === 'none' && await p.evaluate((s) => document.activeElement === document.querySelector(s), wall('w:budget')), 'после касания фокус вернулся без рамки');
+    await p.waitForTimeout(150); // событие close и возврат фокуса приходят следом за закрытием
+    await p.focus(wall('w:allocate'));
+    await p.keyboard.press('Enter');
+    await shown(p);
+    await p.keyboard.press('Escape');
+    await gone(p);
+    await p.waitForTimeout(150);
+    check((await ring('w:allocate')) !== 'none', 'после клавиатуры рамка видна');
+
     await p.click(wall('i:heads-up'));
     await shown(p);
     await p.goBack();
@@ -127,6 +143,33 @@ export default async function ({ newPage, URL0, phone, check, noOverflow }) {
     await p.waitForSelector('#wscreen .wcard');
     check(!(await open(p)), 'адрес #/progress/<id> открывает страницу');
     check(!p.errors.length, `ошибок в консоли нет ${p.errors.join(' | ')}`);
+    await p.context().close();
+  }
+
+  // настоящее занятие до итогов: главная кнопка видна целиком и нажимается
+  for (const [w, h] of [[390, 844], [375, 667], [1280, 800]]) {
+    const p = await newPage(w < 700 ? { ...phone, viewport: { width: w, height: h } } : { viewport: { width: w, height: h } });
+    await p.addInitScript(() => {
+      const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+      if (!localStorage.getItem('english-tutor-srs')) localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:amend': { box: 1, due: day, seen: 1, lapses: 0, last: day - 1 } }, newDay: 0, newCount: 0 }));
+    });
+    await p.goto(URL0 + '#/review');
+    for (let i = 0; i < 12 && !(await p.locator('.sum-next').count()); i++) {
+      await p.waitForSelector('#wscreen .opt, #wscreen input[type=text], #wscreen textarea, #wscreen #btn-next, .sum-next');
+      if (await p.locator('.sum-next').count()) break;
+      if (await p.locator('#wscreen #btn-next').count()) await p.click('#wscreen #btn-next');
+      else if (await p.locator('#wscreen .opt').count()) await p.click('#wscreen .opt >> nth=0');
+      else { await p.fill('#wscreen input[type=text], #wscreen textarea', 'amend'); await p.keyboard.press('Enter'); }
+      await p.waitForTimeout(150);
+    }
+    await p.waitForSelector('.sum-next', { state: 'visible' });
+    await p.waitForTimeout(300);
+    const free = await p.evaluate(() => {
+      const b = document.querySelector('.sum-next'), r = b.getBoundingClientRect();
+      const hit = (y) => b.contains(document.elementFromPoint(r.left + r.width / 2, y));
+      return r.top >= 0 && r.bottom <= innerHeight && hit(r.top + 3) && hit(r.bottom - 3) && document.querySelector('#tabs').hidden;
+    });
+    check(free, `${w}×${h}: главная кнопка итогов видна целиком, меню её не накрывает`);
     await p.context().close();
   }
 
