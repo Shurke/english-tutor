@@ -39,7 +39,7 @@ export default async function run({ newPage, URL0, phone }) {
     check((await p.textContent('#pg-lead')) === '1 слово или выражение вы помните дольше месяца', 'главная фраза: только выученное самим, без отмеченного тестом');
     check((await p.locator('#wall a').evaluateAll((a) => a.map((x) => x.dataset.id).sort())).join() === 'i:touch-base,w:allocate,w:clarify', 'на стене начатые слова и выражения');
     check((await p.textContent('#wall [data-id="w:clarify"]')) === 'clarify, помните крепко', 'у слова есть подпись для озвучки');
-    const weight = (id) => p.locator(`#wall [data-id="${id}"]`).evaluate((e) => Number(getComputedStyle(e).fontWeight));
+    const weight = (id) => p.locator(`#wall [data-id="${id}"] [lang="en"]`).evaluate((e) => Number(getComputedStyle(e).fontWeight));
     check(await weight('w:clarify') === 700 && await weight('w:allocate') === 400, 'крепкое слово жирнее');
     check((await p.locator('#pg-turns .pg-turn').count()) === 5 && (await p.locator('#pg-turns .pen').count()) >= 10, 'пять исправленных ошибок, отмечены пером');
     await p.click('#turns-more');

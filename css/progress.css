@@ -51,8 +51,9 @@ h1 + .pg { margin-top: 16px; }
 
 /* стена слов: сплошной текст; крепость — цветом и жирностью */
 .wall { margin: 0; padding: 0; list-style: none; font-size: 18px; line-height: 1.62; overflow-wrap: anywhere; }
-.wall li { display: inline; }
-.wall-word { position: relative; margin-right: 12px; padding: 6px 0; text-decoration: none; }
+.wall li { display: inline; word-spacing: 11px; } /* широкий пробел только между записями: фраза не сливается с соседями */
+.wall-word { display: inline-block; position: relative; max-width: 100%; margin: -4px 0; padding: 4px 0; word-spacing: normal; text-decoration: none; }
+.wall-word [lang="en"] { font-weight: inherit; } /* иначе общий стиль английского выравнивает все веса */
 .wall-word.s1 { color: var(--muted); font-weight: 400; }
 .wall-word.s2 { color: color-mix(in srgb, var(--muted) 65%, var(--ink)); font-weight: 500; }
 .wall-word.s3 { color: color-mix(in srgb, var(--muted) 30%, var(--ink)); font-weight: 600; }
@@ -72,4 +73,8 @@ h1 + .pg { margin-top: 16px; }
 .pr .pg .pg-count { margin: 12px 0 0; }
 .pr .pg .pg-count + .sub { margin-top: 2px; }
 .pr .pg .pg-count ~ .sub + .sub { margin-top: 2px; }
+/* на этом экране главной кнопки нет: всё в «Пути к C1» одним тоном */
+.pr #pg-path p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.pr #pg-path .btn { margin-top: 16px; }
+.pr #pg-path .btn.primary { background: var(--card); color: var(--ink); }
 .pr .pg-all { margin-top: 36px; border-top: 1px solid var(--hair-2); }

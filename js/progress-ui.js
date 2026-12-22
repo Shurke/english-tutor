@@ -116,6 +116,7 @@ function habitBlock() {
     current >= 3 ? h('p', { class: 'sub small', id: 'pg-streak' }, `Сейчас ${days(current)} подряд.`) : null);
 }
 
+const WEAK = 5;
 function weakBlock(state, info) {
   const rows = info?.enough
     ? info.work.map((w) => h('li', {}, h('a', { class: 'row', href: w.href, 'data-work': w.id },
@@ -128,7 +129,10 @@ function weakBlock(state, info) {
         h('span', { class: 'txt' }, h('b', { lang: 'en' }, l.text), h('small', {}, l.sub)),
         h('span', { class: 'end' }, `${w.lapses} ${plural(w.lapses, 'ошибка', 'ошибки', 'ошибок')}`), icon('chevron')));
     });
-  return rows.length ? block('pg-weak', 'Что пока не получается', h('ul', { class: 'pg-list' }, ...rows)) : null;
+  if (!rows.length) return null;
+  const list = h('ul', { class: 'pg-list' }, ...rows.slice(0, WEAK));
+  const more = rows.length > WEAK ? h('button', { type: 'button', class: 'btn', id: 'weak-more', onclick: () => { list.append(...rows.slice(WEAK)); more.remove(); } }, `Показать все ${rows.length}`) : null;
+  return block('pg-weak', 'Что пока не получается', ...[list, more].filter(Boolean));
 }
 
 const percent = (x) => `${Math.round(x * 100)} %`;
