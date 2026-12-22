@@ -1,5 +1,6 @@
 // Ритм ответа, одинаковый во всех заданиях: отклик (звук, вибрация), вердикт для озвучки экрана, штрихи по вариантам,
 // слово, вписанное в предложение, и нижняя панель, где «Дальше» стоит на месте «Проверить».
+import { typingNow } from './viewport.js';
 import { h, mixed } from './dom.js';
 import { mark } from './pen.js';
 import { buzz } from './fx.js';
@@ -83,7 +84,8 @@ export function typingField(host, field) {
 
 const vv = typeof window === 'undefined' ? null : window.visualViewport;
 if (vv) {
-  const place = () => document.documentElement.style.setProperty('--kb', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
+  // без поля в фокусе всегда 0: iOS после клавиатуры не всегда возвращает offsetTop, и кнопка повисала бы
+  const place = () => document.documentElement.style.setProperty('--kb', `${typingNow() ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0}px`);
   vv.addEventListener('resize', place);
   vv.addEventListener('scroll', place);
 }

@@ -2,6 +2,7 @@
 // Данные уроков — js/lessons.js, проверка ответов и ход урока — js/check.js, прогресс — js/progress.js.
 import './press.js';
 import { playNav } from './motion.js';
+import './viewport.js';
 import { MODULES, moduleById, lessonById } from './lessons.js';
 import * as P from './progress.js';
 import * as EP from './everyday-progress.js';

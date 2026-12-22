@@ -1,0 +1,55 @@
+/* Стили отдельных экранов одним файлом, чтобы первая загрузка не тратила на них четыре запроса.
+   Порядок разделов — прежний порядок подключения. */
+
+/* ---------- general ---------- */
+/* Модуль «Общий английский»: фраза в карточке крупнее текста, но мельче одиночного слова. */
+.phrase-text { font-size: 24px; }
+.wcard .note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--hair-2); color: var(--ink); font-size: 15px; }
+
+/* ---------- placement ---------- */
+/* Входной тест словаря и строка «Словарь» в прогрессе. Переменные — из style.css. */
+.pl-text { margin: 12px 0 0; line-height: 1.45; }
+.pl-big { margin: 16px 0 4px; font-size: 22px; line-height: 1.3; font-weight: 600; }
+.pl-stem { min-height: 140px; }
+.pl-ask { margin: 0 0 16px; text-align: center; color: var(--muted); }
+.pl-offer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hair-2); }
+.pl-offer .btn { margin-top: 12px; }
+.pl-offer .dock { position: static; padding: 12px 0 0; background: none; box-shadow: none; }
+.pl-line { margin: 0; }
+.pl-sum { margin: 0 0 14px; }
+.pl-sum .btn { margin-top: 10px; }
+#placement-link { margin: 12px 0; padding-inline: 16px; border-bottom: 0; }
+/* предложение теста на главном: одна строка под «Словами», не карточка */
+
+/* ---------- myphrases ---------- */
+/* «Мои фразы»: список, форма, подтверждение удаления. Цвета — из общей палитры. */
+.my-empty { margin-top: 12px; }
+.my-empty p { margin: 0 0 16px; color: var(--muted); }
+.my-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 12px; }
+.my-actions .btn { text-decoration: none; }
+#my-search { margin: 0 0 8px; }
+.my-row { font: inherit; color: inherit; }
+.my-row .txt b { overflow-wrap: anywhere; }
+.my-row .txt small { overflow-wrap: anywhere; }
+.my-form textarea.text-input { min-height: 104px; }
+.my-msg { min-height: 1.4em; margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.my-msg.bad { color: var(--bad); }
+.my-confirm { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.my-confirm p { margin: 0 0 8px; }
+.my-backbtn { background: none; border: 0; font-family: inherit; cursor: pointer; }
+.my-inline { margin: 10px 0 0; font-size: 15px; }
+.my-inline .btn { min-height: 44px; }
+.my-note { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+
+/* ---------- dictation ---------- */
+/* Диктант: цвета и размеры — токены style.css. Подсветка слов — .diff в input.css. */
+.dict-seg { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; padding: 3px; border-radius: var(--r-md); background: var(--well); box-shadow: var(--e-well); }
+.dict-seg .seg-btn { display: grid; align-content: center; min-height: 56px; font-size: 17px; line-height: 1.25; padding: 6px 8px; }
+.dict-seg small { font-size: 13px; font-weight: 400; }
+#d-step { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.dict-play { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+.dict-play .btn { max-width: none; gap: 8px; }
+.dict-play .i { width: 22px; height: 22px; }
+textarea.dict-input { min-height: 112px; font-size: 18px; }
+.dict-err { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 12px 4px; min-height: 44px; align-items: center; }
+#dict-again.ghost { gap: 8px; }

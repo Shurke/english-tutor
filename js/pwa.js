@@ -58,6 +58,6 @@ export function initPwa() {
   let controlled = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (controlled) showUpdateBanner(); controlled = true; });
   navigator.serviceWorker.register('sw.js').then((reg) => {
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg?.update().catch(() => {}); });
   }).catch(() => {});
 }

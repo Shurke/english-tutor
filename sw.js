@@ -1,7 +1,7 @@
 // Офлайн и мгновенный запуск: файлы версии неизменны, поэтому отдаются из кэша без перепроверки по сети.
 // Обновление приходит только через новый sw.js: после изменения любого файла приложения меняйте VERSION.
 // Страница, открытая до обновления, до перезагрузки читает кэш своей версии: модули двух версий не смешиваются.
-const VERSION = 'english-tutor-v94';
+const VERSION = 'english-tutor-v96';
 const ASSETS = [
   'js/deck-row.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
@@ -17,18 +17,18 @@ const ASSETS = [
   'js/answer-check.js', 'js/typed-ui.js',
   'css/exercise.css', 'css/summary.css', 'js/summary-ui.js', 'js/session-memory.js', 'js/answer-ui.js', 'js/answer-info.js', 'js/answer-attempt.js', 'js/markup.js', 'js/sound.js', 'js/session-bar.js', 'css/input.css', 'js/data/input-kit.js', 'js/data/input-grammar.js', 'js/data/input-order.js', 'js/data/input-translate.js',
   'js/card-id.js', 'js/practice.js', 'js/data/practice/kit.js', 'js/data/practice/statement.js', 'js/data/practice/objects.js', 'js/data/practice/adverbs.js', 'js/data/practice/questions.js', 'js/data/practice/inversion.js', 'js/data/practice/adj-order.js', 'js/data/practice/clauses.js', 'js/data/practice/emphasis.js',
-  'css/surface.css', 'js/press.js', 'css/motion.css', 'js/motion.js',
+  'css/surface.css', 'js/press.js', 'css/motion.css', 'js/motion.js', 'js/viewport.js',
   'js/icons.js', 'css/tabs.css', 'js/tabs.js', 'js/progress-stats.js', 'js/progress-ui.js', 'css/progress.css',
   'js/data/advanced.js', 'js/data/advanced2.js', 'js/arrange-ui.js', 'js/precheck.js', 'js/precheck-ui.js', 'css/advanced.css',
   'css/checkpoint.css', 'js/checkpoint.js', 'js/checkpoint-ui.js', 'js/path-ui.js', 'js/data/checkpoint.js',
   'js/data/grammar.js', 'js/data/irregular.js', 'js/irregular.js', 'js/irregular-ui.js', 'js/forms-input.js', 'css/grammar.css',
   'js/quick.js', 'js/quick-ui.js', 'js/quick-settings.js', 'js/lesson-cards.js', 'js/step-ui.js', 'css/quick.css',
-  'css/general.css', 'js/data/general.js', 'js/data/phrases.js', 'js/phrases.js', 'js/phrases-ui.js',
-  'css/placement.css', 'js/placement.js', 'js/placement-ui.js', 'js/data/pseudowords.js',
-  'css/myphrases.css', 'js/myphrases.js', 'js/myphrases-ui.js', 'js/backup.js', 'js/backup-ui.js',
+  'css/screens.css', 'js/data/general.js', 'js/data/phrases.js', 'js/phrases.js', 'js/phrases-ui.js',
+  'js/placement.js', 'js/placement-ui.js', 'js/data/pseudowords.js',
+  'js/myphrases.js', 'js/myphrases-ui.js', 'js/backup.js', 'js/backup-ui.js',
   'css/depth.css', 'js/data/depth.js', 'js/depth.js', 'js/depth-ui.js',
   'css/upgrade.css', 'js/upgrade.js', 'js/upgrade-ui.js', 'js/timed.js', 'js/data/upgrade.js',
-  'css/dictation.css', 'js/dictation.js', 'js/dictation-ui.js',
+  'js/dictation.js', 'js/dictation-ui.js',
   'css/reading.css', 'js/reading.js', 'js/reading-ui.js', 'js/data/reading.js', 'js/data/reading-kit.js', 'js/data/reading-a.js', 'js/data/reading-b.js', 'js/data/reading-c.js',
   'css/everyday.css', 'js/everyday.js', 'js/everyday-ui.js', 'js/everyday-audio.js', 'js/everyday-progress.js', 'js/data/everyday/home.js', 'js/data/everyday/food.js',
   'js/data/everyday/travel.js',
