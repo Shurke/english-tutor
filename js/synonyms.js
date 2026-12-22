@@ -4,7 +4,7 @@
 // верный ввод после этого «слабый»: карточка остаётся в своей коробке (srs.hold), в расписании возвращается завтра.
 import SYNONYMS from './data/synonyms.js';
 import { formsOf, normalizeTyped, getWord, wid, LISTS, sameRu, isTypedCorrect, isRealForm } from './words.js';
-import { isRealWord } from './answer-diag.js';
+import { typoOk } from './answer-diag.js';
 
 export const synonymsOf = (w) => SYNONYMS[w] ?? [];
 
@@ -25,14 +25,6 @@ export function synonymHit(w, input) {
   return list?.items.find((x) => x.w !== w && formsOf(x.w).includes(s) && sameRu(it.ru, x.ru))?.w ?? null;
 }
 
-/** Отличие на одну букву (замена, пропуск, лишняя, соседние переставлены). */
-function oneEdit(a, b) {
-  if (a === b || Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i++;
-  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i)
-    || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
-}
 export const TYPO_WORD_MIN = 6;
 
 /**
@@ -45,7 +37,7 @@ export function checkWord(ex, input) {
   if (!ex.id?.startsWith('w:') || ex.answer !== ex.item?.w) return { status: 'wrong' };
   if (formsOf(w).includes(s) && isRealForm(w, s)) return { status: 'form' };
   if (synonymHit(w, input)) return { status: 'synonym' };
-  if (w.length >= TYPO_WORD_MIN && oneEdit(s, w) && !isRealWord(s, w)) return { status: 'typo', typo: { got: s, want: w } };
+  if (typoOk(s, w, TYPO_WORD_MIN)) return { status: 'typo', typo: { got: s, want: w } };
   return { status: 'wrong' };
 }
 

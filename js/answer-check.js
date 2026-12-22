@@ -8,7 +8,7 @@
 // формат шаблонов «[a|b c|]» — js/answer-graph.js.
 import { canon } from './normalize-en.js';
 import { compile, accepts, align } from './answer-graph.js';
-import { diagnose, isRealWord, sameLemma, adverbOf, ELSEWHERE } from './answer-diag.js';
+import { diagnose, typoOk, sameLemma, adverbOf, ELSEWHERE } from './answer-diag.js';
 
 const QUOTES = /[“”«»"]/g;
 const APOS = /[’‘`´ʼ]/g;
@@ -142,7 +142,7 @@ export function findTypo(input, answers) {
     for (const a of answers) {
       const { cost, ops } = align(graphOf(a), u);
       const o = cost === 1 && ops.find((x) => x.op === 'sub');
-      if (o && o.a.length >= TYPO_MIN_LEN && lev(o.u, o.a) === 1 && !isRealWord(o.u, o.a)) return { got: o.u, want: o.a };
+      if (o && lev(o.u, o.a) === 1 && typoOk(o.u, o.a, TYPO_MIN_LEN)) return { got: o.u, want: o.a };
     }
   }
   return null;
@@ -213,6 +213,11 @@ function trapSpot(input, traps, answers) {
     }
   }
   return null;
+}
+/** Есть ли в шаблоне путь, где эти слова идут подряд. */
+function follows(g, words) {
+  const from = (node, i) => i === words.length || g.edges[node].some((e) => (e.w === null ? from(e.to, i) : e.w === words[i] && from(e.to, i + 1)));
+  return g.edges.some((_, node) => from(node, 0));
 }
 /** Слова сверки (строчные, без сокращений) → тот же кусок, как его набрал ученик. */
 const asTyped = (input) => (words) => {
@@ -309,7 +314,8 @@ export function checkAnswer(step, input) {
   const n = nearest(base, all, answers.length ? answers : all);
   const keyMissing = step.goal === 'transform' && !!step.key && !variants(input)[0].includes(canon(step.key.toLowerCase()).join(' '));
   const fits = (list) => all.some((a) => accepts(graphOf(a), list));
-  const diag = (skip) => diagnose(step, n, keyMissing, skip, fits, asTyped(input));
+  const inARow = (list) => all.some((a) => follows(graphOf(a), list));
+  const diag = (skip) => diagnose(step, n, keyMissing, skip, fits, asTyped(input), inARow);
   return { ...res, best: n?.answer ?? answers[0] ?? '', diff: n?.diff ?? null, keyMissing, trap: trap ? { say: trap.say } : null, diag: withTrap(diag(), trap, inTrap.size ? diag(inTrap) : null) };
 }
 

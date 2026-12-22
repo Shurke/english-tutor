@@ -242,6 +242,24 @@ feedback:13|Could you give me a feedback on my report?`);
   check(/«does», а не «do»/.test(texts(g)), `форма важнее вставки: ${texts(g)}`);
   check(h.r.trap && !h.r.diag.say && !h.r.diag.also, `ловушка без повтора: ${texts(h)} / ${h.r.diag.say ?? ''}`);
 
+  // trust-7: грамматика не сходит за опечатку, и по частям составного слова тоже
+  const { typoOk } = await import('../js/answer-diag.js');
+  const forgiven = [['carefull', 'carefully'], ['usuall', 'usually'], ['recieve', 'receive'], ['wellknown', 'well-known']];
+  const strict = [['germans-speaking', 'german-speaking'], ['tens-year-old', 'ten-year-old'], ['threes-day', 'three-day'], ['walks-ins', 'walk-ins'], ['cos-signer', 'co-signer'],
+    ['pages-turner', 'page-turner'], ['reports', 'report'], ['arrived', 'arrive'], ['awaiting', 'waiting'], ['manager', 'manage']];
+  check(forgiven.every(([g, w]) => typoOk(g, w)) && !strict.some(([g, w]) => typoOk(g, w)), `опечатка: ${[...forgiven.filter(([g, w]) => !typoOk(g, w)), ...strict.filter(([g, w]) => typoOk(g, w))].map((x) => x.join('→')).join(' ') || 'орфография прощается, грамматика нет'}`);
+  // ложные причины на верных ответах: вариант того же задания, перестановка обстоятельств, превосходная степень
+  const one = (accept, answers, input) => { const r = C.checkAnswer({ goal: 'translate', ru: 'x', answers, accept }, input); return r.ok ? null : r.trap?.say ?? (r.diag.sure === false ? null : r.diag.say); };
+  const claims = [
+    one(['we will discuss salary [later|tomorrow]', 'we will discuss the salary soon'], ['We will discuss salary later.'], 'We will discuss the salary later.'),
+    one([], ['We met at the conference last month.'], 'Last month at the conference we met.'),
+    one([], ['I met her at the conference last month.'], "I met her at last month's conference."),
+    one([], ['The first weeks were the hardest.'], 'The first weeks were hardest.'),
+    one([], ['How long have you been here?'], 'For how long have you been here?'),
+    one([], ['Never accept lower wages.'], "Don't accept lower pay."),
+  ].filter(Boolean);
+  check(!claims.length, `без ложных причин на верных ответах${claims.length ? ': ' + claims.join(' | ') : ''}`);
+
   const unsure = right.find((x) => !x.r.ok && !x.r.near && !x.r.trap);
   check(coachInfo(unsure.r).unsure === true && !('kind' in coachInfo(unsure.r)) && !('unsure' in coachInfo(named.find((x) => !x.r.trap).r)), 'тренеру: unsure без kind; у доказанной причины флага нет');
 }

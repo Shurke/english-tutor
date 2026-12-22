@@ -19,7 +19,7 @@ async function collect() {
     if (!o || typeof o !== 'object' || seen.has(o) || o instanceof Set) return;
     seen.add(o);
     if (o instanceof Map) { for (const v of o.values()) walk(v); return; }
-    if (Array.isArray(o.accept)) steps.push(o);
+    if (Array.isArray(o.accept) || o.near || o.traps) steps.push(o);
     for (const v of Object.values(o)) walk(v);
   };
   const modules = [...files(join(ROOT, 'js/data')), ...['lessons', 'everyday', 'checkpoint'].map((n) => join(ROOT, `js/${n}.js`))];
@@ -72,7 +72,10 @@ function vowelSound(raw) {
 }
 
 const ONCE = new Set(['urgently', 'already', 'yet', 'just', 'originally', 'please']);
-const PLURAL = /^(allergies|tickets|options|issues|problems|emails|messages|days|hours|weeks|months|files|documents|questions|reports|meetings|schedules|timelines|updates|refunds|copays)$/;
+const ADVERB = /^(also|often|always|usually|normally|sometimes|never|still|really|just|actually|currently|generally)$/;
+const QUANTITY = /^(few|lot|couple|number|pair|good)$/;
+const NUMERAL = /^(two|three|four|five|six|seven|eight|nine|ten|twelve|\d+)$/;
+const PLURAL = /^(interviews|times|children|expenses|costs|years|minutes|courses|candidates|allergies|tickets|options|issues|problems|emails|messages|days|hours|weeks|months|files|documents|questions|reports|meetings|schedules|timelines|updates|refunds|copays)$/;
 const AFTER_NOUN = /^(for|of|to|and|or|by|in|on|at|with|from|before|after|is|are|was|were)$/;
 // ask / tell + кого: дальше идёт to + глагол, «how…», «if…» и т. п., но не глагол сразу
 const BASE_VERB = /^(leave|drop|bring|send|deliver|put|call|come|give|take|check|confirm|wait|ring|knock|hold|look|review|reply|move|keep)$/;
@@ -93,9 +96,28 @@ export function problems(template) {
       if (w === 'an' && !vowelSound(word[j])) out.add(`an перед согласным: ${pair}`);
       if (w === n && !/[,;:]$/.test(raw) && w !== 'that' && w !== 'had') out.add(`слово дважды: ${pair}`);
       if ((w === 'will' || w === 'would') && n === 'going') out.add(`после ${w} не бывает going: ${pair}`);
-      if (/^(we|they|you|i)$/.test(w) && /^(needs|has|is|was)$/.test(n) && !(w === 'i' && n === 'was')) out.add(`согласование: ${pair}`);
+      // согласование, в том числе через наречие: we needs, we normally needs
+      if (/^(we|they|you|i)$/.test(w)) {
+        const verbs = ADVERB.test(n) ? [...next[j]].map((k) => word[k]) : [word[j]];
+        for (const v of verbs) if (/^(needs|has|is|was|does|takes|makes)$/.test(low(v)) && !(w === 'i' && low(v) === 'was')) out.add(`согласование: «${bare(raw)} … ${bare(v)}»`);
+      }
+      // will probably not going to (а are not going to — верно)
+      if (/^(will|would|shall|won['’]t)$/.test(w) && /^(probably|not|also|definitely)$/.test(n)) {
+        const todo = [...next[j]];
+        while (todo.length) {
+          const k = todo.pop(), v = low(word[k]);
+          if (v === 'going') out.add(`после ${w} не бывает going: ${pair} going`);
+          else if (/^(probably|not|also|definitely)$/.test(v)) todo.push(...next[k]);
+        }
+      }
       if (w === 'a' || w === 'an') {
-        for (const k of [j, ...next[j]]) if (PLURAL.test(low(word[k])) && (next[k].size === 0 || [...next[k]].some((m) => AFTER_NOUN.test(low(word[m]))))) out.add(`${w} + множественное: «${bare(word[k])}»`);
+        // a meetings, an interviews, a long working hours; a few hours и a couple of days — верно
+        if (!QUANTITY.test(n)) for (const k of [j, ...next[j]]) if (PLURAL.test(low(word[k])) && (next[k].size === 0 || [...next[k]].some((m) => AFTER_NOUN.test(low(word[m]))))) out.add(`${w} + множественное: «${bare(word[k])}»`);
+        // a ten-years-old car, a three-days course, a three days course
+        if (/^[a-z]+-(years|months|weeks|days|hours|minutes|miles)(-|$)/.test(n)) out.add(`мера в составном определении без -s: «${bare(word[j])}»`);
+        if (NUMERAL.test(n)) for (const k of next[j]) {
+          if (/^(years|months|weeks|days|hours|minutes)$/.test(low(word[k])) && [...next[k]].some((m) => !AFTER_NOUN.test(low(word[m])) && !/^(ago|later|old)$/.test(low(word[m])))) out.add(`${w} + число + множественное: «${bare(word[j])} ${bare(word[k])}»`);
+        }
       }
     }
     if (ONCE.has(w)) {
@@ -144,6 +166,9 @@ const CASES = [
   ['only after the audit that', 'only following the audit was completed that', 'reject'],
 ];
 
+/** Ответы из near / traps шага: [{ answers, say }]. */
+const list = (x) => (Array.isArray(x) ? x.flatMap((n) => n.answers ?? []) : []);
+
 export default async function testPatterns({ check, fail }) {
   console.log('шаблоны accept');
   let bad = 0;
@@ -151,17 +176,27 @@ export default async function testPatterns({ check, fail }) {
   const steps = await collect();
   let templates = 0;
   for (const step of steps) {
-    for (const t of step.accept) {
+    // near ученику показывают как «верно, но…»: он тоже должен быть грамотным
+    for (const t of [...(step.accept ?? []), ...list(step.near)]) {
       templates++;
       for (const p of problems(t)) oops(`${p} — ${t.slice(0, 140)}`);
+    }
+    // ловушка неграмотна намеренно, но не должна засчитываться: иначе accept её перекрывает
+    for (const t of step.answers ? list(step.traps) : []) {
+      if (/[[\]|]/.test(t)) continue;
+      if (checkAnswer(step, t).ok) oops(`ловушка засчитывается: «${t}»`);
     }
   }
   check(steps.length >= 186 && !bad, `${steps.length} заданий, ${templates} шаблонов без неверных сочетаний`);
 
+  const wrong = ['a ten-years-old car', 'we have only invited two candidates for an interviews', 'we normally needs around three weeks', 'a three-days course', 'a three days course', 'we will probably not going to hire', 'she has an [two|] expenses'];
+  const fine = ['we are not going to hire', 'they are probably not going to come', 'a few hours later', 'a ten-year-old car', 'it takes a couple of days', 'you usually need a week', 'a good three days of work'];
+  check(wrong.every((t) => problems(t).length) && !fine.some((t) => problems(t).length), `правила ловят неграмотное и не трогают верное: ${[...wrong.filter((t) => !problems(t).length), ...fine.filter((t) => problems(t).length)].join(' | ')}`);
+
   bad = 0;
   for (const [key, answer, want] of CASES) {
     const hit = steps.filter((s) => (key === '=followup'
-      ? s.accept.some((a) => a.includes('follow up on my [email|message]'))
+      ? Array.isArray(s.accept) && s.accept.some((a) => a.includes('follow up on my [email|message]'))
       : s.answers?.includes(key)));
     if (!hit.length) { oops(`не найден шаг «${key}»`); continue; }
     for (const step of hit) {
