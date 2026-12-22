@@ -6,6 +6,8 @@ import * as L from './learner.js';
 import { getLearner, saveLearner, appendLog, readLog, medianSec } from './learner-store.js';
 import { kindsOf, cardKind, fullAnswer, RULE_KIND } from './mistakes.js';
 import { getStep } from './lesson-cards.js';
+import { getPractice } from './practice.js';
+import { isExerciseId } from './card-id.js';
 import { HISTORY_KEY, loadHistory } from './store.js';
 
 const MAX_SEC = 180;
@@ -18,7 +20,11 @@ function elapsed(sec) {
 }
 
 const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
-const stepOf = (id) => { const x = id.startsWith('x:') ? getStep(id) : null; return x ? { step: x.step, lessonId: x.lesson.id } : null; };
+const stepOf = (id) => {
+  if (id.startsWith('b:')) { const b = getPractice(id); return b ? { step: b.step, lessonId: null } : null; }
+  const x = id.startsWith('x:') ? getStep(id) : null;
+  return x ? { step: x.step, lessonId: x.lesson.id } : null;
+};
 
 /** Один раз завести модель из накопленного: ошибки карточек и история проверок текста. */
 export function ensureSeeded(learner = getLearner()) {
@@ -81,7 +87,7 @@ export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, 
   L.serve(learner, id, t);
 
   // перелом: у слов и фраз — только набранное с клавиатуры, в предложениях — любой верный ответ без подсказок
-  const exercise = /^(x:|r:|e:[^:]+:s\d)/.test(id);
+  const exercise = isExerciseId(id);
   if (skip) { /* ни ошибки вида, ни перелома */ } else if (!right) {
     const p = phrases(id, ex, x?.step, info);
     if (p.wrong && p.right && p.wrong.trim().toLowerCase() !== p.right.trim().toLowerCase()) L.addMiss(learner, { id, ...p, day: t });

@@ -12,6 +12,7 @@
 //  • Новых карточек не больше NEW_PER_DAY в день, сессия повторения — не больше SESSION_MAX карточек.
 //  • Источники карточек (слова «w:», идиомы «i:») подключаются через registerSource: движок знает только id.
 import * as M from './memory.js';
+import { isExerciseId } from './card-id.js';
 
 export const KEY = 'english-tutor-srs';
 export const INTERVALS = [0, 1, 3, 7, 16, 35, 80, 180];
@@ -101,7 +102,7 @@ export const isLive = (id) => !!sourceOf(id)?.getItem(id);
 // ---------- действия ----------
 const newCard = (today, g = 3) => ({ box: 1, due: today + 1, seen: 0, lapses: 0, last: today, s: round2(M.initStability(g)), d: round2(M.initDifficulty(g)), lv: 1 });
 /** Уровни есть только у карточек, которые можно спросить по-разному; у упражнений и вопросов задание одно. */
-const levelled = (id) => !/^(x:|r:|e:[^:]+:s\d)/.test(id);
+const levelled = (id) => !isExerciseId(id);
 
 /** Сколько новых карточек уже введено сегодня. */
 export const newUsed = (state, today) => (state.newDay === today ? state.newCount : 0);
