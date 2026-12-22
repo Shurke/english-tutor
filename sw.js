@@ -1,9 +1,9 @@
 // Офлайн и мгновенный запуск: файлы версии неизменны, поэтому отдаются из кэша без перепроверки по сети.
 // Обновление приходит только через новый sw.js: после изменения любого файла приложения меняйте VERSION.
 // Страница, открытая до обновления, до перезагрузки читает кэш своей версии: модули двух версий не смешиваются.
-const VERSION = 'english-tutor-v103';
+const VERSION = 'english-tutor-v105';
 const ASSETS = [
-  'js/deck-row.js',
+  'js/deck-row.js', 'js/reload.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
   'js/data/idioms.js',
   'css/words.css', 'css/idioms.css', 'js/idioms.js', 'js/idioms-ui.js', 'js/deck-ui.js', 'js/srs.js', 'js/srs-store.js', 'js/words.js', 'js/speak.js', 'js/dom.js', 'js/exercise-ui.js', 'js/words-ui.js', 'js/review-ui.js',

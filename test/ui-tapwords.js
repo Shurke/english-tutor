@@ -145,4 +145,20 @@ export default async function ({ newPage, URL0, phone, check, noOverflow }) {
   check(true, 'после решения слова задания нажимаются');
   check(!q.errors.length, `ошибок в консоли нет ${q.errors.join(' | ')}`);
   await q.context().close();
+
+  // перевод не загрузился: без него экран тот же — ни перезагрузки, ни сообщения (js/reload.js — только для экранов)
+  const f = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
+  let asked = 0, loads = 0;
+  await f.route('**/js/tap-words.js', (route) => { asked++; return route.abort(); });
+  await f.goto(URL0 + '#/l/basics');
+  f.on('load', () => { loads++; });
+  await f.waitForSelector('#lesson .theory');
+  await f.waitForTimeout(2500); // и после отрисовки, и из очереди простоя
+  const quiet = () => f.evaluate(() => !document.querySelector('#btn-reload') && !sessionStorage.getItem('english-tutor-reload'));
+  check(asked > 0 && !loads && (await quiet()) && (await f.locator('#lesson .theory').isVisible()) && !(await f.locator('.tw').count()),
+    `tap-words не загрузился: урок на месте, без перезагрузки и сообщения (запросов ${asked}, перезагрузок ${loads})`);
+  await f.evaluate(() => { location.hash = '#/progress'; });
+  await f.waitForSelector('#wscreen:not([hidden]) h1');
+  check(!loads && (await quiet()), 'следующий экран открывается как обычно');
+  await f.context().close();
 }
