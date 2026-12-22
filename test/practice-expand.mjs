@@ -1,24 +1,24 @@
 // Полный разворот accept и near банка: все строки, которые приложение примет. Их читают глазами.
 //   node test/practice-expand.mjs <файл или папка для списка>
-// Здесь же lint — машинные признаки неграмотной строки (их гоняет и test/practice.js).
+// Здесь же lint — машинные признаки неграмотной строки (его гоняет и test/practice.js, в том числе по near).
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BANK } from '../js/practice.js';
 import { expandPattern } from './input-data.js';
+import { problems } from './patterns.js';
 
-const AGREE = [/\b(we|they|you) (?:\w+ly |also |often )?(needs|has|is|was|does|takes|makes)\b/i, /\bI (?:\w+ly |also |often )?(needs|has|is|does)\b/i];
+// Соседние слова (a / an, повтор, will going, we needs) и повтор please / yet / already проверяет test/patterns.js.
+// Здесь только то, что он пропускает: наречие или лишние слова между частями.
+const AGREE = [/\b(we|they|you) (?:\w+ly |also |often )(needs|has|is|was|does|takes|makes)\b/i, /\bI (?:\w+ly |also |often )(needs|has|is|does)\b/i];
 const RULES = [
-  ['a + гласный звук', /\ba (?!one\b|once\b|one-|eu|u(?:ni|se|su))(?:[aeio]|u|hour|honest|HR\b)/i],
-  ['an + согласный', /\ban (?!hour|honest|honou?r|HR\b)[b-df-hj-np-tv-z]/i],
-  ['повтор слова', /\b([a-z]+) \1\b/i],
-  ['повтор обстоятельства', /\b(yesterday|tomorrow|next week|last month|please|yet|already|still)\b[^.?!]*\b\1\b/i],
-  ['согласование', (s) => AGREE.some((re) => re.test(s))],
-  ['a + множественное', /\ban? (?!(?:few|lot|couple|number|pair|good night’s)\b)(?:[\w’-]+ ){0,2}?(?:hours|interviews|times|children|expenses|costs|emails|messages|weeks|months|days)\b|\ban? (?:[\w]+[- ])?(?:years|weeks|months|days)[- ]old\b|\ban? (?:\w+ )?(?:three|two|3|2)[- ](?:days|weeks|years)\b/i],
-  ['will + going to', /\b(will|would|shall|won['’]t)(?: probably| not)* going to\b/i],
+  ['повтор обстоятельства', /\b(yesterday|tomorrow|next week|last month|still)\b[^.?!]*\b\1\b|\bstill\b.*\byet\b.*\byet\b|\byet\b.*\byet\b/i],
+  ['согласование через наречие', (s) => AGREE.some((re) => re.test(s))],
+  ['a + множественное', /\ban? (?!(?:few|lot|couple|number|pair|good night’s)\b)(?:[\w’-]+ ){0,2}?(?:hours|interviews|times|children|expenses|costs)\b|\ban? (?:\w+[- ])?(?:years|weeks|months|days)[- ]old\b/i],
+  ['will + going to через наречие', /\b(will|would|shall|won['’]t)(?: probably| not)+ going to\b/i],
 ];
-/** Что не так со строкой: названия сработавших правил. */
-export const lint = (s) => RULES.filter(([, r]) => (typeof r === 'function' ? r(s) : r.test(s))).map(([name]) => name);
+/** Что не так со строкой: замечания test/patterns.js и названия сработавших правил отсюда. */
+export const lint = (s) => [...problems(s), ...RULES.filter(([, r]) => (typeof r === 'function' ? r(s) : r.test(s))).map(([name]) => name)];
 export const LIMIT = 150;
 
 /** Всё, что принимают accept и near одного задания: [['accept' | 'near', строка]] без повторов. */
