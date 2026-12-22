@@ -53,9 +53,10 @@ export function initPwa() {
   } catch { /* ignore */ }
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   // Новая версия воркера забирает управление (skipWaiting + clients.claim). Если страница уже была под управлением
-  // старой версии, она работает на старых файлах, поэтому предлагаем перезагрузить.
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) showUpdateBanner(); });
+  // старой версии, она работает на старых файлах, поэтому предлагаем перезагрузить. Страница первого визита сначала
+  // без воркера: первая смена — это он её забрал, а не обновление; все следующие — уже обновления.
+  let controlled = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (controlled) showUpdateBanner(); controlled = true; });
   navigator.serviceWorker.register('sw.js').then((reg) => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg?.update().catch(() => {}); });
   }).catch(() => {});

@@ -78,9 +78,9 @@ async function newPage({ onboarding = false, ...opts } = {}) {
   p.errors = [];
   // главный экран и экраны слов дорисовываются после ленивой загрузки данных: после перехода ждём, пока всё готово
   const settled = () => p.waitForFunction(() => {
-    const root = ['#home', '#course', '#practice'].map((q) => document.querySelector(q)).find((e) => e && !e.hidden), ws = document.querySelector('#wscreen');
-    if (!ws) return true;
-    if (!root) return ws.hidden || !ws.textContent.includes('Загрузка…');
+    const root = ['#home', '#course', '#practice'].map((q) => document.querySelector(q)).find((e) => e && !e.hidden);
+    if (document.querySelector('#main[aria-busy]')) return false;
+    if (!root) return true;
     return !!root.dataset.ready;
   });
   for (const m of ['goto', 'reload']) { const orig = p[m].bind(p); p[m] = async (...a) => { const r = await orig(...a); await settled(); return r; }; }
@@ -243,6 +243,8 @@ const ctx = { browser, URL0, newPage, phone, check, visible, noOverflow, stored,
 // вес — секунды по замеру на ноутбуке (в конце прогона печатается время по файлам), только для раскладки по частям
 const FILES = [
   { name: 'core', weight: 34, run: core },
+  { name: 'ui-speed', weight: 14, run: async () => { await (await import('./ui-speed.js')).default(ctx); } },
+  { name: 'ui-sw', weight: 9, run: async () => { await (await import('./ui-sw.js')).default(ctx); } },
   { name: 'ui-polish', weight: 6, run: async () => { failures += await (await import('./ui-polish.js')).default(ctx); } },
   { name: 'ui-words', weight: 20, run: async () => { failures += await (await import('./ui-words.js')).default(ctx); } },
   { name: 'ui-synonyms', weight: 1, run: async () => { failures += await (await import('./ui-synonyms.js')).default(ctx); } },

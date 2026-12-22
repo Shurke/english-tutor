@@ -17,7 +17,29 @@ export function pickVoice(list = voices, prefer = ['en-GB', 'en-US']) {
 }
 
 /** Есть ли на устройстве английский голос (без него диктант невозможен). */
-export const hasEnglishVoice = () => canSpeak() && !!pickVoice();
+export const hasEnglishVoice = () => {
+  if (!canSpeak()) return false;
+  if (!voices.length) refresh(); // список может появиться и без voiceschanged
+  return !!pickVoice();
+};
+
+/**
+ * Следить за голосом, пока anchor на экране; экран при этом уже нарисован и голоса не ждёт.
+ * onChange(true) — голос есть; сначала без него onChange(null) («ещё не знаем»), через wait мс — onChange(false).
+ */
+export function watchVoice(anchor, onChange, wait = 1500) {
+  if (hasEnglishVoice()) return onChange(true);
+  onChange(null);
+  const since = Date.now();
+  let told = false;
+  const tick = () => {
+    if (!anchor.isConnected) return;
+    if (hasEnglishVoice()) return onChange(true);
+    if (!told && Date.now() - since >= wait) { told = true; onChange(false); }
+    setTimeout(tick, 200);
+  };
+  setTimeout(tick, 200);
+}
 
 /** Озвучить текст; rate — скорость (по умолчанию 0.92, «медленнее» — ниже). */
 export function speak(text, rate = 0.92) {

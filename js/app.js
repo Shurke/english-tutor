@@ -1,41 +1,20 @@
 // Интерфейс и навигация: главный экран (модули), экран модуля (уроки), экран урока и итог.
 // Данные уроков — js/lessons.js, проверка ответов и ход урока — js/check.js, прогресс — js/progress.js.
 import './press.js';
-import './motion.js';
+import { playNav } from './motion.js';
 import './viewport.js';
 import { MODULES, moduleById, lessonById } from './lessons.js';
-import { newSession, currentStep, currentIndex, submit, advance } from './check.js';
-import { renderStepExercise } from './step-ui.js';
-import { summary, nextStep, turnedToday } from './summary-ui.js';
-import { sessionMemory } from './session-memory.js';
-import { sessionTrack } from './session-bar.js';
-import { soundSettingsCard } from './sound.js';
-import { xid } from './lesson-cards.js';
-import * as S from './srs.js';
-import { getState, today } from './srs-store.js';
-import { recordAnswer, isWeak, isUnsure } from './answer-log.js';
-import { quickSettingsCard } from './quick-settings.js';
 import * as P from './progress.js';
 import * as EP from './everyday-progress.js';
-import { renderWriteStep, renderCheck, renderSettings } from './letters-ui.js';
 import { renderActivity } from './activity-ui.js';
 import { renderToday, renderOffer, renderProgram, fillProgram } from './home-ui.js';
-import { renderTurnaround } from './turnaround-ui.js';
 import { cardSection } from './section-status.js';
-import { watchLongText } from './long-text.js';
-import * as Resume from './lesson-resume.js';
-import { hasPre } from './precheck.js';
-import { renderPrecheck } from './precheck-ui.js';
-import { logActivity, getActivity } from './activity-store.js';
-import { buzz } from './fx.js';
+import { isFirstRun, markOnboarded, wasOnboarded } from './tracks.js';
+import * as C from './home-cache.js';
+import { getActivity } from './activity-store.js';
 import { initPwa } from './pwa.js';
 import { icon } from './icons.js';
-import { backupSettingsCard } from './backup-ui.js';
-import { disputesCard } from './disputes.js';
-import { loadSpheres } from './topics.js';
-import { tabOf } from './tabs.js';
 import { h } from './dom.js';
-import { markEnglish } from './theory.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
@@ -55,6 +34,42 @@ const readingUi = () => import('./reading-ui.js');
 const everydayUi = () => import('./everyday-ui.js');
 const storyUi = () => import('./story-ui.js');
 const coachUi = () => import('./coach-ui.js');
+const lessonUi = () => import('./lesson-ui.js');
+const settingsUi = () => import('./settings-ui.js');
+const turnaroundUi = () => import('./turnaround-ui.js');
+const homeDataUi = () => import('./home-data.js');
+// Примеры выбранных сфер: их ждут экраны с данными, но не первая отрисовка.
+let spheresReady = null;
+const spheres = () => (spheresReady ??= import('./topics.js').then((m) => m.loadSpheres()).catch(() => {}));
+/** Следующий кадр уже на экране: всё, что не нужно для первой отрисовки, грузим после него. */
+const afterPaint = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); setTimeout(done, 100); });
+
+// Заранее: по касанию ссылки грузится её экран, остальные — по одному в простое, когда первый уже готов.
+const SCREEN_UI = {
+  progress: progressUi, checkpoint: checkpointUi, placement: placementUi, today: coachUi, quick: quickUi, review: reviewUi, w: wordsUi,
+  irregular: verbsUi, g: verbsUi, dictation: dictUi, everyday: everydayUi, reading: readingUi, r: readingUi, story: storyUi, s: storyUi,
+  my: myUi, phrases: phrasesUi, p: phrasesUi, depth: depthUi, i: idiomsUi, spheres: topicsUi, l: lessonUi, check: settingsUi, settings: settingsUi,
+};
+const MODULE_UI = { reading: readingUi, idioms: idiomsUi, words: wordsUi };
+function warm(hash) {
+  const [, kind, id] = hash.split('/');
+  const load = kind === 'm' ? MODULE_UI[id] : kind === 'spheres' && id === 'first' ? firstUi : SCREEN_UI[kind];
+  load?.().catch(() => {}); // не вышло — экран скажет об этом сам, когда его откроют
+}
+const idle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200)); // в Safari простоя нет
+let warmed = false;
+function warmRest() {
+  if (warmed) return;
+  warmed = true;
+  const queue = [...new Set(Object.values(SCREEN_UI))];
+  queue.push(turnaroundUi);
+  const next = () => { const load = queue.shift(); if (load) load().catch(() => {}).then(() => idle(next)); };
+  setTimeout(() => idle(next), 1000); // сразу после первой отрисовки не мешаем: ученик ещё читает экран
+}
+document.addEventListener('pointerdown', (e) => {
+  const a = e.target.closest?.('a[href^="#/"]');
+  if (a) warm(a.getAttribute('href'));
+}, { passive: true });
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -72,6 +87,7 @@ const plural = (n, one, few, many) => {
 // ---------- экраны ----------
 const SCREENS = ['home', 'course', 'practice', 'module', 'lesson', 'result', 'wscreen', 'check', 'settings'];
 function show(name, y = 0) {
+  playNav();
   for (const s of SCREENS) $('#' + s).hidden = s !== name;
   window.scrollTo(0, y);
   focusHeading(name);
@@ -107,46 +123,71 @@ function setNav(tab) {
   }
 }
 
+let painted = ''; // что сейчас нарисовано из расчёта: то же самое второй раз не рисуем
+// Самое первое открытие: «Сегодня» стоит сразу и целиком, но без предложения (за ним нужны все большие данные).
+// Пока блок тот же, предложение в него не вставляется: оно сдвинуло бы кнопку. Дальше — как у всех.
+let bare = false;
+let atBoot = true; // рисуется самый первый экран приложения
+
+function paint(data) {
+  painted = JSON.stringify(data);
+  renderToday($('#today'), data.plan, data.preview);
+  $('#review-summary').textContent = data.review.text;
+  $('#review-count').textContent = data.review.count;
+  $('#my-summary').textContent = data.my;
+  if (data.sections) fillProgram($('#modules'), data.sections);
+}
+
+/**
+ * Пока вместо «На сегодня» заглушка, то, что стоит ниже, не видно: иначе оно прыгает, когда приходит настоящий блок.
+ * Прозрачность, а не hidden: место занято, а появление без сдвига.
+ */
+function below(visible) {
+  for (const id of ['a2hs-hint', 'goal-slot', 'turnaround', 'today-foot']) { const el = document.getElementById(id); if (el) el.style.opacity = visible ? '' : '0'; }
+}
+
 /** Экраны «Сегодня», «Курс» и «Практика» рисуются одним проходом, показывается выбранный. */
 function renderRoot(tab = 'home') {
   const token = ++homeToken;
   for (const id of ROOTS) delete $('#' + id).dataset.ready;
   $('#today-date').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   renderProgram($('#modules'), MODULES, progress);
-  if (!$('#today').firstChild) $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true' }));
+  if (!$('#today').firstChild) {
+    let start = C.first();
+    if (start?.blank && !atBoot) start = null; // пришли изнутри приложения: данные уже догружаются, блок будет с предложением
+    // запомненное другой версией приложения могло не подойти по форме: тогда как без него
+    let shown = false;
+    if (start) { try { bare = start.blank; paint(start.data); shown = true; } catch (e) { console.error(e); bare = false; painted = ''; } }
+    if (!shown) { $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true', style: 'margin-top:30px' })); below(false); }
+  } else if (painted) fillProgram($('#modules'), JSON.parse(painted).sections ?? {});
   setNav(tab);
   show(tab, kept[tab]);
   onTab = tab;
   renderActivity($('#goal-slot'), tab === 'home');
-  renderTurnaround($('#turnaround'));
   fillHome(token, tab);
 }
 
-const NO_CARDS = 'Появится, когда вы выучите первые слова';
-
-/** Вторая фаза главного экрана: подгружаем данные слов и идиом, рисуем «На сегодня», план и подписи модулей. */
+/** Вторая фаза главного экрана: подгружаем данные слов и идиом, считаем «На сегодня», план и подписи модулей. */
 async function fillHome(token, tab) {
   try {
-    const { homePlan, allDone } = await import('./plan.js');
-    const My = await import('./myphrases.js');
+    if (painted) await afterPaint();
+    const [{ homeData }] = await Promise.all([homeDataUi(), spheres()]);
     if (token !== homeToken) return;
-    My.syncNow();
-    const due = S.dueCount(getState(), today());
-    $('#review-summary').textContent = due ? 'Слова и фразы, которые пора вспомнить'
-      : Object.keys(getState().cards).length ? allDone(getState(), today()) : NO_CARDS;
-    $('#review-count').textContent = due || '';
-    $('#my-summary').textContent = My.getCards().length ? My.countText(My.counts(My.getCards(), getState(), today())) : 'Фразы из ваших писем';
-    const plan = homePlan(progress);
-    const preview = plan.main && (plan.main.preview ?? (await import('./home-preview.js')).previewFor(plan.main));
-    const V = await import('./irregular.js');
+    const data = await homeData(progress);
     if (token !== homeToken) return;
-    renderToday($('#today'), plan, preview);
-    renderOffer($('#today-foot'), plan.offer);
-    const verbs = V.totalVerbs(), forms = ['глагол', 'глагола', 'глаголов'];
-    fillProgram($('#modules'), { ...plan.sections, verbs: cardSection(S.stats(getState(), today(), 'g:'), verbs, forms) });
-  } catch (e) { console.error(e); $('#today').replaceChildren(); }
+    bare &&= data.plan.main?.why?.[0] === C.BLANK.plan.main.why[0];
+    const view = bare ? { ...data, preview: null } : data;
+    if (JSON.stringify(view) !== painted) paint(view);
+    below(true);
+    C.remember(data);
+    // «раньше с ошибкой» стоит выше последней строки: сначала он, потом строка, чтобы ничего не сдвигалось
+    try { await (await turnaroundUi()).renderTurnaround($('#turnaround')); } catch (e) { console.error(e); }
+    if (token !== homeToken) return;
+    renderOffer($('#today-foot'), data.offer);
+  } catch (e) { console.error(e); $('#today').replaceChildren(); painted = ''; below(true); }
   if (token === homeToken && onTab === tab && kept[tab]) window.scrollTo(0, kept[tab]);
   if (token === homeToken) for (const id of ROOTS) $('#' + id).dataset.ready = '1';
+  warmRest();
 }
 
 function renderModule(m) {
@@ -181,158 +222,64 @@ function renderModule(m) {
   show('module');
 }
 
-// ---------- урок ----------
-let session = null;
-let memory = sessionMemory(); // ошибки и исправления этого занятия — для экрана итога
-const track = sessionTrack('lesson-count');
-$('#lesson .bar').append(track.el);
-
-/** Ответ в уроке: ошибка становится карточкой повторения и возвращается через интервалы. */
-function rememberAnswer(lesson, k, ok, info, source) {
-  const id = xid(lesson.id, k);
-  recordAnswer({ id, step: lesson.steps[k], lessonId: lesson.id, ok, info, source, apply: (state, o) => {
-    if (!o.ok) S.grade(state, id, false, today());
-    else if (o.weak && state.cards[id]) S.hold(state, id, today());
-  } });
-}
-
-const PHASE_RETRY = 'Ещё раз упражнения, где были ошибки';
-
-function startLesson(lesson) {
-  const saved = Resume.restore(lesson, Resume.read()); // начатый урок продолжается с того же шага
-  $('#lesson-title').textContent = lesson.title;
-  $('#lesson-exit').setAttribute('href', `#/m/${lesson.module}`);
-  // у уроков с входной проверкой пройденный и начатый урок идут сразу, остальные начинаются с предложения проверить себя
-  if (!saved && hasPre(lesson) && !P.isDone(progress, lesson.id)) return startPrecheck(lesson);
-  beginLesson(lesson, saved);
-}
-
-function beginLesson(lesson, saved = null) {
-  session = saved ?? newSession(lesson);
-  memory = sessionMemory();
-  track.reset();
-  $('#lesson-phase').textContent = PHASE_RETRY;
-  show('lesson');
-  renderStep();
-}
-
-/** Входная проверка: несколько упражнений урока без теории; всё верно — урок можно отметить пройденным. */
-function startPrecheck(lesson) {
-  const phase = $('#lesson-phase');
-  show('lesson');
-  phase.textContent = 'Входная проверка: без теории';
-  track.reset();
-  memory = sessionMemory();
-  renderPrecheck($('#step'), {
-    lesson,
-    onAnswer: (k, ok, info) => { track.mark(ok || isWeak(info)); rememberAnswer(lesson, k, ok, info, 'pre'); },
-    progress: (i, n, running) => {
-      track.el.hidden = !running;
-      if (running) track.set(i, n);
-      phase.hidden = !running;
-    },
-    onStart: () => beginLesson(lesson),
-    onKnown: () => finishKnown(lesson),
-  });
-}
-
-function finishKnown(lesson) {
-  P.markKnown(progress, lesson.id);
-  save();
-  showResult(lesson, { title: 'Урок отмечен пройденным', notes: ['Проверка без ошибок. Если захотите, пройдите урок с теорией ещё раз.'] });
-}
-
-function dock(label, onclick, props = {}) {
-  return h('div', { class: 'dock' }, h('button', { type: 'button', class: 'btn primary', onclick, ...props }, label));
-}
-
-function next() {
-  advance(session);
-  if (session.finished) finishSession();
-  else { Resume.write(session); renderStep(); }
-}
-
-function renderStep() {
-  const s = session, step = currentStep(s), host = $('#step');
-  if (s.phase === 'retry' && s.i === 0) track.reset();
-  track.el.hidden = false;
-  track.set(s.i, s.queue.length);
-  $('#lesson-phase').hidden = s.phase === 'main';
-  host.replaceChildren();
-  host.classList.remove('enter'); void host.offsetWidth; host.classList.add('enter'); // мягкое появление шага
-  window.scrollTo(0, 0);
-
-  if (step.goal === 'read') {
-    const theory = h('div', { class: 'theory', html: step.text });
-    markEnglish(theory);
-    host.append(theory, dock('Дальше', next, { id: 'btn-next' }));
-  } else if (step.goal === 'write') {
-    renderWriteStep(host, { lesson: s.lesson, step, onNext: next });
-  } else {
-    renderStepExercise(host, { ...step, cardId: xid(s.lesson.id, currentIndex(s)) }, {
-      onNext: next,
-      wrongNote: s.phase === 'main' ? 'Это упражнение повторится в конце урока.' : null,
-      onAnswer: (ok, info = {}) => {
-        track.mark(ok || isWeak(info));
-        memory.note(xid(s.lesson.id, currentIndex(s)), ok, info, { step });
-        if (s.phase === 'main') rememberAnswer(s.lesson, currentIndex(s), ok, info, 'lesson'); // повтор в конце не считаем дважды
-        submit(s, ok || isWeak(info), isUnsure(ok, info));
-      },
-    });
-  }
-}
-
-function finishSession() {
-  const lesson = session.lesson, n = session.mistakes;
-  const total = lesson.steps.filter((s) => s.goal !== 'read' && s.goal !== 'write').length - session.unsure;
-  Resume.clear(lesson.id);
-  P.finishLesson(progress, lesson.id, n);
-  save();
-  logActivity({ lessons: 1 });
-  showResult(lesson, {
-    // total 0 — все ответы неуверенные: счёта нет, строки «0 из 0» тоже
-    title: n === 0 && total ? 'Урок пройден без ошибок' : undefined, total, right: total - n,
-    own: memory.own(), fixed: memory.fixed(), back: memory.back(getState(), today(), session.failed.map((k) => xid(lesson.id, k))),
-  });
-  if (n === 0) buzz([15, 30, 15]);
-}
-
-/** Итог урока; главная кнопка — следующий шаг с «Сегодня». */
-function showResult(lesson, data) {
-  const turned = turnedToday(memory.seen(), memory.fixedIds());
-  summary({
-    host: $('#result'), sub: `«${lesson.title}»`, turned, since: memory.startedAt, ...data, ids: { title: 'result-title' },
-    next: nextStep().then((a) => a && { ...a, id: 'result-next' }),
-    close: `#/m/${lesson.module}`,
-    links: [{ label: 'К урокам', href: `#/m/${lesson.module}`, id: 'result-list' }, { label: 'Пройти заново', href: `#/l/${lesson.id}`, id: 'result-again' }],
-  });
-  show('result');
-}
-
 // ---------- маршруты ----------
-/** Экраны слов и идиом: показать заглушку сразу, данные подгрузить, потом нарисовать (если ученик за это время не ушёл). */
-async function lazyScreen(load, draw) {
-  const hash = location.hash, host = $('#wscreen');
-  host.replaceChildren(h('p', { class: 'sub', role: 'status' }, 'Загрузка…'));
-  show('wscreen');
-  const mod = await load();
-  if (location.hash !== hash) return;
-  draw(mod, host, hash.split('/')[2]);
-  focusHeading('wscreen');
+// Прежний экран остаётся на месте, пока новый не готов. Признак загрузки появляется, только если ждать дольше BUSY_MS.
+const BUSY_MS = 150;
+let seq = 0; // номер перехода: опоздавшая загрузка ничего не рисует
+let busyTimer = 0;
+function pending(on) {
+  clearTimeout(busyTimer);
+  $('#busy').hidden = true;
+  $('#main').toggleAttribute('aria-busy', on);
+  if (on) busyTimer = setTimeout(() => { $('#busy').hidden = false; }, BUSY_MS);
+}
+
+/** Подгрузить модуль экрана и нарисовать, если ученик за это время не ушёл. paint сам показывает свой экран. */
+async function lazy(load, paint, tab = null) {
+  const n = ++seq;
+  pending(true);
+  let mod = null;
+  try { [mod] = await Promise.all([load(), spheres()]); } catch (e) { console.error(e); }
+  if (n !== seq) return;
+  setNav(tab);
+  if (mod) await paint(mod, n);
+  else {
+    show('wscreen');
+    $('#wscreen').replaceChildren(h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/' }, icon('back'), 'Назад')),
+      h('p', { class: 'sub', role: 'status' }, 'Не удалось открыть экран. Проверьте связь и попробуйте ещё раз.'));
+  }
+  if (n !== seq) return;
+  pending(false);
+  warmRest();
+}
+
+/** Экраны в #wscreen: слова, идиомы, чтение и остальные разделы. */
+function lazyScreen(load, draw, tab = null) {
+  const hash = location.hash;
+  return lazy(load, async (mod, n) => {
+    const host = $('#wscreen');
+    host.replaceChildren();
+    show('wscreen');
+    const drawn = draw(mod, host, hash.split('/')[2]);
+    // асинхронный рисунок (серия, диктант) ещё пуст: ждём, пока появится содержимое
+    if (!host.firstChild) await drawn;
+    // фокус — после кадра: сразу он заставил бы считать вёрстку длинного экрана в той же задаче
+    if (n === seq) requestAnimationFrame(() => setTimeout(() => { if (n === seq) focusHeading('wscreen'); }));
+  }, tab);
 }
 
 function route() {
   const [, kind, id] = location.hash.split('/');
   keepScroll();
-  setNav(null);
-  if (kind === 'course' || kind === 'practice') return renderRoot(kind);
+  if (kind === 'course' || kind === 'practice') { seq++; pending(false); return renderRoot(kind); }
   if (kind === 'progress' && !id) {
-    setNav('progress');
     return lazyScreen(progressUi, async (m, host) => {
+      const n = seq;
       await m.renderProgress(host);
+      if (n !== seq) return;
       window.scrollTo(0, kept.progress || 0);
       onTab = 'progress';
-    });
+    }, 'progress');
   }
   if (kind === 'spheres') {
     return id === 'first' ? lazyScreen(firstUi, (m, host) => m.renderFirst(host)) : lazyScreen(topicsUi, (m, host) => m.renderSpheres(host));
@@ -352,7 +299,7 @@ function route() {
   if (kind === 'r') return lazyScreen(readingUi, (m, host, id) => m.renderText(host, id));
   if (kind === 'm' && id === 'reading') return lazyScreen(readingUi, (m, host) => m.renderReading(host));
   if (kind === 'story') return lazyScreen(storyUi, (m, host) => m.renderStory(host));
-  if (kind === 's') return lazyScreen(storyUi, (m, host, id) => m.renderEpisode(host, id));
+  if (kind === 's') return lazyScreen(async () => { const m = await storyUi(); await m.preloadEpisode(id); return m; }, (m, host) => m.renderEpisode(host, id));
   if (kind === 'my') return lazyScreen(myUi, (m, host) => m.renderMy(host));
   if (kind === 'phrases') return lazyScreen(phrasesUi, (m, host) => m.renderPhrases(host));
   if (kind === 'p') return lazyScreen(phrasesUi, (m, host, deck) => m.startPhraseDeck(host, deck));
@@ -360,30 +307,22 @@ function route() {
   if (kind === 'i') return lazyScreen(idiomsUi, (m, host, deck) => m.startIdiomDeck(host, deck));
   if (kind === 'm' && id === 'idioms') return lazyScreen(idiomsUi, (m, host) => m.renderIdiomsModule(host));
   if (kind === 'm' && id === 'words') return lazyScreen(wordsUi, (m, host) => m.renderWordsModule(host));
+  if (kind === 'l') {
+    const l = lessonById(id);
+    if (l) return lazy(lessonUi, (m) => m.startLesson(l, { progress, save, show }));
+  }
+  if (kind === 'check') return lazy(settingsUi, (m) => { m.renderCheck($('#check')); show('check'); });
+  if (kind === 'settings') return lazy(settingsUi, (m) => { m.renderSettings($('#settings')); show('settings'); });
+  seq++; // дальше экраны, которые рисуются сразу: незаконченная загрузка больше не нужна
+  pending(false);
+  setNav(null);
   if (kind === 'm') {
     const m = moduleById(id);
     if (m && !m.soon) return renderModule(m);
-  } else if (kind === 'l') {
-    const l = lessonById(id);
-    if (l) return startLesson(l);
-  } else if (kind === 'check') {
-    renderCheck($('#check'));
-    return show('check');
-  } else if (kind === 'settings') {
-    renderSettings($('#settings'));
-    // порядок групп: Тема, Сколько заданий в день, Быстрое занятие, Примеры к словам, Звуки ответов, Ваши данные
-    $('#settings #goal-status').closest('.card').after(quickSettingsCard());
-    const data = $('#data-group');
-    data.before(soundSettingsCard());
-    data.querySelector('p').after(backupSettingsCard());
-    const disputes = disputesCard();
-    if (disputes) data.append(disputes);
-    return show('settings');
   }
   renderRoot('home');
 }
 for (const el of document.querySelectorAll('[data-icon]')) el.replaceChildren(icon(el.dataset.icon));
-watchLongText($('#main'));
 // повторное нажатие активной вкладки — наверх
 $('#tabs').addEventListener('click', (e) => {
   const a = e.target.closest('a[aria-current="page"]');
@@ -397,16 +336,18 @@ $('#wscreen').addEventListener('click', (e) => {
   if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
 });
 /** Первый запуск: ни прогресса, ни занятий — один раз показываем три вводных экрана. */
-async function start() {
+function start() {
   try {
-    const { isFirstRun, markOnboarded, wasOnboarded } = await import('./tracks.js');
-    const act = Object.keys(getActivity().days ?? {}).length;
-    if (!location.hash.replace('#', '').replace('/', '') && isFirstRun({ lessons: Object.keys(progress.lessons).length, cards: Object.keys(getState().cards).length, activeDays: act, shown: wasOnboarded() })) {
+    const cards = Object.keys(JSON.parse(localStorage.getItem('english-tutor-srs') || 'null')?.cards ?? {}).length;
+    const activeDays = Object.keys(getActivity().days ?? {}).length;
+    if (!location.hash.replace('#', '').replace('/', '') && isFirstRun({ lessons: Object.keys(progress.lessons).length, cards, activeDays, shown: wasOnboarded() })) {
       markOnboarded();
       history.replaceState(null, '', '#/spheres/first');
     }
   } catch { /* без экрана первого запуска */ }
   route();
 }
-loadSpheres().then(start, start); // примеры выбранных сфер подгружаются до первого экрана
-initPwa();
+initPwa(); // до start: подсказка про «Домой» должна быть на месте, когда решается, что пока не показывать
+start();
+atBoot = false;
+afterPaint().then(() => import('./long-text.js')).then((m) => m.watchLongText($('#main'))).catch(() => {});

@@ -55,9 +55,10 @@ export function renderToday(host, plan, preview) {
   if (away) box.append(h('p', { class: 'back-line', id: 'today-back' }, `Вы не занимались ${away} ${plural(away, 'день', 'дня', 'дней')}. Всё, что вы выучили, на месте.`));
   if (plan.coachDone) box.append(h('p', { class: 'back-line', id: 'today-done' }, 'Занятие на сегодня закончено.'));
   if (main) {
-    const what = main.view.head ? headEl(main.view.head) : preview && previewEl(preview, main.href);
+    const { head, go } = main.view;
+    const what = head ? headEl(head) : preview && previewEl(preview, main.href);
     if (what) box.append(what);
-    box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id }, main.view.go));
+    box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id }, go));
   }
   const under = underButton(plan);
   // сначала сколько времени, потом каждая причина своей строкой
