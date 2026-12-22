@@ -17,6 +17,33 @@ export default async function ({ newPage, URL0, phone, check, noOverflow }) {
   check(found[0] === 'w:amend' && found[1] === 'w:amend' && found[2] === 'g:go' && found[3] === 'w:deadline', `формы слова находят карточку (${found})`);
   check(found[4] === null && found[5] === null, 'чего нет в словаре — не находится');
 
+  // служебные глаголы и заведомо не те значения; своя карточка служебный глагол не открывает
+  const skipped = await p.evaluate(async () => {
+    const { lookup } = await import('./js/tap-words.js');
+    const own = new Map(['did', 'was', 'check'].map((w) => [w, ['u:' + w]]));
+    const all = 'be am is are was were been being have has had having do does did done doing can could may might will would shall should must';
+    return {
+      service: all.split(' ').filter((w) => lookup(w, own, {}) !== null),
+      wrong: ['check', 'clear', 'mistake', 'regards', 'going', 'forward', 'minutes', 'fine', 'let\u2019s'].filter((w) => lookup(w, new Map(), {}) !== null),
+      right: [lookup('check', own, {}), lookup('found', own, {}), lookup('declined', own, {}), lookup('let', own, {}), lookup('founded', own, {})],
+    };
+  });
+  check(!skipped.service.length, `служебные и модальные глаголы не открываются (${skipped.service})`);
+  check(!skipped.wrong.length, `слова с не тем значением не открываются (${skipped.wrong})`);
+  check(skipped.right.join() === 'u:check,g:find,w:decline,g:let,w:found', `своя «check», found → find, declined → decline (${skipped.right})`);
+
+  // черта — один раз на карточку, под первым появлением
+  const marks = () => p.evaluate(() => {
+    const all = [...document.querySelectorAll('#lesson .tw')], first = new Map();
+    for (const el of all) if (!first.has(el.dataset.card)) first.set(el.dataset.card, el);
+    return {
+      repeats: all.length - first.size,
+      wrong: all.filter((el) => (getComputedStyle(el).textDecorationLine === 'underline') !== (first.get(el.dataset.card) === el)).map((el) => el.textContent),
+    };
+  });
+  const m = await marks();
+  check(m.repeats > 0 && !m.wrong.length, `черта только под первым появлением (повторов ${m.repeats}, не так: ${m.wrong})`);
+
   const theory = await words('.theory .tw');
   check(theory.length > 0 && !theory.includes('the'), `в правиле помечены только словарные слова (${theory.slice(0, 6)})`);
   await p.click('.theory .tw >> nth=0');
@@ -57,4 +84,58 @@ export default async function ({ newPage, URL0, phone, check, noOverflow }) {
   await p.waitForSelector('#wscreen .wc-ex .tw, #wscreen .wc-ex');
   await p.waitForTimeout(300);
   check(!(await words('#wscreen .wcard .stem .tw')).length, 'заголовок карточки не помечен');
+
+  // урок по ссылке: слова нажимаются сразу, без очереди простоя
+  const q = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
+  await q.addInitScript(() => {
+    window.requestIdleCallback = () => 0;
+    window.__walks = 0; // обходы текста, сделанные переводом
+    const walker = document.createTreeWalker.bind(document);
+    document.createTreeWalker = (...a) => { if (new Error().stack.includes('tap-words')) window.__walks++; return walker(...a); };
+  });
+  await q.goto(URL0 + '#/l/basics');
+  await q.waitForSelector('#lesson .theory .tw', { timeout: 5000 });
+  check(true, 'урок по ссылке: слова помечены без простоя');
+  const walks = () => q.evaluate(() => window.__walks);
+  await q.waitForTimeout(200);
+  const before = await walks();
+  await q.waitForTimeout(300);
+  check((await walks()) === before, `свои правки второго прохода не вызывают (${before})`);
+
+  // набор текста со счётчиком слов: страница не обходится
+  await q.goto(URL0 + '#/r/feedback-chain');
+  await q.click('#rd-questions');
+  for (let i = 0; i < 12 && !(await q.$('#rd-to-summary')); i++) {
+    await q.click('#rd-step .opt >> nth=0');
+    await q.click('#rd-step .dock .btn.primary');
+  }
+  await q.click('#rd-to-summary');
+  await q.waitForSelector('#rd-sum-text');
+  await q.waitForTimeout(200);
+  const typed = await walks();
+  await q.locator('#rd-sum-text').pressSequentially('We have a new plan for the project and the budget.');
+  check((await walks()) === typed, 'набор текста не вызывает обхода');
+
+  // своё предложение: разбор уже показан, но ученик ещё решает — слова задания закрыты
+  await q.goto(URL0 + '#/course');
+  const model = await q.evaluate(async () => {
+    const { lessonById } = await import('./js/lessons.js');
+    const { newSession } = await import('./js/check.js');
+    const Resume = await import('./js/lesson-resume.js');
+    const session = newSession(lessonById('request'));
+    session.i = session.queue.findIndex((k) => session.lesson.steps[k].goal === 'upgrade');
+    Resume.write(session);
+    return session.lesson.steps[session.queue[session.i]].models[0];
+  });
+  await q.goto(URL0 + '#/l/request');
+  await q.fill('#upgrade-text', model);
+  await q.click('#btn-check');
+  await q.waitForSelector('#btn-match');
+  await q.waitForSelector('#feedback .up-models .tw'); // разбор помечен — значит, проход был
+  check((await q.locator('#step .tf-text .tw').count()) === 0, 'пока ученик решает «Совпало / Нет», задание без перевода');
+  await q.click('#btn-match');
+  await q.waitForSelector('#step .tf-text .tw', { timeout: 5000 });
+  check(true, 'после решения слова задания нажимаются');
+  check(!q.errors.length, `ошибок в консоли нет ${q.errors.join(' | ')}`);
+  await q.context().close();
 }

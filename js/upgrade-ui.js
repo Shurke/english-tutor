@@ -65,7 +65,9 @@ export function renderUpgrade(host, step, { onAnswer, onNext, wrongNote = null, 
           ? h('ul', {}, ...issues.map((i) => h('li', {}, h('b', {}, `${LEVELS[i.level]}: `), i.message)))
           : h('p', { class: 'sub' }, 'Проверка текста: замечаний нет.')),
         modelsEl, ...checklist);
+      fb.dataset.pending = ''; // ответ ещё не окончательный: слова задания не переводятся (js/tap-words.js)
       const decide = (ok) => {
+        delete fb.dataset.pending;
         onAnswer(ok, info);
         signal(ok);
         fb.classList.add(ok ? 'right' : 'wrong');

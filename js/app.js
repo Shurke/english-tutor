@@ -253,6 +253,8 @@ async function lazy(load, paint, tab = null) {
   }
   if (n !== seq) return;
   pending(false);
+  // перевод по нажатию — сразу после первой отрисовки экрана, не дожидаясь простоя
+  if (mod) afterPaint().then(tapWords).catch(() => {}); // без него экран тот же, только слова не нажимаются
   warmRest();
 }
 

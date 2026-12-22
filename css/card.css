@@ -18,7 +18,5 @@ html:has(#card[open]) { overflow: hidden; }
   .cd-grab { display: none; }
   .cd-body { padding-bottom: 20px; }
 }
-/* слово из словаря в пояснении или примере: нажатие открывает карточку */
-.tw { cursor: pointer; text-decoration: underline dotted var(--hair-2); text-decoration-thickness: 1.5px; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
 /* фокус вернулся на то, что нажали пальцем или мышью: рамка там ни к чему */
 [data-quiet]:focus, [data-quiet]:focus-visible { outline: none; }
