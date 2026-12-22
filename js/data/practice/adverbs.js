@@ -71,7 +71,7 @@ export default {
           '[usually|normally|generally] he is late [for|to] [the|] morning meetings',
           'he tends to be late [for|to] [the|] morning meetings',
           'he is usually late [for|to] the morning meeting'],
-        also: [{ answers: ['he [usually|normally] [arrives|comes] late [for|to] [the|] morning meetings'], say: 'Верно. Ещё частый вариант: be usually late.' }, { answers: ['he usually turns up late [for|to] morning meetings'], say: 'Верно. Ещё частый вариант: be usually late.' }],
+        also: [{ answers: ['he [usually|normally] [arrives|comes] late [for|to] [the|] morning meetings'], say: 'Верно. Ещё частый вариант: He is usually late.' }, { answers: ['he usually turns up late [for|to] morning meetings'], say: 'Верно. Ещё частый вариант: He is usually late.' }],
         near: [{ answers: ['he is often late [for|to] [the|] morning meetings'], say: 'Often — «часто», а на экране «обычно».' }],
         traps: [{ answers: ['he [usually|normally] is late [for|to|on] [the|] morning meetings'], say: 'С be наречие частоты ставят после глагола: is usually.' },
           { answers: ['he is usually lates [for|to] [the|] morning meetings', 'he usually late [for|to] [the|] morning meetings'], say: 'Нужно is usually late.', exact: true },
