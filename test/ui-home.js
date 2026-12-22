@@ -45,7 +45,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   const oneStep = async (label) => {
     const r = await p.evaluate(() => ({
       primary: document.querySelectorAll('#home .btn.primary').length, main: document.querySelector('#today-go').getAttribute('href'),
-      items: [...document.querySelectorAll('#plan a')].map((a) => a.getAttribute('href')), next: document.querySelectorAll('#home .next').length,
+      items: [...document.querySelectorAll('#plan a:not([data-plan="story"])')].map((a) => a.getAttribute('href')), next: document.querySelectorAll('#home .next').length,
     }));
     check(r.primary === 1 && !r.next && r.items.length <= 2 && !r.items.includes(r.main), `${label}: один главный шаг (${r.main}; ещё ${r.items.join(', ') || '—'})`);
   };

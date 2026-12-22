@@ -43,7 +43,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const top = await p.evaluate(() => ({ hero: document.querySelector('#home .hero').getBoundingClientRect().bottom, go: document.querySelector('#today-go').getBoundingClientRect().bottom }));
     check(top.hero < 100, `шапка компактная (${Math.round(top.hero)}px)`);
     check(top.go < 600, `главная кнопка в первом экране (${Math.round(top.go)}px)`);
-    check(await visible(p, '#plan') && (await p.locator('#plan a').count()) === 2 && (await p.locator('#plan [data-plan="quick"]').count()) === 0, 'под главной кнопкой — урок и чтение; тренировать пока нечего, быстрого занятия в списке нет');
+    check(await visible(p, '#plan') && (await p.locator('#plan a:not([data-plan="story"])').count()) === 2 && (await p.locator('#plan [data-plan="quick"]').count()) === 0, 'под главной кнопкой — урок и чтение; тренировать пока нечего, быстрого занятия в списке нет');
     check(await noOverflow(p), 'нет горизонтальной прокрутки');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
@@ -53,7 +53,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     await seed(p, 'english-tutor-srs', { cards: { 'w:allocate': { box: 1, due: t - 1, seen: 1, lapses: 0, last: t - 2 }, 'w:clarify': { box: 1, due: t, seen: 1, lapses: 0, last: t - 2 } }, newDay: 0, newCount: 0 });
     await p.goto(URL0);
     check((await p.textContent('#today-go')) === 'Повторить 2 карточки', 'при повторениях: кнопка «Повторить 2 карточки»');
-    check((await p.locator('#plan a').count()) === 2, 'повторение вверху, ниже два второстепенных');
+    check((await p.locator('#plan a:not([data-plan="story"])').count()) === 2, 'повторение вверху, ниже два второстепенных');
     check((await p.locator('.week .pen').count()) === 0, 'без занятий галочек нет');
     await p.context().close();
   }

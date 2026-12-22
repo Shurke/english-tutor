@@ -33,7 +33,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   const p = await open(view());
   await p.addInitScript(() => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); localStorage.removeItem('english-tutor-story'); } });
   await go(p, '#/course', '#course[data-ready]');
-  check((await p.textContent('#track-adv [data-track-row="story"] small')) === 'Сериал на английском, 8 серий', 'строка «История» в «Курсе»');
+  check((await p.textContent('#course-story small')) === 'Сериал на английском, 8 серий', 'строка сериала в «Курсе»');
   await p.click('[data-track-row="story"]');
   await p.waitForSelector('#st-list');
   check((await p.locator('.st-ep').count()) === 8 && (await p.textContent('#st-start')) === 'Начать', 'список: 8 серий и «Начать»');

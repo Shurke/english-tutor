@@ -125,9 +125,9 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     await p.context().close();
     const q = await newPage({ ...view, onboarding: true });
     await q.goto(URL0);
-    await q.waitForSelector('#spheres');
-    check(q.url().endsWith('#/spheres/first') && !(await barState(q)).shown, 'первый запуск: «Ваша сфера» без меню');
-    await q.click('#spheres-skip');
+    await q.waitForSelector('.firstrun');
+    check(q.url().endsWith('#/spheres/first') && !(await barState(q)).shown, 'первый запуск: вводные экраны без меню');
+    await q.click('#first-skip');
     await q.waitForSelector('#home[data-ready]');
     check((await barState(q)).on === 'home', 'после пропуска — «Сегодня» с меню');
     await q.context().close();

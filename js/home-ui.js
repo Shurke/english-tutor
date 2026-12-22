@@ -1,7 +1,8 @@
 // «Сегодня» и «Курс»: только отрисовка. Данные слов и идиом сюда не импортируются.
-import { h, plural } from './dom.js';
+import { h, mixed, plural } from './dom.js';
 import { icon } from './icons.js';
 import { TRACKS } from './tracks.js';
+import { storyStatus } from './story-entry.js';
 import * as P from './progress.js';
 import { read } from './lesson-resume.js';
 import { lessonSection } from './section-status.js';
@@ -54,7 +55,7 @@ export function renderToday(host, plan, preview) {
   for (const line of under.why) box.append(h('p', { class: 'today-why' }, line));
   if (items.length) {
     box.append(h('ul', { class: 'plan', id: 'plan', 'aria-label': 'Другие занятия на сегодня' }, ...items.map((a) => h('li', {},
-      row({ href: a.href, 'data-plan': a.id }, null, h('b', {}, a.title), a.sub ? h('small', {}, a.sub) : null)))));
+      row({ href: a.href, 'data-plan': a.id }, null, h('b', a.id === 'story' ? { lang: 'en' } : {}, a.title), a.sub ? h('small', {}, ...mixed(a.sub)) : null)))));
   }
   host.replaceChildren(box);
 }
@@ -98,7 +99,11 @@ export function renderProgram(host, modules, progress) {
     }
     return el;
   };
-  host.replaceChildren(...TRACKS.map((t) => h('section', { class: 'track', id: `track-${t.id}`, 'aria-labelledby': `track-${t.id}-title` },
+  // сериал — отдельной строкой над направлениями
+  const story = storyStatus();
+  const serial = row({ href: story.href, id: 'course-story', 'data-track-row': 'story' }, null,
+    h('b', { class: 'en', lang: 'en' }, story.title), h('small', {}, ...mixed(story.text)));
+  host.replaceChildren(h('div', { class: 'list story-entry' }, serial), ...TRACKS.map((t) => h('section', { class: 'track', id: `track-${t.id}`, 'aria-labelledby': `track-${t.id}-title` },
     h('h2', { id: `track-${t.id}-title` }, t.title), h('div', { class: 'list' }, ...t.rows.map(rowOf)))));
 }
 

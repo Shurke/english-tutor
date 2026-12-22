@@ -1,7 +1,6 @@
 // Три направления курса на экране «Курс» и в «Прогрессе». Чистые данные и функции без DOM.
 // Каждый модуль и инструмент стоит ровно в одном направлении; в «Инструментах» остаётся то, чего нет в направлениях.
 import { MODULES } from './lessons.js';
-import { storyStatus } from './story-entry.js';
 
 /** Куда ведёт строка «Повседневный английский» в «Базе». Сейчас это модуль «Общий английский»; агент everyday меняет только эту функцию. */
 export const everydayHref = () => '#/m/general';
@@ -24,7 +23,6 @@ export const TRACKS = [
     { type: 'link', id: 'check', tool: 'check', href: '#/check', title: 'Проверить мой текст', sub: 'Ошибки и стиль в вашем письме' },
   ] },
   { id: 'adv', title: 'Продвинутый уровень', rows: [
-    { type: 'link', id: 'story', href: '#/story', title: 'История', get sub() { return storyStatus().text; } },
     { type: 'module', id: 'advanced' },
     { type: 'module', id: 'reading' },
     { type: 'link', id: 'checkpoint', href: '#/checkpoint', title: 'Контрольная и путь к C1', sub: 'Раз в 28 дней: 15–20 минут' },
@@ -38,7 +36,7 @@ export const trackOfModule = (id) => TRACKS.find((t) => t.rows.some((r) => r.typ
 export const modulesOf = (trackId) => TRACKS.find((t) => t.id === trackId).rows.filter((r) => r.type === 'module').map((r) => MODULES.find((m) => m.id === r.id));
 
 const FIRST_KEY = 'english-tutor-onboarded';
-/** Первый запуск: нет ни пройденных уроков, ни карточек, ни занятий, и экран «Ваша сфера» ещё не показывали. */
+/** Первый запуск: нет ни пройденных уроков, ни карточек, ни занятий, и вводные экраны ещё не показывали. */
 export const isFirstRun = ({ lessons = 0, cards = 0, activeDays = 0, shown = false }) => !shown && !lessons && !cards && !activeDays;
 export const markOnboarded = () => { try { localStorage.setItem(FIRST_KEY, '1'); } catch { /* без сохранения */ } };
 export const wasOnboarded = () => { try { return localStorage.getItem(FIRST_KEY) === '1'; } catch { return false; } };

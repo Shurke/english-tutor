@@ -19,6 +19,9 @@ import './myphrases.js'; // источник карточек «u:»: свои �
 import { cardSection, lessonSection } from './section-status.js';
 import { readHistory } from './placement.js';
 import * as CP from './checkpoint.js';
+import { nextEpisode, storyStatus } from './story-entry.js';
+import * as ST from './story.js';
+import { getActivity } from './activity-store.js';
 
 const words = (n) => `${n} ${plural(n, 'слово', 'слова', 'слов')}`;
 const phrases = (n) => `${n} ${plural(n, 'выражение', 'выражения', 'выражений')}`;
@@ -135,6 +138,17 @@ function note(state, t, main) {
   return `Всё повторено. Следующие повторения — ${k === 1 ? 'завтра' : `через ${k} ${plural(k, 'день', 'дня', 'дней')}`}: ${n}.`;
 }
 
+/** Строка сериала на «Сегодня»: если есть что читать и серия начата или уже было хотя бы одно занятие. */
+function storyLine(progress) {
+  if (!nextEpisode()) return null;
+  let started = false;
+  try { started = ST.started(ST.load(localStorage.getItem(ST.KEY))); } catch { /* localStorage недоступен */ }
+  const studied = Object.keys(progress.lessons).length > 0 || Object.keys(getActivity().days ?? {}).length > 0;
+  if (!started && !studied) return null;
+  const { title, text, href } = storyStatus();
+  return { id: 'story', href, title, sub: text };
+}
+
 export function homePlan(progress) {
   const state = getState(), t = today();
   const lesson = nextLesson(progress), deck = nextDeck(state);
@@ -147,8 +161,10 @@ export function homePlan(progress) {
   const general = MODULES.find((m) => m.id === 'general');
   const placement = !readHistory().length && !S.stats(state, t, 'w:').total; // тест не проходили и «Слова» не начаты
   const shown = [plan.main, ...plan.items].some((a) => a?.id === 'checkpoint');
+  const story = storyLine(progress);
   return {
     ...plan,
+    items: story ? [...plan.items, story] : plan.items,
     note: note(state, t, plan.main),
     // одна строка-предложение под кнопками «Сегодня», по приоритету: контрольная (если её нет среди шагов), затем тест слов
     offer: !shown && cp ? { id: 'checkpoint', kind: cp } : placement ? { id: 'placement' } : null,
