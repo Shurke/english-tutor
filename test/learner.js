@@ -86,6 +86,43 @@ export default async function run({ check }) {
     check(errs() === beforeLate && getState().cards[id].lapses === 2 && L.load(mem.get(L.KEY)).misses.length === 1, 'опоздал: ошибка карточки, но не вида и не в перелом');
     A.recordAnswer({ id: 'w:allocate', ex: { type: 'recall' }, ok: false, info: { given: 'x' }, source: 'review' });
     check(L.load(mem.get(L.KEY)).misses.length === 1, 'ввод без смысла в перелом не пишется');
+    // проверка не уверена (info.unsure): у карточки ничего не отнимается, модель ученика не меняется
+    const model = () => { const m = L.load(mem.get(L.KEY)); return JSON.stringify([m.kinds, m.misses]); };
+    const before = model(), strong = { box: 4, lv: 2, s: 40, d: 5, lapses: 1, seen: 6, last: today() - 20, due: today() + 20 };
+    getState().cards[id] = { ...strong };
+    A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: false, info: { given: 'at', unsure: true }, source: 'lesson', apply: grade(false) });
+    check(model() === before, 'неуверенная проверка: виды и переломы те же');
+    check(JSON.stringify(getState().cards[id]) === JSON.stringify({ ...strong, due: today() + 1 }), 'карточка с s = 40: всё прежнее, придёт завтра');
+    A.recordAnswer({ id: 'x:gr-prepositions:2', step, lessonId: 'gr-prepositions', ok: false, info: { unsure: true }, source: 'lesson', apply: grade(false) });
+    const made = getState().cards['x:gr-prepositions:2'];
+    check(made.lapses === 0 && made.due === today() + 1 && model() === before, 'карточки не было: заведена на завтра без ошибки');
+    A.recordAnswer({ id: 'w:none', ex: { type: 'type' }, ok: false, info: { unsure: true }, source: 'deck' });
+    check(!getState().cards['w:none'], 'в колоде новую карточку заводит сама колода');
+    const row = JSON.parse(mem.get(L.LOG_KEY)).findLast((r) => r[1] === id);
+    check(row[2] === 0 && row[4] === 0 && L.load(mem.get(L.KEY)).served[id] === today(), 'в журнале — неверно без стабильности, задание отмечено показанным');
+    const was = errs();
+    A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: false, info: { given: 'at', kind: 'prepositions' }, source: 'lesson', apply: grade(false) });
+    check(errs() !== was && getState().cards[id].box === 1 && getState().cards[id].lapses === 2 && getState().cards[id].s < 40, 'обычная ошибка с видом по-прежнему пишется и отнимает крепость');
+    // обрывок или мусор вместо перевода: обычная ошибка карточки, а вид и перелом не пишутся
+    const was2 = model();
+    getState().cards[id] = { ...strong };
+    A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: false, info: { given: 'zzz', noKind: true }, source: 'lesson', apply: grade(false) });
+    check(getState().cards[id].lapses === 2 && getState().cards[id].box === 1 && model() === was2, 'не попытка: ошибка карточки, но не вида и не в перелом');
+
+    // что считать настоящей попыткой (js/answer-attempt.js)
+    const { checkAnswer } = await import('../js/answer-check.js'), { reasonInfo } = await import('../js/answer-attempt.js');
+    const tr = { goal: 'translate', ru: 'x', answers: ['Could you send me the report before Friday?'] };
+    const told = (st, v) => JSON.stringify(reasonInfo(st, v, checkAnswer(st, v)));
+    check(told(tr, 'Could you send me the report by Friday afternoon?') === '{"unsure":true}', 'полный перевод, в котором проверка не уверена: unsure');
+    const junk = ['zzz', 'zzz qqq', 'I do not know', 'Could', 'Could you send me'];
+    check(junk.every((v) => !told(tr, v).includes('unsure')), `«не знаю», мусор, слово и половина образца не защищены: ${junk.map((v) => told(tr, v)).join(' ')}`);
+    check(told({ goal: 'cloze', text: 'We met ___ Monday.', answers: ['on'] }, 'zzz') === '{}', 'в пропуске unsure не действует: обычная ошибка с видом урока');
+    const { sessionMemory } = await import('../js/session-memory.js');
+    const sm = sessionMemory(), info = { given: 'at', expected: 'on', unsure: true };
+    sm.note(id, false, info, { step });
+    sm.note(id, true, { given: 'on', expected: 'on' }, { step });
+    const back = sm.back(getState(), getState().cards[id].due - 1);
+    check(!sm.fixed().length && !sm.own().list.length && back[0]?.en === 'We met on Monday.', 'в итоге: не «исправлено» и не «ваше», но вернётся завтра');
     store.saveState();
     check(mem.get('english-tutor-srs-before-coach')?.includes('"box":3') && !mem.get('english-tutor-srs-before-coach').includes('"s":'), 'прежняя строка сохранена один раз перед новым форматом');
   } finally {

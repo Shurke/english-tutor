@@ -12,7 +12,7 @@ import './phrases.js'; // и «p:» (разговорные фразы)
 import './everyday.js'; // и «e:» (повседневный английский)
 import { syncNow } from './myphrases.js'; // и «u:» (мои фразы)
 import { renderExercise } from './exercise-ui.js';
-import { recordAnswer } from './answer-log.js';
+import { recordAnswer, isUnsure } from './answer-log.js';
 import { summary, nextStep, turnedToday } from './summary-ui.js';
 import { sessionMemory } from './session-memory.js';
 import { logActivity } from './activity-store.js';
@@ -53,6 +53,7 @@ export function startReview(host) {
   // чередование: блоки и типы вперемешку, путаемые пары рядом
   const steps = arrange(ids.map(describe).filter(Boolean)).map(({ id }) => ({ id }));
   const firstTry = new Map(); // id → верно с первого раза
+  const doubt = new Set(); // проверка не уверена: в счёт не идёт
   let i = 0;
   const memory = sessionMemory();
   const body = h('div', { id: 'r-step' });
@@ -77,6 +78,7 @@ export function startReview(host) {
         memory.note(s.id, ok || !!info.synonym, info, { ex });
         if (s.retry) return;
         firstTry.set(s.id, ok);
+        if (isUnsure(ok, info)) doubt.add(s.id);
         recordAnswer({ id: s.id, ex, ok, info, source: 'review',
           apply: (st, o) => (o.weak ? S.hold(st, s.id, t) : S.grade(st, s.id, ok, t, o)) });
         logActivity({ cards: 1 });
@@ -87,7 +89,7 @@ export function startReview(host) {
   }
 
   function finish() {
-    const total = ids.length, right = ids.filter((id) => firstTry.get(id)).length;
+    const total = ids.length - doubt.size, right = ids.filter((id) => firstTry.get(id)).length;
     const left = S.dueCount(state, t);
     const nt = nextText(state, t);
     const note = left > 0 ? `Ещё к повторению: ${cards(left)}.` : nt ? `Следующие повторения — ${nt}.` : 'Следующие повторения пока не запланированы.';

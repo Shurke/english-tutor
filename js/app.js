@@ -10,7 +10,7 @@ import { soundSettingsCard } from './sound.js';
 import { xid } from './lesson-cards.js';
 import * as S from './srs.js';
 import { getState, today } from './srs-store.js';
-import { recordAnswer, isWeak } from './answer-log.js';
+import { recordAnswer, isWeak, isUnsure } from './answer-log.js';
 import { quickSettingsCard } from './quick-settings.js';
 import * as P from './progress.js';
 import * as EP from './everyday-progress.js';
@@ -273,7 +273,7 @@ function renderStep() {
         track.mark(ok || isWeak(info));
         memory.note(xid(s.lesson.id, currentIndex(s)), ok, info, { step });
         if (s.phase === 'main') rememberAnswer(s.lesson, currentIndex(s), ok, info, 'lesson'); // повтор в конце не считаем дважды
-        submit(s, ok || isWeak(info));
+        submit(s, ok || isWeak(info), isUnsure(ok, info));
       },
     });
   }
@@ -281,7 +281,7 @@ function renderStep() {
 
 function finishSession() {
   const lesson = session.lesson, n = session.mistakes;
-  const total = lesson.steps.filter((s) => s.goal !== 'read' && s.goal !== 'write').length;
+  const total = lesson.steps.filter((s) => s.goal !== 'read' && s.goal !== 'write').length - session.unsure;
   Resume.clear(lesson.id);
   P.finishLesson(progress, lesson.id, n);
   save();

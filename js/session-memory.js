@@ -1,7 +1,7 @@
 // Что случилось за одно занятие: ошибки и то, что после ошибки стало верным. Только в памяти, для экрана итога
 // (js/summary-ui.js). Берётся из info.given / info.expected (js/answer-info.js).
 import * as S from './srs.js';
-import { isWeak, phrases } from './answer-log.js';
+import { isWeak, isUnsure, phrases } from './answer-log.js';
 
 const RU = /[а-яё]/i;
 // задания, где ученик сам собирает или пишет предложение
@@ -22,6 +22,7 @@ export function sessionMemory() {
   const missed = new Map(); // id → первая ошибка этого занятия
   const fixed = new Map();
   const seen = new Set();
+  const doubt = new Map(); // проверка не уверена: не ошибка и не «верно», но карточка вернётся
   const sentences = new Map(), words = new Map(); // то, что ученик сам написал верно с первого раза
   return {
     /** Каждый ответ, включая повторы. ex — упражнение карточки, step — шаг урока. */
@@ -41,14 +42,15 @@ export function sessionMemory() {
       const right = ok || isWeak(info);
       if (!right) {
         fixed.delete(id); // снова ошибка: уже не «исправлено»
-        if (!missed.has(id)) missed.set(id, entryOf(id, ex, step ?? ex?.step, info));
+        const map = isUnsure(ok, info) ? doubt : missed;
+        if (!map.has(id)) map.set(id, entryOf(id, ex, step ?? ex?.step, info));
       } else if (missed.has(id) && missed.get(id).right) fixed.set(id, missed.get(id));
     },
     fixed: () => [...fixed].map(([id, e]) => ({ id, ...e })),
     fixedIds: () => new Set(fixed.keys()),
     /** «Ваши предложения»: до трёх, самые длинные; если предложений не было — слова, набранные верно. { sentences, list } */
     own() {
-      const pick = (map) => [...map].filter(([id]) => !missed.has(id)).map(([, e]) => e);
+      const pick = (map) => [...map].filter(([id]) => !missed.has(id) && !doubt.has(id)).map(([, e]) => e);
       const s = pick(sentences).sort((a, b) => b.text.length - a.text.length);
       return s.length ? { sentences: true, list: s.slice(0, OWN_MAX) } : { sentences: false, list: pick(words).slice(0, OWN_MAX) };
     },
@@ -56,9 +58,9 @@ export function sessionMemory() {
     seen: () => seen,
     /** Ошибки занятия, карточки которых действительно вернутся завтра: [{ en, ru }]. */
     back(state, today, extra = []) {
-      const ids = new Set([...missed.keys(), ...extra]);
+      const ids = new Set([...missed.keys(), ...doubt.keys(), ...extra]);
       return [...ids].filter((id) => state.cards[id]?.due === today + 1).map((id) => {
-        const label = S.sourceOf(id)?.label(id), m = missed.get(id);
+        const label = S.sourceOf(id)?.label(id), m = missed.get(id) ?? doubt.get(id);
         // у упражнений на предложения важнее само предложение, у слов и фраз — слово с переводом
         if (/^(x:|r:|e:[^:]+:s\d)/.test(id) && m?.right) return { id, en: m.right, ru: m.ru };
         return label ? { id, en: label.text, ru: label.sub } : null;

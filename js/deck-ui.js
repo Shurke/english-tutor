@@ -8,7 +8,7 @@ import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
-import { recordAnswer } from './answer-log.js';
+import { recordAnswer, isUnsure } from './answer-log.js';
 import { icon } from './icons.js';
 import { sessionBar } from './session-bar.js';
 import { summary, nextStep, turnedToday } from './summary-ui.js';
@@ -32,7 +32,7 @@ export function runDeck(host, spec) {
   const steps = spec.ids.map((id) => ({ t: 'intro', id }));
   for (const round of spec.rounds) steps.push(...round.map((r) => ({ t: 'ex', ...r })));
   const missed = new Set();
-  let i = 0, mistakes = 0, slips = 0; // mistakes — слов с ошибкой, slips — ответов с ошибкой
+  let i = 0, mistakes = 0, slips = 0, doubt = 0; // mistakes — слов с ошибкой, slips — ответов с ошибкой, doubt — проверка не уверена
   const memory = sessionMemory();
   const total = spec.rounds.reduce((n, r) => n + r.length, 0);
   const body = h('div', { id: 'w-step' });
@@ -65,8 +65,11 @@ export function runDeck(host, spec) {
         track.mark(ok || !!info.synonym);
         memory.note(s.id, ok || !!info.synonym, info, { ex });
         if (!ok && !info.synonym && !s.retry) {
-          if (!missed.has(s.id)) mistakes++;
-          slips++;
+          if (isUnsure(ok, info)) doubt++; // повторить, но ошибкой не считать
+          else {
+            if (!missed.has(s.id)) mistakes++;
+            slips++;
+          }
           missed.add(s.id);
           steps.push({ t: 'ex', id: s.id, kind: s.kind, retry: true });
         }
@@ -82,7 +85,7 @@ export function runDeck(host, spec) {
     logActivity({ cards: spec.ids.length });
     const back = memory.back(state, t);
     summary({
-      host, since: memory.startedAt, own: memory.own(), sub: spec.title, total, right: total - slips, ids: { title: 'deck-done' },
+      host, since: memory.startedAt, own: memory.own(), sub: spec.title, total: total - doubt, right: total - doubt - slips, ids: { title: 'deck-done' },
       notes: [back.length ? null : added ? `${spec.unit(added)} добавлено в повторения. Первое повторение — завтра.` : 'Всё это уже было в повторениях.'],
       fixed: memory.fixed(), back, turned: turnedToday(memory.seen(), memory.fixedIds()),
       next: nextStep(), close: spec.backHref, links: [{ label: 'К спискам', href: spec.backHref }],

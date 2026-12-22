@@ -10,7 +10,7 @@ import * as P from './progress.js';
 import { LESSONS, lessonById } from './lessons.js';
 import { buildSession, applyAnswer, isBlank } from './quick.js';
 import { renderExercise } from './exercise-ui.js';
-import { recordAnswer, isWeak } from './answer-log.js';
+import { recordAnswer, isWeak, isUnsure } from './answer-log.js';
 import { logActivity } from './activity-store.js';
 import { quickSize } from './quick-settings.js';
 import { timedOn, limitFor, makeTimer, judge } from './timed.js';
@@ -33,6 +33,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
   }
   const items = buildSession({ state, today: t, done, count: quickSize(), seed });
   const wrong = [];
+  let doubt = 0; // проверка не уверена: в счёт не идёт
   const memory = sessionMemory();
   const timed = timedOn();
   let late = 0, tick = null;
@@ -78,7 +79,8 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
         } });
         logActivity({ cards: 1 });
         if (weak) return;
-        if (!j.ok) wrong.push(it);
+        if (isUnsure(j.ok, info)) doubt++;
+        else if (!j.ok) wrong.push(it);
         if (j.pace === 'late') late++;
         strip?.verdict(j);
       },
@@ -107,7 +109,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
 
   function finish() {
     summary({
-      host, since: memory.startedAt, own: memory.own(), sub: 'Быстрое занятие', total: items.length, right: items.length - wrong.length, ids: { title: 'quick-done' },
+      host, since: memory.startedAt, own: memory.own(), sub: 'Быстрое занятие', total: items.length - doubt, right: items.length - doubt - wrong.length, ids: { title: 'quick-done' },
       notes: [late ? h('p', { class: 'sum-note', id: 'quick-late' }, `Не уложились во время: ${late}`) : null],
       fixed: memory.fixed(), back: memory.back(state, t), turned: turnedToday(memory.seen(), memory.fixedIds()),
       next: nextStep(), close: '#/practice',

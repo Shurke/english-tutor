@@ -53,15 +53,15 @@ export function newSession(lesson) {
   // write всегда последний: шаги в данных могут добавляться в конец урока после него, а номера шагов менять нельзя
   const all = lesson.steps.map((_, k) => k), isWrite = (k) => lesson.steps[k].goal === 'write';
   const queue = [...all.filter((k) => !isWrite(k)), ...all.filter(isWrite)];
-  return { lesson, phase: 'main', queue, i: 0, failed: [], mistakes: 0, finished: false };
+  return { lesson, phase: 'main', queue, i: 0, failed: [], mistakes: 0, unsure: 0, finished: false };
 }
 export const currentIndex = (s) => s.queue[s.i];
 export const currentStep = (s) => s.lesson.steps[s.queue[s.i]];
 
-/** Записать результат упражнения (ok — ответ верный). */
-export function submit(s, ok) {
+/** Записать результат упражнения (ok — ответ верный; unsure — проверка не уверена: повторить, но ошибкой не считать). */
+export function submit(s, ok, unsure = false) {
   if (ok || s.phase !== 'main') return;
-  s.mistakes++;
+  if (unsure) s.unsure++; else s.mistakes++;
   s.failed.push(s.queue[s.i]);
 }
 

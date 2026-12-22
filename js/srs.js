@@ -166,6 +166,17 @@ export function hold(state, id, today) {
   return c;
 }
 
+/**
+ * Проверка не уверена, что это ошибка: у карточки ничего не отнимаем, только спрашиваем снова завтра (s, box, lv, lapses,
+ * seen и дата последнего разбора прежние). Карточки упражнения ещё нет — заводим без отметки об ошибке.
+ */
+export function defer(state, id, today) {
+  const c = state.cards[id];
+  if (c) c.due = today + 1;
+  else state.cards[id] = newCard(today);
+  return state.cards[id];
+}
+
 /** Уровень, на котором задан вопрос: выбор из вариантов — 1, набрать или вспомнить — 2, в предложении — 3. */
 export function levelOfExercise(ex, step = ex?.step) {
   if (ex?.level) return ex.level;

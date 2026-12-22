@@ -11,7 +11,7 @@ import { lessonById } from './lessons.js';
 import { decks as phraseDecks, deckProgress } from './phrases.js';
 import { newSession, currentStep, currentIndex, submit, advance } from './check.js';
 import { renderStepExercise } from './step-ui.js';
-import { recordAnswer, isWeak } from './answer-log.js';
+import { recordAnswer, isWeak, isUnsure } from './answer-log.js';
 import { runDeck, bar } from './deck-ui.js';
 import { summary, nextStep, turnedToday } from './summary-ui.js';
 import { sessionMemory } from './session-memory.js';
@@ -300,7 +300,7 @@ function renderPractice(host, b, sc) {
         track.mark(ok || isWeak(info));
         memory.note(E.sid(sc.id, currentIndex(session)), ok, info, { step });
         if (session.phase === 'main') remember(currentIndex(session), ok, info);
-        submit(session, ok || isWeak(info));
+        submit(session, ok || isWeak(info), isUnsure(ok, info));
       },
     });
   }
@@ -312,7 +312,7 @@ function renderPractice(host, b, sc) {
     saveProg(prog);
     settle(prog, sc);
     logActivity({ lessons: 1 });
-    const total = sc.steps.filter((s) => s.goal !== 'read' && s.goal !== 'write').length;
+    const total = sc.steps.filter((s) => s.goal !== 'read' && s.goal !== 'write').length - session.unsure;
     summary({
       host, since: memory.startedAt, own: memory.own(), sub: `Практика: ${sc.title}`, total, right: total - n, ids: { title: 'practice-done' },
       fixed: memory.fixed(), back: memory.back(getState(), today(), session.failed.map((k) => E.sid(sc.id, k))),

@@ -8,7 +8,7 @@ import * as CS from './coach-session.js';
 import { renderExercise } from './exercise-ui.js';
 import { bar } from './deck-ui.js';
 import { sessionBar } from './session-bar.js';
-import { recordAnswer, isWeak } from './answer-log.js';
+import { recordAnswer, isWeak, isUnsure } from './answer-log.js';
 import { getLearner } from './learner-store.js';
 import { weakest } from './learner.js';
 import { teachingLessons } from './mistakes.js';
@@ -73,7 +73,7 @@ export function renderCoach(host, mode) {
           recordAnswer({ id: it.id, ex, lessonId: it.id.startsWith('x:') ? it.id.split(':')[1] : null, ok, info, source: 'coach', apply: schedule(it, t) });
           logActivity({ cards: 1 });
         }
-        CS.answer(s, { ok, weak: isWeak(info) });
+        CS.answer(s, { ok, weak: isWeak(info), unsure: isUnsure(ok, info) });
         CS.write(s);
         CS.finalize(s);
         // кнопка под разбором появится следом: подписать последнюю

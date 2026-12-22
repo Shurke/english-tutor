@@ -98,12 +98,13 @@ export function current(s, exists = (id) => S.isLive(id)) {
 
 /**
  * Ответ на текущее задание. Ошибка возвращается один раз позже в этом же занятии;
- * новую карточку, которую всё равно спросят ещё раз, второй раз не добавляем.
+ * новую карточку, которую всё равно спросят ещё раз, второй раз не добавляем. unsure — проверка не уверена: тоже
+ * возвращается, но в счёт не идёт.
  */
-export function answer(s, { ok, weak = false }) {
+export function answer(s, { ok, weak = false, unsure = false }) {
   const it = s.items[s.i];
   if (!it) return;
-  s.results.push({ id: it.id, ok: ok ? 1 : 0, ...(it.retry ? { retry: 1 } : {}) });
+  s.results.push({ id: it.id, ok: ok ? 1 : 0, ...(it.retry ? { retry: 1 } : {}), ...(unsure ? { unsure: 1 } : {}) });
   const repeats = it.role === 'new' && s.items.slice(s.i + 1).some((x) => x.id === it.id);
   if (!ok && !weak && !repeats) requeue(s.items, s.i);
   s.i++;
@@ -111,7 +112,7 @@ export function answer(s, { ok, weak = false }) {
 
 /** Ответы с первого раза: сколько заданий, сколько верно и что не получилось. */
 export function score(s) {
-  const first = s.results.filter((r) => !r.retry);
+  const first = s.results.filter((r) => !r.retry && !r.unsure);
   return { n: first.length, ok: first.filter((r) => r.ok).length, wrong: [...new Set(first.filter((r) => !r.ok).map((r) => r.id))] };
 }
 
@@ -120,7 +121,7 @@ export function finalize(s) {
   if (s.done || s.i < s.items.length) return false;
   s.done = true;
   const { n, ok } = score(s);
-  if (n) {
+  if (s.results.length) {
     const learner = getLearner();
     addSession(learner, { day: s.day, n, ok, kinds: s.parts.map((p) => p.kind).filter((k) => kindById(k)) });
     saveLearner(learner);

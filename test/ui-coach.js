@@ -174,6 +174,31 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check(q.errors.length === 0, `нет ошибок в консоли ${q.errors.join('; ')}`);
   await q.context().close();
 
+  // ---------- проверка не уверена: в занятии вид ошибки не пишется, а задание вернётся ----------
+  const u = await newPage(view);
+  await u.goto(URL0);
+  await u.evaluate((day) => {
+    const item = (id) => ({ id, role: 'review', module: 'writing', type: 'translate' });
+    localStorage.setItem('english-tutor-session', JSON.stringify({ day, n: 1, key: '', items: [item('x:request:13'), item('x:request:12')], i: 1, results: [{ id: 'x:request:13', ok: 1 }] }));
+  }, t);
+  await u.goto(URL0 + '#/today');
+  await u.reload();
+  await u.waitForSelector('#typed');
+  await u.fill('#typed', 'Could you send me the report by Friday afternoon?');
+  await u.press('#typed', 'Enter');
+  await u.waitForSelector('#feedback.wrong');
+  await u.click('#btn-next');
+  const um = await stored(u, 'english-tutor-learner'), row = (await stored(u, 'english-tutor-log')).at(-1);
+  const card = (await stored(u, 'english-tutor-srs')).cards['x:request:12'];
+  check(!Object.values(um.kinds).some((k) => Object.values(k.w).some(([, e]) => e)) && !um.misses.length, 'не уверена: ни слабого места, ни записи «было неверно»');
+  check(card?.lapses === 0 && card.due === t + 1 && row[2] === 0 && row[4] === 0, 'карточка вернётся без отметки об ошибке, в журнале — без стабильности');
+  check((await u.getAttribute('#c-step', 'data-role')) === 'retry', 'в этом же занятии спросят ещё раз');
+  await answer(u);
+  await u.waitForSelector('#coach-done');
+  check((await text(u, '#coach-done')) === 'Без ошибок: 1 из 1', 'в счёт «верно с первого раза» не идёт: ответов два, в знаменателе один');
+  check(u.errors.length === 0, `нет ошибок в консоли ${u.errors.join('; ')}`);
+  await u.context().close();
+
   // ---------- старый ученик: сохранение, записанное прежним приложением (test/srs-old.js, до v58) ----------
   await oldStudent({ newPage, URL0, check, noOverflow, stored, view, t, shots: SHOTS });
 

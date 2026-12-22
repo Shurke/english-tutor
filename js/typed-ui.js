@@ -2,7 +2,7 @@
 // Проверка — js/answer-check.js. Вызывается из step-ui.js; данные шагов описаны в начале js/lessons.js.
 import { h } from './dom.js';
 import { checkAnswer, answersOf } from './answer-check.js';
-import { coachInfo } from './answer-diag.js';
+import { reasonInfo } from './answer-attempt.js';
 import { correctText } from './check.js';
 import { answerInfo } from './answer-info.js';
 import { signal, feedbackEl, filled, underlined, nextButton, reveal, typingField, formId } from './answer-ui.js';
@@ -48,7 +48,7 @@ export function notSure(step, res) {
 /**
  * Нарисовать шаг с вводом в конец host. onAnswer(ok, info) — когда результат окончательный: после неверного ответа он зависит
  * от кнопки «Мой ответ тоже верный», поэтому вызывается при её нажатии или при «Дальше» (ушёл с экрана — не вызывается).
- * info: given, expected (js/answer-info.js; для шагов с пропуском — только вписанная часть), kind — вид ошибки (js/answer-diag.js), near — до ответа был near, disputed — ученик настоял на своём ответе.
+ * info: given, expected (js/answer-info.js; для шагов с пропуском — только вписанная часть), kind — вид ошибки (js/answer-diag.js), unsure и noKind — js/answer-attempt.js, near — до ответа был near, disputed — ученик настоял на своём ответе.
  */
 export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
   const goal = step.goal;
@@ -133,7 +133,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     const weakTypo = step.typo ? res.typo : null; // слово в предложении: опечатка — результат слабый (у translate — обычный верный)
     // засчитанный по шаблону ответ показывать нечем: берём образец
     const expected = res.best && !/[[\]|]/.test(res.best) ? res.best : answersOf(step)[0];
-    const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...coachInfo(res) };
+    const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...reasonInfo(step, value, res) };
     const nextBtn = nextButton({ last, onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } });
     dock.replaceChildren(nextBtn);
     if (!unsure) signal(res.ok);
