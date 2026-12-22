@@ -22,7 +22,8 @@ jobs:
   # части идут параллельно; что вместе это весь список, проверяет test/parts.js
   ui:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # три попытки установки Chromium с уборкой — до 13 минут, и ещё сами тесты
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -36,11 +37,18 @@ jobs:
       - run: npm i --no-save playwright@1.63.0
       # --with-deps ставит системные шрифты и библиотеки: без них вёрстка на GitHub могла бы измениться
       # установка иногда зависает: до трёх попыток по 3 минуты
+      # apt-get, запущенный через sudo, переживает timeout и держит блокировку: после неудачи убираем его сами
       - run: |
+          printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "20";' 'Acquire::https::Timeout "20";' 'DPkg::Lock::Timeout "60";' |
+            sudo tee /etc/apt/apt.conf.d/80-ci-retries > /dev/null
           for i in 1 2 3; do
             timeout -k 10 180 npx playwright install --with-deps --only-shell chromium && exit 0
             echo "Попытка $i не удалась."
-            [ "$i" -lt 3 ] && sleep 10
+            if [ "$i" -lt 3 ]; then
+              sudo timeout -k 5 20 pkill -9 -x 'apt-get|apt|dpkg' || true
+              sleep 10
+              sudo timeout -k 10 90 dpkg --configure -a || true
+            fi
           done
           exit 1
       - run: node test/ui.js --part ${{ matrix.part }}/4
