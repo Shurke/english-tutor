@@ -38,7 +38,8 @@ export function phrases(id, ex, step, info) {
   const label = S.sourceOf(id)?.label(id);
   const answer = info.expected ?? ex?.correct ?? (ex?.type === 'choice' ? ex.options[ex.answer] : typeof ex?.answer === 'string' ? ex.answer : label?.text);
   const around = (word) => (ex?.sentence ? `${ex.sentence.before}${word}${ex.sentence.after}` : word);
-  return { right: answer ? around(answer) : null, wrong: meaningful(given) ? around(given.trim()) : null, ru: label?.sub ?? '' };
+  // в предложении стоит своя форма слова (allocated), а вариант ответа дан в начальной (allocate)
+  return { right: answer ? around(ex?.sentence?.hit ?? answer) : null, wrong: meaningful(given) ? around(given.trim()) : null, ru: label?.sub ?? '' };
 }
 
 /**

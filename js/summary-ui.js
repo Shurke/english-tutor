@@ -7,9 +7,9 @@
 //   title?,               // свой крупный заголовок вместо «27 из 30 верно»
 //   sub?,                 // что это было: название урока и т. п.
 //   notes?: [string | Node],   // факты под заголовком («Ещё к повторению: 4 карточки.»)
-//   fixed?: [{ wrong?, right, ru? }],  // сначала неверно, потом верно в этом же занятии; не больше 5
+//   fixed?: [{ id?, wrong?, right, ru? }],  // сначала неверно, потом верно в этом же занятии; не больше 5
 //   turned?: [{ right, wrongDay }],    // ошибка прошлых дней, сегодня верно (js/turnarounds.js)
-//   back?: [{ en, ru? }],              // ТОЛЬКО то, что действительно вернётся завтра
+//   back?: [{ id?, en, ru? }],         // ТОЛЬКО то, что действительно вернётся завтра; показанное в fixed (тот же id) не повторяется
 //   extra?: Node[],       // своё для занятия (диктант, контрольная), ниже остального
 //   next?,                // главная кнопка: { label, href?, onclick?, id? } или Promise такого (кнопка появится, когда он готов); без неё — «Готово»
 //   links?: [{ label, href?, onclick?, id? }],  // тихие ссылки под кнопкой
@@ -74,16 +74,26 @@ export function summary({ host, title, sub, total = 0, right = 0, notes = [], fi
   const ru = (text) => (text ? h('p', { class: 'sum-ru' }, text) : null);
   const heading = title ?? (!total ? 'Занятие окончено' : right === total ? `Без ошибок: ${right} из ${total}` : `${right} из ${total} верно`);
 
+  // то, что уже показано в «исправлено», второй раз не пишем: говорим там же, что оно вернётся
+  const shown = fixed.slice(0, FIXED_MAX);
+  const due = new Set(back.map((b) => b.id).filter(Boolean));
+  const again = shown.filter((f) => f.id && due.has(f.id));
+  const rest = back.filter((b) => !again.some((f) => f.id === b.id));
+  const allAgain = again.length > 0 && again.length === shown.length;
   const body = h('div', { class: 'sum enter' },
     h('h2', { class: 'sum-title', ...(ids.title ? { id: ids.title } : {}) }, heading),
     sub ? h('p', { class: 'sum-sub' }, sub) : null,
     ...notes.filter(Boolean).map((n) => (typeof n === 'string' ? h('p', { class: 'sum-note' }, n) : n)),
-    fixed.length ? section('sum-fixed', 'Сегодня исправлено', h('ul', {}, ...fixed.slice(0, FIXED_MAX).map((f) => h('li', {},
-      f.wrong ? line(f.wrong, 'strike', 'sum-wrong') : null, line(f.right, 'under', 'sum-right'), ru(f.ru))))) : null,
+    shown.length ? section('sum-fixed', 'Сегодня исправлено',
+      allAgain ? h('p', { class: 'sum-ru sum-again' }, shown.length > 1 ? 'Завтра они вернутся ещё раз.' : 'Завтра вернётся ещё раз.') : null,
+      h('ul', {}, ...shown.map((f) => h('li', {},
+        f.wrong ? line(f.wrong, 'strike', 'sum-wrong') : null, line(f.right, 'under', 'sum-right'), ru(f.ru),
+        !allAgain && again.includes(f) ? ru('Вернётся завтра') : null)))) : null,
     turned.length ? section('sum-turned', 'Раньше с ошибкой, теперь верно', h('ul', {}, ...turned.slice(0, 3).map((m) => h('li', {},
       line(m.right, 'under', 'sum-right'), h('p', { class: 'sum-ru' }, daysAgo(m.wrongDay)))))) : null,
-    back.length ? section('sum-back', 'Вернутся завтра', h('ul', {}, ...back.slice(0, BACK_MAX).map((b) => h('li', {}, h('p', { class: 'sum-en' }, en(b.en)), ru(b.ru)))),
-      back.length > BACK_MAX ? h('p', { class: 'sum-ru' }, `И ещё ${back.length - BACK_MAX}.`) : null) : null,
+    rest.length ? section('sum-back', again.length ? 'Ещё вернутся завтра' : 'Вернутся завтра',
+      h('ul', {}, ...rest.slice(0, BACK_MAX).map((b) => h('li', {}, h('p', { class: 'sum-en' }, en(b.en)), ru(b.ru)))),
+      rest.length > BACK_MAX ? h('p', { class: 'sum-ru' }, `И ещё ${rest.length - BACK_MAX}.`) : null) : null,
     ...extra.filter(Boolean));
 
   // пока следующий шаг не готов, кнопка занимает место, но не видна

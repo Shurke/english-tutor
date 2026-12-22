@@ -10,6 +10,7 @@
 .sum-wrong, .sum-right { font-size: 20px; line-height: 1.6; }
 .sum-wrong { color: var(--muted); }
 .sum-ru { color: var(--muted); font-size: 14px; }
+.sum-again { margin: -4px 0 8px; }
 .sum-back li { padding: 10px 0; border-top: 1px solid var(--hair); }
 .sum-en { font-size: 17px; line-height: 1.4; }
 .sum-en [lang="en"] { font-weight: 600; }

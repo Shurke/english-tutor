@@ -95,7 +95,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await p.click('#btn-next');
   }
   await p.waitForSelector('#dict-done');
-  check((await p.textContent('#dict-score')).startsWith('Средняя точность: ') && /(из \d+ верно|Без ошибок)/.test(await p.textContent('#dict-done')), 'итог: средняя точность и число безошибочных');
+  check((await p.textContent('#dict-score')).startsWith('Средняя точность: ') && /(из \d+ без ошибок|Без ошибок)/.test(await p.textContent('#dict-done')), 'итог: средняя точность и число безошибочных');
   const types = await p.locator('#dict-errors li').evaluateAll((l) => l.map((x) => x.dataset.type));
   check(types.length >= 1 && (await p.textContent('#dict-errors')).includes('Самые частые ошибки'), `итог: самые частые ошибки (${types.join(', ')})`);
   check(await noOverflow(p), 'итог без горизонтальной прокрутки');

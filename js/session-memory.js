@@ -29,7 +29,7 @@ export function sessionMemory() {
         if (!missed.has(id)) missed.set(id, entryOf(id, ex, step ?? ex?.step, info));
       } else if (missed.has(id) && missed.get(id).right) fixed.set(id, missed.get(id));
     },
-    fixed: () => [...fixed.values()],
+    fixed: () => [...fixed].map(([id, e]) => ({ id, ...e })),
     fixedIds: () => new Set(fixed.keys()),
     seen: () => seen,
     /** Ошибки занятия, карточки которых действительно вернутся завтра: [{ en, ru }]. */
@@ -38,8 +38,8 @@ export function sessionMemory() {
       return [...ids].filter((id) => state.cards[id]?.due === today + 1).map((id) => {
         const label = S.sourceOf(id)?.label(id), m = missed.get(id);
         // у упражнений на предложения важнее само предложение, у слов и фраз — слово с переводом
-        if (/^(x:|r:|e:[^:]+:s\d)/.test(id) && m?.right) return { en: m.right, ru: m.ru };
-        return label ? { en: label.text, ru: label.sub } : null;
+        if (/^(x:|r:|e:[^:]+:s\d)/.test(id) && m?.right) return { id, en: m.right, ru: m.ru };
+        return label ? { id, en: label.text, ru: label.sub } : null;
       }).filter(Boolean);
     },
   };
