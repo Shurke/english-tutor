@@ -36,7 +36,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     check(!(await p.locator('#spheres-first, #spheres-status').count()), 'нет «Сохранено» и «Сначала слова»');
     check((await stored(p, 'english-tutor-settings')).spheres?.join() === 'tech,life' && await noOverflow(p), 'выбор применяется сразу');
     await p.goto(URL0 + '#/settings');
-    check((await p.locator('#settings h3').allTextContents()).join() === 'Тема,Сколько заданий в день,Быстрое занятие,Примеры к словам,Ваши данные', '«Настройки»: группы по порядку');
+    check((await p.locator('#settings h3').allTextContents()).join() === 'Тема,Сколько заданий в день,Быстрое занятие,Примеры к словам,Звук,Ваши данные', '«Настройки»: группы по порядку');
     check(await p.locator('#settings h3').evaluateAll((e) => e.every((x) => x.offsetHeight < 40)), 'заголовки групп без лишних отступов');
     check((await p.locator('#data-group #backup-save').count()) === 1 && (await p.locator('#data-group #btn-clear').count()) === 1, 'копия и очистка — в «Ваших данных»');
     check((await p.locator('#settings #spheres input').count()) === 3 && (await p.locator('#settings h3', { hasText: 'Примеры к словам' }).count()) === 1 && await p.isChecked('#sphere-tech'), '«Настройки»: тот же выбор сфер');
