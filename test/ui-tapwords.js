@@ -272,6 +272,13 @@ async function kinds({ newPage, URL0, phone, check }) {
       else if (await p.$('#cp-body #bank')) {
         while (await p.$('#cp-body #bank button.tok')) await p.click('#cp-body #bank button.tok >> nth=0');
         await p.click('#cp-body #btn-check');
+      // задания выбираются случайно, цикл знает все виды
+      } else if (await p.$('#cp-body #upgrade-text')) {
+        await p.fill('#cp-body #upgrade-text', 'zzz qqq');
+        await p.click('#cp-body #btn-check');
+      } else if (await p.$('#cp-body #arrange')) {
+        while (await p.$('#cp-body #arrange .arr-item:not(.picked)')) await p.click('#cp-body #arrange .arr-item:not(.picked) >> nth=0');
+        await p.click('#cp-body #btn-check');
       } else break;
       await p.waitForSelector('#cp-body #feedback');
       n++;

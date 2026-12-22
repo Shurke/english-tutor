@@ -64,7 +64,7 @@ const A = {
     T('We did not expect the quarterly results to be so weak.', 'surprise', 'The weak quarterly results', 'us.',
       ['came as a surprise to', 'were a surprise to'],
       'Устойчивое выражение: come as a surprise to somebody.',
-      { accept: ['took us by surprise', 'came as [a|a big|a complete|a real] surprise to', 'were [a big|a complete|a real] surprise to', 'have come as a surprise to', 'have been a surprise to'],
+      { accept: ['came as [a|a big|a complete|a real] surprise to', 'were [a big|a complete|a real] surprise to', 'have come as a surprise to', 'have been a surprise to'],
         near: [{ answers: ['did [really|] surprise'], say: 'Так тоже верно, но здесь тренируем выражение с существительным surprise.' }],
         traps: [{ answers: ['were surprise to', 'came as surprise to'], say: 'Surprise здесь с артиклем.' }] }),
   ],
