@@ -111,15 +111,12 @@ export default async function run({ check }) {
     check(!S.markUnsure(card, 10, 0, mark) && !S.markUnsure(card, 10, 0, answerMark('other words')) && !S.markUnsure(card, 11, 0, mark), 'первый раз, тот же день и тот же ответ — не доказательство');
     check(answerMark('I’ll send report.') === mark, 'сокращения, артикли и точка не делают ответ другим');
     check(!S.markUnsure(card, 12, 1, answerMark('new sentence')) && S.markUnsure(card, 13, 1, answerMark('once more')), 'другое предложение карточки — другое задание; повтор с другим ответом — да');
-    const m = L.fresh(), kinds = ['inversion'];
-    L.repeatUnsure(m, { kinds, id: 'b:a', day: 20 });
-    L.repeatUnsure(m, { kinds, id: 'b:a', day: 21 });
-    check(!m.kinds.inversion, 'одно задание одними неуверенными ответами вид не открывает');
-    L.repeatUnsure(m, { kinds, id: 'b:b', day: 22 });
-    check(m.kinds.inversion?.open && !m.doubts.inversion, 'два разных задания — открывает');
-    const n = Object.values(m.kinds.inversion.w).flat().join();
-    L.repeatUnsure(m, { kinds, id: 'b:c', day: 23 });
-    check(Object.values(m.kinds.inversion.w).flat().join() !== n, 'открытому виду хватает одного задания');
+    const m = L.fresh(), kinds = ['inversion'], errors = () => Object.values(m.kinds.inversion?.w ?? {}).reduce((a, x) => a + x[1], 0);
+    for (const day of [20, 21, 22, 23]) L.repeatUnsure(m, { kinds, day });
+    check(!m.kinds.inversion, 'неуверенные ответы вид не открывают, сколько бы их ни было');
+    L.record(m, { kinds, ok: false, day: 24 });
+    L.repeatUnsure(m, { kinds, day: 25 });
+    check(errors() === 2, 'открытому настоящей ошибкой повтор с другим ответом добавляет ошибку');
 
     const was = errs();
     A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: false, info: { given: 'at', kind: 'prepositions' }, source: 'lesson', apply: grade(false) });

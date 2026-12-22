@@ -59,7 +59,7 @@ export function phrases(id, ex, step, info) {
  * late — верный ответ после лимита времени (ok = false): карточка ошибается, а вид ошибки и «перелом» не пишутся.
  * Неуверенная проверка (isUnsure) — модель так же не узнаёт ничего, а карточка только придёт завтра (S.defer, apply не зовётся);
  * в журнал — без стабильности, чтобы не калибровать по ней память.
- * Но тот же вопрос в другой день снова с неуверенным и уже другим ответом — вид всё-таки пишется (L.repeatUnsure).
+ * Но тот же вопрос в другой день снова с неуверенным и уже другим ответом — уже открытый вид это учитывает (L.repeatUnsure).
  * info.noKind (обрывок, «не знаю»: js/answer-attempt.js) — обычная ошибка карточки и счёта, но модель, как при late, не узнаёт ничего.
  */
 export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, info = {}, source = '', sec = null, apply = null, late = false }) {
@@ -91,11 +91,8 @@ export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, 
   const kinds = own ? kindsOf(x.step, x.lessonId, right ? null : info.given, right ? {} : info)
     : !right && info.kind === 'spelling' ? ['spelling'] : [cardKind(id, level)];
   if (!skip) L.record(learner, { kinds, ok: right, weak, day: t }); // не уложился во время или проверка не уверена: это не про знание вида
-  if (repeated) L.repeatUnsure(learner, { kinds, id, day: t });
-  if (right) {
-    L.clearUnsure(learner, id);
-    if (state.cards[id]?.u) { delete state.cards[id].u; saveState(); }
-  }
+  if (repeated) L.repeatUnsure(learner, { kinds, day: t });
+  if (right && state.cards[id]?.u) { delete state.cards[id].u; saveState(); }
   L.serve(learner, id, t);
 
   // перелом: у слов и фраз — только набранное с клавиатуры, в предложениях — любой верный ответ без подсказок
