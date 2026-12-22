@@ -44,7 +44,7 @@ jobs:
       deployments: read
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment3.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -88,6 +88,23 @@ jobs:
         if: steps.fresh.outputs.publish == 'true'
         with:
           path: .
+      # deploy-pages иногда не находит только что загруженный артефакт, поэтому до трёх попыток.
+      # Повтор только после неудачи: пропущенная из-за новой версии публикация имеет outcome 'skipped'.
       - id: deployment
         uses: actions/deploy-pages@v5
         if: steps.fresh.outputs.publish == 'true'
+        continue-on-error: true
+      - name: Пауза перед второй попыткой
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+      - id: deployment2
+        uses: actions/deploy-pages@v5
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+      - name: Пауза перед третьей попыткой
+        if: steps.deployment2.outcome == 'failure'
+        run: sleep 60
+      # без continue-on-error: если не вышло трижды, запуск красный
+      - id: deployment3
+        uses: actions/deploy-pages@v5
+        if: steps.deployment2.outcome == 'failure'

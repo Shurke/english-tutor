@@ -2,6 +2,8 @@
 // Формулы и веса по умолчанию: https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm
 // S — стабильность (дней, за которые вероятность вспомнить падает до 90 %), D — сложность 1..10, R — вероятность вспомнить.
 // Оценки: 1 — неверно; 2 — слабо (подсказка, синоним, медленно, опечатка); 3 — верно; 4 — новую карточку сразу верно ввели.
+import { isExerciseId } from './card-id.js';
+
 export const W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
 export const RETENTION = 0.9;
 export const MIN_S = 0.1, MAX_S = 36500, MAX_INTERVAL = 365;
@@ -86,7 +88,7 @@ export function calibrate(log) {
     if (!Array.isArray(r)) return false;
     const key = `${r[1]} ${r[5]}`, firstAtLevel = !seen.has(key) && r[5] >= 2;
     seen.add(key);
-    return !firstAtLevel && r[3] >= 1 && r[4] > 0 && !/^(x:|r:|e:[^:]+:s\d)/.test(r[1]);
+    return !firstAtLevel && r[3] >= 1 && r[4] > 0 && !isExerciseId(r[1]);
   });
   const data = (list) => list.map((r) => [!!r[2], r[3], r[4]]);
   const all = fit(data(rows), 0, 0.35);

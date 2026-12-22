@@ -3,7 +3,7 @@
 //   { day, n (номер занятия за день), key (из чего собрано), items, i (следующее задание), results, why, parts, minutes, done }
 import * as S from './srs.js';
 import { compose, requeue } from './coach.js'; // здесь же подключаются все источники карточек
-import { findInExample } from './words.js';
+import { previewOf, seededRng } from './next-task.js';
 import { getState, today } from './srs-store.js';
 import { getLearner, saveLearner } from './learner-store.js';
 import { ensureSeeded } from './answer-log.js';
@@ -130,36 +130,17 @@ export function finalize(s) {
   return true;
 }
 
-// ---------- предложение для главного экрана ----------
-const CYRILLIC = /[а-яё]/i;
-const gapped = (before, after, ru) => ({ en: `${before}___${after}`, gap: [before.length, before.length + 3], ru: ru ?? '' });
-
-function fromStep(step) {
-  const ru = step.ru ?? step.sentenceRu ?? '';
-  const [before, after, more] = String(step.text ?? '').split('___');
-  if (after !== undefined && more === undefined && !CYRILLIC.test(step.text)) return gapped(before, after, ru);
-  if (step.goal === 'reply') return { en: step.line, gap: null, ru: '' };
-  if (step.goal === 'transform' && step.text) return { en: step.text, gap: null, ru };
-  return ru ? { en: null, gap: null, ru } : null; // порядок слов и перевод: по-английски тут был бы сам ответ
+// ---------- задание и его предложение для главного экрана ----------
+/** Упражнение задания i. Одно и то же, откуда ни смотри: «Сегодня» показывает то, что откроется. */
+export function exerciseFor(s, i, card) {
+  const it = s.items[i];
+  const lv = it.role === 'new' ? 1 : it.role === 'again' ? 2 : card?.lv;
+  return S.sourceOf(it.id).exercise(it.id, { box: card?.box ?? 1, lv, avoid: card?.ex, rng: seededRng(`${s.day}:${s.n}:${i}:${it.id}`) });
 }
 
-/** { en, gap: [начало, конец] | null, ru } — настоящее предложение задания без ответа, или null. */
-export function previewOf(item, card) {
-  try {
-    const ex = S.sourceOf(item.id).exercise(item.id, { box: card?.box ?? 1, lv: item.role === 'new' ? 1 : item.lv ?? card?.lv, avoid: card?.ex, rng: () => 0 });
-    if (ex.step) return fromStep(ex.step);
-    if (ex.sentence) return gapped(ex.sentence.before, ex.sentence.after, ex.sentenceRu);
-    const r = ex.reveal;
-    const p = r?.parts ?? (r?.ex && item.id.startsWith('w:') ? findInExample(r.ex, r.title) : null);
-    return p?.hit ? gapped(p.before, p.after, r.exRu) : null;
-  } catch { return null; }
-}
-
-/** Предложение первого из оставшихся заданий, где его можно показать. */
+/** Инструкция и предложение ближайшего задания; null — предложения в нём нет (следующие не подставляем). */
 export function previewFor(s, cards) {
-  for (const it of s.items.slice(s.i)) {
-    const p = previewOf(it, cards[it.id]);
-    if (p) return p;
-  }
-  return null;
+  const i = s.items.findIndex((it, k) => k >= s.i && S.isLive(it.id));
+  if (i < 0) return null;
+  try { return previewOf(exerciseFor(s, i, cards[s.items[i].id])); } catch { return null; }
 }

@@ -11,12 +11,12 @@ const NO_CARDS = 'Появится, когда вы выучите первые 
 /** { plan, preview, offer, review, my, sections } — только строки и числа: годится и для отрисовки, и для запоминания. */
 export async function homeData(progress) {
   My.syncNow();
-  const { main, items, back = null, note = '', offer = null, sections } = homePlan(progress);
+  const { main, items, back = null, note = '', coachDone = false, offer = null, sections } = homePlan(progress);
   const preview = (main && (main.preview ?? (await import('./home-preview.js')).previewFor(main))) || null;
   const due = S.dueCount(getState(), today());
   const verbs = V.totalVerbs(), forms = ['глагол', 'глагола', 'глаголов'];
   return {
-    plan: { main: main ?? null, items, back, note },
+    plan: { main: main ?? null, items, back, note, ...(coachDone ? { coachDone } : {}) },
     preview,
     offer,
     review: {

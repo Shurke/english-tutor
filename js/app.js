@@ -1,5 +1,7 @@
 // Интерфейс и навигация: главный экран (модули), экран модуля (уроки), экран урока и итог.
 // Данные уроков — js/lessons.js, проверка ответов и ход урока — js/check.js, прогресс — js/progress.js.
+import './press.js';
+import { playNav } from './motion.js';
 import { MODULES, moduleById, lessonById } from './lessons.js';
 import * as P from './progress.js';
 import * as EP from './everyday-progress.js';
@@ -84,6 +86,7 @@ const plural = (n, one, few, many) => {
 // ---------- экраны ----------
 const SCREENS = ['home', 'course', 'practice', 'module', 'lesson', 'result', 'wscreen', 'check', 'settings'];
 function show(name, y = 0) {
+  playNav();
   for (const s of SCREENS) $('#' + s).hidden = s !== name;
   window.scrollTo(0, y);
   focusHeading(name);
@@ -147,8 +150,10 @@ function renderRoot(tab = 'home') {
   renderProgram($('#modules'), MODULES, progress);
   if (!$('#today').firstChild) {
     const start = C.first();
-    if (start) { reserve = start.blank; paint(start.data); }
-    else { $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true', style: 'margin-top:30px' })); below(false); }
+    // запомненное другой версией приложения могло не подойти по форме: тогда как без него
+    let shown = false;
+    if (start) { try { reserve = start.blank; paint(start.data); shown = true; } catch (e) { console.error(e); reserve = false; painted = ''; } }
+    if (!shown) { $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true', style: 'margin-top:30px' })); below(false); }
   } else if (painted) fillProgram($('#modules'), JSON.parse(painted).sections ?? {});
   setNav(tab);
   show(tab, kept[tab]);

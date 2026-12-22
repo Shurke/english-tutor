@@ -10,6 +10,8 @@ import * as E from './everyday.js';
 import { LESSONS } from './lessons.js';
 import { KINDS, CARD_KINDS, kindById, poolOf } from './mistakes.js';
 import { getStep } from './lesson-cards.js';
+import { getPractice } from './practice.js';
+import { isStepId } from './card-id.js';
 import { weakest, weekOf } from './learner.js';
 import { orderForSpheres, selectedSpheres } from './topics.js';
 import { TYPED } from './check.js';
@@ -33,9 +35,9 @@ const pools = new Map();
 const pool = (kind) => pools.get(kind) ?? pools.set(kind, poolOf(kind, E.SCENARIOS)).get(kind);
 const stepAt = (id) => {
   if (id.startsWith('x:')) { const x = getStep(id); return x ? x.step : null; }
+  if (id.startsWith('b:')) return getPractice(id)?.step ?? null;
   return E.getItem(id)?.step ?? null;
 };
-const isStepId = (id) => /^(x:|e:[^:]+:s\d)/.test(id);
 const produces = (step) => TYPED.includes(step.goal) || ['order', 'arrange', 'upgrade'].includes(step.goal);
 
 function make(id, role, extra = {}) {
@@ -90,7 +92,7 @@ function pickFresh(state, spheres, n, today, weakCards) {
 function weakItems(kind, n, { state, learner, today, done, used, rng }) {
   const fits = (id) => !used.has(id) && !state.cards[id] && !(today - (learner.served[id] ?? -1e9) < REUSE_DAYS);
   const ranked = pool(kind).filter(fits)
-    .map((id) => ({ id, rank: (produces(stepAt(id)) ? 0 : 2) + (done.has(id.split(':')[1]) ? 0 : 1) + rng() }))
+    .map((id) => ({ id, rank: (produces(stepAt(id)) ? 0 : 2) + (id.startsWith('b:') || done.has(id.split(':')[1]) ? 0 : 1) + rng() }))
     .sort((a, b) => a.rank - b.rank);
   const out = [], texts = new Set();
   for (const { id } of ranked) {
@@ -118,7 +120,7 @@ function probeItems(kinds, n, { state, learner, today, used, rng }) {
   const out = [];
   for (const kind of kinds) {
     if (out.length >= n) break;
-    const list = pool(kind).filter((id) => id.startsWith('x:') && !used.has(id) && !state.cards[id] && learner.served[id] === undefined);
+    const list = pool(kind).filter((id) => !id.startsWith('e:') && !used.has(id) && !state.cards[id] && learner.served[id] === undefined);
     // проба — без теории и по возможности с набором ответа; из начала урока, где проще
     const good = list.filter((id) => produces(stepAt(id)) && stepAt(id).goal !== 'upgrade');
     const from = good.length ? good : list;

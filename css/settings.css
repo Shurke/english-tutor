@@ -5,7 +5,7 @@
 .tick-row b { display: block; font-size: 17px; }
 .tick-row .sub { display: block; margin: 0; font-size: 14px; }
 .tick-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.tick-slot { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--muted); border-radius: 6px; }
+.tick-slot { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--muted); border-radius: 6px; background: var(--well); }
 .pick-note { margin: 0 0 8px; color: var(--muted); font-size: 15px; }
 .tick-row:has(.tick-input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 
@@ -13,11 +13,11 @@
 .switch-row { align-items: center; }
 .switch-row input[type=checkbox] {
   appearance: none; -webkit-appearance: none; order: 2; flex: none; position: relative;
-  width: 51px; height: 31px; margin: 0 0 0 auto; border-radius: var(--r-pill); background: var(--card-2); cursor: pointer;
+  width: 51px; height: 31px; margin: 0 0 0 auto; border-radius: var(--r-pill); background: var(--well); box-shadow: var(--e-well); cursor: pointer;
 }
 .switch-row input[type=checkbox]::after {
   content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 3px #0004; transition: transform .15s;
+  background: var(--knob); box-shadow: var(--e-key); transition: transform .15s;
 }
 .switch-row input[type=checkbox]:checked { background: var(--ink); }
 .switch-row input[type=checkbox]:checked::after { transform: translateX(20px); background: var(--bg); }

@@ -1,7 +1,7 @@
 // Офлайн и мгновенный запуск: файлы версии неизменны, поэтому отдаются из кэша без перепроверки по сети.
 // Обновление приходит только через новый sw.js: после изменения любого файла приложения меняйте VERSION.
 // Страница, открытая до обновления, до перезагрузки читает кэш своей версии: модули двух версий не смешиваются.
-const VERSION = 'english-tutor-v87';
+const VERSION = 'english-tutor-v94';
 const ASSETS = [
   'js/deck-row.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
@@ -16,6 +16,8 @@ const ASSETS = [
   'js/features.js', 'js/theme.js',
   'js/answer-check.js', 'js/typed-ui.js',
   'css/exercise.css', 'css/summary.css', 'js/summary-ui.js', 'js/session-memory.js', 'js/answer-ui.js', 'js/answer-info.js', 'js/answer-attempt.js', 'js/markup.js', 'js/sound.js', 'js/session-bar.js', 'css/input.css', 'js/data/input-kit.js', 'js/data/input-grammar.js', 'js/data/input-order.js', 'js/data/input-translate.js',
+  'js/card-id.js', 'js/practice.js', 'js/data/practice/kit.js', 'js/data/practice/statement.js', 'js/data/practice/objects.js', 'js/data/practice/adverbs.js', 'js/data/practice/questions.js', 'js/data/practice/inversion.js', 'js/data/practice/adj-order.js', 'js/data/practice/clauses.js', 'js/data/practice/emphasis.js',
+  'css/surface.css', 'js/press.js', 'css/motion.css', 'js/motion.js',
   'js/icons.js', 'css/tabs.css', 'js/tabs.js', 'js/progress-stats.js', 'js/progress-ui.js', 'css/progress.css',
   'js/data/advanced.js', 'js/data/advanced2.js', 'js/arrange-ui.js', 'js/precheck.js', 'js/precheck-ui.js', 'css/advanced.css',
   'css/checkpoint.css', 'js/checkpoint.js', 'js/checkpoint-ui.js', 'js/path-ui.js', 'js/data/checkpoint.js',
@@ -38,7 +40,8 @@ const ASSETS = [
   'js/data/story/ep01.js', 'js/data/story/ep02.js', 'js/data/story/ep03.js', 'js/data/story/ep04.js', 'js/data/story/ep05.js', 'js/data/story/ep06.js', 'js/data/story/ep07.js', 'js/data/story/ep08.js', // серии сериала (пишет test/story-import.js)
   'css/story.css', 'js/story.js', 'js/story-ui.js', 'js/story-audio.js', 'js/story-entry.js', 'js/data/story/index.js', 'js/data/story/lexicon.js',
   'js/normalize-en.js', 'js/answer-graph.js', 'js/answer-diag.js', 'js/word-forms.js', 'js/disputes.js',
-  'js/pen.js', 'js/long-text.js', 'js/theory.js', 'js/home-preview.js', 'js/turnaround-ui.js',
+  'js/pen.js', 'js/long-text.js', 'js/theory.js', 'js/home-preview.js',
+  'js/next-task.js', 'js/task-text.js', 'js/turnaround-ui.js',
   'js/word-wall.js',
   'js/memory.js', 'js/mistakes.js', 'js/learner.js', 'js/learner-store.js', 'js/answer-log.js', 'js/turnarounds.js', 'js/coach-words.js', 'js/coach.js',
   'js/first-ui.js', 'css/firstrun.css', 'css/settings.css',

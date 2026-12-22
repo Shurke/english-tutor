@@ -42,7 +42,7 @@ async function blank() {
     const P = await import('../js/progress.js');
     const { loadSpheres } = await import('../js/topics.js');
     const pick = ({ plan, offer, review, my }) => JSON.stringify([
-      ['id', 'href', 'button', 'minutes', 'why'].map((k) => plan.main[k]), plan.items, plan.back, plan.note, offer, review, my]);
+      ['id', 'href', 'button', 'view', 'minutes', 'why'].map((k) => plan.main[k]), plan.items, plan.back, plan.note, plan.coachDone, offer, review, my]);
     const wrong = [];
     for (const spheres of [[], ['hr'], ['tech'], ['life'], ['hr', 'tech', 'life']]) {
       for (let day = 0; day < 6; day++) {

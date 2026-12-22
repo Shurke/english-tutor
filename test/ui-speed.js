@@ -16,6 +16,7 @@ export default async function ({ newPage, URL0, phone, check }) {
       busy: !document.querySelector('#busy').hidden, text: document.querySelector('#wscreen').textContent,
     }));
     const early = await at();
+    check(!(await p.evaluate(() => document.documentElement.dataset.nav)), 'прежний экран не проигрывает переход, пока новый грузится');
     check(early.course && early.tabs && !early.busy && !early.text.includes('Загрузка'), 'пока экран грузится, виден прежний, без «Загрузка…»');
     await p.waitForTimeout(200);
     check((await at()).busy && (await at()).course, 'дольше 150 мс — тихая черта сверху, прежний экран на месте');
@@ -30,6 +31,14 @@ export default async function ({ newPage, URL0, phone, check }) {
     await p.waitForSelector('#wscreen:not([hidden]) h1, #wscreen:not([hidden]) h2');
     check(await p.evaluate(() => !document.querySelector('#main').hasAttribute('aria-busy') && document.querySelector('#tabs').hidden), 'после быстрых нажатий открыт последний выбранный экран');
     check(!p.errors.length, `ошибок в консоли нет ${p.errors.join(' | ')}`);
+    await p.context().close();
+  }
+
+  { // а появившийся новый — проигрывает
+    const p = await newPage(view);
+    await p.goto(URL0 + '#/course');
+    await p.evaluate(() => { location.hash = '#/story'; });
+    check((await (await p.waitForFunction(() => !document.querySelector('#wscreen').hidden && document.documentElement.dataset.nav)).jsonValue()) === 'fwd', 'новый экран приходит с переходом «вглубь»');
     await p.context().close();
   }
 
@@ -98,18 +107,18 @@ export default async function ({ newPage, URL0, phone, check }) {
     await p.evaluate((u) => { location.href = u; }, URL0); // без обёртки goto, которая ждёт расчёта
     await p.waitForSelector('#today-go');
     const n = await p.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.startTime < window.__ready).length);
-    check(n <= 60, `${w}px: до кнопки «Начать занятие» не больше 60 запросов (${n})`);
+    check(n <= 65, `${w}px: до кнопки «Начать занятие» не больше 65 запросов (${n})`);
     check(!reqs.some((u) => /data\/(verbs|nouns|adjectives|idioms|everyday|depth)|answer-check/.test(u)), `${w}px: большие данные до кнопки не запрошены`);
     const top = () => p.evaluate(() => Math.round(document.querySelector('#today-go').getBoundingClientRect().top));
     const before = await top();
     release();
     await p.waitForSelector('#home[data-ready]');
-    check((await p.locator('#today-preview').count()) === 1 && (await top()) === before, `${w}px: предложение появилось, кнопка не сдвинулась`);
+    check((await p.locator('#today-box .preview').count()) === 1 && (await top()) === before, `${w}px: расчёт пришёл, кнопка не сдвинулась`);
     check((await p.evaluate(() => window.__cls)) < 0.001, `${w}px: «Сегодня» без сдвига вёрстки (${await p.evaluate(() => window.__cls.toFixed(3))})`);
     // второй запуск в тот же день: экран из памяти, целиком и тоже без сдвига
     await p.reload();
     await p.waitForTimeout(300);
-    check((await p.locator('#today-preview').count()) === 1 && (await p.evaluate(() => window.__cls)) < 0.001, `${w}px: после перезапуска «Сегодня» сразу целиком`);
+    check((await p.locator('#today-go').count()) === 1 && (await p.evaluate(() => window.__cls)) < 0.001, `${w}px: после перезапуска «Сегодня» сразу целиком`);
     for (const [hash, sel] of [['#/course', '#course[data-ready]'], ['#/progress', '#wscreen h1, #wscreen h2'], ['#/l/basics', '#step > *']]) {
       await p.goto(URL0 + hash);
       await p.waitForSelector(sel);

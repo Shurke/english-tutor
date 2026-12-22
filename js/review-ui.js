@@ -18,7 +18,7 @@ import { sessionMemory } from './session-memory.js';
 import { logActivity } from './activity-store.js';
 import { icon } from './icons.js';
 import { sessionBar } from './session-bar.js';
-import { arrange, describe } from './quick.js'; // здесь же подключается источник «x:» (ошибки уроков)
+import { reviewQueue, reviewExercise } from './next-task.js'; // здесь же подключается источник «x:» (ошибки уроков)
 
 const cards = (n) => `${n} ${plural(n, 'карточка', 'карточки', 'карточек')}`;
 
@@ -51,7 +51,7 @@ export function startReview(host) {
     return;
   }
   // чередование: блоки и типы вперемешку, путаемые пары рядом
-  const steps = arrange(ids.map(describe).filter(Boolean)).map(({ id }) => ({ id }));
+  const steps = reviewQueue(state, t, ids).map(({ id }) => ({ id }));
   const firstTry = new Map(); // id → верно с первого раза
   const doubt = new Set(); // проверка не уверена: в счёт не идёт
   let i = 0;
@@ -65,9 +65,7 @@ export function startReview(host) {
     track.set(i, steps.length);
     window.scrollTo(0, 0);
     const s = steps[i];
-    const src = S.sourceOf(s.id);
-    const card = state.cards[s.id];
-    const ex = src.exercise(s.id, { box: card.box, lv: card.lv, avoid: card.ex, rng: Math.random });
+    const ex = reviewExercise(s.id, state.cards[s.id], t);
     const inner = h('div');
     body.replaceChildren(inner);
     if (s.retry) body.prepend(h('p', { class: 'phase' }, 'Ещё раз то, что не получилось'));

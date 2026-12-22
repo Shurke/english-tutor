@@ -13,15 +13,22 @@ const row = (attrs, end, ...txt) => h('a', { class: 'row', ...attrs },
   end != null ? h('span', { class: 'end' }, end) : null,
   h('span', { class: 'go' }, icon('chevron')));
 
-/** Предложение первого задания: пропуск рисуется чертой. Всё предложение — ссылка на тот же шаг. */
-function previewEl({ en, gap, ru }, href) {
+/** Ближайшее задание: что сделать и с каким предложением. Всё вместе — одна ссылка на это задание. */
+function previewEl({ task, en, gap, ru }, href) {
   if (!en && !ru) return null;
   const line = en && (gap
     ? [en.slice(0, gap[0]), h('span', { class: 'gap', role: 'img', 'aria-label': 'пропуск' }), en.slice(gap[1])]
     : [en]);
   return h('a', { class: 'preview', id: 'today-preview', href },
+    h('span', { class: 'pv-task' }, ...mixed(task)),
     line ? h('span', { class: 'pv-en', lang: 'en' }, ...line) : null,
     ru ? h('span', { class: line ? 'pv-ru' : 'pv-only' }, ru) : null);
+}
+
+/** Что откроется, обычными словами: название крупно и строки под ним. */
+function headEl({ title, lines }) {
+  const text = (tag, v) => (typeof v === 'string' ? h(tag, {}, ...mixed(v)) : h(tag, { lang: 'en' }, v.en));
+  return h('div', { class: 'today-head', id: 'today-head' }, text('h2', title), ...lines.map((l) => text('p', l)));
 }
 
 // «около 1 минуты», «около 2 минут», «около 21 минуты»: после «около» родительный падеж
@@ -41,7 +48,12 @@ export function underButton({ main, note }) {
 }
 
 // Место под предложение при самом первом открытии: оно появляется следом за кнопкой и не должно её сдвигать.
-const RESERVE = 'display:flex;flex-direction:column;justify-content:flex-end;min-height:112px';
+const ROOM = 150;
+const RESERVE = `display:flex;flex-direction:column;justify-content:flex-end;min-height:${ROOM}px`;
+/** Не помещается — уходит перевод, потом строка с инструкцией: кнопка остаётся на месте. Со второго запуска — целиком. */
+function fit(el) {
+  for (const part of ['.pv-ru', '.pv-task']) if (el.offsetHeight > ROOM) el.querySelector(part)?.remove();
+}
 
 /** Блок главного шага: перерыв, предложение, кнопка, пояснение и второстепенные шаги (plan — из plan.homePlan). */
 export function renderToday(host, plan, preview, reserve = false) {
@@ -49,14 +61,17 @@ export function renderToday(host, plan, preview, reserve = false) {
   const box = h('section', { class: 'today', 'aria-label': 'Что делать сейчас', id: 'today-box' });
   const away = back?.days;
   if (away) box.append(h('p', { class: 'back-line', id: 'today-back' }, `Вы не занимались ${away} ${plural(away, 'день', 'дня', 'дней')}. Всё, что вы выучили, на месте.`));
+  if (plan.coachDone) box.append(h('p', { class: 'back-line', id: 'today-done' }, 'Занятие на сегодня закончено.'));
   if (main) {
-    let pv = preview && previewEl(preview, main.href);
-    if (reserve) {
-      pv ??= h('div', { class: 'preview', 'aria-hidden': 'true' });
-      pv.setAttribute('style', RESERVE);
+    const { head, go } = main.view;
+    let what = head ? headEl(head) : preview && previewEl(preview, main.href);
+    const slot = reserve && !head;
+    if (slot) {
+      what ??= h('div', { class: 'preview', 'aria-hidden': 'true' });
+      what.setAttribute('style', RESERVE);
     }
-    if (pv) box.append(pv);
-    box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id }, main.button));
+    if (what) box.append(what);
+    box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id }, go));
   }
   const under = underButton(plan);
   // сначала сколько времени, потом каждая причина своей строкой
@@ -69,6 +84,7 @@ export function renderToday(host, plan, preview, reserve = false) {
       row({ href: a.href, 'data-plan': a.id }, null, h('b', a.id === 'story' ? { lang: 'en' } : {}, a.title), a.sub ? h('small', {}, ...mixed(a.sub)) : null)))));
   }
   host.replaceChildren(box);
+  if (reserve) { const el = box.querySelector('.preview'); if (el) fit(el); }
 }
 
 /** Последняя тихая строка: контрольная или тест слов. */

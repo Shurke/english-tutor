@@ -166,7 +166,7 @@ export default (s) => ({
         s.translate('Пожалуйста, пришлите мне подтверждение письменно.',
           ['Please send me the confirmation in writing.', 'Please send me a confirmation in writing.', 'Could you send me the confirmation in writing?'],
           'In writing — письменно; confirmation — подтверждение.',
-      { accept: ['[could|can] I [get|have] [that|this|the confirmation] in writing', '[please|could you|can you] put [it|that|this] in writing', '[please|could you please|could you|can you|can you please] [send|email] me [[the|a|] confirmation in writing|[a|] written confirmation]', '[could you|can you] [send|email] me [[the|a|] confirmation in writing|[a|] written confirmation] [please|]', '[please|could you please|could you|can you] confirm [it|this|that] in writing', '[could you|can you] confirm [it|this|that] in writing [please|]'] }),
+      { accept: ['[could|can] I [get|have] [that|this|the confirmation] in writing', '[please|could you|can you] put [it|that|this] in writing', '[please|could you please|could you|can you|can you please] [send|email] me [[the|a|] confirmation in writing|[a|] written confirmation]', '[could you|can you] [send|email] me [[the|a|] confirmation in writing|[a|] written confirmation] [please|]', '[please|could you please|could you|can you] confirm [it|this|that] in writing', 'please send the confirmation to me in writing', '[could you|can you] confirm [it|this|that] in writing [please|]'] }),
       ],
     },
 
@@ -332,7 +332,7 @@ export default (s) => ({
         s.translate('Ноутбук ещё на гарантии, поэтому ремонт должен быть бесплатным.',
           ['The laptop is still under warranty, so the repair should be free.', 'My laptop is still under warranty, so the repair should be free.', 'The laptop is still under warranty, so the repair should be free of charge.'],
           'Under warranty — на гарантии; so — поэтому; should be free — должен быть бесплатным.',
-      { accept: ['[the|my] laptop is still under warranty[,] so [repairs should be free|it should be repaired for free|the repair should be done for free]', '[the|my] laptop is still under warranty[,] so [the repair should be covered|it should be fixed for free|the repair should not cost anything|I should not have to pay for the repair]', '[the|my] laptop is still [under warranty|covered by the warranty|under guarantee][,] so [the repair [should|must|has to|ought to]|the repairs [should|must|have to|ought to]] be [free|free of charge|at no cost]'] }),
+      { accept: ['[the|my] laptop is still under warranty[,] so [repairs should be free|it should be repaired for free|the repair should be done for free]', '[the|my] laptop is still under warranty[,] so [the repair should be covered|it should be fixed for free|the repair should not cost anything|I should not have to pay for the repair]', '[the|my] laptop is still in warranty[,] so the repair should be free', '[the|my] laptop is still [under warranty|covered by the warranty|under guarantee][,] so [the repair [should|must|has to|ought to]|the repairs [should|must|have to|ought to]] be [free|free of charge|at no cost]'] }),
       ],
     },
   ],

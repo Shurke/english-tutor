@@ -28,7 +28,7 @@ export const BLANK = {
     main: {
       id: 'coach', href: '#/today', module: 'coach', minutes: 7,
       why: ['Это первое занятие: по нему станет видно, что вам даётся труднее.', '6 новых слов — с них начнутся повторения.'],
-      button: 'Начать занятие',
+      button: 'Начать занятие', view: { go: 'Начать занятие', head: null },
     },
     items: [], back: null, note: '',
   },

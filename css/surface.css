@@ -1,0 +1,19 @@
+/* Листы: группы строк и карточки лежат на столе. Листа внутри листа нет. Цвета и тени — только переменные style.css. */
+.list:has(> .row), .plan, .week, .wstats, .q-blocks, #placement-link, #settings .card, .wcard {
+  border-radius: 18px; background: var(--pane); box-shadow: var(--e-pane); }
+.list:has(> .row) > .row { padding-inline: 16px; }
+.list:has(> .row) > .row:first-child, .plan li:first-child .row { border-top-left-radius: 18px; border-top-right-radius: 18px; }
+.list:has(> .row) > .row:last-child, .plan li:last-child .row { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+#settings .card { margin-top: 14px; padding: 16px; }
+#settings .card > .sec.first { margin-top: 0; }
+/* знакомство со словом — карточка картотеки */
+.wcard { padding: 16px; }
+p + .list:has(> .row) { margin-top: 14px; }
+/* прочие списки строк: тоже на листе (в «Настройках» и в тексте сериала они уже на нём) */
+.sphere-list:not(#settings *), .topic-words, .freq, .cp-skills, .cp-list, #st-end .st-terms ul, .checklist {
+  padding: 0 16px; border-radius: 18px; background: var(--pane); box-shadow: var(--e-pane); }
+.cp-skills li:first-child, .cp-item:first-child { border-top: 0; }
+.topic-words li:last-child, .freq li:last-child, .st-terms li:last-child { border-bottom: 0; }
+.checklist { padding-block: 4px; }
+.cp-list:empty, .freq:empty, .topic-words:empty { display: none; }
+.sphere-list:not(#settings *) { padding-inline: 12px; } /* на 375 подписи остаются в одну строку */

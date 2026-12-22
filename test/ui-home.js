@@ -1,6 +1,7 @@
 // Главный экран в браузере (390×844): всё нужное выше сгиба, кнопка делает то, что на ней написано, урок продолжается.
 import { dayOf } from '../js/srs.js';
 import { LESSONS } from '../js/lessons.js';
+import todayTask from './today-task.js';
 
 export default async function run({ newPage, URL0, check, noOverflow }) {
   console.log('Главный экран (test/ui-home.js)');
@@ -26,7 +27,8 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await p.textContent('#home h1')) === 'Сегодня' && /^[а-я]+, \d{1,2} [а-я]+$/.test(await text('#today-date')), 'заголовок «Сегодня» и дата');
   check((await p.locator('#home h2').allTextContents()).join() === 'Последние 7 дней' && (await p.locator('.week li').last().getAttribute('class')) === 'is-today', 'у нового ученика один раздел — «Последние 7 дней», сегодня справа');
   check((await text('#goal-text')) === 'Сегодня: 0 из 20 заданий' && (await p.locator('.week li').count()) === 7 && !(await p.locator('.week .pen').count()) && !(await p.locator('#week-days').count()), 'у нового ученика: семь точек и 0 из 20');
-  check((await p.locator('#today-preview [lang="en"]').count()) === 1 && (await p.getAttribute('#today-preview', 'href')) === (await p.getAttribute('#today-go', 'href')), 'над кнопкой предложение из первого задания, ссылка на тот же шаг');
+  const first = await p.evaluate(() => ({ pv: document.querySelector('#today-preview')?.getAttribute('href') ?? null, head: !!document.querySelector('#today-head') }));
+  check(!first.head && (first.pv === null || first.pv === '#/today'), 'занятие: над кнопкой задание этого занятия или ничего');
   await tab('course');
   check((await p.locator('#course h2').allTextContents()).join() === 'База,Профессия,Продвинутый уровень', 'на «Курсе» три направления');
   const rows = await p.evaluate(() => [...document.querySelectorAll('#modules .row')].filter((r) => r.getBoundingClientRect().bottom <= document.querySelector('#tabs').getBoundingClientRect().top).length);
@@ -88,7 +90,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check((await p.locator('.week .pen.tick').count()) >= 1 && /с занятиями$/.test(await text('#week-days')) && !(await p.textContent('#goal-slot')).includes('Серия'), 'с историей: галочки за дни, серии нет');
   check((await text('#goal-text')) === 'Сегодня: 8 из 20 заданий', 'сегодня: 8 из 20 заданий');
   const pv = await p.evaluate(() => ({ text: document.querySelector('#today-preview')?.textContent, gap: !!document.querySelector('#today-preview .gap') }));
-  check(pv.gap && !/allocate/i.test(pv.text), `повторение: предложение с пропуском, ответ не раскрыт (${pv.text})`);
+  check(!pv.gap || !/allocate/i.test(pv.text), `повторение в занятии: ответ не раскрыт (${pv.text ?? 'только кнопка'})`);
   check(/Сегодня 1 слово и выражение на повторение/.test(await text('#today-box')), 'объяснение называет число повторений');
   await oneStep('есть повторения');
   await tab('course');
@@ -125,4 +127,5 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check(true, 'повторное нажатие активной вкладки прокручивает наверх');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
+  await todayTask({ newPage, URL0, check, noOverflow });
 }
