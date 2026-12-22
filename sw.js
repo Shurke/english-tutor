@@ -1,6 +1,6 @@
 // Офлайн и мгновенный запуск: отвечаем из кэша сразу, а свежую версию тихо докачиваем в фоне
 // (stale-while-revalidate). Обновление видно со следующего открытия; после изменения файлов меняйте VERSION.
-const VERSION = 'english-tutor-v85';
+const VERSION = 'english-tutor-v86';
 const ASSETS = [
   'js/deck-row.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
