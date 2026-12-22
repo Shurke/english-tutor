@@ -257,7 +257,7 @@ export default (s) => ({
         s.translate('Мне привезли не тот заказ.',
           ['I got the wrong order.', 'I received the wrong order.', 'They brought me the wrong order.'],
           'Wrong order — не тот заказ. Для «привезли» можно сказать got, received или brought.',
-      { accept: ['they [delivered|brought|sent] [us|] the wrong order', 'you [delivered|brought|gave|sent] [me|us|] the wrong order', '[I was delivered|I was brought|I was sent] the wrong order', 'my order is wrong', 'this is not my order', 'I [got|received|was given|have got|have received] the wrong order', 'they [brought|delivered|gave|sent] me the wrong order', 'the wrong order was delivered [to me|]'] }),
+      { accept: ['they [delivered|brought|sent] [us|] the wrong order', 'you [delivered|brought|gave|sent] [me|us|] the wrong order', '[I was delivered|I was brought|I was sent] the wrong order', 'my order is wrong', 'this is not my order', 'I [got|received|was given|have got|have received] the wrong order', 'they [brought|delivered|gave|sent] me the wrong order', '[I have received|I received|I got|I have got] someone else’s order', 'they [brought|delivered|gave|sent] me someone else’s order', 'this is someone else’s order', 'the wrong order was delivered [to me|]'] }),
         s.translate('Попросите курьера оставить заказ у двери.',
           ['Please ask the driver to leave the order at the door.', 'Could you ask the driver to leave it at the door?', 'Please ask the driver to leave it at the door.'],
           'Ask someone to + глагол: ask the driver to leave. Leave it at the door — оставить у двери.',

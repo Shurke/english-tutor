@@ -271,6 +271,19 @@ feedback:13|Could you give me a feedback on my report?`);
   ].filter(Boolean);
   check(!more.length, `ещё без ложных причин${more.length ? ': ' + more.join(' | ') : ''}`);
 
+  // trust-10: the opportunity to, is в придаточном, still перед not, in warranty; ловушка без своего слова
+  const still = [
+    one([], ['Have you had an opportunity to look at it?'], 'Have you had the opportunity to look at it?'),
+    one([], ['I like the way it was structured.'], 'I like the way it is structured.'),
+    one([], ['The problem is still not solved.'], 'The problem still is not solved.'),
+    one([], ['The laptop is under warranty.'], 'The laptop is in warranty.'),
+  ].filter(Boolean);
+  check(!still.length, `trust-10 без ложных причин${still.length ? ': ' + still.join(' | ') : ''}`);
+  const trapped = (answers, trap, say, input) => C.checkAnswer({ goal: 'translate', ru: 'x', answers, traps: [{ answers: [trap], say }] }, input).trap;
+  const back = ['I would like to return this and get a refund.', 'I would like to return this back and get a refund', 'Return уже значит «вернуть»: back лишнее.'];
+  check(!trapped([back[0]], back[1], back[2], 'I would like to bring this back and get a refund.') && trapped([back[0]], back[1], back[2], 'I want to returned this back and get a refund.'),
+    'ловушка по месту расхождения молчит, когда в ответе нет слова, на котором она построена');
+
   const unsure = right.find((x) => !x.r.ok && !x.r.near && !x.r.trap);
   check(coachInfo(unsure.r).unsure === true && !('kind' in coachInfo(unsure.r)) && !('unsure' in coachInfo(named.find((x) => !x.r.trap).r)), 'тренеру: unsure без kind; у доказанной причины флага нет');
 }

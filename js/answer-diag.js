@@ -67,12 +67,14 @@ const EITHER_ARTICLE = /^(hospital|school|university|college|prison|church|court
 // пары предлогов, которые на этом месте взаимозаменяемы: [предлоги, слово слева, слово справа]
 const EITHER_PREP = [[['to', 'with'], /^(talk|talked|talking|speak|spoke|speaking)$/, null], [['on', 'at'], null, /^(weekend|weekends)$/], [['by', 'before'], null, null],
   [['until', 'till'], null, null], [['in', 'within'], null, null], [['in', 'at'], null, /^(hotel|office|restaurant|school|airport|station|bank|shop|store|cafe)$/],
+  [['in', 'under'], null, /^warranty$/],
   [['for', 'over', 'in', 'during'], null, /^(last|past)$/], [['from', 'to', 'than'], /^different$/, null], [['about', 'of'], /^(think|thinking|thought|hear|heard|know|sure)$/, null],
   [['about', 'on'], /^(information|advice|feedback|report|presentation|details|update|comments|opinion|views|thoughts)$/, null]];
 // формы одного местоимения: you / your, he / him — выбор виден по соседним словам
 const PRONOUNS = [['i', 'me', 'my', 'mine'], ['you', 'your', 'yours'], ['he', 'him', 'his'], ['she', 'her', 'hers'], ['we', 'us', 'our', 'ours'], ['they', 'them', 'their', 'theirs'], ['it', 'its']];
 /** Что сообщить тренеру о причине: вид — только доказанный; иначе unsure (с ловушкой ошибка и так названа уверенно). */
 export const coachInfo = ({ diag, trap }) => (!diag ? {} : diag.sure !== false ? { kind: diag.kind } : trap ? {} : { unsure: true });
+const PAST = new Set(Object.values(IRREGULAR).map((forms) => forms[0]));
 export const ELSEWHERE = 'Не совпало с образцом. Сравните с ним свой вариант.';
 // next week, last Friday, this month — без предлога (on this issue — другое дело)
 const WHEN = /^(week|weekend|month|year|quarter|monday|tuesday|wednesday|thursday|friday|saturday|sunday|morning|afternoon|evening)$/;
@@ -127,6 +129,10 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     // одно обстоятельство времени (yesterday, last week) стоит свободно: без него порядок слов тот же
     const untimed = (list) => list.filter((w, i) => !(/^(yesterday|today|tomorrow|tonight)$/.test(w) || (/^(last|next)$/.test(w) && WHEN.test(list[i + 1] ?? '')) || (/^(last|next)$/.test(list[i - 1] ?? '') && WHEN.test(w))));
     const timeOnly = untimed(user).length < user.length && untimed(user).join(' ') === untimed(right).join(' ');
+    // still перед isn’t / hasn’t / doesn’t стоит правильно: «the problem still isn’t solved»
+    const without = (list) => list.filter((w) => w !== 'still').join(' ');
+    const beforeNot = user.some((w, i) => w === 'still' && AUXILIARY.has(user[i + 1]) && user[i + 2] === 'not');
+    if (beforeNot && without(user) === without(right)) return { kind: 'order', say: `В образце порядок слов другой${short}.`, sure: false };
     return (rotated || circumstance || timeOnly) && !adverb ? { kind: 'order', say: `В образце порядок слов другой${short}.`, sure: false } : { kind: 'order', say: `Слова верные, порядок другой${short}.` };
   }
   // далеко от верного ответа (совпала меньше половины слов): причину не угадываем
@@ -299,9 +305,13 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     else if (/^(this|that)$/.test(got) && /^(these|those)$/.test(want)) { if (rightSame && plural(follows)) add(1, [o], 'form', `Перед множественным числом — ${got === 'this' ? 'these' : 'those'}, а не ${got}.`); }
     else if (UNCOUNTABLE.has(want) && got === `${want}s`) add(1, [o], 'form', `${want} — неисчисляемое, без -s.`);
     else if (PRONOUNS.some((set) => set.includes(got) && set.includes(want))) { if (leftSame && rightSame) add(2, [o], 'form', `Здесь нужна форма ${q(say)}, а не ${q(typed(got))}.`); }
+    else if (ARTICLES.has(got) && ARTICLES.has(want) && /^(opportunity|chance|ability|option|right)$/.test(follows) && user[k + 2] === 'to') return; // the / an opportunity to — верно и так и так
     else if (ARTICLES.has(got) && ARTICLES.has(want)) { if (rightSame && after) add(2, [o], 'article', `Здесь артикль ${either(options(ARTICLES).length ? options(ARTICLES) : [want])}, а не ${q(got)}.`); }
     else if (PREPS.has(got) && PREPS.has(want)) { if (leftSame && rightSame && !swappable(got, want)) add(2, [o], 'preposition', `Здесь нужно ${either(options(TIME_PREPS).length ? options(TIME_PREPS) : [want])}, а не ${q(got)}.`); }
     else if (sameLemma(got, want)) {
+      // «I like the way it is structured»: в придаточном настоящее верно, пока ничто в ответе не говорит о прошлом
+      if (/^(is|are)$/.test(got) && /^(was|were)$/.test(want) && user.slice(0, k).some((w) => /^(that|how|way|what|why|where|if|whether|who|which)$/.test(w))
+        && !user.some((w) => /^(yesterday|ago|last|was|were|did|had)$/.test(w) || /..ed$/.test(w) && user.indexOf(w) < k || PAST.has(w))) return;
       if (/ing$/.test(got) && /^(the|a|some|any|my|your|his|her|our|their)$/.test(user[k - 1] ?? '')) return; // the interviewing — существительное
       const number = got === `${want}s` || want === `${got}s` || got === `${want}es` || want === `${got}es`;
       // report / reports: число видно по словам вокруг, иначе оба верны по-английски

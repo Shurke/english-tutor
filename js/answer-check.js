@@ -187,13 +187,31 @@ const at = (list, seq) => list.findIndex((_, i) => seq.every((w, k) => list[i + 
  * Есть ли во вводе то самое место, которым ловушка отличается от верного ответа (вместе с соседними словами).
  * → номера этих слов ученика или null. Надёжность: все расхождения ловушки на месте и она ближе к вводу, чем верный ответ.
  */
-function trapSpot(input, traps, answers) {
+/**
+ * Слово, на котором построена ловушка, — первое английское слово пояснения, которое есть в её пути («Return уже значит…»);
+ * «ask и tell» — годится любое из двух. Нет его в ответе — ловушка не о нём.
+ */
+function hasKey(say, path, user) {
+  const same = (a, b) => a === b || sameLemma(a, b); // sameLemma коротких слов (if, by) не сравнивает
+  const list = [...say.matchAll(/[A-Za-z][A-Za-z’']*/g)].map((m) => ({ w: variants(m[0])[0][0], at: m.index, end: m.index + m[0].length }));
+  const first = list.findIndex((x) => path.some((w) => same(w, x.w)));
+  if (first < 0) return true;
+  const has = (k) => user.some((w) => same(w, k));
+  // оборот из нескольких слов подряд (quite a few, look forward) нужен целиком, артикли не в счёт
+  const phrase = [list[first].w];
+  for (let i = first + 1; i < list.length && say.slice(list[i - 1].end, list[i].at) === ' '; i++) if (path.some((w) => same(w, list[i].w))) phrase.push(list[i].w);
+  const either = [];
+  for (let i = first + 1; i < list.length && /^\s+(и|или)\s+$/.test(say.slice(list[i - 1].end, list[i].at)); i++) either.push(list[i].w);
+  return phrase.filter((k) => !/^(a|an|the)$/.test(k)).every(has) || either.some(has);
+}
+function trapSpot(input, traps, answers, say) {
   for (const u of variants(input, { loose: true })) {
     const right = Math.min(...answers.map((a) => align(graphOf(a), u).cost));
     for (const t of traps) {
       const near = align(graphOf(t), u);
       if (near.cost >= right) continue;
       const path = near.ops.filter((o) => o.a !== undefined).map((o) => o.a);
+      if (!hasKey(say, path, u)) continue;
       const good = answers.map((a) => align(graphOf(a), path)).sort((x, y) => x.cost - y.cost)[0];
       const ops = good.ops.filter((o) => o.op !== 'skip');
       const spans = []; // [с, по] в словах пути ловушки, по одному соседу с каждой стороны
@@ -303,7 +321,7 @@ export function checkAnswer(step, input) {
   let trap = step.traps?.find((t) => find(t.answers)), inTrap = new Set();
   if (!trap) { // кроме типичной ошибки в ответе есть другая: узнаём ловушку по месту, где она расходится с верным ответом
     for (const t of step.traps ?? []) {
-      const at = trapSpot(base, t.answers, all);
+      const at = trapSpot(base, t.answers, all, t.say);
       if (at) { trap = t; inTrap = at; break; }
     }
   }
