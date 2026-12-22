@@ -63,7 +63,7 @@ function warmRest() {
   if (warmed) return;
   warmed = true;
   const queue = [...new Set(Object.values(SCREEN_UI))];
-  queue.push(turnaroundUi, () => searchUi().then((m) => spheres().then(m.prepare))); // индекс поиска — последним, в простое
+  queue.push(turnaroundUi, () => import('./card-ui.js'), () => searchUi().then((m) => spheres().then(m.prepare))); // индекс поиска — последним, в простое
   const next = () => { const load = queue.shift(); if (load) load().catch(() => {}).then(() => idle(next)); };
   setTimeout(() => idle(next), 1000); // сразу после первой отрисовки не мешаем: ученик ещё читает экран
 }

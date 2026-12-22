@@ -48,6 +48,7 @@ const ASSETS = [
   'js/coach-session.js', 'js/coach-ui.js', 'js/insights.js',
   'js/lesson-ui.js', 'js/settings-ui.js', 'js/home-data.js', 'js/home-cache.js',
   'js/search.js', 'js/search-data.js', 'js/search-ui.js', 'js/search-entry.js',
+  'css/card.css', 'js/card-content.js', 'js/card-ui.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

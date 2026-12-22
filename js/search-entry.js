@@ -1,5 +1,6 @@
-// Вход в поиск: лупа, ⌘K / Ctrl+K и «/», недавние страницы. Это всё, что входит в первую загрузку:
-// окно с полем появляется сразу (iOS открывает клавиатуру только по самому касанию), остальное — js/search-ui.js.
+// Входы в окна поверх экрана: поиск (лупа, ⌘K / Ctrl+K, «/», недавние страницы) и карточка слова.
+// Это всё, что входит в первую загрузку. Окно поиска с полем появляется сразу (iOS открывает клавиатуру только
+// по самому касанию), остальное — js/search-ui.js. Карточка целиком — js/card-ui.js, окно показывается уже готовым.
 import { h } from './dom.js';
 
 export const RECENT_KEY = 'et-recent'; // не english-tutor-: это не прогресс, в копию не идёт
@@ -7,8 +8,7 @@ const ROOTS = ['', '#', '#/', '#/course', '#/practice', '#/spheres/first'];
 export function recentHashes() {
   try { const a = JSON.parse(localStorage.getItem(RECENT_KEY)); return Array.isArray(a) ? a : []; } catch { return []; }
 }
-function visit() {
-  const hash = location.hash;
+function visit(hash = location.hash) {
   if (ROOTS.includes(hash)) return;
   try { localStorage.setItem(RECENT_KEY, JSON.stringify([hash, ...recentHashes().filter((x) => x !== hash)].slice(0, 20))); } catch { /* без памяти */ }
 }
@@ -58,4 +58,26 @@ document.addEventListener('keydown', (e) => {
   if (dialog?.open) dialog.close(); else openSearch();
 });
 window.addEventListener('hashchange', () => { dialog?.close(); visit(); });
+
+// ---------- карточка слова ----------
+const CARD = /^#\/progress\/(?!sections$)([^/]+)$/;
+export const cardId = (href) => {
+  try { const m = CARD.exec(href ?? ''); return m ? decodeURIComponent(m[1]) : null; } catch { return null; }
+};
+export const loadCard = () => import('./card-ui.js');
+/** Вместо перехода на страницу карточки — окно; не вышло открыть — обычный переход. */
+export function openCard(id, at, from) {
+  const href = `#/progress/${encodeURIComponent(id)}`;
+  visit(href);
+  loadCard().then((m) => m.open(id, at, from)).then((ok) => { if (!ok) location.hash = href; }).catch(() => { location.hash = href; });
+}
+const cardLink = (e) => e.target.closest?.('[data-card], a[href^="#/progress/"]');
+document.addEventListener('pointerdown', (e) => { if (cardLink(e)) loadCard().catch(() => {}); }, { passive: true });
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const el = cardLink(e), id = el && (el.dataset.card ?? cardId(el.getAttribute('href')));
+  if (!id) return;
+  e.preventDefault();
+  openCard(id, el.getBoundingClientRect(), el);
+});
 visit();

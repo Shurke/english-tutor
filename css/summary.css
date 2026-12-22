@@ -26,3 +26,6 @@
 .sum-dock .sum-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 24px; max-width: 600px; margin: 4px auto -8px; }
 .sum-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; text-decoration: none; cursor: pointer; }
 html:not(.tabbing) .sum-dock .sum-link:focus-visible { outline: none; }
+/* слово с карточкой: нажимается, цель — не ниже 44px */
+.wc-open { min-height: 44px; margin: -6px 0; padding: 6px 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.sum-back .wc-open { text-decoration: underline dotted var(--hair-2); text-underline-offset: 4px; }

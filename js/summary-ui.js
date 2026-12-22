@@ -77,13 +77,17 @@ const daysAgo = (day) => {
   return n === 1 ? 'Вчера здесь была ошибка' : `${n} ${plural(n, 'день', 'дня', 'дней')} назад здесь была ошибка`;
 };
 
+// слово или выражение с карточкой (не упражнение и не предложение из сценария): по нажатию открывается окно
+const CARD_ID = /^(?:[wipgud]:|e:(?![^:]+:s\d))/;
+const term = (id, el) => (CARD_ID.test(id ?? '') ? h('button', { type: 'button', class: 'wc-open', 'data-card': id }, el) : el);
+
 export function summary({ host, title, sub, total = 0, right = 0, since, own, notes = [], fixed = [], turned = [], back = [], extra = [], next, links = [], close, ids = {} }) {
   const done = { label: 'Готово', href: close };
   const pens = []; // [элемент, штрих] по порядку
-  const line = (text, kind, cls) => {
+  const line = (text, kind, cls, id) => {
     const el = en(text);
     pens.push([el, kind]);
-    return h('p', { class: cls }, h('span', { class: 'sr-only' }, kind === 'under' ? 'Верно: ' : 'С ошибкой: '), el);
+    return h('p', { class: cls }, h('span', { class: 'sr-only' }, kind === 'under' ? 'Верно: ' : 'С ошибкой: '), term(id, el));
   };
   const ru = (text) => (text ? h('p', { class: 'sum-ru' }, text) : null);
   const heading = title ?? (!total ? 'Занятие окончено' : right === total ? `Без ошибок: ${right} из ${total}` : `${right} из ${total} верно`);
@@ -103,16 +107,16 @@ export function summary({ host, title, sub, total = 0, right = 0, since, own, no
     sub ? h('p', { class: 'sum-sub' }, sub) : null,
     ...notes.filter(Boolean).map((n) => (typeof n === 'string' ? h('p', { class: 'sum-note' }, n) : n)),
     !shown.length && own?.list.length ? section('sum-own', own.sentences ? 'Ваши предложения' : 'Ваши слова',
-      h('ul', {}, ...own.list.map((o) => h('li', {}, line(o.text, 'under', 'sum-right'), ru(o.ru))))) : null,
+      h('ul', {}, ...own.list.map((o) => h('li', {}, line(o.text, 'under', 'sum-right', o.id), ru(o.ru))))) : null,
     shown.length ? section('sum-fixed', 'Сегодня исправлено',
       allAgain ? h('p', { class: 'sum-ru sum-again' }, shown.length > 1 ? 'Завтра они вернутся ещё раз.' : 'Завтра вернётся ещё раз.') : null,
       h('ul', {}, ...shown.map((f) => h('li', {},
-        f.wrong ? line(f.wrong, 'strike', 'sum-wrong') : null, line(f.right, 'under', 'sum-right'), ru(f.ru),
+        f.wrong ? line(f.wrong, 'strike', 'sum-wrong') : null, line(f.right, 'under', 'sum-right', f.id), ru(f.ru),
         !allAgain && again.includes(f) ? ru('Вернётся завтра') : null)))) : null,
     turned.length ? section('sum-turned', 'Раньше с ошибкой, теперь верно', h('ul', {}, ...turned.slice(0, 3).map((m) => h('li', {},
       line(m.right, 'under', 'sum-right'), h('p', { class: 'sum-ru' }, daysAgo(m.wrongDay)))))) : null,
     rest.length ? section('sum-back', again.length ? 'Ещё вернутся завтра' : 'Вернутся завтра',
-      h('ul', {}, ...rest.slice(0, BACK_MAX).map((b) => h('li', {}, h('p', { class: 'sum-en' }, en(b.en)), ru(b.ru)))),
+      h('ul', {}, ...rest.slice(0, BACK_MAX).map((b) => h('li', {}, h('p', { class: 'sum-en' }, term(b.id, en(b.en))), ru(b.ru)))),
       rest.length > BACK_MAX ? h('p', { class: 'sum-ru' }, `И ещё ${rest.length - BACK_MAX}.`) : null) : null,
     ...extra.filter(Boolean));
 

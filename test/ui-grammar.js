@@ -84,8 +84,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.goto(URL0 + '#/progress');
   await p.reload();
   await p.click(`[data-weak="${deck.ids[0]}"]`);
-  await p.waitForSelector('.verb-forms');
-  check((await p.textContent('.verb-forms')).startsWith(getVerb(deck.ids[0]).base), 'трудный глагол открывается из «Прогресса»');
+  await p.waitForSelector('#card[open] .verb-forms');
+  check((await p.textContent('#card .verb-forms')).startsWith(getVerb(deck.ids[0]).base), 'трудный глагол открывается из «Прогресса» карточкой');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
 }

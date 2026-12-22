@@ -2,7 +2,7 @@
 import { h, mixed } from './dom.js';
 import { builder, fresh } from './search-data.js';
 import { search, recentEntries } from './search.js';
-import { recentHashes } from './search-entry.js';
+import { recentHashes, cardId, openCard } from './search-entry.js';
 
 const SLICE = 8; // мс работы за один заход
 let index = null, byHref = null, mine = null, building = null, urgent = false;
@@ -73,6 +73,9 @@ function scrollToSection(title, tries = 60) {
 
 function go(entry) {
   if (!entry) return;
+  const id = cardId(entry.href);
+  // слово открывается карточкой поверх поиска: закрыли её — выдача на месте
+  if (id) return openCard(id, list.querySelector(`.se-item[data-n="${items.indexOf(entry)}"]`)?.getBoundingClientRect(), input);
   dialog.close();
   // не сразу: прежний экран «Настроек» должен успеть перерисоваться
   if (entry.sec) window.addEventListener('hashchange', () => setTimeout(() => scrollToSection(entry.sec)), { once: true });
