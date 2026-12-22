@@ -109,6 +109,8 @@ body {
   line-height: 1.45;
 }
 button { font: inherit; color: inherit; }
+/* долгое нажатие не выделяет подписи кнопок; пока палец на плитке (js/drag.js) — вообще ничего */
+button, .btn, html.tile-held, html.tile-held body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 a { color: inherit; text-decoration: none; }
 
 /* Английский — главный герой: свой шрифт всюду, где язык, который учат */

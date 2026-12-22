@@ -221,6 +221,53 @@ export default async function ({ newPage, URL0, phone, check }) {
     await p.context().close();
   }
 
+  { // долгое нажатие без сдвига и выделение текста
+    const p = await open(WORDS);
+    const held = () => p.evaluate(() => document.documentElement.classList.contains('tile-held'));
+    const selects = (s) => p.evaluate((s) => getComputedStyle(document.querySelector(s)).userSelect, s);
+    /** Жест пальцем событиями: браузер после них click не присылает — как iOS после долгого касания. */
+    const pointer = (sel, type) => p.evaluate(([sel, type]) => {
+      const el = document.querySelector(sel), r = el.getBoundingClientRect();
+      el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 77, pointerType: 'touch', isPrimary: true, button: 0, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+    }, [sel, type]);
+    const click = (w) => p.evaluate((w) => { document.querySelector(`button.tok[data-w="${w}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); }, w);
+
+    await pointer(bankTok(1), 'pointerdown');
+    await p.waitForTimeout(250);
+    check(await held() && (await selects('#btn-check')) === 'none' && (await selects('.task')) === 'none', 'пока палец на плитке, ничего не выделяется');
+    await pointer(tok(1), 'pointerup');
+    check(`${await order(p)}` === '1' && await clean(p) && !(await held()), 'долгое нажатие без click — всё равно нажатие');
+    check((await selects('.task')) !== 'none' && (await selects('#btn-check')) === 'none', 'после этого текст задания выделяется, подписи кнопок — нет');
+
+    await p.waitForTimeout(800);
+    await pointer(bankTok(2), 'pointerdown');
+    await p.waitForTimeout(250);
+    await pointer(tok(2), 'pointerup');
+    await click(2);
+    check(`${await order(p)}` === '1,2', `click вслед за долгим нажатием не возвращает слово (${await order(p)})`);
+    await p.click(ansTok(2));
+    check(`${await order(p)}` === '1', 'следующее нажатие — обычное');
+
+    for (const [name, cancel] of [['pointercancel', () => pointer(tok(3), 'pointercancel')], ['Esc', () => p.keyboard.press('Escape')],
+      ['свёрнутое приложение', () => p.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))]]) {
+      await pointer(bankTok(3), 'pointerdown');
+      await p.waitForTimeout(250);
+      const was = await held();
+      await cancel();
+      check(was && !(await held()) && await clean(p) && `${await order(p)}` === '1', `отмена (${name}) снимает запрет выделения`);
+    }
+
+    const t = await finger(p); // настоящее долгое касание: слово ставится один раз
+    const a = await rect(p, bankTok(4));
+    await t.send('touchStart', [[a.cx, a.cy]]);
+    await p.waitForTimeout(1100);
+    await t.send('touchEnd', []);
+    await p.waitForTimeout(200);
+    check(`${await order(p)}` === '1,4' && !(await held()), `касание 1,1 с — одно нажатие (${await order(p)})`);
+    check(!p.errors.length, `ошибок в консоли нет ${p.errors.join(' | ')}`);
+    await p.context().close();
+  }
+
   { // без движения — плитка встаёт сразу
     const p = await open(WORDS, { reducedMotion: 'reduce' });
     await mouseDrag(p, bankTok(1), await emptySpot(p));

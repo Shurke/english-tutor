@@ -16,6 +16,8 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }) {
   let g = null;          // текущий жест
   let swallow = null;    // кнопка, чей click после переноса не считается нажатием
+  let ownTap = 0;        // до какого времени гасить click после нажатия, выполненного здесь
+  const root = document.documentElement; // пока палец на плитке, текст на странице не выделяется (класс tile-held)
 
   const listeners = [
     ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onCancel], ['keydown', onKey, true],
@@ -31,9 +33,11 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
     // e.detail = 0 — клавиатура и VoiceOver: всегда настоящее нажатие
     box.addEventListener('click', (e) => {
       const tok = e.detail && e.target.closest?.('.tok');
-      if (!tok || !(carried() || tok === swallow)) return;
+      // после своего нажатия гасится любое слово: под пальцем уже мог оказаться сосед
+      if (!tok || !(carried() || tok === swallow || performance.now() < ownTap)) return;
       e.stopPropagation();
       swallow = null;
+      ownTap = 0;
     }, true);
     box.addEventListener('lostpointercapture', (e) => { if (g?.lifted && e.pointerId === g.id && e.target === g.el) drop(); });
   }
@@ -45,10 +49,12 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
   function onDown(e) {
     if (g) { if (!e.isPrimary) return; drop(); } // прежний жест потерял свой pointerup
     swallow = null;
+    ownTap = 0;
     const el = e.target.closest?.('button.tok');
     if (!el || el.disabled || locked() || !e.isPrimary || e.button !== 0) return;
     g = { id: e.pointerId, el, wi: +el.dataset.w, mouse: e.pointerType === 'mouse', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, lifted: false, moved: false };
     for (const [type, fn, capture] of listeners) window.addEventListener(type, fn, capture);
+    root.classList.add('tile-held');
     if (!g.mouse) g.timer = setTimeout(() => lift(), HOLD);
   }
 
@@ -172,9 +178,17 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
 
   function onUp(e) {
     if (e.pointerId !== g.id) return;
-    if (!g.lifted || !g.moved) return drop(); // нажатие (и долгое тоже): click придёт как раньше
+    if (g.lifted && !g.moved && !g.mouse) return longTap();
+    if (!g.lifted || !g.moved) return drop(); // нажатие: click придёт как раньше
     swallow = g.el;
     end(g.at);
+  }
+  /** Долго держали и отпустили на месте: это нажатие, но iOS после долгого касания click не присылает. */
+  function longTap() {
+    const { el } = g;
+    drop();
+    el.click(); // detail 0: сам себя не гасит
+    ownTap = performance.now() + 700; // click браузера, если всё же придёт, — не второе нажатие
   }
   function onCancel(e) { if (e.pointerId === g.id) drop(); }
   function onKey(e) {
@@ -196,6 +210,7 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
   function finish() {
     clearTimeout(g.timer);
     for (const [type, fn, capture] of listeners) window.removeEventListener(type, fn, capture);
+    root.classList.remove('tile-held');
     g = null;
   }
 
