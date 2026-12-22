@@ -12,6 +12,7 @@ import * as G from '../js/phrases.js';
 import * as I from '../js/idioms.js';
 import { SCENARIOS, typedExercise, getItem, vid } from '../js/everyday.js';
 import CHECKPOINT from '../js/data/checkpoint.js';
+import { BANK } from '../js/practice.js';
 
 /** Раскрыть шаблон «[a|b c|]» (trust-format.md) во все строки; бросает ошибку на непарных скобках и «|» вне скобок. */
 export function expandPattern(p, limit = 20000) {
@@ -116,6 +117,7 @@ export default function run({ check, fail }) {
   check(bad === 0, `шаги с вводом: ${n} заданий, форма и ответы`);
 
   checkExtra({ check, oops });
+  checkClear({ check, oops });
 
   // accept фраз и идиом доходит до карточки с набором
   for (const id of ['i:btw', 'p:day-off']) {
@@ -245,4 +247,63 @@ function checkExtra({ check, oops }) {
     }
   }
   check(bad === 0, `accept, also, near и traps: ${n} заданий, шаблоны разбираются и не пересекаются`);
+}
+
+// ---------- понятно ли, что вписать (уроки, практика, контрольная) ----------
+// Несколько разных слов в пропуске без перевода — только там, где любое из них значит здесь одно и то же.
+const SAME = [
+  ['Neither the manager nor the engineers', 'were / are — одна форма в двух временах, обе приняты по решению пользователя'],
+  ['There ___ several attachments', 'are / were: обе формы верны, тренируется согласование'],
+  ['He asked me ___ I could join', 'if / whether — синонимы'],
+  ['It was the manager ___ approved', 'who / that — синонимы'],
+  ['___ you finished the report yet', 'Have / Haven’t — тот же глагол'],
+  ['If I ___ you, I would ask', 'were / was — одна форма в двух регистрах'],
+  ['the backup ___ have finished', 'can’t / couldn’t / cannot — один вывод'],
+  ['It would ___ that the delay', 'appear / seem — синонимы'],
+  ['but to some ___ it still depends', 'extent / degree — синонимы'],
+  ['Our sales are strong in Europe', 'whereas / while — синонимы'],
+  ['It was a useful, ___ expensive', 'albeit / though / although — синонимы'],
+  ['It was not ___ the client called', 'until / till — синонимы'],
+  ['For ___, the Berlin team', 'example / instance — синонимы'],
+  ['To ___ up, the project', 'sum / wrap — синонимы'],
+  ['“I’m exhausted after that flight.”', 'too / as well — синонимы'],
+  ['Who ___ been using my mug', 'has / ’s — одно слово'],
+  ['We are not in a position to comment', 'on / about — синонимы'],
+  ['We apologize for any inconvenience', 'caused / created — синонимы'],
+  ['The negotiations broke ___', 'down / off — одно значение'],
+  ['I would appreciate it if you ___', 'could / would — одна просьба'],
+  ['This is the client ___', 'whom / that / who — то же местоимение'],
+];
+const PRONOUN = /(^|[^\p{L}’])(a|an|the|i|to|of)(?=$|[^\p{L}’])/giu;
+
+function checkClear({ check, oops }) {
+  const all = [];
+  for (const l of LESSONS) l.steps.forEach((s, k) => all.push([`${l.id}:${k}`, s]));
+  for (const t of BANK) for (const [k, s] of Object.entries(t.items)) all.push([`практика ${t.kind}:${k}`, s]);
+  for (const [id, v] of Object.entries(CHECKPOINT)) for (const goal of ['transform', 'cloze', 'wordform']) v[goal].forEach((s, k) => all.push([`контрольная ${id}:${goal}:${k}`, s]));
+  let bad = 0, n = 0;
+  const fail = (m) => { oops(m); bad++; };
+  const latin = (t) => (String(t).replace(PRONOUN, ' ').match(/[A-Za-z’']+/g) ?? []).map((w) => w.toLowerCase());
+  const used = new Set();
+  for (const [w, s] of all) {
+    if (s.goal !== 'transform' && s.goal !== 'cloze') continue;
+    n++;
+    const key = s.key?.toLowerCase();
+    if (key && new RegExp(`(^|[^\\p{L}’'])${key}($|[^\\p{L}’'])`, 'iu').test(s.text) && !s.ask) fail(`${w}: слово ${s.key} уже есть в предложении — нужен ask`);
+    // служебные if, who, with, as… в подсказке — это то, чего просят не делать, или уже напечатанное
+    const answers = new Set(s.answers.flatMap(latin));
+    const printed = new Set(latin(`${s.text} ${s.before ?? ''} ${s.after ?? ''}`));
+    for (const field of ['ask', 'sentenceRu']) {
+      for (const x of latin(s[field] ?? '')) if (x !== key && answers.has(x) && !printed.has(x)) fail(`${w}: ${field} называет слово ответа «${x}»`);
+    }
+    if (s.goal === 'cloze' && !s.sentenceRu && !s.hint) {
+      const words = new Set([...s.answers, ...(s.accept ?? [])].map((a) => a.toLowerCase()));
+      if (words.size < 2) continue;
+      const same = SAME.find(([part]) => s.text.includes(part));
+      if (same) used.add(same);
+      else fail(`${w}: в пропуск подходят разные слова (${[...words].join(', ')}) — нужен sentenceRu, hint или строка в SAME`);
+    }
+  }
+  for (const x of SAME) if (!used.has(x)) fail(`SAME: лишняя строка «${x[0]}»`);
+  check(bad === 0, `понятно, что вписать: ${n} заданий transform и cloze`);
 }
