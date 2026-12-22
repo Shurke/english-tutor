@@ -84,7 +84,7 @@ export default async function run({ newPage, URL0, phone }) {
       words: {}, memory: { recalled: 0.87, expected: 0.9, reviews: 120 } });` }));
     await p.goto(URL0 + '#/progress');
     check((await p.textContent('#pg-improved')).includes('Что стало лучше') && (await p.getAttribute('[data-work="b"]', 'href')) === '#/l/order-1', 'с модулем тренера: что стало лучше и над чем работать');
-    check((await p.locator('#pg-weak [data-weak]').count()) === 0 && /87 %.*120.*90 %/.test(await p.textContent('#pg-memory')), 'слабые виды вместо карточек, память одной фразой');
+    check((await p.locator('#pg-weak [data-weak]').count()) === 0 && /87%.*120.*90%/.test(await p.textContent('#pg-memory')), 'слабые виды вместо карточек, память одной фразой');
     check(await noOverflow(p) && p.errors.length === 0, 'помещается, без ошибок');
     await p.context().close();
   }

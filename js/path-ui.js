@@ -11,7 +11,7 @@ const shortDay = (day) => new Date(day * 86400000).toLocaleDateString('ru-RU', {
 
 function goalLine(hist) {
   const g = C.goalState(hist);
-  const goal = `Цель: ${C.GOAL} % и выше по всем навыкам в двух контрольных подряд.`;
+  const goal = `Цель: ${C.GOAL}% и выше по всем навыкам в двух контрольных подряд.`;
   if (!hist.length) return `${goal} Пока контрольных не было: осталось две.`;
   if (g.reached) return `${goal} Достигнута.`;
   const weak = g.weak.map((id) => C.SKILLS.find((s) => s.id === id).title.toLowerCase());
@@ -27,12 +27,12 @@ export function pathEl() {
     box.append(h('table', { class: 'path-table', id: 'path-table' },
       h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Навык'), ...shown.map((r) => h('th', { scope: 'col' }, shortDay(r.day))))),
       h('tbody', {}, ...C.SKILLS.map((s) => h('tr', { 'data-skill': s.id }, h('th', { scope: 'row' }, s.title),
-        ...shown.map((r) => h('td', { class: r[s.id] >= C.GOAL ? 'ok' : '' }, `${r[s.id]} %`)))))));
+        ...shown.map((r) => h('td', { class: r[s.id] >= C.GOAL ? 'ok' : '' }, `${r[s.id]}%`)))))));
   } else {
     box.append(h('p', { class: 'sub', id: 'path-empty' }, 'Контрольных ещё не было. Раз в 28 дней: 15–20 минут, четыре навыка.'));
   }
   const pl = PL.summary(PL.readHistory()).last;
-  box.append(h('p', { class: 'pl-line', id: 'path-vocab' }, pl ? `Словарь по входному тесту: B2 ${pl.b2} %, C1 ${pl.c1} %.` : 'Словарь: входной тест не проходили.'),
+  box.append(h('p', { class: 'pl-line', id: 'path-vocab' }, pl ? `Словарь по входному тесту: B2 ${pl.b2}%, C1 ${pl.c1}%.` : 'Словарь: входной тест не проходили.'),
     h('p', { class: 'pl-line', id: 'path-goal' }, goalLine(hist)));
   const wait = C.daysUntil(hist, t);
   if (run && !run.done) box.append(h('a', { class: 'btn primary', href: '#/checkpoint', id: 'path-go' }, 'Продолжить контрольную'));

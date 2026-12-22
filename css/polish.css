@@ -85,7 +85,7 @@
 .banner-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-md); background: var(--bg); font-weight: 600; cursor: pointer; }
 .banner-btn.primary { background: var(--accent); color: var(--accent-ink); }
 body:has(.dock) #a2hs-banner, body:has(.dock) #update-banner { bottom: calc(84px + env(safe-area-inset-bottom)); }
-.toasts { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top)); z-index: 60; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.toasts { position: fixed; left: 12px; right: 12px; top: calc(68px + env(safe-area-inset-top)); z-index: 60; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 .toast { margin: 0; padding: 12px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); font-weight: 600; }
 
 /* ---------- доступность ---------- */

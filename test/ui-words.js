@@ -193,8 +193,8 @@ export default async function run({ browser, URL0, newPage, phone }) {
     const w1 = Object.values(st.cards).find((c) => c.lapses); // порядок сессии чередуется, первой может быть любая
     check(Object.values(st.cards).filter((c) => c.lapses === 1).length === 1 && w1.box === 1 && w1.due === t + 1, 'ошибка: коробка 1, срок завтра');
     check(st.cards['z:touch-base'].due === t - 9, 'карточка неизвестного источника не тронута');
-    const nxt = await p.textContent('#review-next');
-    check(/завтра: \d/.test(nxt), `итог говорит о следующем повторении: «${nxt}»`);
+    const nxt = await p.textContent('#wscreen .sum');
+    check(/завтра/i.test(nxt) && !(await p.locator('#review-next').count()), 'про завтрашние повторения сказано один раз, разделом');
     await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-review-done.png') });
     await p.click('#wscreen a:has-text("К практике")');
     await p.waitForSelector('#practice[data-ready]:not([hidden])');

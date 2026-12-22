@@ -2,11 +2,12 @@
 .sum { padding-bottom: 96px; }
 .sum-title { margin: 8px 0 6px; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 .sum-sub, .sum-note { margin: 0 0 4px; color: var(--muted); }
+.sum-goal { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-weight: 600; }
 .sum-sec { margin-top: 28px; }
 .sum-sec h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
 .sum-sec ul { margin: 0; padding: 0; list-style: none; }
 .sum-sec p { margin: 0; }
-.sum-fixed li, .sum-turned li { margin-bottom: 14px; }
+.sum-own li, .sum-fixed li, .sum-turned li { margin-bottom: 14px; }
 .sum-wrong, .sum-right { font-size: 20px; line-height: 1.6; }
 .sum-wrong { color: var(--muted); }
 .sum-ru { color: var(--muted); font-size: 14px; }

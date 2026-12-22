@@ -107,7 +107,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
 
   function finish() {
     summary({
-      host, sub: 'Быстрое занятие', total: items.length, right: items.length - wrong.length, ids: { title: 'quick-done' },
+      host, since: memory.startedAt, own: memory.own(), sub: 'Быстрое занятие', total: items.length, right: items.length - wrong.length, ids: { title: 'quick-done' },
       notes: [late ? h('p', { class: 'sum-note', id: 'quick-late' }, `Не уложились во время: ${late}`) : null],
       fixed: memory.fixed(), back: memory.back(state, t), turned: turnedToday(memory.seen(), memory.fixedIds()),
       next: nextStep(), close: '#/practice',

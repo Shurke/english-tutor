@@ -74,9 +74,9 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
 
   // итог: transform 8 из 10 (пропущено 3-е и неверное 4-е), чтение 3 из 5
   const pct = async (id) => parseInt(await p.textContent(`[data-skill="${id}"] b`), 10);
-  check((await pct('transform')) === 80, 'итог: гибкость 80 % (8 из 10)');
+  check((await pct('transform')) === 80, 'итог: гибкость 80% (8 из 10)');
   check((await pct('cloze')) === 100 && (await pct('wordform')) === 100 && (await pct('reading')) === 60, 'итог: точность 100, словообразование 100, понимание текста 60 %');
-  check(/Сейчас ниже: понимание текста\./.test(await p.textContent('#cp-goal')), 'цель: назван навык ниже 80 %');
+  check(/Сейчас ниже: понимание текста\./.test(await p.textContent('#cp-goal')), 'цель: назван навык ниже 80%');
   check((await p.locator('.cp-item').count()) === 35 && (await p.locator('.cp-item[data-ok="0"]').count()) === 4, 'разбор: все 35 ответов, неверных 4');
   check((await p.locator('.cp-item[data-ok="0"] .cp-right').first().isVisible()) && (await p.locator('.cp-item .note-text').count()) === 35, 'в разборе верные ответы и пояснения');
   check(await noOverflow(p), 'итог без горизонтальной прокрутки');
@@ -96,7 +96,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
 
   // «Путь к C1» в «Прогрессе»
   check((await p.locator('#path-table tbody tr').count()) === 4 && (await p.locator('#path-table thead th').count()) === 3, 'путь: таблица из 4 навыков и 2 контрольных');
-  check(/Осталось: две контрольные подряд/.test(await p.textContent('#path-goal')) && /80 %/.test(await p.textContent('#path-goal')), 'путь: цель и сколько осталось');
+  check(/Осталось: две контрольные подряд/.test(await p.textContent('#path-goal')) && /80%/.test(await p.textContent('#path-goal')), 'путь: цель и сколько осталось');
   check(/Словарь/.test(await p.textContent('#path-vocab')), 'путь: строка про словарь');
   check(/Следующая контрольная/.test(await p.textContent('#path-wait')) && (await p.locator('#path-go').count()) === 0, 'путь: до срока кнопки нет, дата есть');
   check((await p.getAttribute('#path-cambridge a', 'href')).startsWith('https://www.cambridgeenglish.org/'), 'путь: ссылка на демо-тест Cambridge English');

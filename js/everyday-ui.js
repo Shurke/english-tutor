@@ -314,7 +314,7 @@ function renderPractice(host, b, sc) {
     logActivity({ lessons: 1 });
     const total = sc.steps.filter((s) => s.goal !== 'read' && s.goal !== 'write').length;
     summary({
-      host, sub: `Практика: ${sc.title}`, total, right: total - n, ids: { title: 'practice-done' },
+      host, since: memory.startedAt, own: memory.own(), sub: `Практика: ${sc.title}`, total, right: total - n, ids: { title: 'practice-done' },
       fixed: memory.fixed(), back: memory.back(getState(), today(), session.failed.map((k) => E.sid(sc.id, k))),
       turned: turnedToday(memory.seen(), memory.fixedIds()),
       next: nextStep(), close: href(b.id, sc.id),

@@ -285,7 +285,7 @@ function finishSession() {
   logActivity({ lessons: 1 });
   showResult(lesson, {
     title: n === 0 ? 'Урок пройден без ошибок' : undefined, total, right: total - n,
-    fixed: memory.fixed(), back: memory.back(getState(), today(), session.failed.map((k) => xid(lesson.id, k))),
+    own: memory.own(), fixed: memory.fixed(), back: memory.back(getState(), today(), session.failed.map((k) => xid(lesson.id, k))),
   });
   if (n === 0) buzz([15, 30, 15]);
 }
@@ -294,7 +294,7 @@ function finishSession() {
 function showResult(lesson, data) {
   const turned = turnedToday(memory.seen(), memory.fixedIds());
   summary({
-    host: $('#result'), sub: `«${lesson.title}»`, turned, ...data, ids: { title: 'result-title' },
+    host: $('#result'), sub: `«${lesson.title}»`, turned, since: memory.startedAt, ...data, ids: { title: 'result-title' },
     next: nextStep().then((a) => a && { ...a, id: 'result-next' }),
     close: `#/m/${lesson.module}`,
     links: [{ label: 'К урокам', href: `#/m/${lesson.module}`, id: 'result-list' }, { label: 'Пройти заново', href: `#/l/${lesson.id}`, id: 'result-again' }],

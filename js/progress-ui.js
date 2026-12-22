@@ -138,7 +138,7 @@ function weakBlock(state, info) {
   return block('pg-weak', 'Что пока не получается', ...[list, more].filter(Boolean));
 }
 
-const percent = (x) => `${Math.round(x * 100)} %`;
+const percent = (x) => `${Math.round(x * 100)}%`;
 function forecastBlock(state, t, memory) {
   const data = load7(state, t);
   if (!data.some((d) => d.count) && !memory) return null;

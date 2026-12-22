@@ -14,7 +14,7 @@ function intro(host, hist) {
   host.replaceChildren(bar(BACK, 'Слова'), h('h2', {}, 'Тест на знание слов'),
     h('p', { class: 'sub' }, `${total} слов, 5–7 минут. Среди них есть выдуманные: они только похожи на английские.`),
     h('p', { class: 'pl-text' }, 'Нажимайте «Знаю», если уверены в значении слова. Иногда я попрошу выбрать перевод. Слова, которые вы знаете, не попадут в новые колоды, а при повторении будут изредка проверяться.'));
-  if (last) host.append(h('p', { class: 'pl-text', id: 'pl-last' }, `Прошлый замер, ${PL.formatDay(last.day)}: B2 ${last.b2} %, C1 ${last.c1} %${last.reliable ? '' : ' (ненадёжный)'}.`));
+  if (last) host.append(h('p', { class: 'pl-text', id: 'pl-last' }, `Прошлый замер, ${PL.formatDay(last.day)}: B2 ${last.b2}%, C1 ${last.c1}%${last.reliable ? '' : ' (ненадёжный)'}.`));
   if (wait > 0) {
     host.append(h('p', { class: 'pl-text', id: 'pl-wait' }, `Повторить тест можно через ${wait} ${plural(wait, 'день', 'дня', 'дней')}, ${PL.formatDay(t + wait)}.`),
       h('a', { class: 'btn', href: BACK }, 'К словам'));
@@ -73,7 +73,7 @@ function finish(host, hist, items, r) {
   if (!result.reliable) {
     host.append(h('p', { class: 'pl-text', id: 'pl-unreliable' }, 'Результат ненадёжный: вы отметили много несуществующих слов. Знакомыми ничего не отмечено. Пройдите тест ещё раз, отмечая только слова, в значении которых уверены.'));
   } else {
-    host.append(h('p', { class: 'pl-big', id: 'pl-result' }, `Знакомо примерно ${result.levels.B2.pct} % слов B2 и ${result.levels.C1.pct} % слов C1.`));
+    host.append(h('p', { class: 'pl-big', id: 'pl-result' }, `Знакомо примерно ${result.levels.B2.pct}% слов B2 и ${result.levels.C1.pct}% слов C1.`));
     if (d) host.append(h('p', { class: 'sub', id: 'pl-change' }, `С прошлого замера: B2 ${PL.signed(d.b2)}, C1 ${PL.signed(d.c1)}.`));
     host.append(h('p', { class: 'pl-text', id: 'pl-marked' }, marked
       ? `Знакомыми отмечено ${nWords(marked)}. В новые колоды они не попадут, а при повторении будут изредка проверяться.`
@@ -89,7 +89,7 @@ function finish(host, hist, items, r) {
 function offer(o, state) {
   const box = h('div', { class: 'pl-offer', 'data-level': o.lvl });
   const ask = () => box.replaceChildren(
-    h('p', { class: 'pl-text' }, `Вы знаете около ${o.pct} % слов ${o.lvl}. Можно отметить знакомыми ещё ${nWords(o.ids.length)} этого уровня, которых не было в тесте: глаголы, существительные и прилагательные. Они не попадут в новые колоды.`),
+    h('p', { class: 'pl-text' }, `Вы знаете около ${o.pct}% слов ${o.lvl}. Можно отметить знакомыми ещё ${nWords(o.ids.length)} этого уровня, которых не было в тесте: глаголы, существительные и прилагательные. Они не попадут в новые колоды.`),
     h('button', { type: 'button', class: 'btn', id: `pl-offer-${o.lvl}`, onclick: confirmIt }, `Отметить ${nWords(o.ids.length)} знакомыми`));
   const confirmIt = () => box.replaceChildren(
     h('p', { class: 'pl-text' }, `Отметить ${nWords(o.ids.length)} уровня ${o.lvl} знакомыми? Вернуть их в новые колоды нельзя.`),
@@ -115,7 +115,7 @@ export function placementEl() {
       h('a', { class: 'btn', href: '#/placement', id: 'pg-placement-go' }, 'Пройти тест на знание слов'));
     return box;
   }
-  box.append(h('p', { class: 'pl-line', id: 'pg-vocab' }, h('b', {}, `Словарь: B2 ${last.b2} %, C1 ${last.c1} %`)),
+  box.append(h('p', { class: 'pl-line', id: 'pg-vocab' }, h('b', {}, `Словарь: B2 ${last.b2}%, C1 ${last.c1}%`)),
     h('p', { class: 'sub small', id: 'pg-vocab-note' }, `${PL.formatDay(last.day)}${last.reliable ? '' : ', ненадёжный результат'}${d ? `; с прошлого замера: B2 ${PL.signed(d.b2)}, C1 ${PL.signed(d.c1)}` : ''}`));
   box.append(wait > 0
     ? h('p', { class: 'sub small', id: 'pg-placement-wait' }, `Повторить тест можно ${PL.formatDay(t + wait)}.`)

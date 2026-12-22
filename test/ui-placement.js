@@ -62,7 +62,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check(r1.n + 1 === 80, `в тесте 80 слов (ответов: ${r1.n + 1})`);
   check(r1.checks >= 17 && r1.checks <= 20, `проверка переводом на каждое третье «знаю»: ${r1.checks} из ~59`);
   const text = (await p.textContent('#pl-result')).trim();
-  check(/^Знакомо примерно \d+ % слов B2 и \d+ % слов C1\.$/.test(text), `итог: «${text}»`);
+  check(/^Знакомо примерно \d+% слов B2 и \d+% слов C1\.$/.test(text), `итог: «${text}»`);
   const cards = (await srs()).cards;
   const wk = Object.entries(cards).filter(([id]) => id.startsWith('w:'));
   check(wk.length >= 55 && wk.every(([, c]) => c.box === 5 && c.seen === 0), `знакомые слова стали карточками в коробке 5: ${wk.length}`);
@@ -105,7 +105,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   await p.goto(URL0 + '#/progress/sections');
   await p.waitForSelector('#pg-vocab');
   const line = (await p.textContent('#pg-vocab')).trim();
-  check(/^Словарь: B2 \d+ %, C1 \d+ %$/.test(line), `прогресс: «${line}»`);
+  check(/^Словарь: B2 \d+%, C1 \d+%$/.test(line), `прогресс: «${line}»`);
   check((await p.locator('#pg-placement-go').count()) === 0 && /Повторить тест можно/.test(await p.textContent('#pg-placement-wait')), 'повтор раньше, чем через 30 дней, недоступен: показана дата');
   await p.screenshot({ path: join(SHOTS, 'placement-progress.png') });
 

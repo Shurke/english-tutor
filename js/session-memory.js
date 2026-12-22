@@ -4,6 +4,9 @@ import * as S from './srs.js';
 import { isWeak, phrases } from './answer-log.js';
 
 const RU = /[а-яё]/i;
+// задания, где ученик сам собирает или пишет предложение
+const OWN = new Set(['order', 'translate', 'transform', 'cloze', 'wordform']);
+const OWN_MAX = 3;
 
 /** Чем ответ был и чем должен был быть, целыми предложениями: { wrong, right, ru }; right только по-английски. */
 function entryOf(id, ex, step, info) {
@@ -19,10 +22,22 @@ export function sessionMemory() {
   const missed = new Map(); // id → первая ошибка этого занятия
   const fixed = new Map();
   const seen = new Set();
+  const sentences = new Map(), words = new Map(); // то, что ученик сам написал верно с первого раза
   return {
     /** Каждый ответ, включая повторы. ex — упражнение карточки, step — шаг урока. */
     note(id, ok, info = {}, { ex = null, step = null } = {}) {
+      const first = !seen.has(id), s = step ?? ex?.step;
       seen.add(id);
+      if (ok && !isWeak(info) && info.given) {
+        if (s && OWN.has(s.goal)) {
+          // у order given — уже всё предложение; у пропуска и перефразирования к вписанному добавляется остальное
+          const text = phrases(id, ex, s, info).wrong;
+          if (first && text && !RU.test(text)) sentences.set(id, { text, ru: s.ru ?? s.hint ?? '' });
+        } else if (ex?.type === 'type' || ex?.type === 'forms') {
+          const label = S.sourceOf(id)?.label(id);
+          if (label) words.set(id, { text: label.text, ru: label.sub });
+        }
+      }
       const right = ok || isWeak(info);
       if (!right) {
         fixed.delete(id); // снова ошибка: уже не «исправлено»
@@ -31,6 +46,13 @@ export function sessionMemory() {
     },
     fixed: () => [...fixed].map(([id, e]) => ({ id, ...e })),
     fixedIds: () => new Set(fixed.keys()),
+    /** «Ваши предложения»: до трёх, самые длинные; если предложений не было — слова, набранные верно. { sentences, list } */
+    own() {
+      const pick = (map) => [...map].filter(([id]) => !missed.has(id)).map(([, e]) => e);
+      const s = pick(sentences).sort((a, b) => b.text.length - a.text.length);
+      return s.length ? { sentences: true, list: s.slice(0, OWN_MAX) } : { sentences: false, list: pick(words).slice(0, OWN_MAX) };
+    },
+    startedAt: Date.now(),
     seen: () => seen,
     /** Ошибки занятия, карточки которых действительно вернутся завтра: [{ en, ru }]. */
     back(state, today, extra = []) {

@@ -83,10 +83,12 @@ export function startReview(host) {
     const left = S.dueCount(state, t);
     const nt = nextText(state, t);
     const note = left > 0 ? `Ещё к повторению: ${cards(left)}.` : nt ? `Следующие повторения — ${nt}.` : 'Следующие повторения пока не запланированы.';
+    const back = memory.back(state, t, ids.filter((id) => !firstTry.get(id)));
     summary({
-      host, sub: 'Повторение', total, right, ids: { title: 'review-done' },
-      notes: [h('p', { class: 'sum-note', id: 'review-next' }, note)],
-      fixed: memory.fixed(), back: memory.back(state, t, ids.filter((id) => !firstTry.get(id))), turned: turnedToday(memory.seen(), memory.fixedIds()),
+      host, since: memory.startedAt, own: memory.own(), sub: 'Повторение', total, right, ids: { title: 'review-done' },
+      // «Следующие повторения — завтра» повторяло бы раздел «Вернутся завтра»
+      notes: [left > 0 || !back.length ? h('p', { class: 'sum-note', id: 'review-next' }, note) : null],
+      fixed: memory.fixed(), back, turned: turnedToday(memory.seen(), memory.fixedIds()),
       next: left > 0 ? { label: 'Повторить ещё', onclick: () => startReview(host) } : nextStep(),
       close: '#/practice', links: [{ label: 'К практике', href: '#/practice' }],
     });

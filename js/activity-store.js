@@ -10,12 +10,18 @@ export const getActivity = () => state;
 export const saveActivity = () => { try { localStorage.setItem(A.KEY, JSON.stringify(state)); } catch { /* ignore */ } };
 export const todayDay = () => dayOf(new Date());
 
+export const GOAL_TEXT = 'Дневная цель выполнена';
+let reachedAt = 0;
+/** Выполнена ли дневная цель после момента time (для строки на экране итога). */
+export const goalReachedSince = (time) => reachedAt > 0 && reachedAt >= time;
+
 /** Записать занятие и сохранить. Если выполнена дневная цель — короткое сообщение. */
 export function logActivity(amount) {
   const r = A.record(state, todayDay(), amount);
   saveActivity();
   if (r.reachedGoal) {
-    toast('Дневная цель выполнена');
+    reachedAt = Date.now();
+    toast(GOAL_TEXT);
     buzz([20, 40, 20, 40, 60]);
   }
   return r;

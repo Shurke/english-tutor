@@ -83,6 +83,7 @@ function start(host) {
 
 function run(host, items) {
   const results = [];
+  const startedAt = Date.now();
   let i = 0;
   const body = h('div', { id: 'd-step' });
   const progress = sessionBar('#/practice', 'd-count', 'Предложение');
@@ -141,7 +142,7 @@ function run(host, items) {
           h('span', { class: 'end' }, `${x.n} ${plural(x.n, 'раз', 'раза', 'раз')}`))))))
       : h('p', { class: 'sum-note', id: 'dict-clean' }, 'Ошибок в словах не было.');
     summary({
-      host, sub: 'Диктант', title: s.perfect === s.count ? `Без ошибок: ${s.count} из ${s.count}` : `${s.perfect} из ${s.count} без ошибок`, ids: { title: 'dict-done' },
+      host, since: startedAt, sub: 'Диктант', title: s.perfect === s.count ? `Без ошибок: ${s.count} из ${s.count}` : `${s.perfect} из ${s.count} без ошибок`, ids: { title: 'dict-done' },
       notes: [h('p', { class: 'sum-note', id: 'dict-score' }, `Средняя точность: ${D.percent(s.avg)}`)],
       extra: [errors], next: nextStep(), close: '#/practice',
       links: [{ label: 'Ещё диктант', id: 'dict-restart', onclick: () => start(host) }, { label: 'К практике', href: '#/practice' }],

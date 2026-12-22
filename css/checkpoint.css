@@ -15,10 +15,10 @@
 .cp-list { margin: 0; padding: 0; list-style: none; }
 .cp-item { padding: 12px 0; border-top: 1px solid var(--hair-2); overflow-wrap: anywhere; }
 .cp-item p { margin: 0 0 4px; }
-.cp-item .cp-mark { font-size: 13px; font-weight: 700; color: var(--good); }
-.cp-item.bad .cp-mark { color: var(--bad); }
+.cp-item .cp-num { font-size: 13px; color: var(--muted); }
 .cp-item .cp-ex { font-size: 16px; }
-.cp-item .cp-right { font-weight: 600; }
+.cp-item .cp-right, .cp-item .cp-mine { line-height: 1.7; }
+.cp-item .cp-mine { color: var(--muted); }
 .cp-item .note-text { color: var(--muted); font-size: 14px; }
 
 .cp-text { margin: 0 0 20px; padding: 0 0 4px; border-bottom: 1px solid var(--hair-2); font-size: 17px; line-height: 1.5; }

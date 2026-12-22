@@ -4,6 +4,7 @@ import { today } from './srs-store.js';
 import { bar } from './deck-ui.js';
 import { sessionBar } from './session-bar.js';
 import { summary } from './summary-ui.js';
+import { mark } from './pen.js';
 import { correctText } from './check.js';
 import { transformLines } from './typed-ui.js';
 import BANK from './data/checkpoint.js';
@@ -41,7 +42,7 @@ function waiting(host, hist, wait, t) {
   const last = hist.at(-1);
   host.replaceChildren(bar(BACK, 'Прогресс'), h('h2', {}, 'Контрольная'),
     h('p', { class: 'pl-text', id: 'cp-wait' }, `Следующая контрольная ${formatDay(t + wait)}, через ${days(wait)}. Раз в 28 дней: так видно, как меняется уровень.`),
-    h('p', { class: 'sub', id: 'cp-last' }, `Прошлая, ${formatDay(last.day)}: ${C.SKILLS.map((s) => `${s.title.toLowerCase()} ${last[s.id]} %`).join(', ')}.`),
+    h('p', { class: 'sub', id: 'cp-last' }, `Прошлая, ${formatDay(last.day)}: ${C.SKILLS.map((s) => `${s.title.toLowerCase()} ${last[s.id]}%`).join(', ')}.`),
     h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: BACK }, 'К прогрессу')));
 }
 
@@ -154,7 +155,7 @@ function result(host, run, hist, itemsIn) {
     extra: [
       h('ul', { class: 'cp-skills', id: 'cp-skills' }, ...C.SKILLS.map((s) => h('li', { 'data-skill': s.id },
         h('span', { class: 'cp-name' }, s.title),
-        h('b', { class: sc[s.id] >= C.GOAL ? 'cp-ok' : '' }, `${sc[s.id]} %`),
+        h('b', { class: sc[s.id] >= C.GOAL ? 'cp-ok' : '' }, `${sc[s.id]}%`),
         h('small', {}, `${sc.counts[s.id].right} из ${sc.counts[s.id].total}${d ? `, с прошлой ${signed(d[s.id])}` : ''}`)))),
       h('p', { class: 'pl-text', id: 'cp-goal' }, goalText(goal)),
       h('p', { class: 'sub' }, `Следующая контрольная ${formatDay(C.nextDay(history))}.`),
@@ -163,13 +164,14 @@ function result(host, run, hist, itemsIn) {
     ],
     next: { label: 'К прогрессу', href: '#/progress', id: 'cp-close', onclick: () => C.clearRun() }, close: BACK,
   });
+  requestAnimationFrame(() => { for (const el of host.querySelectorAll('[data-pen]')) mark(el, el.dataset.pen, { animate: false }); });
 }
 
 export function goalText(g) {
-  if (g.reached) return `Цель достигнута: ${C.GOAL} % и выше по всем навыкам в двух контрольных подряд.`;
+  if (g.reached) return `Цель достигнута: ${C.GOAL}% и выше по всем навыкам в двух контрольных подряд.`;
   const weak = g.weak.map((id) => C.SKILLS.find((s) => s.id === id).title.toLowerCase());
   const left = g.left === 1 ? 'Нужна ещё одна контрольная' : `Нужно две контрольные подряд`;
-  return `${left} с ${C.GOAL} % и выше по всем навыкам.${weak.length ? ` Сейчас ниже: ${weak.join(', ')}.` : ''}`;
+  return `${left} с ${C.GOAL}% и выше по всем навыкам.${weak.length ? ` Сейчас ниже: ${weak.join(', ')}.` : ''}`;
 }
 
 function review(skill, items, run, sc) {
@@ -177,14 +179,18 @@ function review(skill, items, run, sc) {
   const li = ({ it, i }, k) => {
     const ok = sc.items[i].ok, v = run.a[i];
     const head = h('p', { class: 'cp-ex', lang: 'en' }, it.step ? (it.step.goal === 'transform' ? `${it.step.text} (${it.step.key.toUpperCase()})` : it.step.goal === 'wordform' ? `${it.step.text} (${it.step.base})` : it.step.text) : it.q.text);
-    const mine = it.step ? (v ? h('span', { lang: 'en' }, v) : 'нет ответа') : h('span', { lang: 'en' }, v === null ? 'нет ответа' : it.q.options[v]);
-    const right = it.step ? h('span', { lang: 'en' }, correctText(it.step)) : h('span', { lang: 'en' }, it.q.options[it.q.answer]);
+    const mine = it.step ? v || null : v === null ? null : it.q.options[v];
+    const right = it.step ? correctText(it.step) : it.q.options[it.q.answer];
     const more = it.step && it.step.answers.length > 1 ? h('p', { class: 'sub small' }, 'Допустимо: ', h('span', { lang: 'en' }, it.step.answers.join(' / '))) : null;
+    // свой ответ зачёркнут, верный подчёркнут той же ручкой, что и в занятиях
+    const pen = (kind, label, text) => h('p', { class: kind === 'under' ? 'cp-right' : 'cp-mine' }, h('span', { class: 'sr-only' }, label),
+      h('span', { lang: 'en', 'data-pen': kind }, text));
     return h('li', { class: `cp-item ${ok ? 'ok' : 'bad'}`, 'data-ok': ok ? '1' : '0' },
-      h('p', { class: 'cp-mark' }, `${k + 1}. ${ok ? 'Верно' : 'Неверно'}`), head,
-      ok ? null : h('p', { class: 'cp-mine' }, 'Ваш ответ: ', mine),
-      h('p', { class: 'cp-right' }, ok ? 'Ответ: ' : 'Верно: ', right), more,
+      h('p', { class: 'cp-num' }, `${k + 1}.`, h('span', { class: 'sr-only' }, ok ? ' Верно' : ' Неверно')), head,
+      ok || mine === null ? null : pen('strike', 'Ваш ответ: ', mine),
+      mine === null ? h('p', { class: 'sub small' }, 'без ответа') : null,
+      pen('under', 'Верно: ', right), more,
       h('p', { class: 'note-text' }, it.step ? it.step.note : it.q.note));
   };
-  return h('section', { class: 'cp-review' }, h('h4', {}, `${skill.title}: ${sc[skill.id]} %`), h('ol', { class: 'cp-list' }, ...rows.map(li)));
+  return h('section', { class: 'cp-review' }, h('h4', {}, `${skill.title}: ${sc[skill.id]}%`), h('ol', { class: 'cp-list' }, ...rows.map(li)));
 }

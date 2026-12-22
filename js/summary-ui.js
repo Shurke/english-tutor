@@ -7,6 +7,8 @@
 //   title?,               // свой крупный заголовок вместо «27 из 30 верно»
 //   sub?,                 // что это было: название урока и т. п.
 //   notes?: [string | Node],   // факты под заголовком («Ещё к повторению: 4 карточки.»)
+//   since?,               // начало занятия (Date.now()): если с тех пор выполнена дневная цель, это строка под фактом, а не плашка
+//   own?: { sentences, list: [{ text, ru? }] },  // своё, верное с первого раза; показывается, пока нечего в «исправлено»
 //   fixed?: [{ id?, wrong?, right, ru? }],  // сначала неверно, потом верно в этом же занятии; не больше 5
 //   turned?: [{ right, wrongDay }],    // ошибка прошлых дней, сегодня верно (js/turnarounds.js)
 //   back?: [{ id?, en, ru? }],         // ТОЛЬКО то, что действительно вернётся завтра; показанное в fixed (тот же id) не повторяется
@@ -19,12 +21,24 @@
 // nextStep() — главный шаг с «Сегодня» (plan.homePlan) в виде next. Звёзд и похвалы здесь нет.
 import { h, plural } from './dom.js';
 import { icon } from './icons.js';
-import { mark } from './pen.js';
+import { mark, tick } from './pen.js';
+import { goalReachedSince, GOAL_TEXT } from './activity-store.js';
 import { dayOf } from './srs.js';
 import * as turnarounds from './turnarounds.js';
 
 const BACK_MAX = 8;
 const FIXED_MAX = 5;
+
+/** Кнопка итога в одну строку и на 375px: без названий разделов и колод. */
+function shortLabel(a) {
+  if (a.id === 'deck') {
+    return a.kind === 'idioms' ? `Учить ${a.size} ${plural(a.size, 'новое выражение', 'новых выражения', 'новых выражений')}`
+      : `Учить ${a.size} ${plural(a.size, 'новое слово', 'новых слова', 'новых слов')}`;
+  }
+  if (a.id === 'lesson') return a.started ? 'Продолжить урок' : 'Следующий урок';
+  if (a.id === 'reading') return a.started ? 'Продолжить чтение' : 'Читать дальше';
+  return null;
+}
 
 export async function nextStep() {
   try {
@@ -33,7 +47,7 @@ export async function nextStep() {
     try { raw = localStorage.getItem(P.KEY); } catch { /* localStorage недоступен */ }
     const main = plan.homePlan(P.load(raw)).main;
     if (!main) return null;
-    return { label: plan.actionText(main).button, href: main.href };
+    return { label: shortLabel(main) ?? plan.actionText(main).button, href: main.href };
   } catch { return null; } // без плана останется «Готово»
 }
 
@@ -63,7 +77,7 @@ const daysAgo = (day) => {
   return n === 1 ? 'Вчера здесь была ошибка' : `${n} ${plural(n, 'день', 'дня', 'дней')} назад здесь была ошибка`;
 };
 
-export function summary({ host, title, sub, total = 0, right = 0, notes = [], fixed = [], turned = [], back = [], extra = [], next, links = [], close, ids = {} }) {
+export function summary({ host, title, sub, total = 0, right = 0, since, own, notes = [], fixed = [], turned = [], back = [], extra = [], next, links = [], close, ids = {} }) {
   const done = { label: 'Готово', href: close };
   const pens = []; // [элемент, штрих] по порядку
   const line = (text, kind, cls) => {
@@ -80,10 +94,16 @@ export function summary({ host, title, sub, total = 0, right = 0, notes = [], fi
   const again = shown.filter((f) => f.id && due.has(f.id));
   const rest = back.filter((b) => !again.some((f) => f.id === b.id));
   const allAgain = again.length > 0 && again.length === shown.length;
+  const reached = since != null && goalReachedSince(since);
+  // плашка о цели могла появиться с последним ответом: на итоге вместо неё строка
+  for (const t of document.querySelectorAll('.toast')) if (t.textContent === GOAL_TEXT) t.remove();
   const body = h('div', { class: 'sum enter' },
     h('h2', { class: 'sum-title', ...(ids.title ? { id: ids.title } : {}) }, heading),
+    reached ? h('p', { class: 'sum-goal' }, tick({ size: 20, animate: true }), GOAL_TEXT) : null,
     sub ? h('p', { class: 'sum-sub' }, sub) : null,
     ...notes.filter(Boolean).map((n) => (typeof n === 'string' ? h('p', { class: 'sum-note' }, n) : n)),
+    !shown.length && own?.list.length ? section('sum-own', own.sentences ? 'Ваши предложения' : 'Ваши слова',
+      h('ul', {}, ...own.list.map((o) => h('li', {}, line(o.text, 'under', 'sum-right'), ru(o.ru))))) : null,
     shown.length ? section('sum-fixed', 'Сегодня исправлено',
       allAgain ? h('p', { class: 'sum-ru sum-again' }, shown.length > 1 ? 'Завтра они вернутся ещё раз.' : 'Завтра вернётся ещё раз.') : null,
       h('ul', {}, ...shown.map((f) => h('li', {},

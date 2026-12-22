@@ -32,7 +32,7 @@ export function renderWordsModule(host) {
   const last = summary(readHistory()).last;
   host.append(h('a', { class: 'row', href: '#/placement', id: 'placement-link' },
     h('span', { class: 'txt' }, h('b', {}, 'Тест на знание слов'),
-      h('small', {}, last ? `Знакомо: B2 ${last.b2} %, C1 ${last.c1} %` : 'Отметьте слова, которые уже знаете: 5–7 минут')),
+      h('small', {}, last ? `Знакомо: B2 ${last.b2}%, C1 ${last.c1}%` : 'Отметьте слова, которые уже знаете: 5–7 минут')),
     h('span', { class: 'go' }, icon('chevron'))));
 
   host.append(depthBlock());

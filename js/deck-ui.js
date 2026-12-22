@@ -50,7 +50,7 @@ export function runDeck(host, spec) {
       body.classList.add('enter');
       body.replaceChildren(spec.intro(s.id),
         h('div', { class: 'dock' }, h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: next }, last ? 'К упражнениям' : 'Дальше')));
-      if (i === 0) body.prepend(h('p', { class: 'phase' }, `Знакомство: ${spec.unit(spec.ids.length)}. Потом — упражнения.`));
+      if (i === 0) body.prepend(h('p', { class: 'phase' }, `${spec.title}. Знакомство: ${spec.unit(spec.ids.length)}, потом упражнения.`));
       return;
     }
     body.classList.remove('enter');
@@ -80,10 +80,11 @@ export function runDeck(host, spec) {
     for (const id of spec.ids) if (S.introduce(state, id, t)) added++;
     saveState();
     logActivity({ cards: spec.ids.length });
+    const back = memory.back(state, t);
     summary({
-      host, sub: spec.title, total, right: total - slips, ids: { title: 'deck-done' },
-      notes: [added ? `${spec.unit(added)} добавлено в повторения. Первое повторение — завтра.` : 'Всё это уже было в повторениях.'],
-      fixed: memory.fixed(), back: memory.back(state, t), turned: turnedToday(memory.seen(), memory.fixedIds()),
+      host, since: memory.startedAt, own: memory.own(), sub: spec.title, total, right: total - slips, ids: { title: 'deck-done' },
+      notes: [back.length ? null : added ? `${spec.unit(added)} добавлено в повторения. Первое повторение — завтра.` : 'Всё это уже было в повторениях.'],
+      fixed: memory.fixed(), back, turned: turnedToday(memory.seen(), memory.fixedIds()),
       next: nextStep(), close: spec.backHref, links: [{ label: 'К спискам', href: spec.backHref }],
     });
   }
