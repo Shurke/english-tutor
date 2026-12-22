@@ -74,6 +74,7 @@ export function renderUpgrade(host, step, { onAnswer, onNext, wrongNote = null, 
         verdict.classList.toggle('sr-only', true);
         verdict.textContent = ok ? 'Верно' : 'Неверно.';
         settle(ok);
+        if (!ok && !issues.length) fb.querySelector('#upgrade-issues').remove(); // «замечаний нет» спорило бы с правкой
         if (!ok && wrongNote) fb.append(h('p', { class: 'sub wrong-note' }, wrongNote));
         dock.classList.remove('two');
         dock.replaceChildren(nextBtn);

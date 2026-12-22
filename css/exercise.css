@@ -75,4 +75,46 @@ textarea.text-input.upgrade-input, textarea.dict-input { font-size: 18px; }
 .typed, textarea.upgrade-input, textarea.dict-input { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .form-field .filled { font-size: 24px; line-height: 1.6; }
 .wordcard mark { background: none; padding: 0; font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.tf-key b { padding: 0; background: none; }
+.tf-key b { padding: 0; background: none; font-weight: 500; }
+
+/* transform: одно предложение, начало и конец того же размера, что и ответ */
+.tf-line { margin: 0; font-size: 26px; line-height: 1.7; overflow-wrap: anywhere; }
+.tf-line .tf-side, .tf-line .tf-end { font-size: inherit; }
+.tf-line .tf-row { display: inline; }
+.tf-line .tf-row:has(.typed:not([hidden])) { white-space: nowrap; }
+.tf-line .typed { display: inline-block; width: 9em; max-width: calc(100% - .6em); min-height: 44px; padding: 4px 10px; vertical-align: baseline; font-size: 22px; }
+.tf-line .markup, .tf-line .filled { display: inline; margin: 0; font-size: inherit; line-height: inherit; }
+
+/* верные формы глагола — чернилами, как остальные верные ответы */
+.form-field > .filled, .form-field .mk-ok { color: var(--ink); }
+.form-field .mk-add { color: var(--good); }
+.form-field > .filled { display: block; margin: 0; }
+
+/* английский в заданиях — одной насыщенности */
+.stem[lang="en"] .stem-text { font-weight: 500; }
+
+/* «Вспомните перевод»: ответ */
+.answer-card .wc-line b { display: inline; font-size: 30px; font-weight: 500; }
+.answer-card .wc-tr { margin: 0 0 8px; font-size: 20px; }
+
+/* рамка после программного фокуса не нужна; с клавиатуры (Tab) видна как раньше */
+html:not(.tabbing) .dock .btn:focus-visible { outline: none; }
+
+/* текстовые кнопки по левому краю */
+.typeform .btn.ghost { width: auto; justify-self: start; justify-content: flex-start; padding-left: 0; }
+
+/* от строки задания до содержания — 14px во всех видах */
+.task .ru { margin-top: 14px; }
+.typed-step > .task { margin-bottom: 2px; }
+.typeform:not(.typed-step) > .task { margin-bottom: 4px; }
+.reply-line, .wrong-sentence, .cloze { margin-top: 0; }
+
+/* низкий экран (375×667): разбор с вариантами помещается без прокрутки */
+@media (max-height: 700px) {
+  .opts { gap: 8px; }
+  .opt { min-height: 48px; padding: 11px 16px; }
+  .feedback { margin-top: 12px; }
+  .wordcard { margin-top: 6px; padding-top: 8px; }
+}
+.wordcard .wc-line { margin-bottom: 4px; }
+.wordcard .wc-line .speak { margin-block: -8px; }

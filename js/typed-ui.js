@@ -5,7 +5,7 @@ import { checkAnswer, answersOf } from './answer-check.js';
 import { correctText } from './check.js';
 import { answerInfo } from './answer-info.js';
 import { signal, feedbackEl, filled, underlined, nextButton, reveal, typingField, formId } from './answer-ui.js';
-import { markupEl } from './markup.js';
+import { markupEl, rewritten } from './markup.js';
 import { record, taskOf } from './disputes.js';
 
 const inputProps = (extra) => ({
@@ -13,14 +13,14 @@ const inputProps = (extra) => ({
   enterkeyhint: 'done', ...extra,
 });
 
-/** Строки transform: начало, поле, конец. Конец из одних знаков препинания стоит сразу после поля в той же строке. */
+/** transform: начало, поле и конец — одно предложение в одну строку с переносом. Знак в конце не отрывается от поля. */
 export function transformLines(step, input) {
   const punctOnly = !!step.after && !/[\p{L}\p{N}]/u.test(step.after);
-  return [
-    step.before ? h('p', { class: 'tf-side', lang: 'en' }, step.before) : null,
-    punctOnly ? h('div', { class: 'tf-row' }, input, h('span', { class: 'tf-end', lang: 'en' }, step.after)) : input,
-    step.after && !punctOnly ? h('p', { class: 'tf-side', lang: 'en' }, step.after) : null,
-  ];
+  const side = (t) => h('span', { class: 'tf-side', lang: 'en' }, t);
+  return [h('p', { class: 'tf-line' },
+    step.before ? side(step.before) : null, step.before ? ' ' : null,
+    punctOnly ? h('span', { class: 'tf-row' }, input, h('span', { class: 'tf-end', lang: 'en' }, step.after)) : input,
+    step.after && !punctOnly ? ' ' : null, step.after && !punctOnly ? side(step.after) : null)];
 }
 
 const TASK = {
@@ -99,7 +99,9 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     const fixed = res.typo ? typed.replace(new RegExp(res.typo.got, 'i'), res.typo.want) : null;
     if (goal === 'cloze' || goal === 'wordform') return filled(typed, fixed ?? res.best, !fixed && (res.ok || disputed));
     if (fixed) return markupEl(typed, fixed);
-    if (res.ok || disputed || !res.best) return underlined(input.value.trim());
+    if (res.ok || disputed || !res.best) return underlined(goal === 'transform' ? mine : typed);
+    // внутри предложения две строки не поставить: там зачёркнутое и нужное стоят рядом
+    if (goal === 'transform' && rewritten(mine, res.best)) return filled(mine, res.best, false);
     return markupEl(mine, res.best);
   }
 

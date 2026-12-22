@@ -82,7 +82,7 @@ function collocExercise(it, id, mode, rng) {
     const alts = BY_KIND.colloc.filter((x) => x.id !== it.id && x.text === it.text).map((x) => ({ answers: x.answers.filter((a) => !it.answers.includes(a)), ru: x.ru })).filter((a) => a.answers.length);
     return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите слово, которое сочетается', text: it.text, answers: it.answers, hint: it.ru, note: it.note, ...(alts.length ? { alts } : {}) } };
   }
-  return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, stemSub: it.ru, sentence: { before, after },
+  return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, stemSub: it.ru, sentence: { before, hit: fill(it.text, right).hit, after },
     ...pickOpts(right, shuffle(it.wrong, rng).slice(0, 3), rng), optLang: 'en', correct: it.answers.join(' / ') };
 }
 
@@ -96,7 +96,7 @@ function familyExercise(it, id, mode, rng) {
   }
   const pool = [...new Set([...Object.values(it.forms), it.base])].filter((w) => !s.answers.includes(w));
   const { before, after } = split(s.text);
-  return { ...base, kind: 'choice', type: 'choice', prompt: `Выберите нужную форму слова ${s.base}`, stem: null, sentence: { before, after },
+  return { ...base, kind: 'choice', type: 'choice', prompt: `Выберите нужную форму слова ${s.base}`, stem: null, sentence: { before, hit: fill(s.text, right).hit, after },
     ...pickOpts(right, shuffle(pool, rng).slice(0, 3), rng), optLang: 'en', correct: s.answers.join(' / ') };
 }
 
@@ -106,7 +106,7 @@ function pairExercise(it, id, mode, rng) {
   const base = { id, item: it, reveal };
   if (mode === 'type') return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите подходящее слово', text: s.text, answers: [s.answer], note: it.diff } };
   const { before, after } = split(s.text);
-  return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, sentence: { before, after },
+  return { ...base, kind: 'choice', type: 'choice', prompt: 'Какое слово подходит?', stem: null, sentence: { before, hit: fill(s.text, s.answer).hit, after },
     ...pickOpts(s.answer, it.words.filter((w) => w !== s.answer), rng), optLang: 'en', correct: s.answer };
 }
 

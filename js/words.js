@@ -130,7 +130,7 @@ export function makeExercise(id, kind, rng = Math.random) {
     const f = findInExample(it.ex, it.w);
     if (f) {
       return { ...base, type: 'choice', prompt: 'Какое слово подходит? Варианты — в начальной форме.', stem: null, stemLang: 'en',
-        sentence: { before: f.before, after: f.after }, sentenceRu: it.exRu, ...pick(it, distractors(it, rng), 'w'), optLang: 'en' };
+        sentence: { before: f.before, hit: f.hit, after: f.after }, sentenceRu: it.exRu, ...pick(it, distractors(it, rng), 'w'), optLang: 'en' };
     }
     kind = 'en-ru';
   }

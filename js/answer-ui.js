@@ -88,6 +88,12 @@ if (vv) {
   vv.addEventListener('scroll', place);
 }
 
+// Фокус на «Дальше» переводим сами (чтобы работал Enter): рамку при этом не показываем, пока ученик не нажал Tab.
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab') document.documentElement.classList.add('tabbing'); }, true);
+  document.addEventListener('pointerdown', () => document.documentElement.classList.remove('tabbing'), true);
+}
+
 let forms = 0;
 /** id формы, чтобы кнопка «Проверить» в нижней панели отправляла её. */
 export const formId = () => `answer-form-${++forms}`;

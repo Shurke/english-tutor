@@ -161,7 +161,7 @@ export function makeExercise(id, kind, rng = Math.random) {
   if (kind === 'cloze' && it.group === 'vocab') {
     const f = findEn(it.ex, it.en);
     // смысл по-русски над предложением: без него в пропуск может подойти и другое слово; варианты — в начальной форме
-    return { ...base, ...en, prompt: 'Что подходит? Варианты — в начальной форме.', stem: null, stemSub: it.ru, sentence: { before: f.before, after: f.after }, sentenceRu: it.exRu };
+    return { ...base, ...en, prompt: 'Что подходит? Варианты — в начальной форме.', stem: null, stemSub: it.ru, sentence: { before: f.before, hit: f.hit, after: f.after }, sentenceRu: it.exRu };
   }
   return { ...base, ...en, kind: 'ru-en', prompt: it.group === 'vocab' ? 'Выберите английское слово' : 'Выберите фразу', stem: it.ru, stemLang: 'ru' };
 }

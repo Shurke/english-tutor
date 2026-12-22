@@ -229,7 +229,7 @@ const ctx = { browser, URL0, newPage, phone, check, visible, noOverflow, stored 
 // вес — примерные секунды, только для раскладки по частям
 const FILES = [
   { name: 'core', weight: 19, run: core },
-  { name: 'ui-polish', weight: 6, run: async () => { await (await import('./ui-polish.js')).default(ctx); } },
+  { name: 'ui-polish', weight: 6, run: async () => { failures += await (await import('./ui-polish.js')).default(ctx); } },
   { name: 'ui-words', weight: 30, run: async () => { failures += await (await import('./ui-words.js')).default(ctx); } },
   { name: 'ui-synonyms', weight: 2, run: async () => { failures += await (await import('./ui-synonyms.js')).default(ctx); } },
   { name: 'ui-progress', weight: 2, run: async () => { failures += await (await import('./ui-progress.js')).default(ctx); } },

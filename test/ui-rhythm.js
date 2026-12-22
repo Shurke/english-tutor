@@ -84,6 +84,67 @@ export default async function run({ newPage, URL0, phone, check, noOverflow }) {
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
 
+  // правки по снимкам: transform одной строкой, черта у стоящих верно, пропуск в выборе слова, рамка фокуса
+  const s = await newPage({ ...phone, viewport: { width: 375, height: 667 } });
+  await s.goto(URL0);
+  const draw = (kind, data) => s.evaluate(async ([k, d]) => {
+    const host = document.createElement('div');
+    host.id = 'w-step';
+    const main = document.createElement('main');
+    main.append(host);
+    document.body.replaceChildren(main);
+    document.body.className = ''; // как на экране занятия: без вкладок
+    const hooks = { onAnswer: () => {}, onNext: () => {} };
+    if (k === 'step') (await import('./js/step-ui.js')).renderStepExercise(host, d, hooks);
+    else {
+      const W = await import('./js/words.js');
+      const ex = W.makeExercise('w:allocate', d);
+      window.__answer = ex.answer;
+      (await import('./js/exercise-ui.js')).renderExercise(host, d === 'en-ru' ? W.toRecall(ex, 5, 'allocate') : ex, hooks);
+    }
+  }, [kind, data]);
+  const oneLine = () => s.evaluate(() => {
+    const line = document.querySelector('.tf-line'), sides = [...line.querySelectorAll('.tf-side')];
+    return sides.length === 2 && sides.every((x) => getComputedStyle(x).display === 'inline') && line.getBoundingClientRect().height < 110;
+  });
+  await draw('step', { goal: 'transform', text: 'x', key: 'need', before: 'You', after: 'reply.', answers: ['need not'], explain: 'x' });
+  check(await oneLine(), 'transform до ответа: начало, поле и конец в одной строке');
+  await s.fill('#typed', 'need not');
+  await s.press('#typed', 'Enter');
+  check(await oneLine(), 'transform после ответа: одно предложение в строку');
+  const ring = () => s.evaluate(() => [document.activeElement.id, getComputedStyle(document.activeElement).outlineStyle].join());
+  check((await ring()) === 'btn-next,none', `после ответа с клавиатуры «Дальше» в фокусе без рамки (${await ring()})`);
+  await s.keyboard.press('Tab');
+  await s.keyboard.press('Shift+Tab');
+  check((await ring()) !== 'btn-next,none' && (await ring()).startsWith('btn-next'), `после Tab рамка фокуса видна (${await ring()})`);
+
+  await draw('step', { goal: 'arrange', task: 'x', items: ['A one.', 'B two.', 'C three.'], sentences: ['B two.', 'A one.', 'C three.'], explain: 'x' });
+  for (const i of [0, 1, 2]) await s.click(`.arr-item[data-i="${i}"]`);
+  await s.click('#btn-check');
+  const lines = await s.evaluate(() => [...document.querySelectorAll('.arr-item')].map((b) => [!!b.querySelector('.pen.under'), !!b.querySelector('.arr-was .pen.strike')].join('/')));
+  check(lines.join() === 'false/true,false/true,true/false', `arrange: черта только у стоящего верно, у переставленных зачёркнут номер (${lines})`);
+
+  await draw('word', 'cloze');
+  await s.click(`.opt[data-i="${await s.evaluate(() => (window.__answer + 1) % 4)}"]`);
+  const gap = await s.evaluate(() => ({
+    text: document.querySelector('.cloze .filled')?.textContent, under: !!document.querySelector('.cloze .filled .pen.under'),
+    repeated: !!document.querySelector('#feedback .wc-ex'), height: document.documentElement.scrollHeight, y: window.scrollY,
+  }));
+  check(gap.text === 'allocated' && gap.under && !gap.repeated, `выбор слова: в пропуске верная форма, пример не повторён (${gap.text})`);
+  check(gap.y === 0 && gap.height <= 667, `на 375×667 разбор помещается без прокрутки (${gap.height})`);
+
+  await draw('word', 'en-ru');
+  await s.click('#btn-show');
+  check((await s.evaluate(() => getComputedStyle(document.querySelector('.answer-card .wc-tr')).fontSize)) === '20px', '«Вспомните перевод»: перевод 20px');
+
+  await draw('step', { goal: 'upgrade', task: 'x', text: 'Send it.', must: [], models: ['Could you send it?'], checklist: ['x'] });
+  await s.fill('#upgrade-text', 'Please send it.');
+  await s.click('#btn-check');
+  await s.click('#btn-nomatch');
+  check((await s.locator('#upgrade-issues').count()) === 0, 'upgrade при ошибке: без замечаний строки проверки нет');
+  check(s.errors.length === 0, `нет ошибок в консоли ${s.errors.join('; ')}`);
+  await s.context().close();
+
   // без анимаций штрихи сразу на месте
   const q = await newPage({ ...phone, reducedMotion: 'reduce' });
   await q.goto(URL0);

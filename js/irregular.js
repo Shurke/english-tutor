@@ -74,7 +74,7 @@ export function makeExercise(id, kind, rng = Math.random) {
     const options = shuffle([right, ...wrong], rng);
     const e = example(v);
     return { ...base, type: 'choice', prompt: `Выберите форму глагола ${v.base} — «${v.ru}»`, stem: null,
-      sentence: { before: e.before, after: e.after }, options, answer: options.indexOf(right), optLang: 'en', correct: right };
+      sentence: { before: e.before, hit: e.hit, after: e.after }, options, answer: options.indexOf(right), optLang: 'en', correct: right };
   }
   return { ...base, type: 'forms', prompt: 'Напишите две другие формы', stem: v.base, stemLang: 'en', stemSub: v.ru,
     fields: [{ label: 'Past Simple', accept: variants(v.past) }, { label: 'Past Participle', accept: variants(v.pp) }],

@@ -26,9 +26,12 @@ const STYLE_ICON = { email: 'letter', spoken: 'chat', formal: 'formal' };
 export const badgeEl = (badge) => h('p', { class: `style-badge ${badge.style}` }, icon(STYLE_ICON[badge.style]), badge.text);
 
 /** Карточка после ответа: слово или выражение, значение, (стиль,) пример, замена для письма, подвох. */
-function revealCard(r) {
-  const card = h('div', { class: 'wordcard' },
-    h('p', { class: 'wc-line' }, h('b', { lang: 'en' }, r.title), ...(r.ru ? [' — ', r.ru] : []), speakButton(r.speak ?? r.title, 'Произнести')));
+function revealCard(r, big = false) {
+  const word = h('b', { lang: 'en' }, r.title), sound = speakButton(r.speak ?? r.title, 'Произнести');
+  // big — «Вспомните перевод»: слово и перевод и есть ответ, они крупнее и в две строки
+  const card = h('div', { class: `wordcard${big ? ' answer-card' : ''}` },
+    ...(big ? [h('p', { class: 'wc-line' }, word, sound), r.ru ? h('p', { class: 'wc-tr' }, r.ru) : null]
+      : [h('p', { class: 'wc-line' }, word, ...(r.ru ? [' — ', r.ru] : []), sound)]).filter(Boolean));
   if (r.badge) card.append(badgeEl(r.badge));
   if (r.why) card.append(h('p', { class: 'wc-why' }, r.why));
   if (r.ex) card.append(exampleEl(r, 'wc-ex', r.parts ?? null));
@@ -60,7 +63,10 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   }
   const sentenceRu = ex.sentence ? ex.sentenceRu : null; // перевод под пропуском: без него подходят и другие слова
   if (sentenceRu) card.append(h('p', { class: 'stem-sub' }, sentenceRu));
-  const revealed = sentenceRu ? { ...ex.reveal, exRu: null } : ex.reveal; // перевод второй раз не повторяем
+  let revealed = sentenceRu ? { ...ex.reveal, exRu: null } : ex.reveal; // перевод второй раз не повторяем
+  // пример в разборе — то же предложение, что в задании: оно уже на экране с вписанным словом
+  const s = ex.sentence;
+  if (s?.hit && revealed.ex === `${s.before}${s.hit}${s.after}`) revealed = { ...revealed, ex: null, exRu: null };
   const dock = h('div', { class: 'dock' });
   let input = null; // поле ввода по слову
   let paint = () => {}; // штрихи по заданию: их задаёт каждый вид упражнения
@@ -111,7 +117,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   if (ex.type === 'recall') { // сначала вспомнить самому, потом сверить и оценить
     const grade = (ok) => { onAnswer(ok, answerInfo(null, ex.reveal.title)); signal(ok); onNext(); };
     dock.append(h('button', { type: 'button', class: 'btn primary', id: 'btn-show', onclick: () => {
-      card.append(revealCard(ex.reveal));
+      card.append(revealCard(ex.reveal, true));
       dock.classList.add('two');
       dock.replaceChildren(
         h('button', { type: 'button', class: 'btn', id: 'btn-forgot', onclick: () => grade(false) }, 'Не помню'),
@@ -129,6 +135,7 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
         onclick: () => {
           done(i === ex.answer, {}, text);
           inkOptions([...opts.children], i, ex.answer);
+          if (ex.sentence?.hit) card.querySelector('.cloze .gap')?.replaceWith(filled(ex.sentence.hit, ex.sentence.hit, true));
         },
       }, h('span', { class: 'opt-t' }, ...(isMixed(text) ? mixed(text) : [text]))));
     });

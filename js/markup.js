@@ -6,7 +6,13 @@ import { mark } from './pen.js';
 
 // регистр, апострофы и знаки препинания различием не считаются
 const keyOf = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-const tokens = (s) => String(s ?? '').trim().split(/\s+/).filter((w) => keyOf(w));
+const END = /[.?!…]+$/;
+/** Слова строки; конечный знак предложения снят: он ставится один раз, после последнего слова правки. */
+const tokens = (s) => {
+  const out = String(s ?? '').trim().split(/\s+/).filter((w) => keyOf(w));
+  if (out.length) out[out.length - 1] = out[out.length - 1].replace(END, '');
+  return out;
+};
 /** «don’t» и «do not» — одно и то же. */
 const alike = (a, b) => {
   if (!a.length || !b.length) return false;
@@ -35,6 +41,9 @@ export function diffWords(mine, right) {
     else add.push(b[j++]);
   }
   flush();
+  const end = (String(right ?? '').trim().match(END) ?? String(mine ?? '').trim().match(END))?.[0];
+  const last = out.findLast((x) => x.kind !== 'cut');
+  if (end && last) last.t += end;
   return out;
 }
 
