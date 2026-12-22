@@ -20,6 +20,7 @@ import { logActivity } from './activity-store.js';
 const LEX = { words: WORDS, contractions: CONTRACTIONS };
 const IRREGULAR = S.irregularForms(irregularVerbs);
 const APP_WORDS = new Map(LISTS.flatMap((l) => l.items.map((x) => [x.w.toLowerCase(), wid(x.w)])));
+const PORTION = 12; // блоков серии в одной задаче при открытии
 const EPISODE_GOAL_CARDS = 10; // сколько «карточек» дневной цели стоит прочитанная серия
 
 const readStore = () => { try { return S.load(localStorage.getItem(S.KEY)); } catch { return S.fresh(); } };
@@ -33,6 +34,9 @@ async function loadEpisode(n) {
   if (!cache.has(n)) cache.set(n, S.parse((await meta.load()).default));
   return cache.get(n);
 }
+
+/** До перехода на экран: подгрузить и разобрать серию, чтобы читалка не открывалась пустой. */
+export const preloadEpisode = (n) => loadEpisode(Number(n));
 
 // Уход с экрана: замолчать, убрать обработчики и панели.
 let cleanups = [];
@@ -289,27 +293,25 @@ export async function renderEpisode(host, id) {
     box.append(msg, h('div', { class: 'st-actions' },
       h('button', { type: 'button', class: 'btn primary', id: `st-send-${w.id}`, onclick: send }, 'Отправить'),
       h('button', { type: 'button', class: 'btn ghost', id: `st-skip-${w.id}`, onclick: () => resolve({ skip: true }) }, 'Пусть напишет Джоан')));
-    queueMicrotask(grow);
+    requestAnimationFrame(grow); // в той же задаче это заставило бы считать вёрстку всей серии прямо сейчас
     return box;
   }
 
   // ---- отрисовка тела ----
-  function draw() {
+  function* pieces() {
     blocked = false;
     const ctx = { gloss: ep.gloss, role: 'joan' };
-    const els = [];
     // ветки раскрываются на верхнем уровне и внутри документов; data-pos держится за блок рукописи
     for (const [i, b] of ep.blocks.entries()) {
       for (const [k, x] of S.resolveIfs([b], store.picks).entries()) {
         const el = block(x, ctx);
         el.dataset.pos = i * 100 + k;
-        els.push(el);
-        if (blocked) break;
+        yield el;
+        if (blocked) return;
       }
-      if (blocked) break;
     }
-    body.replaceChildren(...els);
   }
+  const draw = () => body.replaceChildren(...pieces());
   /** Перерисовать после письма: всё выше не меняется, поэтому прокрутка остаётся на месте. */
   function redraw() {
     const y = window.scrollY;
@@ -533,7 +535,17 @@ export async function renderEpisode(host, id) {
     listen(document, 'visibilitychange', () => { if (document.visibilityState === 'visible' && player.state === 'playing') { wake = null; lock(true); } });
   }
 
-  draw();
+  // При открытии серия набирается порциями в отдельных задачах: начало уже читается, долгих задач нет
+  let made = 0;
+  for (const el of pieces()) {
+    body.append(el);
+    if (++made % PORTION === 0) {
+      await new Promise((done) => setTimeout(done));
+      if (location.hash !== hash) return;
+    }
+  }
+  await new Promise((done) => setTimeout(done)); // конец серии (слова из неё, которые ученик учит) тоже отдельно
+  if (location.hash !== hash) return;
   drawEnd();
 
   // ---- место чтения ----

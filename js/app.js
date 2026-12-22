@@ -251,7 +251,8 @@ function lazyScreen(load, draw, tab = null) {
     const drawn = draw(mod, host, hash.split('/')[2]);
     // асинхронный рисунок (серия, диктант) ещё пуст: ждём, пока появится содержимое
     if (!host.firstChild) await drawn;
-    if (n === seq) focusHeading('wscreen');
+    // фокус — после кадра: сразу он заставил бы считать вёрстку длинного экрана в той же задаче
+    if (n === seq) requestAnimationFrame(() => setTimeout(() => { if (n === seq) focusHeading('wscreen'); }));
   }, tab);
 }
 
@@ -286,7 +287,7 @@ function route() {
   if (kind === 'r') return lazyScreen(readingUi, (m, host, id) => m.renderText(host, id));
   if (kind === 'm' && id === 'reading') return lazyScreen(readingUi, (m, host) => m.renderReading(host));
   if (kind === 'story') return lazyScreen(storyUi, (m, host) => m.renderStory(host));
-  if (kind === 's') return lazyScreen(storyUi, (m, host, id) => m.renderEpisode(host, id));
+  if (kind === 's') return lazyScreen(async () => { const m = await storyUi(); await m.preloadEpisode(id); return m; }, (m, host) => m.renderEpisode(host, id));
   if (kind === 'my') return lazyScreen(myUi, (m, host) => m.renderMy(host));
   if (kind === 'phrases') return lazyScreen(phrasesUi, (m, host) => m.renderPhrases(host));
   if (kind === 'p') return lazyScreen(phrasesUi, (m, host, deck) => m.startPhraseDeck(host, deck));
