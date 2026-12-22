@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { LESSONS } from '../js/lessons.js';
 import { dayOf } from '../js/srs.js';
 import { SCENARIOS } from '../js/everyday.js';
+import { MOCK as VOICE } from './ui-dictation.js';
 
 export default async function run({ newPage, URL0, phone, check, noOverflow, playStep, stored }) {
   const SHOTS = process.env.SUMMARY_SHOTS;
@@ -156,6 +157,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, pla
   }
   {
     const p = await newPage(view);
+    await p.addInitScript(VOICE); // на CI (Linux) английского голоса нет
     await p.goto(URL0 + '#/dictation');
     await p.click('#dict-start');
     for (let k = 0; k < 30; k++) {

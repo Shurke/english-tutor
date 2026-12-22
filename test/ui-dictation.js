@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const MOCK = () => {
+export const MOCK = () => {
   window.__spoken = [];
   const mock = { getVoices: () => [{ lang: 'en-GB', name: 'Mock', localService: true }], speak: (u) => window.__spoken.push({ text: u.text, rate: u.rate }), cancel() {}, addEventListener() {} };
   Object.defineProperty(window, 'speechSynthesis', { value: mock, configurable: true });
