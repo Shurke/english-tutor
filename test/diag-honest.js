@@ -218,6 +218,30 @@ thanks:12|I'm really thankful, thank you very much for your help with the projec
   const typed = answers('thanks:12|Thank you very much, I\'m grateful for your help with the project.')[0];
   check(!/«i am|«i /.test(texts(typed)), `I с заглавной: ${texts(typed)}`);
 
+  // доводка 2: сокращения в кусках образца, -s у глагола, форма вместо вставки, ловушка без повтора
+  const C = await import('../js/answer-check.js'), { fragment } = await import('../js/answer-diag.js');
+  const steps = [...all, ...L.LESSONS.flatMap((l) => l.steps)].filter((s) => s.answers?.some((x) => /['’](t|m|re|ve|ll|d|s)\b|cannot/i.test(x)));
+  const doubled = /n['’]t not|['’]m am|['’]re are|['’]ve have|['’]ll will|['’]d (would|had)|['’]s (is|has|us)\b|cannot not|can['’]t not|won['’]t not/i;
+  const bad2 = [];
+  let pieces = 0;
+  for (const s of steps) for (const x of s.answers) {
+    const ops = C.nearest(x, [x]).ops.filter((o) => o.op !== 'skip');
+    for (let i = 0; i < ops.length; i++) for (let j = i + 1; j <= ops.length; j++) {
+      pieces++;
+      const t = fragment(ops, ops.slice(i, j));
+      if (doubled.test(t)) bad2.push(t);
+    }
+  }
+  check(steps.length > 20 && pieces > 500 && !bad2.length, `куски образца с сокращениями (${steps.length} шагов, ${pieces} кусков) без повторов${bad2.length ? ': ' + bad2.slice(0, 5).join(' | ') : ''}`);
+  const [e, f, g, h] = answers(`Эти авокадо|These avocados still need a few days. Do you have any others?
+Прогноз обещает|The forecast say there will be pouring rain after lunch.
+Давай разберёмся|Let's sort out who do what.
+feedback:13|Could you give me a feedback on my report?`);
+  check(!doubled.test(texts(e)) && /aren’t ripe yet/.test(texts(e)), `сокращение один раз: ${texts(e)}`);
+  check(sure(f) && /«says», а не «say»/.test(texts(f)), `-s при том же подлежащем: ${texts(f)}`);
+  check(/«does», а не «do»/.test(texts(g)), `форма важнее вставки: ${texts(g)}`);
+  check(h.r.trap && !h.r.diag.say && !h.r.diag.also, `ловушка без повтора: ${texts(h)} / ${h.r.diag.say ?? ''}`);
+
   const unsure = right.find((x) => !x.r.ok && !x.r.near && !x.r.trap);
   check(coachInfo(unsure.r).unsure === true && !('kind' in coachInfo(unsure.r)) && !('unsure' in coachInfo(named.find((x) => !x.r.trap).r)), 'тренеру: unsure без kind; у доказанной причины флага нет');
 }

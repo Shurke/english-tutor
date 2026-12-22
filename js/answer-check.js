@@ -227,8 +227,11 @@ const asTyped = (input) => (words) => {
 const withTrap = (diag, trap, rest) => {
   if (!trap) return diag;
   const { also, ...main } = diag;
-  if (main.say === ELSEWHERE) delete main.say; // ошибка названа ловушкой: «не совпало» рядом лишнее
-  return rest?.say && rest.say !== ELSEWHERE ? { ...main, also: { kind: rest.kind, say: rest.say, ...(rest.sure === false ? { sure: false } : {}) } } : main;
+  // ошибка названа ловушкой: «не совпало» и повтор того же другими словами рядом лишние
+  const latin = (s) => s.toLowerCase().match(/[a-z’']+/g) ?? [];
+  const again = (say) => say === ELSEWHERE || (latin(say).length > 0 && latin(say).every((w) => latin(trap.say).includes(w)));
+  if (main.say && again(main.say)) delete main.say;
+  return rest?.say && !again(rest.say) ? { ...main, also: { kind: rest.kind, say: rest.say, ...(rest.sure === false ? { sure: false } : {}) } } : main;
 };
 
 // ---------- проверка шага ----------

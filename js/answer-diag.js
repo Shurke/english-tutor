@@ -69,6 +69,22 @@ const noPrep = (prep, a, b) => /^(on|in|at)$/.test(prep) && /^(next|last|this)$/
 export const adverbOf = (adj, adv) => adv === `${adj}ly` || (adj.endsWith('y') && adv === `${adj.slice(0, -1)}ily`);
 
 /**
+ * Кусок образца как текст. Сокращение занимает несколько слов сверки («aren’t» — are, not), а написание несёт только первое (s):
+ * сокращение показываем один раз, когда в куске все его слова, иначе — отдельные слова без сокращения.
+ * ops — все расхождения по порядку, list — те, что вошли в кусок.
+ */
+export function fragment(ops, list) {
+  const R = ops.filter((o) => o.a !== undefined), inside = new Set(list), out = [];
+  for (let i = 0, j; i < R.length; i = j) {
+    for (j = i + 1; j < R.length && R[j].s === '';) j++;
+    const group = R.slice(i, j);
+    if (group.every((o) => inside.has(o))) out.push(bare(group[0].s) || group[0].a);
+    else out.push(...group.filter((o) => inside.has(o)).map((o) => (o.a === 'i' ? 'I' : o.a)));
+  }
+  return out.filter(Boolean).join(' ');
+}
+
+/**
  * n — результат nearest() из js/answer-check.js → { kind, say?, also?: { kind, say } }.
  * Каждое расхождение разбирается отдельно; объяснений не больше двух, главное — первое.
  * skip — слова ученика (индексы), о которых уже сказала ловушка шага; fits(слова) — принимается ли такой ответ;
@@ -85,7 +101,7 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     let from = 0, to = right.length - 1;
     while (user[from] === right[from]) from++;
     while (user[to] === right[to]) to--;
-    const piece = R.slice(from, to + 1).map((o) => bare(o.s)).filter(Boolean).join(' ');
+    const piece = fragment(ops, R.slice(from, to + 1));
     const short = to - from + 1 < right.length && piece ? `: ${q(piece)}` : '';
     // переставленный целиком кусок (обстоятельство в начале или в конце) часто тоже верен
     const rotated = right.some((_, i) => i && [...right.slice(i), ...right.slice(0, i)].join(' ') === user.join(' '));
@@ -96,6 +112,14 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
   const eq = ops.length - bad.length;
   if (ops.length > 2 && eq * 2 < Math.max(user.length, right.length)) return { kind: 'word', say: ELSEWHERE, sure: false };
 
+  // «who do what»: не «пропущено will», а «does» — если замена формы соседнего слова даёт принимаемый ответ
+  if (bad.length === 1 && bad[0].op === 'del' && BE_DO.has(bad[0].a)) {
+    const k = ops.slice(0, ops.indexOf(bad[0])).filter((o) => o.u !== undefined).length, got = user[k];
+    const form = got && [...(PARADIGMS.find((p) => p.includes(got)) ?? formsOf(got)), `${got}s`, `${got}es`]
+      .find((c) => c !== got && agreeing(got, c) && fits(user.map((u, j) => (j === k ? c : u))));
+    if (form && !skip.has(k)) return { kind: 'form', say: `Нужна другая форма: ${q(form)}, а не ${q(typed(got))}.` };
+  }
+
   const found = [], used = new Set();
   /** Объяснение о расхождениях list; каждое расхождение объясняется один раз. */
   const add = (rank, list, kind, say, sure = true) => {
@@ -104,7 +128,7 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     hit.forEach((o) => used.add(o));
     found.push({ rank, at: ops.indexOf(hit[0]), kind, say, sure });
   };
-  const word = (o) => bare(o.s) || o.a;
+  const word = (o) => fragment(ops, [o]);
   const badAt = (i) => U[i] && U[i].op !== 'eq' ? U[i] : null;
   const has = (list, ...seq) => list.some((_, i) => seq.every((w, k) => list[i + k] === w));
 
@@ -164,7 +188,7 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     const hunk = ops.slice(i, j);
     const pairs = hunk.some((x) => x.u && hunk.some((y) => y.a && sameLemma(x.u, y.a)));
     if (hunk.length < 2 || !pairs || !(hunk.filter((o) => AUXILIARY.has(o.u)).length > 1 || hunk.some((o) => o.op !== 'sub' && (AUXILIARY.has(o.u) || AUXILIARY.has(o.a))))) continue;
-    const was = hunk.map((o) => o.u).filter(Boolean).join(' '), now = hunk.filter((o) => o.a !== undefined).map(word).filter(Boolean).join(' ');
+    const was = hunk.map((o) => o.u).filter(Boolean).join(' '), now = fragment(ops, hunk);
     if (was && now) add(4, hunk, 'form', `В образце здесь ${q(now)}, а у вас ${q(was)}.`, false);
   }
 
@@ -234,7 +258,10 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
       const counted = /^(a|an|this|that|one|each|every)$/.test(left) ? !plural(want) : /^(these|those|many|few|several|two|three|four|five)$/.test(left);
       const agrees = /^(he|she|it)$/.test(left) || /^(he|she|it|i|you|we|they)$/.test(prev?.u ?? '');
       const loose = (/^(was|were)$/.test(got) && /^(was|were)$/.test(want)) || (/^(is|are|has|have)$/.test(got) && /^(team|staff|company|family|government|management|committee|police)$/.test(left));
-      if (!leftSame || !rightSame || loose || (number && !counted && !agrees)) return;
+      // «the forecast say there …»: у подлежащего в начале фразы, за которым идёт дополнение, это -s глагола, а не число
+      const verb = !counted && (want === `${got}s` || want === `${got}es`) && /^(the|this|that|my|our|your|his|her|their)$/.test(ops[i - 2]?.a ?? '')
+        && (i === 2 || /[.,!?;:]$/.test(ops[i - 3]?.s ?? '')) && /^(there|that|it|a|an|the|me|us|him|them|to)$/.test(follows);
+      if (!leftSame || !rightSame || loose || (number && !counted && !agrees && !verb)) return;
       if (agreeing(got, want) && !(number && counted) && !sameSubject(i)) return;
       if (/ing$/.test(want) && (PREPS.has(left) || left === 'before' || left === 'after') && left !== 'to') add(1, [o], 'form', `После ${left} — форма на -ing: ${say}, а не ${got}.`);
       else { // другие формы того же слова, с которыми ответ тоже верен
@@ -254,7 +281,7 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     const hunk = ops.slice(i, j).filter((o) => o.u === undefined || !skip.has(U.indexOf(o)));
     if (!hunk.length) continue;
     torn ||= hunk.some((o) => (o.u !== undefined && !service(o.u) && right.includes(o.u)) || (o.a !== undefined && !service(o.a) && user.includes(o.a)));
-    const was = hunk.map((o) => o.u).filter(Boolean).join(' '), now = hunk.filter((o) => o.a !== undefined).map(word).filter(Boolean).join(' ');
+    const was = hunk.map((o) => o.u).filter(Boolean).join(' '), now = fragment(ops, hunk);
     const after = ops.slice(j).find((x) => x.a !== undefined);
     const one = hunk.length === 1 ? hunk[0].u ?? hunk[0].a : '';
     const kind = ARTICLES.has(one) ? 'article' : PREPS.has(one) ? 'preposition' : hunk.every((o) => o.op === 'ins') ? 'extra' : hunk.every((o) => o.op === 'del') ? 'missing'
