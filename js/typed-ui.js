@@ -120,7 +120,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
 
     if (res.ok) {
       onAnswer(true, info);
-      if (res.typo) fb.append(h('p', { class: 'typo' }, h('span', { lang: 'en' }, `${res.typo.got} → ${res.typo.want}`)));
+      if (res.typo) fb.append(h('p', { class: 'typo sr-only' }, h('span', { lang: 'en' }, `${res.typo.got} → ${res.typo.want}`)));
     } else {
       const why = res.trap?.say ?? res.diag?.say; // сначала причина
       if (why) fb.append(h('p', { class: 'why' }, why));
