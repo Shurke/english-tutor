@@ -259,12 +259,14 @@ const FILES = [
   { name: 'ui-summary', weight: 8, run: async () => { await (await import('./ui-summary.js')).default(ctx); } },
   { name: 'ui-coachlook', weight: 6, run: async () => { await (await import('./ui-coachlook.js')).default(ctx); } },
   { name: 'ui-rhythm', weight: 4, run: async () => { await (await import('./ui-rhythm.js')).default(ctx); } },
+  { name: 'ui-viewport', weight: 3, run: async () => { await (await import('./ui-viewport.js')).default(ctx); } },
+  { name: 'ui-surface', weight: 3, run: async () => { await (await import('./ui-surface.js')).default(ctx); } },
   { name: 'ui-coach', weight: 8, run: async () => { await (await import('./ui-coach.js')).default(ctx); } },
   { name: 'ui-trust', weight: 1, run: async () => { await (await import('./ui-trust.js')).default(ctx); } },
 ];
 
 const [k, n] = partArg(process.argv);
-for (const f of process.env.ONLY === 'polish' ? FILES.filter((x) => x.name === 'ui-polish') : pick(FILES, k, n)) {
+for (const f of process.env.ONLY ? FILES.filter((x) => process.env.ONLY.split(',').some((o) => x.name === o || x.name === 'ui-' + o)) : pick(FILES, k, n)) {
   console.log(`— ${f.name}`);
   const t0 = Date.now();
   await f.run();

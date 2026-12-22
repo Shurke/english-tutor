@@ -59,8 +59,8 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
         bodyPad: [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((x) => x.selectorText === 'body.has-tabs').map((x) => x.cssText).join(' '),
       };
     });
-    check(sa.pos === 'fixed' && sa.bottom === sa.vh, 'панель закреплена внизу экрана');
-    check(/padding:[^;]*env\(safe-area-inset-bottom\)/.test(sa.css) && /padding-bottom:[^;]*env\(safe-area-inset-bottom\)/.test(sa.bodyPad), 'отступ снизу учитывает safe-area (у панели и у содержимого)');
+    check(sa.pos === 'fixed' && sa.bottom <= sa.vh && sa.vh - sa.bottom <= 12, 'панель закреплена у нижнего края экрана');
+    check(/(padding|bottom):[^;]*env\(safe-area-inset-bottom\)/.test(sa.css) && /padding-bottom:[^;]*env\(safe-area-inset-bottom\)/.test(sa.bodyPad), 'отступ снизу учитывает safe-area (у панели и у содержимого)');
     check(sa.small === 0, 'цели нажатия не меньше 44px');
     await p.click('#tabs [data-tab="course"]');
     await p.waitForSelector('#course[data-ready]:not([hidden])');

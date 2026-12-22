@@ -66,7 +66,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check((await text(p, '#today-go')) === 'Начать занятие' && /Это первое занятие/.test(await text(p, '#today-box')), 'новый ученик: «Начать занятие» и объяснение');
   const composed = await session(p);
   const preview = await p.evaluate(() => document.querySelector('#today-preview')?.textContent ?? '');
-  check(composed.i === 0 && preview.length > 0, `занятие собрано и сохранено, над кнопкой предложение: ${preview}`);
+  check(composed.i === 0, `занятие собрано и сохранено, над кнопкой: ${preview || 'только кнопка'}`);
   await shots(p, 'home');
   await p.click('#today-go');
   await p.waitForSelector('#c-step');
@@ -215,7 +215,11 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   await home(r);
   check((await text(r, '#today-back')).startsWith('Вы не занимались 6 дней'), 'перерыв назван');
   check(/Сегодня \d+ (слов|слова)[а-я ]* на повторение: выбраны те, что пора освежить/.test(await text(r, '#today-box')) && !/40 слов/.test(await text(r, '#today-box')) && (await text(r, '#today-go')) === 'Начать занятие', 'с прогрессом: названо сегодняшнее, без общего числа');
-  check((await r.locator('#today-preview .gap').count()) === 1, 'предложение с пропуском');
+  const shown = await r.locator('#today-preview').count() ? (await r.locator('#today-preview').textContent()) : null;
+  await r.click('#today-go');
+  await r.waitForSelector('#c-step');
+  check(!shown || shown.startsWith((await r.textContent('#c-step .task')).slice(0, 10)), `на «Сегодня» только первое задание: ${shown ?? 'только кнопка'}`);
+  await home(r);
   check((await r.locator('#plan [data-plan="lesson"]').count()) === 1 && (await r.locator('#plan [data-plan="story"]').count()) === 1, 'ниже — начатый урок и история');
   await shots(r, 'home-progress');
   check(r.errors.length === 0, `нет ошибок в консоли ${r.errors.join('; ')}`);

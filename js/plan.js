@@ -8,6 +8,7 @@ import * as W from './words.js';
 import * as I from './idioms.js';
 import './irregular.js'; // источник карточек «g:»
 import { plural } from './dom.js';
+import { orderForSpheres } from './topics.js';
 import { quickSize } from './quick-settings.js';
 import { isBlank } from './quick.js'; // здесь же подключаются «x:» — ошибки уроков
 import * as R from './lesson-resume.js';
@@ -61,6 +62,31 @@ export function actionText(a) {
   return a.first ? { button: `Изучить первые ${words(a.size)}`, title: `Изучить первые ${words(a.size)}`, sub: '' } : { button: t, title: t, sub: '' };
 }
 
+// summary урока из одной английской фразы без слова «Например» читается как задание без того, что с ним делать
+const example = (s) => (s && !/[а-яё]/i.test(s) ? `Например: ${s}` : s);
+
+/**
+ * Как главный шаг выглядит на «Сегодня»: go — подпись кнопки, head — что откроется ({ title, lines }) вместо предложения задания.
+ * line и title строкой — по-русски, { en } — английский текст.
+ */
+export function todayView(a) {
+  const head = (title, ...lines) => ({ title, lines: lines.filter(Boolean) });
+  if (a.id === 'lesson') {
+    return { go: a.resume ? 'Продолжить урок' : 'Начать урок', head: head(a.name, `Урок ${a.n} из ${a.total} · ${a.section}`, example(a.summary)) };
+  }
+  if (a.id === 'deck') {
+    const title = a.kind === 'idioms' ? `Новые выражения: ${a.name}` : `Новые слова: ${POS[a.list]}, колода ${a.n}`;
+    return { go: a.first ? a.button : 'Начать знакомство', head: head(title, a.sample?.length && { en: a.sample.join(', ') }) };
+  }
+  if (a.id === 'reading') return { go: a.started ? 'Продолжить чтение' : 'Читать', head: head({ en: a.name }, `Текст ${a.n} из ${a.total} · ${a.level}`) };
+  if (a.id === 'checkpoint') return { go: a.resume ? 'Продолжить' : 'Начать', head: head('Контрольная', '15–20 минут') };
+  if (a.id === 'quick') return { go: 'Начать', head: head('Быстрое занятие', a.sub) };
+  if (a.id === 'coach-more' && !a.started) {
+    return { go: 'Начать', head: head('Дополнительное занятие', `${a.count} ${plural(a.count, 'задание', 'задания', 'заданий')}`) };
+  }
+  return { go: a.button, head: null };
+}
+
 /**
  * Один рекомендуемый шаг (главная кнопка) и не больше двух второстепенных под ней.
  * Пока занятие дня не закончено, главный шаг — оно (coach), под ним начатый урок или начатая контрольная и история.
@@ -97,7 +123,7 @@ export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, qu
     items = [list.find((a) => (a.id === 'checkpoint' && a.resume) || (a.id === 'lesson' && a.started)), tale];
   } else if (coach) {
     const more = coach.started || coach.count
-      ? { id: 'coach-more', href: coach.started ? '#/today' : '#/today/more', module: 'coach', started: coach.started, count: coach.count } : null;
+      ? { id: 'coach-more', href: coach.started ? '#/today' : '#/today/more', module: 'coach', started: coach.started, count: coach.count, preview: coach.preview } : null;
     main = list[0] ?? more;
     items = [main === more ? null : more, tale];
   } else {
@@ -106,7 +132,12 @@ export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, qu
     items = [...(q && main !== q ? [rest[0], q] : rest).filter(Boolean).slice(0, 2), tale]; // без занятия сериал — сверх двух шагов
   }
   const texted = (a) => ({ ...a, ...actionText(a) });
-  return { main: main && texted(main), items: items.filter(Boolean).slice(0, coach ? 2 : 3).map(texted) };
+  const first = main && texted(main);
+  return {
+    main: first && { ...first, view: todayView(first) },
+    items: items.filter(Boolean).slice(0, coach ? 2 : 3).map(texted),
+    ...(coach?.done ? { coachDone: true } : {}),
+  };
 }
 
 /**
@@ -117,6 +148,7 @@ function nextLesson(progress) {
   const undone = (m) => m.lessons.find((l) => !P.isDone(progress, l.id));
   const saved = R.read();
   let l = saved && lessonById(saved.id), started = !!l && !P.isDone(progress, l.id) && !!R.restore(l, saved);
+  const resume = started; // открыт на середине
   if (!started) {
     const lastAt = (m) => Math.max(-1, ...m.lessons.map((x) => progress.lessons[x.id]?.at ?? -1));
     const [current] = MODULES.filter((m) => undone(m) && lastAt(m) >= 0).sort((a, b) => lastAt(b) - lastAt(a));
@@ -126,7 +158,7 @@ function nextLesson(progress) {
     started = !!current;
   }
   const m = MODULES.find((x) => x.id === l.module);
-  return { href: `#/l/${l.id}`, module: m.id, section: m.title, name: l.title, n: m.lessons.findIndex((x) => x.id === l.id) + 1, total: m.lessons.length, started };
+  return { href: `#/l/${l.id}`, module: m.id, section: m.title, name: l.title, summary: l.summary, resume, n: m.lessons.findIndex((x) => x.id === l.id) + 1, total: m.lessons.length, started };
 }
 
 /** Следующий непрочитанный текст «Чтения»; null, если всё прочитано. */
@@ -142,17 +174,18 @@ function nextDeck(state) {
   const w = W.allDecks().find((d) => open(W.deckProgress(state, d)));
   if (w) {
     const first = w.id === 'verbs-1' && !Object.keys(state.cards).some((id) => id.startsWith('w:'));
-    return { href: `#/w/${w.id}`, module: 'words', kind: 'words', list: w.listId, n: w.n, size: W.newIds(state, w).length, first };
+    const ids = W.newIds(state, w), sample = orderForSpheres(ids.map(W.getWord)).slice(0, 3).map((x) => x.w);
+    return { href: `#/w/${w.id}`, module: 'words', kind: 'words', list: w.listId, n: w.n, size: ids.length, first, sample };
   }
   const i = I.decks().find((d) => open(I.deckProgress(state, d)));
-  return i ? { href: `#/i/${i.id}`, module: 'idioms', kind: 'idioms', name: i.title, size: i.ids.length } : null;
+  return i ? { href: `#/i/${i.id}`, module: 'idioms', kind: 'idioms', name: i.title, size: i.ids.length, sample: i.ids.slice(0, 3).map((id) => I.getIdiom(id).en) } : null;
 }
 
 /** Занятие дня для главного экрана: собранное сохраняется и открывается на #/today тем же самым. */
 function coachLine(progress, state, t) {
   if (CS.doneToday(t)) {
     const s = CS.read(t), started = !!s && !s.done && s.i > 0;
-    return { done: true, started, count: started ? 0 : CS.nextCount(progress) };
+    return { done: true, started, count: started ? 0 : CS.nextCount(progress), preview: started ? CS.previewFor(s, state.cards) : null };
   }
   const s = CS.ensure(progress);
   if (!s.items.length) return null;

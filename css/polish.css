@@ -9,27 +9,32 @@
 /* ---------- «Сегодня» ---------- */
 .back-line { margin: 26px 0 0; }
 .preview { display: block; margin-top: 30px; }
-.preview + .btn { margin-top: 24px; }
 .preview span { display: block; }
+.preview .pv-task { margin-bottom: 8px; color: var(--muted); font-size: 16px; line-height: 1.4; }
+.preview .pv-task span { display: inline; }
+.today-head { margin-top: 30px; }
+.today .today-head h2 { margin: 0; font-size: 29px; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.today-head p { margin: 8px 0 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
+.back-line + .preview, .back-line + .today-head { margin-top: 20px; }
 .preview .pv-en { font-size: 29px; line-height: 1.28; overflow-wrap: anywhere; }
 .preview .pv-ru { margin-top: 12px; color: var(--muted); }
 .preview .pv-only { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
 .preview .gap { display: inline-block; min-width: 3.6em; height: .95em; vertical-align: -.08em; border-bottom: 2.5px solid var(--ink); }
 .today > .btn { margin-top: 26px; }
-.today > .preview + .btn { margin-top: 24px; }
+.today > .preview + .btn, .today > .today-head + .btn { margin-top: 24px; }
 .today-facts { margin: 14px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .today-facts li + li { margin-top: 6px; }
 .skeleton { min-height: 220px; }
-.plan { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--hair); }
+.plan { list-style: none; margin: 22px 0 0; padding: 0; }
 .plan li { min-width: 0; }
 .plan li + li { border-top: 1px solid var(--hair); }
-.plan .row { border-bottom: 0; min-height: 60px; padding: 10px 0; }
+.plan .row { border-bottom: 0; min-height: 60px; padding: 10px 16px; }
 
 /* неделя */
 .week-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 30px; }
 .week-head h2 { margin: 0; }
 .week-head span, .week-goal { color: var(--muted); font-size: 15px; }
-.week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 14px 0 0; padding: 0; list-style: none; text-align: center; font-size: 13px; color: var(--muted); }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 12px 0 0; padding: 8px 6px; list-style: none; text-align: center; font-size: 13px; color: var(--muted); }
 .week li > span { height: 34px; display: grid; place-items: center; }
 .week .dot::after { content: ""; width: 6px; height: 6px; border-radius: 9px; background: var(--card-2); }
 .week .is-today { color: var(--ink); font-weight: 600; }
@@ -59,8 +64,8 @@
 
 /* «Курс»: название, объём и чёрточки по числу уроков (пройденные — ручкой) или сплошная линия */
 #course .track { margin-top: 28px; }
-#course .track h2 { margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--hair); }
-.dash { display: flex; gap: 3px; height: 3px; margin-top: 9px; max-width: 250px; }
+#course .track h2 { margin: 0; padding: 0 4px 10px; }
+.dash { display: flex; gap: 3px; height: 4px; margin-top: 9px; max-width: 250px; }
 .dash i { flex: 1; border-radius: 3px; background: var(--card-2); }
 .dash i.done { background: var(--good); }
 .dash.line { display: block; position: relative; overflow: hidden; border-radius: 3px; background: var(--card-2); }
@@ -73,23 +78,23 @@
 #tools .row .end { font-size: 24px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* Сегментированный выбор (цель дня в настройках) */
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.seg-btn { min-height: 48px; border: 0; border-radius: var(--r-md); background: var(--card); font-size: 18px; font-weight: 600; cursor: pointer; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; padding: 3px; border-radius: var(--r-md); background: var(--well); box-shadow: var(--e-well); }
+.seg-btn { min-height: 48px; border: 0; border-radius: var(--r-sm); background: transparent; font-size: 18px; font-weight: 600; cursor: pointer; }
 .seg-theme .seg-btn { font-size: 15px; padding: 4px; }
-.seg-btn.on { background: var(--ink); color: var(--bg); }
+.seg-btn.on { background: var(--key); box-shadow: var(--e-key); }
 
 /* ---------- плашки и сообщения ---------- */
 .banner {
   position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; max-width: 616px; margin: 0 auto;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: var(--radius);
-  background: var(--card-2);
+  background: var(--float); box-shadow: var(--e-float);
 }
 .banner p { flex: 1 1 220px; margin: 0; font-size: 15px; }
-.banner-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-md); background: var(--bg); font-weight: 600; cursor: pointer; }
-.banner-btn.primary { background: var(--accent); color: var(--accent-ink); }
+.banner-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-md); background: var(--key); box-shadow: var(--e-key); font-weight: 600; cursor: pointer; }
+.banner-btn.primary { background: var(--primary); color: var(--primary-ink); box-shadow: var(--e-ink); }
 body:has(.dock) #a2hs-banner, body:has(.dock) #update-banner { bottom: calc(84px + env(safe-area-inset-bottom)); }
 .toasts { position: fixed; left: 12px; right: 12px; top: calc(68px + env(safe-area-inset-top)); z-index: 60; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
-.toast { margin: 0; padding: 12px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); font-weight: 600; }
+.toast { margin: 0; padding: 12px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); box-shadow: var(--e-ink); font-weight: 600; }
 
 /* ---------- доступность ---------- */
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-sm); }
@@ -110,7 +115,7 @@ h1:focus, h2:focus { outline: none; }
 body:has(.dock) .banner { bottom: calc(88px + env(safe-area-inset-bottom)); }
 .card.hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--hair-2); }
 .hint p { flex: 1 1 220px; margin: 0; font-size: 14px; }
-.hint .banner-btn { padding: 0 8px; margin-right: -8px; background: none; color: var(--ink); } /* главная кнопка на экране одна */
+.hint .banner-btn { padding: 0 8px; margin-right: -8px; background: none; box-shadow: none; color: var(--ink); } /* главная кнопка на экране одна */
 body:has(.banner) main { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
 
 /* Выбор сфер: «Примеры к словам» */

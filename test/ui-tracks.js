@@ -71,8 +71,20 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     await p.check('#sphere-hr');
     await p.waitForFunction(() => document.querySelector('#spheres-sample').textContent.includes('Рекрутмент и HR'));
     check((await stored(p, 'english-tutor-settings')).spheres?.join() === 'hr' && await noOverflow(p), 'выбор сохранён, образец поменялся');
-    check((await p.locator('.pick-note').textContent()) === 'Можно выбрать несколько или ни одной.' && await p.getByRole('checkbox', { checked: true }).count() === 1
-      && new Set(await p.locator('.tick-row').evaluateAll((e) => e.map((x) => Math.round(x.querySelector('.txt').getBoundingClientRect().height)))).size === 1, `${width}: строки одной высоты, это флажки`);
+    // подпись на узком экране и с широким шрифтом может занять две строки: важно, что это флажки, в них легко попасть и всё видно
+    const rows = await p.locator('.tick-row').evaluateAll((e) => e.map((row) => {
+      const box = row.getBoundingClientRect(), hit = row.querySelector('input[type="checkbox"]')?.getBoundingClientRect();
+      const inside = (r) => r.left >= box.left - .5 && r.right <= box.right + .5 && r.top >= box.top - .5 && r.bottom <= box.bottom + .5;
+      const range = document.createRange();
+      const whole = [...row.querySelectorAll('.txt, .txt b, .txt .sub, .tick-slot')].every((el) => {
+        range.selectNodeContents(el);
+        return el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1 && [el.getBoundingClientRect(), ...range.getClientRects()].every(inside);
+      });
+      return { target: !!hit && hit.width >= 44 && hit.height >= 44, whole };
+    }));
+    check((await p.locator('.pick-note').textContent()) === 'Можно выбрать несколько или ни одной.' && rows.length === 3 && await p.getByRole('checkbox').count() === 3 && await p.getByRole('checkbox', { checked: true }).count() === 1, `${width}: три флажка, отмечен один`);
+    check(rows.every((r) => r.target), `${width}: область нажатия каждой строки не меньше 44px`);
+    check(rows.every((r) => r.whole) && await noOverflow(p), `${width}: подписи и квадраты целиком, ничего не обрезано`);
     await p.click('#first-next');
     check((await p.textContent('.firstrun h1')) === 'С чего начать?' && (await p.getAttribute('#first-placement', 'href')) === '#/placement'
       && (await p.locator('#first-placement').evaluate((e) => e.offsetHeight)) <= 60 && (await p.getAttribute('#first-words', 'href')) === '#/w/verbs-1' && (await p.locator('.firstrun .btn.primary').count()) === 1 && await skip(), 'третий экран: тест слов, первые слова, просмотр');

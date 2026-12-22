@@ -13,7 +13,7 @@ textarea.text-input.upgrade-input { min-height: 96px; font-size: 18px; line-heig
 
 /* полоска времени: ширина — оставшаяся доля лимита, цвет — меньше трети и время вышло */
 .timer { margin: 0 0 12px; }
-.timer-track { height: 6px; border-radius: var(--r-pill); background: var(--hair); overflow: hidden; }
+.timer-track { height: 6px; border-radius: var(--r-pill); background: var(--well); box-shadow: var(--e-well); overflow: hidden; }
 .timer-track i { display: block; height: 100%; width: 100%; background: var(--accent); }
 .timer.low .timer-track i { background: var(--warn); }
 .timer.over .timer-track i { background: var(--bad); }

@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { LESSONS } from '../js/lessons.js';
 
-const LIGHT = { bg: 'rgb(255, 255, 255)', hex: '#ffffff' };
+const LIGHT = { bg: 'rgb(239, 241, 239)', hex: '#eff1ef' };
 const DARK = { bg: 'rgb(14, 17, 15)', hex: '#0e110f' };
 
 export default async function ({ newPage, URL0, check, noOverflow, stored }) {
