@@ -98,6 +98,7 @@
   <link rel="modulepreload" href="js/section-status.js">
   <link rel="modulepreload" href="js/home-cache.js">
   <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/search-entry.js">
 </head>
 <body>
   <main id="main" aria-busy="true">
@@ -110,6 +111,7 @@
           <h1>Сегодня</h1>
           <p class="sub" id="today-date"></p>
         </div>
+        <button type="button" class="hero-btn" data-search aria-label="Поиск" data-icon="search"></button>
         <a class="hero-btn" id="open-settings" href="#/settings" aria-label="Настройки" data-icon="settings"></a>
       </header>
       <div id="today"></div>
@@ -119,7 +121,7 @@
     </section>
 
     <section id="course" class="screen" hidden>
-      <header class="hero"><div class="hero-txt"><h1>Курс</h1></div></header>
+      <header class="hero"><div class="hero-txt"><h1>Курс</h1></div><button type="button" class="hero-btn" data-search aria-label="Поиск" data-icon="search"></button></header>
       <div id="modules"></div>
     </section>
 

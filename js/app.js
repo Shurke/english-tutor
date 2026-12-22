@@ -15,6 +15,7 @@ import { getActivity } from './activity-store.js';
 import { initPwa } from './pwa.js';
 import { icon } from './icons.js';
 import { h } from './dom.js';
+import './search-entry.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
@@ -37,6 +38,7 @@ const coachUi = () => import('./coach-ui.js');
 const lessonUi = () => import('./lesson-ui.js');
 const settingsUi = () => import('./settings-ui.js');
 const turnaroundUi = () => import('./turnaround-ui.js');
+const searchUi = () => import('./search-ui.js');
 const homeDataUi = () => import('./home-data.js');
 // Примеры выбранных сфер: их ждут экраны с данными, но не первая отрисовка.
 let spheresReady = null;
@@ -62,7 +64,7 @@ function warmRest() {
   if (warmed) return;
   warmed = true;
   const queue = [...new Set(Object.values(SCREEN_UI))];
-  queue.push(turnaroundUi);
+  queue.push(turnaroundUi, () => searchUi().then((m) => spheres().then(m.prepare))); // индекс поиска — последним, в простое
   const next = () => { const load = queue.shift(); if (load) load().catch(() => {}).then(() => idle(next)); };
   setTimeout(() => idle(next), 1000); // сразу после первой отрисовки не мешаем: ученик ещё читает экран
 }

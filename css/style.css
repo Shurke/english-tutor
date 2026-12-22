@@ -29,6 +29,7 @@
   --key-down: #f6f7f6; /* нажатая клавиша */
   --key-on: var(--key); /* выбранная клавиша: сегмент, отметка вкладки */
   --key-hover: var(--key-down); /* клавиша под курсором */
+  --pick: var(--card); /* выбранная строка на плавающем окне */
   --primary: var(--ink); /* заливка главной кнопки: брать через background, не background-color */
   --primary-ink: var(--bg); /* подпись главной кнопки */
   --line: rgb(20 24 21 / .13); /* край в полпикселя */
@@ -63,7 +64,7 @@
     --hair: #232825; --hair-2: #343b37;
     /* свет сверху; у поверхностей пять высот: фон, углубление, панель, клавиша, плавающее */
     --pane: #141715; --key: #1e2220; --key-down: #1a1e1c; --float: #1b1f1d; --well: #080a09;
-    --key-on: #2d332f; --key-hover: #252a27;
+    --key-on: #2d332f; --key-hover: #252a27; --pick: var(--key-hover);
     --primary: linear-gradient(#f7f9f7, #dfe4e0); --primary-ink: #0c0e0d;
     --line: rgb(255 255 255 / .055); --line-strong: rgb(255 255 255 / .075); --shine: rgb(255 255 255 / .1); --ink-shine: #fff; --shade: 0 0 0;
     --e-pane: inset 0 1px 0 rgb(255 255 255 / .07), inset 0 0 0 1px var(--line), 0 0 0 1px rgb(0 0 0 / .5), 0 14px 30px -16px rgb(0 0 0 / .9);
@@ -85,7 +86,7 @@
   --hair: #232825; --hair-2: #343b37;
   /* свет сверху; у поверхностей пять высот: фон, углубление, панель, клавиша, плавающее */
   --pane: #141715; --key: #1e2220; --key-down: #1a1e1c; --float: #1b1f1d; --well: #080a09;
-  --key-on: #2d332f; --key-hover: #252a27;
+  --key-on: #2d332f; --key-hover: #252a27; --pick: var(--key-hover);
   --primary: linear-gradient(#f7f9f7, #dfe4e0); --primary-ink: #0c0e0d;
   --line: rgb(255 255 255 / .055); --line-strong: rgb(255 255 255 / .075); --shine: rgb(255 255 255 / .1); --ink-shine: #fff; --shade: 0 0 0;
   --e-pane: inset 0 1px 0 rgb(255 255 255 / .07), inset 0 0 0 1px var(--line), 0 0 0 1px rgb(0 0 0 / .5), 0 14px 30px -16px rgb(0 0 0 / .9);

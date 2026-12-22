@@ -245,6 +245,7 @@ await (await import('./patterns.js')).default({ check, fail }); // шаблон�
 await (await import('./slips.js')).default({ check }); // общие правила об ошибках
 (await import('./hooks.js')).default({ check }); // git-хуки из scripts/
 await (await import('./speed-data.js')).default({ check }); // скорость: modulepreload и первая отрисовка
+await (await import('./search.js')).default({ check }); // поиск по всему
 
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);
