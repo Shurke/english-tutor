@@ -51,26 +51,42 @@
 :root[data-theme=light] { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) {
-    --bg: #0e110f; --card: #1a1e1b; --card-2: #272c28; --ink: #eef1ee; --muted: #9aa39c;
-    --accent: #eef1ee; --accent-ink: #0e110f; --accent-soft: #272c28;
-    --warn: #f2c14e; --formal: #c4c7cf; --formal-soft: #272c28; --warn-soft: #33290f;
+    --bg: #0c0e0d; --card: #1e2220; --card-2: #2a2f2c; --ink: #eef1ee; --muted: #9ca59f;
+    --accent: #eef1ee; --accent-ink: #0c0e0d; --accent-soft: #2a2f2c;
+    --warn: #f2c14e; --formal: #c4c7cf; --formal-soft: #2a2f2c; --warn-soft: #33290f;
     --good: #4fd394; --good-soft: #13291e; --bad: #ff8d7d; --bad-soft: #321a17; --star: #f2b705;
-    --hair: #262b27; --hair-2: #363d38;
-    /* тёмный облик прежний: лист сливается с фоном, клавиша, панель и углубление — --card, света сверху нет */
-    --pane: #0e110f; --key: #1a1e1b; --float: #1a1e1b; --well: #1a1e1b; --key-down: #272c28;
-    --line: #262b27; --line-strong: #363d38; --shine: transparent; --ink-shine: transparent; --shade: 0 0 0;
+    --hair: #232825; --hair-2: #343b37;
+    /* свет сверху; у поверхностей пять высот: фон, углубление, панель, клавиша, плавающее */
+    --pane: #141715; --key: #1e2220; --key-down: #1a1e1c; --float: #1b1f1d; --well: #080a09;
+    --primary: linear-gradient(#f7f9f7, #dfe4e0); --primary-ink: #0c0e0d;
+    --line: rgb(255 255 255 / .055); --line-strong: rgb(255 255 255 / .075); --shine: rgb(255 255 255 / .1); --ink-shine: #fff; --shade: 0 0 0;
+    --e-pane: inset 0 1px 0 rgb(255 255 255 / .07), inset 0 0 0 1px var(--line), 0 0 0 1px rgb(0 0 0 / .5), 0 14px 30px -16px rgb(0 0 0 / .9);
+    --e-key: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--line), 0 0 0 1px rgb(0 0 0 / .55), 0 1px 2px rgb(0 0 0 / .45), 0 5px 12px -5px rgb(0 0 0 / .65);
+    --e-key-down: inset 0 1px 3px rgb(0 0 0 / .75), inset 0 0 0 1px var(--line-strong);
+    --e-ink: inset 0 1px 0 var(--ink-shine), inset 0 -1px 0 rgb(0 0 0 / .16), 0 0 0 1px rgb(0 0 0 / .6), 0 2px 4px rgb(0 0 0 / .5), 0 10px 22px -8px rgb(0 0 0 / .8);
+    --e-float: inset 0 1px 0 rgb(255 255 255 / .13), inset 0 0 0 1px rgb(255 255 255 / .07), 0 0 0 1px rgb(0 0 0 / .7), 0 4px 10px rgb(0 0 0 / .4), 0 22px 44px -12px rgb(0 0 0 / .85);
+    --e-window: inset 0 1px 0 rgb(255 255 255 / .13), inset 0 0 0 1px rgb(255 255 255 / .07), 0 0 0 1px rgb(0 0 0 / .7), 0 4px 10px rgb(0 0 0 / .4), 0 40px 80px -20px rgb(0 0 0 / .95);
+    --e-well: inset 0 1px 3px rgb(0 0 0 / .75), inset 0 0 0 1px var(--line-strong), 0 1px 0 rgb(255 255 255 / .045);
   }
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --bg: #0e110f; --card: #1a1e1b; --card-2: #272c28; --ink: #eef1ee; --muted: #9aa39c;
-  --accent: #eef1ee; --accent-ink: #0e110f; --accent-soft: #272c28;
-  --warn: #f2c14e; --formal: #c4c7cf; --formal-soft: #272c28; --warn-soft: #33290f;
+  --bg: #0c0e0d; --card: #1e2220; --card-2: #2a2f2c; --ink: #eef1ee; --muted: #9ca59f;
+  --accent: #eef1ee; --accent-ink: #0c0e0d; --accent-soft: #2a2f2c;
+  --warn: #f2c14e; --formal: #c4c7cf; --formal-soft: #2a2f2c; --warn-soft: #33290f;
   --good: #4fd394; --good-soft: #13291e; --bad: #ff8d7d; --bad-soft: #321a17; --star: #f2b705;
-  --hair: #262b27; --hair-2: #363d38;
-  /* тёмный облик прежний: лист сливается с фоном, клавиша, панель и углубление — --card, света сверху нет */
-  --pane: #0e110f; --key: #1a1e1b; --float: #1a1e1b; --well: #1a1e1b; --key-down: #272c28;
-  --line: #262b27; --line-strong: #363d38; --shine: transparent; --ink-shine: transparent; --shade: 0 0 0;
+  --hair: #232825; --hair-2: #343b37;
+  /* свет сверху; у поверхностей пять высот: фон, углубление, панель, клавиша, плавающее */
+  --pane: #141715; --key: #1e2220; --key-down: #1a1e1c; --float: #1b1f1d; --well: #080a09;
+  --primary: linear-gradient(#f7f9f7, #dfe4e0); --primary-ink: #0c0e0d;
+  --line: rgb(255 255 255 / .055); --line-strong: rgb(255 255 255 / .075); --shine: rgb(255 255 255 / .1); --ink-shine: #fff; --shade: 0 0 0;
+  --e-pane: inset 0 1px 0 rgb(255 255 255 / .07), inset 0 0 0 1px var(--line), 0 0 0 1px rgb(0 0 0 / .5), 0 14px 30px -16px rgb(0 0 0 / .9);
+  --e-key: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--line), 0 0 0 1px rgb(0 0 0 / .55), 0 1px 2px rgb(0 0 0 / .45), 0 5px 12px -5px rgb(0 0 0 / .65);
+  --e-key-down: inset 0 1px 3px rgb(0 0 0 / .75), inset 0 0 0 1px var(--line-strong);
+  --e-ink: inset 0 1px 0 var(--ink-shine), inset 0 -1px 0 rgb(0 0 0 / .16), 0 0 0 1px rgb(0 0 0 / .6), 0 2px 4px rgb(0 0 0 / .5), 0 10px 22px -8px rgb(0 0 0 / .8);
+  --e-float: inset 0 1px 0 rgb(255 255 255 / .13), inset 0 0 0 1px rgb(255 255 255 / .07), 0 0 0 1px rgb(0 0 0 / .7), 0 4px 10px rgb(0 0 0 / .4), 0 22px 44px -12px rgb(0 0 0 / .85);
+  --e-window: inset 0 1px 0 rgb(255 255 255 / .13), inset 0 0 0 1px rgb(255 255 255 / .07), 0 0 0 1px rgb(0 0 0 / .7), 0 4px 10px rgb(0 0 0 / .4), 0 40px 80px -20px rgb(0 0 0 / .95);
+  --e-well: inset 0 1px 3px rgb(0 0 0 / .75), inset 0 0 0 1px var(--line-strong), 0 1px 0 rgb(255 255 255 / .045);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }

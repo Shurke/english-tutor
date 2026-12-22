@@ -17,13 +17,25 @@ const parseColor = (v) => {
   if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).concat(1);
   m = v.match(/^#([0-9a-f]{3})$/i);
   if (m) return [...m[1]].map((c) => parseInt(c + c, 16)).concat(1);
-  m = v.match(/^rgba?\(([^)]+)\)$/);
-  if (m) { const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; }
+  m = v.match(/^rgba?\(([^)]+)\)$/); // и rgb(1, 2, 3), и rgb(1 2 3 / .5)
+  if (m) { const p = m[1].trim().split(/[\s,/]+/).map(Number); if ((p.length === 3 || p.length === 4) && p.every(Number.isFinite)) return [p[0], p[1], p[2], p[3] ?? 1]; }
   throw new Error(`не разобрать цвет: ${v}`);
 };
 const over = (top, bottom) => { const a = top[3]; return [0, 1, 2].map((i) => top[i] * a + bottom[i] * (1 - a)).concat(1); };
 const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
 export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+
+/** Все цвета заливки: цвет, var(--x) или linear-gradient из них (тогда каждый цвет градиента). */
+export function fillColors(value, vars) {
+  const v = value.trim();
+  const ref = v.match(/^var\(--([\w-]+)\)$/);
+  if (ref) return fillColors(vars[ref[1]], vars);
+  const grad = v.match(/^linear-gradient\(([\s\S]*)\)$/);
+  if (!grad) return [parseColor(v)];
+  const parts = grad[1].split(/,(?![^(]*\))/).map((s) => s.trim());
+  if (/^(to\s|-?[\d.]+(deg|turn|rad|grad)$)/.test(parts[0])) parts.shift();
+  return parts.flatMap((s) => fillColors(s.replace(/(\s+-?[\d.]+(%|px)?)+$/, ''), vars));
+}
 
 /** Переменные темы из style.css: светлая — первый :root, тёмная — системная (media) и выбранная вручную (data-theme=dark). */
 export function themes(css) {
@@ -115,16 +127,18 @@ export function run() {
     const pairs = [
       ['ink на фоне', c('ink'), bg], ['ink на карточке', c('ink'), card], ['muted на фоне', c('muted'), bg], ['muted на карточке', c('muted'), card],
       ['muted на card-2', c('muted'), card2], ['accent на фоне', c('accent'), bg], ['accent на карточке', c('accent'), card],
-      ['текст кнопки на accent', c('accent-ink'), c('accent')], ['текст на главной кнопке', parseColor(v[v['primary-ink'].slice(6, -1)]), parseColor(v[v.primary.slice(6, -1)])], ['текст на нажатой клавише', c('ink'), c('key-down')], ['good на карточке', c('good'), card], ['bad на карточке', c('bad'), card],
+      ['текст кнопки на accent', c('accent-ink'), c('accent')], ['текст на нажатой клавише', c('ink'), c('key-down')], ['good на карточке', c('good'), card], ['bad на карточке', c('bad'), card],
       ['good на good-soft', c('good'), on('good-soft', card)], ['bad на bad-soft', c('bad'), on('bad-soft', card)],
       ['accent на accent-soft', c('accent'), on('accent-soft', card)], ['ink на good-soft', c('ink'), on('good-soft', card)],
       ['ink на bad-soft', c('ink'), on('bad-soft', card)], ['warn на warn-soft', c('warn'), on('warn-soft', card)],
       ['formal на formal-soft', c('formal'), on('formal-soft', card)], ['warn на карточке', c('warn'), card], ['star на карточке', c('star'), card],
     ];
+    const [primaryInk] = fillColors(v['primary-ink'], v);
+    for (const [i, stop] of fillColors(v.primary, v).entries()) pairs.push([`текст на главной кнопке, цвет ${i + 1}`, primaryInk, stop]);
     for (const [label, fg, bgc] of [['основной текст на фоне', c('ink'), bg], ['основной текст на карточке', c('ink'), card]]) {
       check(contrast(fg, bgc) >= 7, `${name}: ${label} (≥ 7:1) — ${contrast(fg, bgc).toFixed(2)}:1`);
     }
-    for (const surface of ['bg', 'pane', 'well']) {
+    for (const surface of ['bg', 'pane', 'well', 'key', 'float']) {
       for (const k of ['ink', 'muted', 'accent', 'good', 'bad']) pairs.push([`${k} на --${surface}`, c(k), c(surface)]);
     }
     for (const [label, fg, bgc] of pairs) {

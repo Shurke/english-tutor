@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { LESSONS } from '../js/lessons.js';
 
 const LIGHT = { bg: 'rgb(239, 241, 239)', hex: '#eff1ef' };
-const DARK = { bg: 'rgb(14, 17, 15)', hex: '#0e110f' };
+const DARK = { bg: 'rgb(12, 14, 13)', hex: '#0c0e0d' };
 
 export default async function ({ newPage, URL0, check, noOverflow, stored }) {
   const view = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce' };
