@@ -234,7 +234,7 @@ export default (s) => ({
       ],
       steps: [
         s.reply('Hey, can we talk about chores for a minute?', 'Sure. What’s up?',
-          ['Sure. About what you want talk?', 'No, chores are boring. Go away.'], 'Нейтральное согласие и вопрос: Sure. What’s up? Второй ответ грубый, в первом неверный порядок слов.'),
+          ['Sure. About what you want talk?', 'No, chores are boring. Go away.'], 'Нейтральное согласие и вопрос: Sure. What’s up? «No, chores are boring» — грубо, а в «About what you want talk?» неверный порядок слов.'),
         s.reply('I’ll cook on weekdays. Could you do the dishes?', 'Sounds good. I can do that.',
           ['Sounds good. I can make the dishes.', 'Sounds good. I will can do that.'], 'Sounds good + согласие. «Мыть посуду» — do the dishes, а не make, и после will не ставят can.'),
         s.choose('Как предложить делать дела по очереди?', 'What if we take turns?',

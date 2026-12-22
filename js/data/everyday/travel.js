@@ -150,7 +150,7 @@ export default (s) => ({
         s.reply('Welcome! Do you have a reservation with us?', 'Yes, it’s under Anna Brooks, for three nights.',
           ['Yes, I have booked for the name Brooks.', 'Yes, the reservation is on Brooks’s three nights.'], 'Привычная формула: under + имя. Остальные ответы — кальки.'),
         s.reply('I’m afraid your room isn’t ready yet. It should be ready by two.', 'No problem. Could you hold our bags until then?',
-          ['No problem. I will hold bags for you.', 'It’s a problem. Give me my room right now, or I leave.'], 'Спокойная просьба подержать сумки. Второй вариант путает, кто держит сумки, третий слишком резкий.'),
+          ['No problem. I will hold bags for you.', 'It’s a problem. Give me my room right now, or I leave.'], 'Спокойная просьба подержать сумки. «I will hold bags for you» путает, кто держит сумки, а «Give me my room right now» звучит слишком резко.'),
         s.choose('Как сказать, что шум не давал спать?', 'The noise kept us up all night.',
           ['The noise didn’t let us sleep all the night.', 'The noise woke up us during all night.'], 'Keep someone up — не давать спать. All night говорят без the, а местоимение стоит внутри фразового глагола: woke us up.'),
         s.choose('Как вежливо попросить поменять номер?', 'Would it be possible to switch rooms?',

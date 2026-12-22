@@ -64,7 +64,7 @@ export default (s) => ({
         s.reply('Hi there. What can I help you with today?', 'I’d like to return this jacket. The zipper broke.',
           ['I returned this jacket yesterday, thank you.', 'I’m looking for the return of jackets.'], 'Просьба о возврате строится как I’d like to return this. Остальные варианты неестественны или не по ситуации.'),
         s.reply('Do you have your receipt?', 'I do, but it’s on my phone. Is that okay?',
-          ['Yes, I have, I can’t find it anywhere.', 'No, it’s not my receipt, sorry.'], 'Электронный чек в телефоне обычно принимают. Второй вариант спорит сам с собой, третий отрицает очевидное.'),
+          ['Yes, I have, I can’t find it anywhere.', 'No, it’s not my receipt, sorry.'], 'Электронный чек в телефоне обычно принимают. «Yes, I have, I can’t find it» спорит само с собой, а «it’s not my receipt» отвечает не на вопрос.'),
         s.reply('We can only offer store credit for this item.', 'Okay, that works. Does it expire?',
           ['Okay, that works. Until when it works?', 'Okay, that works. Is it having an expiration?'], 'Нормальная реакция — согласиться и спросить про срок: Does it expire? Калька «до когда работает» не годится, а have в значении «иметь срок» не ставят в -ing.'),
         s.choose('Как сказать: «Вещь с биркой, ей не пользовались»?', 'It’s brand new, with the tags still on.',

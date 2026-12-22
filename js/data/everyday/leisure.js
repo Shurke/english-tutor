@@ -61,7 +61,7 @@ export default (s) => ({
       ],
       steps: [
         s.reply('Welcome! Have you worked out here before?', 'No, this is my first time. I’m trying to get in shape.',
-          ['Yes, I’m a member since five years.', 'I work out you tomorrow.'], 'Ответ по делу. Во втором варианте нужно has been a member for five years, в третьем лишнее you.'),
+          ['Yes, I’m a member since five years.', 'I work out you tomorrow.'], 'Ответ по делу. С for five years нужно I’ve been a member, а в «I work out you tomorrow» лишнее you и нет will.'),
         s.reply('We’re short a player for Thursday’s game. Want to join us?', 'Sure, count me in. What time do you start?',
           ['I’d rather sit out, but yes, I’ll play.', 'Sure, I play you on Thursday.'], 'Count me in — «считай, я с вами» — и уточнение времени. Второй вариант противоречит сам себе.'),
         s.choose('Как попросить подстраховать в зале?', 'Could you spot me on this set?',
@@ -231,7 +231,7 @@ export default (s) => ({
       ],
       steps: [
         s.reply('Sorry, folks, the show is sold out tonight.', 'That’s a bummer. Is there a waitlist?',
-          ['That’s a bummer. Is there a wait list on tonight?', 'Sold out? I sold two tickets.'], 'Waitlist — «лист ожидания». Во втором варианте ошибка в предлоге, в третьем бессмыслица.'),
+          ['That’s a bummer. Is there a wait list on tonight?', 'Sold out? I sold two tickets.'], 'Waitlist — «лист ожидания». «Is there a wait list on tonight?» — ошибка в предлоге: for tonight. «I sold two tickets» не отвечает на реплику.'),
         s.reply('Do you have your tickets, or are you picking them up?', 'I’m picking them up at will call. The name is Ruiz.',
           ['I’m pick them up at will call.', 'I have picked them up tomorrow.'], 'Picking up at will call — забрать в кассе выдачи. В других вариантах ошибки в форме глагола.'),
         s.choose('Как спросить, остались ли билеты?', 'Are there any tickets left?',

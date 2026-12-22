@@ -65,7 +65,7 @@ export default (s) => ({
         s.reply('Hi! Did you find everything okay?', 'Yes, thanks. Actually, where can I find the gluten-free bread?',
           ['Yes, thanks. Actually, where I can find the gluten-free bread?', 'Yes, I did find. Actually, where can I find the gluten-free bread?'], 'Коротко на did you find отвечают Yes, thanks или Yes, I did, без одинокого find. В прямом вопросе can стоит перед I: where can I find…'),
         s.reply('Do you have a loyalty card?', 'No, but I’d like to sign up.',
-          ['No, I’m not. Can I sign up?', 'Yes, I have, so don’t sign me.'], 'Вопрос с do you have требует ответа с do/have, а не с I’m not. Третий вариант путает смысл и грамматику.'),
+          ['No, I’m not. Can I sign up?', 'Yes, I have, so don’t sign me.'], 'Вопрос с do you have требует ответа с do/have, а не с I’m not. «Yes, I have, so don’t sign me» путает и смысл, и грамматику.'),
         s.reply('Paper or plastic?', 'Paper, please.',
           ['Yes, please.', 'I’m paying by card.'], 'На вопрос с or выбирают один вариант. Yes и рассказ про оплату вопрос не закрывают.'),
         s.choose('Как спросить, где лежит товар?', 'Excuse me, where can I find the rice?',
