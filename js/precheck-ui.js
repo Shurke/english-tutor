@@ -25,7 +25,7 @@ export function renderPrecheck(host, { lesson, onAnswer, progress, onKnown, onSt
     window.scrollTo(0, 0);
     renderStepExercise(host, K.preStep(s), {
       last: s.i === n - 1,
-      onAnswer: (ok, info) => { onAnswer(K.preIndex(s), ok, info); K.answerPre(s, ok); },
+      onAnswer: (ok, info) => { onAnswer(K.preIndex(s), ok, info); K.answerPre(s, ok, info); },
       onNext: () => { K.advancePre(s); if (s.finished) done(); else step(); },
     });
   }
@@ -35,6 +35,10 @@ export function renderPrecheck(host, { lesson, onAnswer, progress, onKnown, onSt
       box(h('p', { class: 'task' }, 'Тема знакома'),
         h('p', {}, `Все ${n} ${n < 5 ? 'задания' : 'заданий'} выполнены верно. Урок можно отметить пройденным (две звезды) или всё равно пройти с теорией.`),
         btn('pre-known', 'Отметить урок пройденным', onKnown), btn('pre-full', 'Пройти урок всё равно', onStart, 'ghost'));
+    } else if (!s.wrong.length) {
+      box(h('p', { class: 'task' }, 'Пройдите урок'),
+        h('p', {}, `${s.unchecked.length === 1 ? 'Один ответ мы не смогли проверить' : 'Часть ответов мы не смогли проверить'}, поэтому тему засчитаем после урока.`),
+        btn('pre-begin', 'Начать урок', onStart));
     } else {
       const ok = n - s.wrong.length;
       box(h('p', { class: 'task' }, `Верно ${ok} из ${n}`),

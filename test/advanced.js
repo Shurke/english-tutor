@@ -132,6 +132,14 @@ export default async function run({ check, fail }) {
   const s2 = Pre.newPre(les);
   while (!s2.finished) { Pre.answerPre(s2, s2.i !== 1); Pre.advancePre(s2); }
   check(!Pre.isKnown(s2) && s2.wrong.length === 1 && s2.wrong[0] === s2.queue[1], 'одна ошибка — урок идёт как обычно');
+  // «Мой ответ тоже верный» — не ошибка, но и не зачёт темы
+  const s3 = Pre.newPre(les);
+  while (!s3.finished) { Pre.answerPre(s3, true, s3.i === 0 ? { disputed: true } : {}); Pre.advancePre(s3); }
+  check(!Pre.isKnown(s3) && !s3.wrong.length && s3.unchecked.length === 1, 'ответ, засчитанный по слову ученика, не открывает тему');
+  // «Совпало по смыслу» у «перепишите» — тоже самооценка
+  const self = { steps: [{ goal: 'upgrade', pre: true }] }, s4 = Pre.newPre(self);
+  Pre.answerPre(s4, true); Pre.advancePre(s4);
+  check(!Pre.isKnown(s4) && s4.unchecked.length === 1, '«Совпало по смыслу» не открывает тему');
   check(!Pre.hasPre(LESSONS.find((l) => l.module === 'grammar')) && Pre.hasPre(les), 'hasPre: только у уроков с pre');
   const p = P.fresh();
   check(P.markKnown(p, les.id, 5) === 2 && P.isDone(p, les.id) && P.starsOf(p, les.id) === 2, 'markKnown: урок пройден, две звезды');

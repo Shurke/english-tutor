@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as K from '../js/check.js';
-import { MODULES } from '../js/lessons.js';
+import { LESSONS, MODULES } from '../js/lessons.js';
 import { playUpgrade } from './ui-input.js';
 
 const typedLive = K.isExercise({ goal: 'cloze' }); // шаги с вводом есть в движке (ветка input)
@@ -92,6 +92,31 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await q.waitForSelector('.theory');
   check((await q.textContent('#lesson-count')) === `1 / ${par.steps.length}` && !(await stored(q))?.lessons?.[par.id], 'урок начался с первого шага и не отмечен пройденным');
   await q.context().close();
+
+  // один ответ засчитан кнопкой «Мой ответ тоже верный»: ошибок нет, но отметить тему пройденной нельзя
+  const lesson = LESSONS.find((l) => l.steps.some((s) => s.pre && s.goal === 'transform') && l.steps.every((s) => !s.pre || ['transform', 'cloze', 'wordform', 'choose', 'fix'].includes(s.goal)));
+  const d = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
+  await d.goto(URL0 + '#/l/' + lesson.id);
+  await d.waitForSelector('#pre-start');
+  await d.click('#pre-start');
+  let disputed = false;
+  for (const st of lesson.steps.filter((s) => s.pre)) {
+    if (st.goal === 'choose' || st.goal === 'fix') await d.click(`.opt[data-i="${st.answer}"]`);
+    else {
+      const mine = !disputed && st.goal === 'transform';
+      await d.fill('#typed', mine ? 'zzz' : st.answers[0]);
+      await d.press('#typed', 'Enter');
+      await d.waitForSelector('#feedback');
+      if (mine) { await d.click('#btn-mine'); disputed = true; }
+    }
+    await d.waitForSelector('#feedback');
+    await d.click('#btn-next');
+  }
+  await d.waitForSelector('#pre-begin');
+  check(disputed && (await d.textContent('#precheck')).includes('не смогли проверить') && (await d.locator('#pre-known').count()) === 0 && !(await stored(d))?.lessons?.[lesson.id], 'ответ по слову ученика: тема не отмечается, урок идёт как обычно');
+  await d.click('#pre-begin');
+  await d.waitForSelector('.theory');
+  await d.context().close();
 
   // «Начать урок» без проверки
   await p.goto(URL0 + '#/l/adv-hedging');
