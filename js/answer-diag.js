@@ -1,6 +1,8 @@
-// Причина ошибки по выравниванию ответа ученика с ближайшим верным: { kind, say? }.
-// kind: article | preposition | order | form | spelling | missing | extra | word | key. say — одно предложение по-русски;
-// если причина не очевидна, say нет: лучше промолчать, чем объяснить неверно. Без DOM.
+// Причина ошибки по выравниванию ответа ученика с ближайшим верным: { kind, say?, sure? }.
+// kind: article | preposition | order | form | spelling | missing | extra | word | key. say — одно предложение по-русски.
+// Образец — один из многих верных ответов, поэтому «нужно / не нужен / пропущен / лишнее» говорим только в двух случаях:
+// это правило самого английского, видное в ответе, или служебное слово (форма) не то, а всё вокруг совпало.
+// Иначе говорим только правду об образце и помечаем sure: false — тренер такой вид не записывает. Без DOM.
 import { IRREGULAR, formsOf } from './word-forms.js';
 
 const ARTICLES = new Set(['a', 'an', 'the']);
@@ -42,7 +44,20 @@ const UNCOUNTABLE = new Set(['information', 'advice', 'equipment', 'furniture', 
 const AUXILIARY = new Set([...MODALS, 'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'do', 'does', 'did', 'have', 'has', 'had']);
 const NUMBER = /^(one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|few|several)$/;
 const PERIOD = /^(minute|hour|day|week|month|year)s?$/;
-const ASKING = /^(know|tell|ask|asked|wonder|sure|idea)$/;
+const ASKING = /^(know|tell|ask|asked|wonder|sure|idea|confirm|check|say|said|decide|see|clear|unsure|question|doubt|explain)$/;
+const BE_DO = new Set(['am', 'is', 'are', 'was', 'were', 'be', 'been', 'do', 'does', 'did', 'have', 'has', 'had', 'will', 'would']);
+// здесь верно и с артиклем, и без: in (the) hospital, in (the) future
+const EITHER_ARTICLE = /^(hospital|school|university|college|prison|church|court|work|home|bed|town|class|future|office|night|summer|winter|spring|autumn|fall)$/;
+// пары предлогов, которые на этом месте взаимозаменяемы: [предлоги, слово слева, слово справа]
+const EITHER_PREP = [[['to', 'with'], /^(talk|talked|talking|speak|spoke|speaking)$/, null], [['on', 'at'], null, /^(weekend|weekends)$/], [['by', 'before'], null, null],
+  [['until', 'till'], null, null], [['in', 'within'], null, null], [['in', 'at'], null, /^(hotel|office|restaurant|school|airport|station|bank|shop|store|cafe)$/],
+  [['for', 'over', 'in', 'during'], null, /^(last|past)$/], [['from', 'to', 'than'], /^different$/, null], [['about', 'of'], /^(think|thinking|thought|hear|heard|know|sure)$/, null],
+  [['about', 'on'], /^(information|advice|feedback|report|presentation|details|update|comments|opinion|views|thoughts)$/, null]];
+// формы одного местоимения: you / your, he / him — выбор виден по соседним словам
+const PRONOUNS = [['i', 'me', 'my', 'mine'], ['you', 'your', 'yours'], ['he', 'him', 'his'], ['she', 'her', 'hers'], ['we', 'us', 'our', 'ours'], ['they', 'them', 'their', 'theirs'], ['it', 'its']];
+/** Что сообщить тренеру о причине: вид — только доказанный; иначе unsure (с ловушкой ошибка и так названа уверенно). */
+export const coachInfo = ({ diag, trap }) => (!diag ? {} : diag.sure !== false ? { kind: diag.kind } : trap ? {} : { unsure: true });
+export const ELSEWHERE = 'Не совпало с образцом. Сравните с ним свой вариант.';
 // next week, last Friday, this month — без предлога (on this issue — другое дело)
 const WHEN = /^(week|weekend|month|year|quarter|monday|tuesday|wednesday|thursday|friday|saturday|sunday|morning|afternoon|evening)$/;
 const noPrep = (prep, a, b) => /^(on|in|at)$/.test(prep) && /^(next|last|this)$/.test(a ?? '') && WHEN.test(b ?? '');
@@ -66,19 +81,23 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     while (user[from] === right[from]) from++;
     while (user[to] === right[to]) to--;
     const piece = R.slice(from, to + 1).map((o) => bare(o.s)).filter(Boolean).join(' ');
-    return { kind: 'order', say: to - from + 1 < right.length && piece ? `Слова верные, порядок другой: ${q(piece)}.` : 'Слова верные, порядок другой.' };
+    const short = to - from + 1 < right.length && piece ? `: ${q(piece)}` : '';
+    // переставленный целиком кусок (обстоятельство в начале или в конце) часто тоже верен
+    const rotated = right.some((_, i) => i && [...right.slice(i), ...right.slice(0, i)].join(' ') === user.join(' '));
+    const adverb = user.slice(from, to + 1).some((w) => /^(never|always|often|ever|already|just|also|usually|sometimes|still|yet)$/.test(w));
+    return rotated && !adverb ? { kind: 'order', say: `В образце порядок слов другой${short}.`, sure: false } : { kind: 'order', say: `Слова верные, порядок другой${short}.` };
   }
   // далеко от верного ответа (совпала меньше половины слов): причину не угадываем
   const eq = ops.length - bad.length;
-  if (ops.length > 2 && eq * 2 < Math.max(user.length, right.length)) return { kind: 'word' };
+  if (ops.length > 2 && eq * 2 < Math.max(user.length, right.length)) return { kind: 'word', say: ELSEWHERE, sure: false };
 
   const found = [], used = new Set();
   /** Объяснение о расхождениях list; каждое расхождение объясняется один раз. */
-  const add = (rank, list, kind, say) => {
+  const add = (rank, list, kind, say, sure = true) => {
     const hit = list.filter(Boolean);
     if (!hit.length || hit.some((o) => used.has(o) || (o.u !== undefined && skip.has(U.indexOf(o))))) return;
     hit.forEach((o) => used.add(o));
-    found.push({ rank, at: ops.indexOf(hit[0]), kind, say });
+    found.push({ rank, at: ops.indexOf(hit[0]), kind, say, sure });
   };
   const word = (o) => bare(o.s) || o.a;
   const badAt = (i) => U[i] && U[i].op !== 'eq' ? U[i] : null;
@@ -91,7 +110,8 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     if (MODALS.has(w) && MODALS.has(user[second]) && (o || badAt(second))) add(0, [o, badAt(second)], 'extra', `Два модальных глагола подряд не ставят: ${w} и ${user[second]}.`);
     if ((w === 'will' || w === 'would') && next === 'going' && (o || badAt(i + 1))) add(0, [o, badAt(i + 1)], 'form', `${w} going не говорят: перед going to нужен be (am, is, are going to).`);
     if (w === 'been' && o === null) {
-      const aux = user.slice(Math.max(0, i - 3), i).findIndex((x) => /^(do|does|did)$/.test(x));
+      const near = user.slice(Math.max(0, i - 3), i);
+      const aux = near.some((x) => /^(have|has|had)$/.test(x)) ? -1 : near.findIndex((x) => /^(do|does|did)$/.test(x));
       const at = Math.max(0, i - 3) + aux;
       if (aux >= 0 && badAt(at)) add(0, [badAt(at)], 'form', `Been идёт после have, а не после ${user[at]}: Have you been …`);
     }
@@ -106,7 +126,7 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
       const head = SUBJECTS.has(prev) ? user[i - 2] : prev;
       if (MODALS.has(head)) add(0, [o], 'extra', `После ${head} глагол идёт без to.`);
       else if (/^(let|make|makes|made)$/.test(user[i - 2] ?? '')) add(0, [o], 'extra', `После ${user[i - 2]} глагол идёт без to: ${user[i - 2]} ${prev} …`);
-      else if (user.slice(Math.max(0, i - 3), i).includes('to')) add(1, [o], 'extra', 'Второе «to» здесь лишнее.');
+      else if (user[i - 2] === 'to' && /(ly|^not|^ever|^never)$/.test(prev)) add(1, [o], 'extra', 'Второе «to» здесь лишнее.');
     }
     // let me to … — даже когда «to» совпало с другим оборотом (Allow me to)
     if (w === 'to' && !o && user[i - 2] === 'let' && badAt(i - 2)) add(0, [badAt(i - 2)], 'extra', `После let глагол идёт без to: let ${prev} …`);
@@ -118,7 +138,9 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     if (w === 'will' && o) {
       const before = user.slice(Math.max(0, i - 5), i);
       const k = before.findLastIndex((x) => /^(if|when|before|until|unless)$/.test(x));
-      if (k >= 0 && !before.slice(0, k).some((x) => ASKING.test(x))) add(0, [o], 'form', `После ${before[k]} о будущем ставят настоящее время, без will.`);
+      // «When will you …?» — вопрос, а не придаточное
+      const question = before[k] === 'when' && k === before.length - 1 && /\?\s*$/.test(step.answers?.[0] ?? '');
+      if (k >= 0 && !question && !before.slice(0, k).some((x) => ASKING.test(x))) add(0, [o], 'form', `После ${before[k]} о будущем ставят настоящее время, без will.`);
     }
   }
   const neg = user.findIndex((w, i) => w === 'have' && user[i + 1] === 'not' && !/(ed|en|got|been)$/.test(user[i + 2] ?? 'got'));
@@ -126,9 +148,9 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
   // длится до сих пор: Present Perfect и for
   const lasting = right.some((w, i) => w === 'for' && NUMBER.test(right[i + 1] ?? '') && PERIOD.test(right[i + 2] ?? ''));
   if (lasting) {
-    if (has(right, 'have', 'been') && !user.includes('have') && !user.includes('has')) add(0, bad.filter((o) => o.a === 'have' || o.a === 'been'), 'form', 'Это длится до сих пор: нужен Present Perfect (have been …).');
+    if (has(right, 'have', 'been') && !user.includes('have') && !user.includes('has') && user.some((w) => /^(am|is|are|already|since)$/.test(w))) add(0, bad.filter((o) => o.a === 'have' || o.a === 'been'), 'form', 'Это длится до сих пор: нужен Present Perfect (have been …).');
     const forOp = bad.find((o) => o.a === 'for' && o.u !== 'for');
-    if (forOp) add(0, [forOp, bad.find((o) => o.u === 'already')], 'preposition', 'Сколько времени что-то длится, говорят с for: for three days.');
+    if (forOp && user.includes('already')) add(0, [forOp, bad.find((o) => o.u === 'already')], 'preposition', 'Сколько времени что-то длится, говорят с for: for three days.');
   }
 
   // вспомогательный глагол и форма рядом (will be → is): поодиночке совет был бы неверным, называем всё место
@@ -138,53 +160,89 @@ export function diagnose(step, n, keyMissing = false, skip = new Set(), fits = (
     const pairs = hunk.some((x) => x.u && hunk.some((y) => y.a && sameLemma(x.u, y.a)));
     if (hunk.length < 2 || !pairs || !(hunk.filter((o) => AUXILIARY.has(o.u)).length > 1 || hunk.some((o) => o.op !== 'sub' && (AUXILIARY.has(o.u) || AUXILIARY.has(o.a))))) continue;
     const was = hunk.map((o) => o.u).filter(Boolean).join(' '), now = hunk.filter((o) => o.a !== undefined).map(word).filter(Boolean).join(' ');
-    if (was && now) add(1, hunk, 'form', `В этом варианте вместо ${q(was)} — ${q(now)}.`);
+    if (was && now) add(4, hunk, 'form', `В образце здесь ${q(now)}, а у вас ${q(was)}.`, false);
   }
 
-  // ---- расхождения по одному ----
+  // ---- расхождения по одному: уверенно — только служебное слово или форма в совпавшем окружении ----
   ops.forEach((o, i) => {
     if (o.op === 'eq' || used.has(o)) return;
-    const after = ops.slice(i + 1).find((x) => x.a !== undefined), next = after ? word(after) : '';
+    const prev = ops[i - 1], after = ops.slice(i + 1).find((x) => x.a !== undefined), next = after ? word(after) : '';
     const before = next ? ` перед ${next}` : '';
-    const prevRight = ops.slice(0, i).findLast((x) => x.a !== undefined)?.a, prevUser = ops.slice(0, i).findLast((x) => x.u !== undefined)?.u;
-    // служебное слово объясняем, только когда слово после него то же самое (иначе речь, возможно, о другой конструкции)
-    const anchored = !after || after.op === 'eq' || (after.op === 'sub' && sameLemma(after.u, after.a));
-    const k = U.indexOf(o);
+    const got = o.u, want = o.a, say = want === undefined ? '' : word(o).toLowerCase() === want ? want : word(o);
+    const k = U.indexOf(o), at = user.length ? ops.slice(0, i).filter((x) => x.u !== undefined).length : 0;
+    const left = prev?.a ?? '', follows = after?.a ?? '';
+    const leftSame = !prev || prev.op === 'eq';
+    const rightSame = !after || after.op === 'eq' || (after.op === 'sub' && sameLemma(after.u, after.a));
+    // после and / but / or предлог и артикль повторяют и опускают свободно
+    const joined = /^(and|but|or|than|nor)$/.test(left);
+    const plural = (w) => /[^su']s$/.test(w) || /^(people|children|men|women)$/.test(w) || UNCOUNTABLE.has(w);
     /** Какие ещё слова того же рода подошли бы на это место (когда остальной ответ верен). */
     const options = (set) => (k < 0 ? [] : [...set].filter((c) => fits(user.map((u, j) => (j === k ? c : u)))));
     const either = (list) => list.slice(0, 3).map(q).join(' или ');
+    const swappable = (a, b) => EITHER_PREP.some(([set, l, r]) => set.includes(a) && set.includes(b) && (!l || l.test(left)) && (!r || r.test(follows)));
+    const article = (x, noun) => !joined && rightSame && after && !EITHER_ARTICLE.test(noun) && !(x === 'the' && plural(noun));
+
     if (o.op === 'del') {
-      if (ARTICLES.has(o.a)) { if (anchored) add(2, [o], 'article', next ? `Пропущен артикль перед ${next}.` : 'Пропущен артикль.'); }
-      else if (o.a === 'to') add(2, [o], 'missing', `Пропущено ${q('to')}${before}.`);
-      else if (PREPS.has(o.a)) add(2, [o], 'preposition', `Пропущен предлог ${q(o.a)}${before}.`);
-      else add(4, [o], 'missing', `В этом варианте есть ещё ${q(word(o))}${before}.`);
+      if (ARTICLES.has(want)) { if (article(want, follows) && (want === 'the' || !plural(follows))) add(2, [o], 'article', `Пропущен артикль перед ${next}.`); }
+      else if (want === 'to') { if (leftSame && rightSame && after && !/^(help|helps|helped|come|go)$/.test(left) && !/^(help|helps|helped)$/.test(ops[i - 2]?.a ?? '')) add(2, [o], 'missing', `Пропущено ${q('to')}${before}.`); }
+      else if (PREPS.has(want)) { if (leftSame && rightSame && after && !joined) add(2, [o], 'preposition', `Пропущен предлог ${q(want)}${before}.`); }
+      else if (BE_DO.has(want)) { if (leftSame && rightSame && after && follows !== 'got' && at > 0) add(3, [o], 'missing', `Пропущено ${q(say)}${before}.`); }
     } else if (o.op === 'ins') {
-      if (noPrep(o.u, user[k], user[k + 1] ?? '') || noPrep(o.u, user[k + 1], user[k + 2])) add(1, [o], 'preposition', `Перед ${next} предлог ${q(o.u)} не ставят.`);
-      else if (ARTICLES.has(o.u)) { if (anchored) add(2, [o], 'article', `Артикль ${q(o.u)}${before} не нужен.`); }
-      else if (PREPS.has(o.u) && o.u !== 'to') add(3, [o], 'preposition', `В этом варианте предлог ${q(o.u)}${before} не нужен.`);
-      else add(5, [o], 'extra', `В этом варианте слово ${q(o.u)} лишнее.`);
-    } else {
-      const got = o.u, want = o.a, say = word(o).toLowerCase() === want ? want : word(o);
-      if (noPrep(got, user[k + 1], user[k + 2])) add(1, [o], 'preposition', `Перед ${user[k + 1]} предлог ${q(got)} не ставят.`);
-      else if (got === 'other' && want === 'another') add(1, [o], 'form', 'Перед одним предметом — another, а не other.');
-      else if (adverbOf(got, want)) add(1, [o], 'form', `Здесь нужно наречие: ${say}, а не ${got}.`);
-      else if (/^(this|that)$/.test(got) && /^(these|those)$/.test(want)) add(1, [o], 'form', `Перед множественным числом — ${got === 'this' ? 'these' : 'those'}, а не ${got}.`);
-      else if (UNCOUNTABLE.has(want) && got === `${want}s`) add(1, [o], 'form', `${want} — неисчисляемое, без -s.`);
-      else if (ARTICLES.has(got) && ARTICLES.has(want)) { if (anchored) add(2, [o], 'article', `Здесь артикль ${either(options(ARTICLES).length ? options(ARTICLES) : [want])}, а не ${q(got)}.`); }
-      else if (PREPS.has(got) && PREPS.has(want)) { if (anchored) add(2, [o], 'preposition', `Здесь нужно ${either(options(TIME_PREPS).length ? options(TIME_PREPS) : [want])}, а не ${q(got)}.`); }
-      else if (sameLemma(got, want)) {
-        if (/ing$/.test(want) && prevRight === prevUser && (PREPS.has(prevRight) || prevRight === 'before' || prevRight === 'after') && prevRight !== 'to') add(1, [o], 'form', `После ${prevRight} — форма на -ing: ${say}, а не ${got}.`);
-        else { // другие формы того же слова, с которыми ответ тоже верен
-          const fit = options(new Set(PARADIGMS.find((p) => p.includes(want)) ?? formsOf(want)));
-          add(2, [o], 'form', `Нужна другая форма: ${fit.length > 1 ? either(fit) : q(say)}, а не ${q(got)}.`);
-        }
-      } else if (isWord && want.length >= 4 && oneEdit(got, want) && isWord(want) && !isRealWord(got, want)) add(2, [o], 'spelling', `Опечатка в слове ${q(say)}.`);
-    }
+      const noun = user[k + 1] ?? '';
+      // одно лишнее слово: если их несколько подряд, это другой оборот (in the morning, in the middle of)
+      const alone = prev?.op !== 'ins' && ops[i + 1]?.op === 'eq' && !ARTICLES.has(ops[i + 1].a) && !PREPS.has(ops[i + 1].a);
+      if (noPrep(got, noun, user[k + 2])) add(1, [o], 'preposition', `Перед ${noun} предлог ${q(got)} не ставят.`);
+      else if (ARTICLES.has(got)) {
+        if (got !== 'the' && UNCOUNTABLE.has(noun)) add(1, [o], 'article', `${noun} — неисчисляемое, без ${got}.`);
+        else if (alone && article(got, noun)) add(2, [o], 'article', `Артикль ${q(got)}${before} не нужен.`);
+      } else if (PREPS.has(got)) {
+        // предлог в конце предложения относится к слову далеко впереди (Who did you talk to?): не судим
+        if (alone && leftSame && after && !joined && !(got === 'to' && /^(help|helps|helped)$/.test(left))) add(3, [o], 'preposition', `Предлог ${q(got)}${before} не нужен.`);
+      }
+    } else if (noPrep(got, user[k + 1], user[k + 2])) add(1, [o], 'preposition', `Перед ${user[k + 1]} предлог ${q(got)} не ставят.`);
+    else if (got === 'other' && want === 'another' && !plural(follows)) add(1, [o], 'form', 'Перед одним предметом — another, а не other.');
+    else if (adverbOf(got, want)) { if (leftSame && !/^(safe|quick|slow|tight|clean|hard|late|direct)$/.test(got)) add(1, [o], 'form', `Здесь нужно наречие: ${say}, а не ${got}.`); }
+    else if (/^(this|that)$/.test(got) && /^(these|those)$/.test(want)) { if (rightSame && plural(follows)) add(1, [o], 'form', `Перед множественным числом — ${got === 'this' ? 'these' : 'those'}, а не ${got}.`); }
+    else if (UNCOUNTABLE.has(want) && got === `${want}s`) add(1, [o], 'form', `${want} — неисчисляемое, без -s.`);
+    else if (PRONOUNS.some((set) => set.includes(got) && set.includes(want))) { if (leftSame && rightSame) add(2, [o], 'form', `Здесь нужна форма ${q(say)}, а не ${q(got)}.`); }
+    else if (ARTICLES.has(got) && ARTICLES.has(want)) { if (rightSame && after) add(2, [o], 'article', `Здесь артикль ${either(options(ARTICLES).length ? options(ARTICLES) : [want])}, а не ${q(got)}.`); }
+    else if (PREPS.has(got) && PREPS.has(want)) { if (leftSame && rightSame && !swappable(got, want)) add(2, [o], 'preposition', `Здесь нужно ${either(options(TIME_PREPS).length ? options(TIME_PREPS) : [want])}, а не ${q(got)}.`); }
+    else if (sameLemma(got, want)) {
+      const number = got === `${want}s` || want === `${got}s` || got === `${want}es` || want === `${got}es`;
+      // report / reports: число видно по словам вокруг, иначе оба верны по-английски
+      const counted = /^(a|an|this|that|one|each|every)$/.test(left) ? !plural(want) : /^(these|those|many|few|several|two|three|four|five)$/.test(left);
+      const agrees = /^(he|she|it)$/.test(left) || /^(he|she|it|i|you|we|they)$/.test(prev?.u ?? '');
+      const loose = (/^(was|were)$/.test(got) && /^(was|were)$/.test(want)) || (/^(is|are|has|have)$/.test(got) && /^(team|staff|company|family|government|management|committee|police)$/.test(left));
+      if (!leftSame || !rightSame || loose || (number && !counted && !agrees)) return;
+      if (/ing$/.test(want) && (PREPS.has(left) || left === 'before' || left === 'after') && left !== 'to') add(1, [o], 'form', `После ${left} — форма на -ing: ${say}, а не ${got}.`);
+      else { // другие формы того же слова, с которыми ответ тоже верен
+        const fit = options(new Set(PARADIGMS.find((p) => p.includes(want)) ?? formsOf(want)));
+        add(2, [o], 'form', `Нужна другая форма: ${fit.length > 1 ? either(fit) : q(say)}, а не ${q(got)}.`);
+      }
+    } else if (isWord && want.length >= 4 && oneEdit(got, want) && isWord(want) && !isRealWord(got, want)) add(2, [o], 'spelling', `Опечатка в слове ${q(say)}.`);
   });
-  const list = found.filter((f) => f.say).sort((x, y) => x.rank - y.rank || x.at - y.at);
-  // при многих расхождениях «лишнее» и «ещё есть» ничего не объясняют
-  const useful = bad.length > 2 ? list.filter((f) => f.rank < 4) : list;
-  if (!useful.length) return { kind: bad.length === 1 && bad[0].op === 'ins' ? 'extra' : 'word' };
-  const [first, second] = useful;
-  return { kind: first.kind, say: first.say, ...(second && second.say !== first.say ? { also: { kind: second.kind, say: second.say } } : {}) };
+
+  // ---- всё остальное: только правда об образце ----
+  const rest = [];
+  for (let i = 0, j; i < ops.length; i = j + 1) {
+    for (j = i; j < ops.length && ops[j].op !== 'eq' && !used.has(ops[j]);) j++;
+    const hunk = ops.slice(i, j).filter((o) => o.u === undefined || !skip.has(U.indexOf(o)));
+    if (!hunk.length) continue;
+    const was = hunk.map((o) => o.u).filter(Boolean).join(' '), now = hunk.filter((o) => o.a !== undefined).map(word).filter(Boolean).join(' ');
+    const after = ops.slice(j).find((x) => x.a !== undefined);
+    const one = hunk.length === 1 ? hunk[0].u ?? hunk[0].a : '';
+    const kind = ARTICLES.has(one) ? 'article' : PREPS.has(one) ? 'preposition' : hunk.every((o) => o.op === 'ins') ? 'extra' : hunk.every((o) => o.op === 'del') ? 'missing'
+      : hunk.length === 1 && sameLemma(hunk[0].u, hunk[0].a) ? 'form' : 'word';
+    const say = was && now ? `В образце здесь ${q(now)}, а у вас ${q(was)}.` : was ? `В образце нет ${q(was)}.` : `В образце есть ещё ${q(now)}${after ? ` перед ${word(after)}` : ''}.`;
+    rest.push({ rank: 9, at: i, kind, say, sure: false });
+  }
+
+  const order = (x, y) => x.rank - y.rank || x.at - y.at;
+  const sure = found.filter((f) => f.sure).sort(order), neutral = [...found.filter((f) => !f.sure), ...rest].sort((x, y) => x.at - y.at);
+  // различий много — не перечисляем
+  const list = [...sure, ...(sure.length + neutral.length <= 2 ? neutral : [])];
+  if (!list.length) return { kind: 'word', say: ELSEWHERE, sure: false };
+  const out = (f) => ({ kind: f.kind, say: f.say, ...(f.sure ? {} : { sure: false }) });
+  const [first, second] = list;
+  return { ...out(first), ...(second && second.say !== first.say ? { also: out(second) } : {}) };
 }

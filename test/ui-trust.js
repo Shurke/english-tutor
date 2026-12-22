@@ -81,6 +81,25 @@ export default async function run({ newPage, URL0, phone, check }) {
   await p.waitForSelector('#feedback.wrong');
   check(await p.locator('#feedback .why').count() === 2, 'две ошибки в ответе: два пояснения');
 
+  // неуверенная причина: тренер получает unsure и не получает вид; уверенная — вид без unsure
+  const sent = (input) => p.evaluate(async (v) => {
+    const { renderTyped } = await import('./js/typed-ui.js');
+    const L = await import('./js/lessons.js');
+    const box = document.body.appendChild(document.createElement('div'));
+    let got = null;
+    renderTyped(box, L.lessonById('request').steps[12], { onAnswer: (ok, info) => { got = info; }, onNext: () => {} });
+    const field = box.querySelector('input');
+    field.value = v;
+    field.closest('form')?.requestSubmit();
+    (document.querySelector('#btn-next') ?? box.querySelector('#btn-next'))?.click();
+    box.remove();
+    return got;
+  }, input);
+  await p.goto(URL0 + '#/');
+  await p.reload();
+  const unsure = await sent('Could you send me the report by Friday afternoon?'), sure = await sent('Could you send me report by Friday?');
+  check(unsure?.unsure === true && !unsure.kind && sure?.kind === 'article' && !('unsure' in sure), 'неуверенная причина: info.unsure без info.kind; уверенная — kind без unsure');
+
   // перевод под пропуском
   const w = getWord('w:allocate');
   await p.goto(URL0 + '#/');

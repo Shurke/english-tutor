@@ -2,6 +2,7 @@
 // Проверка — js/answer-check.js. Вызывается из step-ui.js; данные шагов описаны в начале js/lessons.js.
 import { h } from './dom.js';
 import { checkAnswer, answersOf } from './answer-check.js';
+import { coachInfo } from './answer-diag.js';
 import { correctText } from './check.js';
 import { answerInfo } from './answer-info.js';
 import { signal, feedbackEl, filled, underlined, nextButton, reveal, typingField, formId } from './answer-ui.js';
@@ -115,7 +116,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     const weakTypo = step.typo ? res.typo : null; // слово в предложении: опечатка — результат слабый (у translate — обычный верный)
     // засчитанный по шаблону ответ показывать нечем: берём образец
     const expected = res.best && !/[[\]|]/.test(res.best) ? res.best : answersOf(step)[0];
-    const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...(res.diag ? { kind: res.diag.kind } : {}) };
+    const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...coachInfo(res) };
     const nextBtn = nextButton({ last, onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } });
     dock.replaceChildren(nextBtn);
     signal(res.ok);

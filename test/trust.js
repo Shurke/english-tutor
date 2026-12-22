@@ -44,11 +44,11 @@ export default async function run({ check }) {
   check(d('order', 'Слова верные, порядок другой: «have never».', diag('I have never seen it', 'I never have seen it')), 'разбор: порядок слов');
   check(d('form', 'Нужна другая форма: «works», а не «work».', diag('She works here', 'She work here')), 'разбор: форма слова');
   check(d('missing', 'Пропущено «to» перед go.', diag('I want to go home', 'I want go home')), 'разбор: пропущенное to');
-  check(d('extra', 'В этом варианте слово «big» лишнее.', diag('I sent the report', 'I sent the big report')), 'разбор: лишнее слово — осторожно, «в этом варианте»');
-  check(d('word', null, diag('She works here', 'He lives there')), 'разбор: причина не ясна — молчим');
+  check(d('extra', 'В образце нет «big».', diag('I sent the report', 'I sent the big report')), 'разбор: лишнее слово — только правда об образце');
+  check(d('word', 'Не совпало с образцом. Сравните с ним свой вариант.', diag('She works here', 'He lives there')), 'разбор: причина не ясна — не гадаем');
   check(diag('might not have received', 'may not have received', { key: 'MIGHT' }).kind === 'key', 'разбор: нет ключевого слова');
   await import('../js/words.js'); // словарь для различения опечатки и другого слова
-  check(d('spelling', 'Опечатка в слове «receive».', diag('We will receive it', 'We will recieve it')) && d('word', null, diag('We will affect it', 'We will effect it')), 'разбор: опечатка — только если такого слова нет');
+  check(d('spelling', 'Опечатка в слове «receive».', diag('We will receive it', 'We will recieve it')) && d('word', 'В образце здесь «affect», а у вас «effect».', diag('We will affect it', 'We will effect it')), 'разбор: опечатка — только если такого слова нет');
 
   check(D.compare('We organised 3 follow-ups', 'We organized three follow ups').perfect && D.compare('The client is here', 'The client’s here').perfect && D.compare('The client’s here', 'The client is here').perfect, 'диктант: те же равенства');
   check(!D.compare('I sent report', 'I sent the report').perfect, 'диктант: артикль — ошибка');
@@ -81,10 +81,10 @@ export default async function run({ check }) {
   const expect = [['followup', 13, 'Did you have a chance to look on our proposal?', /«at» или «over»/], ['request', 13, 'I will appreciate it if you will confirm receipt.', /без will/],
     ['disagree', 13, 'Perhaps we should to consider other option.', /без to/], ['escalate', 13, 'Please look on this issue urgent.', /urgently/], ['intro', 12, 'Let me to introduce myself: I am head of sales.', /После let/],
     ['decline', 13, 'Thank you for invitation, but I will not can attend.', /модальных/], ['clarify', 13, 'Do I understand correct that the deadline is Friday?', /correctly/],
-    ['clarify', 13, 'Do I understand correctly that deadline will be on Friday?', /вместо «deadline will be» — «the deadline is»/], ['g-home', 11, 'The heating in our apartment does not working.', /нужен be/]];
+    ['clarify', 13, 'Do I understand correctly that deadline will be on Friday?', /В образце здесь «the deadline is», а у вас «deadline will be»/], ['g-home', 11, 'The heating in our apartment does not working.', /нужен be/]];
   rep('обороты с понятной причиной', expect.filter(([id, i, v, re]) => !says(id, i, v).list.some((x) => re.test(x))).map((x) => `${x[2]} → ${says(x[0], x[1], x[2]).list.join(' // ')}`));
   check(!says('escalate', 13, 'Please look on this issue urgent.').list.some((x) => /не ставят/.test(x)), 'on this issue — не «перед this предлог не ставят»');
-  check(!says('request', 12, 'Yesterday our dog ate a shoe near the river.').list.length, 'ответ далёк от верного — не гадаем');
+  check(says('request', 12, 'Yesterday our dog ate a shoe near the river.').list.join() === 'Не совпало с образцом. Сравните с ним свой вариант.', 'ответ далёк от верного — не гадаем');
 
   // ---- слово в предложении (inSentence) ----
   const noTr = [], wrongSay = [];

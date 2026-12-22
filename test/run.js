@@ -238,6 +238,7 @@ for (const m of ['./memory.js', './mistakes.js', './learner.js', './coach.js', '
 (await import('./markup.js')).default({ check }); // правка в своём предложении
 
 await (await import('./shown.js')).default({ check }); // «Правильно:» — знаки и заглавные
+await (await import('./diag-honest.js')).default({ check }); // пояснение не утверждает неверного
 await (await import('./trust.js')).default({ check, fail }); // проверка ответов: шаблоны, разбор, спорные
 await (await import('./patterns.js')).default({ check, fail }); // шаблоны accept не порождают неверный английский
 

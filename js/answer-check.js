@@ -8,7 +8,7 @@
 // формат шаблонов «[a|b c|]» — js/answer-graph.js.
 import { canon } from './normalize-en.js';
 import { compile, accepts, align } from './answer-graph.js';
-import { diagnose, isRealWord, sameLemma, adverbOf } from './answer-diag.js';
+import { diagnose, isRealWord, sameLemma, adverbOf, ELSEWHERE } from './answer-diag.js';
 
 const QUOTES = /[“”«»"]/g;
 const APOS = /[’‘`´ʼ]/g;
@@ -218,7 +218,7 @@ function trapSpot(input, traps, answers) {
 const withTrap = (diag, trap, rest) => {
   if (!trap) return diag;
   const { also, ...main } = diag;
-  return rest?.say ? { ...main, also: { kind: rest.kind, say: rest.say } } : main;
+  return rest?.say && rest.say !== ELSEWHERE ? { ...main, also: { kind: rest.kind, say: rest.say, ...(rest.sure === false ? { sure: false } : {}) } } : main;
 };
 
 // ---------- проверка шага ----------
@@ -264,7 +264,7 @@ export function stripSides(step, input) {
  * Проверить ответ на шаг (transform / cloze / wordform / translate или карточка-перевод).
  * Если ученик напечатал и готовое начало или конец, они срезаются: сначала сверяется ввод как есть, потом остаток.
  * Порядок: answers и accept → near → traps → опечатка → общий разбор.
- * → { ok, typo: { got, want } | null, best, diff, keyMissing, core, near: { say } | null, trap: { say } | null, diag: { kind, say? } | null }
+ * → { ok, typo: { got, want } | null, best, diff, keyMissing, core, near: { say } | null, trap: { say } | null, diag: { kind, say?, sure?, also? } | null }; sure: false — причина не доказана, тренер её не записывает
  * ok — засчитано; typo — засчитано с опечаткой (только translate); best/diff — для неверного ответа; core — ввод без начала и конца.
  * near — верный английский, но тренируем другое (не ошибка: повторный ввод); diag — вид ошибки (js/answer-diag.js).
  */
