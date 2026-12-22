@@ -90,12 +90,38 @@ function closest(input, answers) {
   return best;
 }
 
-/** Путь графа как предложение для показа: слова как в шаблоне, заглавная и знак в конце — как в образце. */
-function sentenceOf(ops, sample) {
+/** Сколько предложений внутри строки заканчивается до последнего. */
+const breaks = (s) => (s.match(/[.!?](?=\s+\S)/g) ?? []).length;
+const plain = (t) => variants(t)[0].join(' ');
+
+/** Вернуть знаки между словами по образцам из answers: «early our» → «early? Our», «Unfortunately I» → «Unfortunately, I». */
+function punctuate(out, answers) {
+  const list = out.split(' ');
+  for (const a of answers) {
+    const w = a.split(/\s+/);
+    for (let i = 0; i + 1 < w.length; i++) {
+      const mark = w[i].match(/[.,!?;:]$/)?.[0];
+      if (!mark) continue;
+      const k = list.findIndex((t, j) => j + 1 < list.length && !/[.,!?;:]$/.test(t) && plain(t) === plain(w[i])
+        && (plain(list[j + 1]) === plain(w[i + 1]) || (i === 0 && j === 0)));
+      if (k >= 0) list[k] += mark;
+    }
+  }
+  return list.join(' ');
+}
+
+/**
+ * Путь графа как предложение для показа: слова как в шаблоне, знаки и заглавные — как в образцах answers.
+ * null — границы предложений восстановить не удалось: тогда показываем вариант из answers.
+ */
+function sentenceOf(ops, answers) {
+  const sample = answers[0];
   let out = ops.filter((o) => o.op !== 'ins' && o.op !== 'skip').map((o) => o.s).filter(Boolean).join(' ');
+  out = punctuate(out, answers).replace(/\bi\b/g, 'I').replace(/([.!?]\s+)(\p{Ll})/gu, (m, p, c) => p + c.toUpperCase());
   if (/^[A-Z]/.test(sample)) out = out.charAt(0).toUpperCase() + out.slice(1);
   const end = sample.match(/[.!?]$/)?.[0];
-  return end && !/[.!?]$/.test(out) ? out + end : out;
+  if (end && !/[.!?]$/.test(out)) out += end;
+  return breaks(out) < Math.min(...answers.map(breaks)) ? null : out;
 }
 
 // ---------- опечатки ----------
@@ -143,11 +169,15 @@ export function wordDiff(input, answer) {
   return { user, answer: right, same: L[0][0] };
 }
 
-/** Ближайший к вводу вариант из ответов и шаблонов: { answer, diff, ops, cost } или null. */
-export function nearest(input, answers) {
-  const c = answers.length ? closest(input, answers) : null;
+/**
+ * Ближайший к вводу вариант из ответов и шаблонов: { answer, diff, ops, cost } или null.
+ * shown — ответы, которые можно показать как есть (answers без шаблонов): по ним знаки и заглавные.
+ */
+export function nearest(input, answers, shown = answers) {
+  let c = answers.length ? closest(input, answers) : null;
   if (!c) return null;
-  const answer = sentenceOf(c.ops, answers[0]);
+  let answer = sentenceOf(c.ops, shown);
+  if (answer === null) { c = closest(input, shown); answer = c.template; }
   return { answer, diff: wordDiff(input, answer), ops: c.ops, cost: c.cost };
 }
 
@@ -263,7 +293,7 @@ export function checkAnswer(step, input) {
     const typo = step.goal === 'translate' || step.typo ? findTypo(base, all) : null;
     if (typo) return { ...res, ok: true, typo };
   }
-  const n = nearest(base, all);
+  const n = nearest(base, all, answers.length ? answers : all);
   const keyMissing = step.goal === 'transform' && !!step.key && !variants(input)[0].includes(canon(step.key.toLowerCase()).join(' '));
   const fits = (list) => all.some((a) => accepts(graphOf(a), list));
   const diag = (skip) => diagnose(step, n, keyMissing, skip, fits);
