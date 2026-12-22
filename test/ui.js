@@ -73,6 +73,8 @@ async function newPage({ onboarding = false, ...opts } = {}) {
   // экран «Ваша сфера» (первый запуск) по умолчанию отмечен показанным: остальные проверки начинают с главного экрана
   if (!onboarding) await ctx.addInitScript(() => { try { localStorage.setItem('english-tutor-onboarded', '1'); } catch { /* нет хранилища */ } });
   const p = await ctx.newPage();
+  // UI_CPU=4 — страница в 4 раза медленнее, как на загруженном сервере: так ловятся гонки с анимациями
+  if (process.env.UI_CPU) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.UI_CPU });
   await watchFont(p, ruEn);
   plainQuotes(p);
   p.errors = [];

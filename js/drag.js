@@ -52,7 +52,12 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
     ownTap = 0;
     const el = e.target.closest?.('button.tok');
     if (!el || el.disabled || locked() || !e.isPrimary || e.button !== 0) return;
-    g = { id: e.pointerId, el, wi: +el.dataset.w, mouse: e.pointerType === 'mouse', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, lifted: false, moved: false };
+    // где палец на плитке — по тому, где она видна сейчас: пока она летит, это не её место в раскладке
+    const seen = el.getBoundingClientRect();
+    // нажатая клавиша опущена на 1px (:active) — это не место плитки
+    const sunk = el.getAnimations().length ? 0 : new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
+    const dx0 = e.clientX - (seen.left + seen.width / 2), dy0 = e.clientY - (seen.top + seen.height / 2 - sunk);
+    g = { id: e.pointerId, el, dx0, dy0, wi: +el.dataset.w, mouse: e.pointerType === 'mouse', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, lifted: false, moved: false };
     for (const [type, fn, capture] of listeners) window.addEventListener(type, fn, capture);
     root.classList.add('tile-held');
     if (!g.mouse) g.timer = setTimeout(() => lift(), HOLD);
@@ -78,11 +83,13 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
     clearTimeout(g.timer);
     const { el, wi } = g;
     if (!el.isConnected || locked()) return finish();
-    el.getAnimations().forEach((a) => a.cancel());
+    // всё, что ещё летит после нажатия или прошлого переноса, сразу на место: размеры читаются по раскладке
+    for (const n of [...toks, endMark]) n.getAnimations().forEach((a) => a.cancel());
     el.classList.remove('press');
     g.lifted = true;
     g.from = picked().indexOf(wi); // -1 — из банка
     el.style.transition = 'none';
+    el.style.transform = 'none'; // :active мыши не искажает место плитки
 
     // размеры читаются один раз
     const sx = window.scrollX, sy = window.scrollY;
@@ -92,7 +99,6 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
     probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0';
     answer.append(probe);
     const inAnswer = box(probe);
-    probe.remove();
     const css = getComputedStyle(answer);
     g.colGap = parseFloat(css.columnGap) || 0;
     g.rowGap = parseFloat(css.rowGap) || 0;
@@ -102,10 +108,11 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
     g.w = inAnswer.w; g.h = inAnswer.h;
     g.others = picked().filter((k) => k !== wi).map((k) => ({ el: toks[k], ...box(toks[k]) }));
     g.end = endMark.isConnected ? { el: endMark, ...box(endMark) } : null;
-    g.plain = layout(null);
     g.width = document.documentElement.clientWidth;
-    g.grabX = g.x0 + sx - g.self.x;
-    g.grabY = g.y0 + sy - g.self.y;
+    probe.remove(); // после всех чтений: раскладка считается один раз
+    g.plain = layout(null);
+    g.grabX = g.self.w / 2 + g.dx0;
+    g.grabY = g.self.h / 2 + g.dy0;
     // на сколько поле ответа вырастет с этой плиткой: банк под ним отодвигается
     let rows = 0;
     for (let k = 0; k <= g.others.length; k++) rows = Math.max(rows, layout(k).rows);
@@ -124,6 +131,7 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
     bank.classList.add('dragging');
     el.classList.add('lifted');
     showGap();
+    carry(); // взяли удержанием, а плитка успела уехать из-под пальца — она возвращается под него
     try { el.setPointerCapture(g.id); } catch { /* указатель уже отпущен */ }
   }
 
@@ -152,14 +160,19 @@ export function attachDrag({ answer, bank, toks, endMark, picked, locked, move }
     return k;
   }
 
-  function follow() {
-    const px = g.x + window.scrollX, py = g.y + window.scrollY;
-    const left = Math.min(Math.max(px - g.grabX, 2), g.width - g.self.w - 2), top = py - g.grabY;
-    const cx = left + g.self.w / 2, cy = top + g.self.h / 2;
-    const at = cy < g.bankTop + g.shift - 8 ? indexAt(cx, cy) : null;
-    if (at !== g.at) { g.at = at; showGap(); }
+  /** Плитка под указателем той же точкой, за которую взята. */
+  function carry() {
+    const left = Math.min(Math.max(g.x + window.scrollX - g.grabX, 2), g.width - g.self.w - 2), top = g.y + window.scrollY - g.grabY;
     // плитка из банка едет вместе с банком, когда тот отодвинут
     g.el.style.transform = `translate(${left - g.self.x}px, ${top - g.self.y - (g.from < 0 ? g.shift : 0)}px)`;
+    return { left, top };
+  }
+
+  function follow() {
+    const { left, top } = carry();
+    const cx = left + g.self.w / 2, cy = top + g.self.h / 2;
+    const at = cy < g.bankTop + g.shift - 8 ? indexAt(cx, cy) : null;
+    if (at !== g.at) { g.at = at; showGap(); carry(); } // банк мог отодвинуться — плитка остаётся под указателем
   }
 
   function showGap() {

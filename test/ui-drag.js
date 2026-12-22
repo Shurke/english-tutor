@@ -26,7 +26,9 @@ export default async function ({ newPage, URL0, phone, check }) {
   const ansTok = (w) => `#answer button.tok[data-w="${w}"]`;
   const tok = (w) => `.tok[data-w="${w}"]:not(.ghost)`;
   const order = (p) => p.evaluate(() => [...document.querySelectorAll('#answer .tok')].map((b) => +b.dataset.w));
-  const rect = (p, sel) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2, r: r.right }; }, sel);
+  // плитка после нажатия или переноса ещё летит: мерить и нажимать можно только когда долетела
+  const landed = (p, sel) => p.waitForFunction((s) => !document.querySelector(s)?.getAnimations().length, sel);
+  const rect = async (p, sel) => (await landed(p, sel), p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2, r: r.right }; }, sel));
   /** Точка в поле ответа: перед словом w, после слова w или в пустом поле. */
   const before = async (p, w) => { const r = await rect(p, ansTok(w)); return { x: r.x + 4, y: r.cy }; };
   const after = async (p, w) => { const r = await rect(p, ansTok(w)); return { x: r.r + 30, y: r.cy }; };
@@ -302,6 +304,46 @@ export default async function ({ newPage, URL0, phone, check }) {
     await p.click('#answer');
     await p.waitForTimeout(300);
     check(!(await card()) && !p.errors.length, `и нажатие по нему ничего не открывает ${p.errors.join(' | ')}`);
+    await p.context().close();
+  }
+
+  { // плитку взяли, пока она летит после нажатия: события внутри страницы, чтобы момент был точным
+    const p = await open(WORDS);
+    await p.click(bankTok(1));
+    for (const [type, how] of [['mouse', 'мышью'], ['touch', 'пальцем'], ['touch', 'удержанием']]) {
+      for (const wait of [0, 30, 60, 100]) {
+        await p.click(bankTok(3));
+        await landed(p, ansTok(3));
+        const r = await p.evaluate(async ({ type, wait, hold }) => {
+          const q = (s) => document.querySelector(s), ms = (n) => new Promise((r) => setTimeout(r, n));
+          const box = (e) => e.getBoundingClientRect();
+          const centre = (e) => { const b = box(e); return [b.x + b.width / 2, b.y + b.height / 2]; };
+          q('#answer button.tok[data-w="3"]').click(); // слово летит обратно в банк
+          await ms(wait);
+          const el = q('#bank button.tok[data-w="3"]');
+          const flying = el.getAnimations().length;
+          const c = centre(el), grab = [10, 6], at = [c[0] + grab[0], c[1] + grab[1]]; // берём не за середину
+          const ev = (t, [x, y]) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 41, isPrimary: true, pointerType: type, button: 0, buttons: t === 'pointerup' ? 0 : 1, clientX: x, clientY: y }));
+          ev('pointerdown', at);
+          let held = null;
+          if (hold) { await ms(190); held = [Math.abs(centre(el)[0] - at[0]) <= box(el).width / 2, Math.abs(centre(el)[1] - at[1]) <= box(el).height / 2]; }
+          const near = [at[0] - 12, at[1] - 2];
+          ev('pointermove', near);
+          const now = centre(el), off = Math.hypot(now[0] + grab[0] - near[0], now[1] + grab[1] - near[1]);
+          const first = q('#answer button.tok[data-w="1"]').getBoundingClientRect();
+          const to = [first.x + 4 + grab[0], first.y + first.height / 2 + grab[1]];
+          ev('pointermove', to);
+          ev('pointerup', to);
+          return { flying, off, held };
+        }, { type, wait, hold: how === 'удержанием' });
+        const got = `${await order(p)}`;
+        check((how === 'удержанием' || r.flying > 0) && r.off < 1 && (!r.held || r.held.every(Boolean)) && got === '3,1',
+          `${how} в полёте, через ${wait} мс: под указателем (${r.off.toFixed(1)}px) и встала на место (${got})`);
+        if (got.includes('3')) { await landed(p, ansTok(3)); await p.click(ansTok(3)); }
+        await landed(p, bankTok(3));
+      }
+    }
+    check(!p.errors.length, `ошибок в консоли нет ${p.errors.join(' | ')}`);
     await p.context().close();
   }
 
