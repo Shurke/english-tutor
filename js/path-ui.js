@@ -28,6 +28,8 @@ export function pathEl() {
       h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Навык'), ...shown.map((r) => h('th', { scope: 'col' }, shortDay(r.day))))),
       h('tbody', {}, ...C.SKILLS.map((s) => h('tr', { 'data-skill': s.id }, h('th', { scope: 'row' }, s.title),
         ...shown.map((r) => h('td', { class: r[s.id] >= C.GOAL ? 'ok' : '' }, `${r[s.id]}%`)))))));
+    const due = C.daysUntil(hist, t) === 0 || (run && !run.done); // тогда главное действие — контрольная
+    box.append(h('a', { class: `btn ${due ? 'ghost' : 'primary'} path-review`, href: '#/checkpoint/review', id: 'path-review' }, 'Разобрать контрольную'));
   } else {
     box.append(h('p', { class: 'sub', id: 'path-empty' }, 'Контрольных ещё не было. Раз в 28 дней: 15–20 минут, четыре навыка.'));
   }

@@ -31,3 +31,4 @@
 .today-cp { margin: 8px 0 0; }
 .today-cp a { display: inline-block; padding: 12px 0; font-weight: 600; color: var(--accent); }
 .path-table thead th:first-child { text-align: left; }
+.path-review { display: block; text-align: center; margin: 0 0 12px; }

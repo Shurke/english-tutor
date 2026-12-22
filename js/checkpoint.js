@@ -7,6 +7,9 @@ import { checkAnswer } from './answer-check.js';
 
 export const KEY = 'english-tutor-checkpoint';
 export const RUN_KEY = 'english-tutor-checkpoint-run';
+// ответы законченных контрольных (или повторного прохода, если ответы стёрла прежняя версия): для разбора и проработки
+export const ANSWERS_KEY = 'english-tutor-checkpoint-answers';
+const KEPT_MAX = 6;
 export const VARIANTS = ['A', 'B', 'C'];
 export const REPEAT_DAYS = 28;
 export const GOAL = 80; // % по каждому навыку
@@ -46,6 +49,36 @@ export function loadRun(raw, size) {
   const day = Math.round(Number(o.day));
   if (!Number.isFinite(day)) return null;
   return { variant: o.variant, day, a: o.a.map((v) => (typeof v === 'string' || Number.isInteger(v) ? v : null)), done: o.done === true };
+}
+
+// ---------- сохранённые ответы ----------
+/**
+ * Запись: { day, variant, a (ответы по порядку), done (проход закончен), replay (ответы даны заново при разборе),
+ * mine (номера, где ученик настоял на своём), fixed (проработанные), tries { номер: сколько раз был в проработке }, used { вид: [id] }, work (начатое занятие), marked (в модели) }.
+ */
+export function loadKept(raw, size) {
+  let list = null;
+  try { list = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { list = null; }
+  if (!Array.isArray(list)) return [];
+  const nums = (v) => (Array.isArray(v) ? v.filter(Number.isInteger) : []);
+  return list.map((e) => {
+    const base = loadRun(e, size);
+    if (!base) return null;
+    const work = e.work && Array.isArray(e.work.q) && Number.isInteger(e.work.pos) ? e.work : null;
+    const used = e.used && typeof e.used === 'object' && !Array.isArray(e.used) ? e.used : {};
+    const tries = e.tries && typeof e.tries === 'object' && !Array.isArray(e.tries) ? e.tries : {};
+    return { ...base, tries, replay: e.replay === true, mine: nums(e.mine), fixed: nums(e.fixed), used, work, marked: !!e.marked };
+  }).filter(Boolean).sort((x, y) => x.day - y.day).slice(-KEPT_MAX);
+}
+export const sameCheckpoint = (a, b) => a.day === b.day && a.variant === b.variant;
+/** Добавить или заменить запись той же контрольной. */
+export const putEntry = (list, entry) => [...list.filter((e) => !sameCheckpoint(e, entry)), entry].sort((x, y) => x.day - y.day).slice(-KEPT_MAX);
+export const newEntry = (day, variant, a, extra = {}) => ({ day, variant, a, done: true, replay: false, mine: [], fixed: [], tries: {}, used: {}, work: null, marked: false, ...extra });
+/** Законченный ход переносится к сохранённым ответам; неоконченный и пустой не трогаются. */
+export function keepRun(list, run) {
+  if (!run?.done) return list;
+  const old = list.find((e) => sameCheckpoint(e, run));
+  return old && !old.replay ? list : putEntry(list, newEntry(run.day, run.variant, run.a));
 }
 
 // ---------- оценка ----------
@@ -138,10 +171,22 @@ export function homeLine({ hist, run, today, lessonsDone }) {
 
 // ---------- хранилище ----------
 const get = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
-const put = (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); } catch { /* localStorage недоступен */ } };
+const put = (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
 export const readHistory = () => loadHistory(get(KEY));
 export const writeHistory = (hist) => put(KEY, hist);
 export const readRun = (size) => loadRun(get(RUN_KEY), size);
 export const writeRun = (run) => put(RUN_KEY, run);
 export const clearRun = () => put(RUN_KEY, null);
 export const SIZE = 35; // 30 заданий с вводом и 5 вопросов к тексту
+
+/** Сохранённые ответы. Законченный ход (в том числе от прежней версии) переносится сюда и удаляется только после удачной записи. */
+export function readKept() {
+  let list = loadKept(get(ANSWERS_KEY), SIZE);
+  const run = readRun(SIZE);
+  if (run?.done) {
+    list = keepRun(list, run);
+    if (put(ANSWERS_KEY, list)) clearRun();
+  }
+  return list;
+}
+export const saveEntry = (entry) => put(ANSWERS_KEY, putEntry(readKept(), entry));
