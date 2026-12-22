@@ -61,7 +61,7 @@ function finish(host, hist, items, r) {
   saveState();
   const fresh = PL.readHistory(), { d } = PL.summary(fresh);
 
-  host.replaceChildren(bar('#/course'), h('h2', {}, 'Результат'),
+  host.replaceChildren(bar(BACK, 'Слова'), h('h2', {}, 'Результат'),
     h('p', { class: 'pl-big', id: 'pl-result' }, `Знакомо примерно ${result.levels.B2.pct}% слов B2 и ${result.levels.C1.pct}% слов C1.`));
   if (d) host.append(h('p', { class: 'sub', id: 'pl-change' }, `С прошлого замера: B2 ${PL.signed(d.b2)}, C1 ${PL.signed(d.c1)}.`));
   host.append(h('p', { class: 'pl-text', id: 'pl-marked' }, marked

@@ -42,10 +42,13 @@ export function watchVoice(anchor, onChange, wait = 1500) {
 }
 
 /** Озвучить текст; rate — скорость (по умолчанию 0.92, «медленнее» — ниже). */
+/** Словарные сокращения голос читает по буквам («с б»): произносим их словами. */
+export const spoken = (text) => String(text).replace(/\bsb\/sth\b/g, 'somebody or something').replace(/\bsb\b/g, 'somebody').replace(/\bsth\b/g, 'something');
+
 export function speak(text, rate = 0.92) {
   if (!canSpeak()) return;
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(spoken(text));
   const v = pickVoice();
   u.lang = v?.lang || 'en-GB';
   if (v) u.voice = v;

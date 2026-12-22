@@ -3,7 +3,13 @@ import BANK from '../js/data/checkpoint.js';
 import { LESSONS } from '../js/lessons.js';
 import * as A from '../js/answer-check.js';
 import * as C from '../js/checkpoint.js';
+import { correctText } from '../js/check.js';
 import * as P from '../js/path-ui.js';
+import * as W from '../js/checkpoint-work.js';
+import KINDS_OF from '../js/data/checkpoint-kinds.js';
+import * as L from '../js/learner.js';
+import { kindById, poolOf } from '../js/mistakes.js';
+import { SCENARIOS } from '../js/everyday.js';
 
 const ru = (s) => /[а-яё]/i.test(s ?? '');
 const lat = (s) => /[a-z]/i.test(s ?? '');
@@ -139,6 +145,65 @@ export default function run({ check, fail }) {
   check(C.homeLine({ hist: [], run: null, today: t, lessonsDone: 3 }) === null && C.homeLine({ hist: [], run: null, today: t, lessonsDone: 10 }) === 'due', 'главный: новичку — после 10 уроков');
   check(C.homeLine({ hist: [rec(t - 3, 'A')], run: C.newRun('B', t, 35), today: t, lessonsDone: 0 }) === 'continue', 'главный: неоконченная контрольная — «Продолжить»');
   check(C.homeLine({ hist: [rec(t - 3, 'A')], run: { ...C.newRun('B', t, 35), done: true }, today: t, lessonsDone: 0 }) === null, 'главный: законченная контрольная строки не даёт');
+
+  // ---------- разбор и проработка ----------
+  check(C.VARIANTS.every((v) => C.TYPED_SKILLS.every((s) => KINDS_OF[v][s].length === 10 && KINDS_OF[v][s].every(kindById))), 'виды ошибок: по 10 существующих на каждый навык');
+  const rec20 = { day: 100, variant: 'A', transform: 20, cloze: 30, wordform: 20, reading: 100 };
+  const order = W.replayOrder(rec20, items);
+  check(order.length === 30 && order[0] === 0 && order[10] === 20 && order[20] === 10, 'ответов нет: сначала самые слабые навыки, вопросов к тексту нет');
+  check(W.replayOrder({ ...rec20, cloze: 80 }, items).length === 20, 'навык на цели не повторяется');
+
+  // перенос хода прежней версии
+  for (const day of [200, 199]) {
+    const done = { ...C.newRun('A', day, items.length), a: perfect.map((v, i) => (i === 10 ? 'wrong' : v)), done: true };
+    const kept = C.keepRun([], done);
+    check(kept.length === 1 && kept[0].day === day && kept[0].a[10] === 'wrong' && !kept[0].replay, `законченный ход дня ${day} переносится в сохранённые ответы`);
+    check(C.loadKept(JSON.stringify(kept), 35)[0].a[10] === 'wrong' && C.keepRun(kept, done) === kept, 'читается обратно и не переносится дважды');
+  }
+  check(C.keepRun([], C.newRun('A', 1, 35)).length === 0 && C.loadKept('мусор', 35).length === 0, 'неоконченный ход и мусор не переносятся');
+  check(Array.from({ length: 9 }, (_, i) => C.newEntry(i, 'A', perfect)).reduce(C.putEntry, []).length === 6, 'хранятся последние 6');
+
+  // ошибки, «не доказано», модель
+  const near = items[0].step, unsureText = 'wish I had agreed to';
+  const a = perfect.slice();
+  a[0] = unsureText; a[1] = ''; a[10] = 'zzz'; a[11] = 'zzz';
+  const entry = C.newEntry(100, 'A', a);
+  check(near && W.statusOf(items[0], unsureText) === 'unsure' && !W.errorsOf(entry, items).includes(0), '«не доказано» — не ошибка');
+  check(W.errorsOf(entry, items).join() === '1,10,11' && W.statusOf(items[10], 'zzz', true) === 'ok', 'ошибки: неверные и без ответа; настоял — верно');
+  const learner = L.fresh();
+  const marked = W.markModel(entry, learner, items);
+  const again = W.markModel(entry, learner, items);
+  const noted = Object.values(learner.kinds).flatMap((k) => Object.values(k.w)).reduce((n, [, e]) => n + e, 0);
+  check(marked && !again && noted === 2 && learner.kinds.inversion?.open, 'модель пишется один раз, «Не знаю» не считается');
+
+  // занятие
+  const pool = (kind) => poolOf(kind, SCENARIOS);
+  const failed = C.newEntry(100, 'A', items.map((it) => (it.step ? 'zzz' : 0)));
+  const q = W.buildQueue(failed, items, { pool, rng: () => 0.5 });
+  check(q.length <= 20 && q.every((x) => (x.i !== undefined ? items[x.i].step : pool(x.kind).includes(x.id))), 'не больше 20 заданий, вопросов к тексту нет');
+  const byKind = {};
+  for (const x of q) if (x.id) byKind[x.kind] = (byKind[x.kind] ?? 0) + 1;
+  check(Object.values(byKind).every((n) => n <= 3) && !byKind['word-form'], 'не больше трёх предложений на вид; где их нет — только повтор');
+  const at = q.findIndex((x) => x.id);
+  check(at > 0 && q[at].kind === W.kindOf('A', q[at - 1].i), 'после задания — предложение на то же правило');
+  const first = q.filter((x) => x.i !== undefined).map((x) => x.i);
+  const next = W.buildQueue({ ...failed, fixed: first }, items, { pool, rng: () => 0.5 });
+  check(next.length > 0 && next.every((x) => x.i === undefined || !first.includes(x.i)), 'занятие продолжается: исправленное не повторяется');
+
+  const rich = (x) => x.id || pool(W.kindOf('A', x.i)).length >= W.POOL_MIN;
+  check(q.every(rich) && q[1].id && q.filter((x) => x.id).length >= 8, 'занятие начинается с видов, где есть другие предложения');
+  for (const v of C.VARIANTS) { // всё снова неверно: «Ещё» не повторяет то же самое
+    const its = C.itemsOf(BANK[v]), e = C.newEntry(100, v, its.map((it) => (it.step ? 'zzz' : 0))), seenItems = new Set(), sizes = [];
+    for (let n = 0; n < 2; n++) {
+      const list = W.buildQueue(e, its, { pool });
+      sizes.push(list.length);
+      for (const x of list) if (x.id) e.used[x.kind] = [...(e.used[x.kind] ?? []), x.id]; else { e.tries[x.i] = (e.tries[x.i] ?? 0) + 1; seenItems.add(x.i); }
+    }
+    check(seenItems.size === 30 && Math.max(...sizes) <= 20, `${v}: все ответы неверные — за два занятия показаны все 30 заданий (${sizes.join(' и ')})`);
+    check(C.loadKept(JSON.stringify([e]), 35)[0].tries[0] === e.tries[0] && W.buildQueue(e, its, { pool }).length > 0, `${v}: попытки сохраняются, занятия не кончаются`);
+  }
+  const low = Object.values(BANK).flatMap((b) => b.transform).filter((s) => !/^[A-Z“]/.test(correctText(s)));
+  check(!low.length && correctText(items[4].step).startsWith('Hardly had we'), 'верный ответ в начале предложения — с заглавной');
 
   // ошибки контрольной не идут в повторение
   const src = ['js/checkpoint.js', 'js/checkpoint-ui.js'];
