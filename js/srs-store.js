@@ -2,10 +2,12 @@
 import * as S from './srs.js';
 import { calibrate } from './memory.js';
 import { readLog } from './learner-store.js';
+import { migratePlacement } from './placement-migrate.js';
 
 const BEFORE_KEY = `${S.KEY}-before-coach`; // прежняя строка до первой записи в новом формате
 let state = S.fresh(), old = null;
 try {
+  migratePlacement(localStorage); // до первого чтения карточек
   const raw = localStorage.getItem(S.KEY);
   state = S.load(raw);
   if (raw && !raw.includes('"s":')) old = raw;

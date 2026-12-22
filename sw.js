@@ -41,7 +41,7 @@ const ASSETS = [
   'css/story.css', 'js/story.js', 'js/story-ui.js', 'js/story-audio.js', 'js/story-entry.js', 'js/data/story/index.js', 'js/data/story/lexicon.js',
   'js/normalize-en.js', 'js/answer-graph.js', 'js/answer-diag.js', 'js/grammar-slips.js', 'js/word-forms.js', 'js/disputes.js',
   'js/pen.js', 'js/long-text.js', 'js/theory.js', 'js/home-preview.js',
-  'js/next-task.js', 'js/task-text.js', 'js/turnaround-ui.js',
+  'js/next-task.js', 'js/task-text.js', 'js/placement-migrate.js', 'js/turnaround-ui.js',
   'js/word-wall.js',
   'js/memory.js', 'js/mistakes.js', 'js/learner.js', 'js/learner-store.js', 'js/answer-log.js', 'js/turnarounds.js', 'js/coach-words.js', 'js/coach.js',
   'js/first-ui.js', 'css/firstrun.css', 'css/settings.css',

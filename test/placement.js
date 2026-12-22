@@ -1,5 +1,6 @@
 // Входной тест словаря: выборка, формула, ненадёжный результат, пометка карточек, повтор (js/placement.js, js/data/pseudowords.js).
 import * as PL from '../js/placement.js';
+import { migratePlacement, OLD_KEY } from '../js/placement-migrate.js';
 import * as S from '../js/srs.js';
 import * as W from '../js/words.js';
 
@@ -95,6 +96,25 @@ export default function run({ check }) {
   check(PL.summary(hist).d.b2 === -10 && PL.summary(hist).d.c1 === 10 && !PL.summary(hist.slice(0, 2)).d, 'изменение считается только между замерами по новым правилам');
   check(PL.signed(5) === '+5' && PL.signed(-3) === '−3' && PL.signed(0) === '0', 'знак изменения');
   check(/^\d+ [а-я]+$/.test(PL.formatDay(T)), `дата по-русски: ${PL.formatDay(T)}`);
+
+  // ---- прежние отметки: миграция ----
+  const mem = (o) => ({ getItem: (k) => o[k] ?? null, setItem: (k, v) => { o[k] = String(v); }, o });
+  const wordIds = W.LISTS.flatMap((l) => l.items.map((x) => 'w:' + x.w));
+  const marks = Object.fromEntries(wordIds.slice(0, 300).map((id) => [id, { box: S.LEARNED_BOX, due: T + 40, seen: 0, lapses: 0, last: T }]));
+  const checked = Object.fromEntries(wordIds.slice(300, 305).map((id) => [id, { box: S.LEARNED_BOX, due: T + 40, seen: 2, lapses: 0, last: T }]));
+  const usual = Object.fromEntries([...wordIds.slice(305, 325).map((id, k) => [id, { box: 1 + (k % 4), due: T + 1, seen: k % 3, lapses: 0, last: T }]),
+    ...Array.from({ length: 20 }, (_, k) => [`u:${k}`, { box: S.LEARNED_BOX, due: T + 9, seen: 0, lapses: 0, last: T }])]);
+  const rest = { ...checked, ...usual };
+  const oldHist = JSON.stringify([{ day: T - 3, b2: 90, c1: 70, f: 0.1, reliable: true, ids: [] }]);
+  const store = mem({ 'english-tutor-srs': JSON.stringify({ cards: { ...marks, ...rest }, newDay: T, newCount: 3 }), 'english-tutor-placement': oldHist, 'english-tutor-learner': '{ "x": 1 }' });
+  check(migratePlacement(store) === 300, 'миграция: убраны 300 непроверенных отметок');
+  check(store.o['english-tutor-srs'] === JSON.stringify({ cards: rest, newDay: T, newCount: 3 }) && store.o['english-tutor-learner'] === '{ "x": 1 }', '5 проверенных, 40 обычных карточек и остальное не изменились');
+  check(JSON.stringify(JSON.parse(store.o[OLD_KEY])) === JSON.stringify(marks), 'убранное сохранено и его можно вернуть');
+  const after = JSON.stringify(store.o);
+  check(migratePlacement(store) === 0 && JSON.stringify(store.o) === after, 'повторный запуск ничего не делает');
+  check(PL.loadHistory(store.o['english-tutor-placement'])[0].v === 1, 'старый замер остаётся в истории как прежний');
+  const fresh2 = mem({ 'english-tutor-srs': JSON.stringify({ cards: marks }), 'english-tutor-placement': JSON.stringify([{ day: T, b2: 1, c1: 1, v: 2, ids: [] }]) });
+  check(migratePlacement(fresh2) === 0 && migratePlacement(mem({})) === 0 && migratePlacement(mem({ 'english-tutor-placement': 'мусор' })) === 0, 'отметки нового теста и пустое или испорченное хранилище не трогаются');
 
   // ---- повторный замер не меняет коробки ----
   const stR = S.fresh();
