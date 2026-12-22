@@ -27,6 +27,7 @@ export function load(raw) {
   L.misses = Array.isArray(d.misses) ? d.misses.filter((m) => m && typeof m.id === 'string' && typeof m.wrong === 'string' && typeof m.right === 'string') : [];
   L.sec = Number(d.sec) || 0;
   L.seeded = Number(d.seeded) || 0;
+  if (d.marked) L.marked = 1;
   return L;
 }
 
@@ -51,7 +52,7 @@ export function record(L, { kinds, ok, weak = false, day, spontaneous = false })
     const before = counts(k);
     const week = weekOf(day), cell = k.w[week] ?? [0, 0];
     k.w[week] = [cell[0] + 1, cell[1] + (ok ? 0 : 1)];
-    for (const n of Object.keys(k.w)) if (week - Number(n) >= WEEKS_KEPT) delete k.w[n];
+    for (const n of Object.keys(k.w)) if (week - Number(n) >= WEEKS_KEPT) { delete k.w[n]; delete k.seed?.[n]; }
     if (!ok) miss(k, day, before, spontaneous);
     else if (!weak) hit(k, day);
   }
@@ -134,10 +135,13 @@ export function closeMiss(L, id, day) {
 export function seed(L, { state, history = [], today, stepOf = () => null, dayOf }) {
   if (L.seeded) return false;
   L.seeded = today;
+  L.marked = 1; // заполненное помечается в k.seed: доказательством улучшения оно не служит (js/insights.js)
   const add = (kindId, day, total, errors) => {
     const k = L.kinds[kindId] ?? (L.kinds[kindId] = newKind());
     const week = weekOf(Math.min(day, today)), cell = k.w[week] ?? [0, 0];
     k.w[week] = [cell[0] + total, cell[1] + errors];
+    const [n, e] = (k.seed ??= {})[week] ?? [0, 0];
+    k.seed[week] = [n + total, e + errors];
     k.errDay = Math.max(k.errDay, Math.min(day, today));
   };
   for (const [id, c] of Object.entries(state.cards)) {

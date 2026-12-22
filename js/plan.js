@@ -19,6 +19,7 @@ import './myphrases.js'; // источник карточек «u:»: свои �
 import { cardSection, lessonSection } from './section-status.js';
 import { readHistory } from './placement.js';
 import * as CP from './checkpoint.js';
+import * as CS from './coach-session.js';
 import { nextEpisode, storyStatus } from './story-entry.js';
 import * as ST from './story.js';
 import { getActivity } from './activity-store.js';
@@ -29,6 +30,12 @@ const POS = { verbs: 'глаголы', nouns: 'существительные', 
 
 /** Подписи действия: button — главная кнопка, title и sub — второстепенная строка (у урока sub есть и на кнопке). */
 export function actionText(a) {
+  if (a.id === 'coach') return { button: a.started ? 'Продолжить занятие' : 'Начать занятие', title: 'Занятие на сегодня', sub: '' };
+  if (a.id === 'coach-more') {
+    const t = a.started ? 'Продолжить занятие' : 'Ещё 10 заданий';
+    return { button: t, title: t, sub: '' };
+  }
+  if (a.id === 'story') return { button: a.title, title: a.title, sub: a.sub };
   if (a.id === 'review') {
     const t = `Повторить ${a.count} ${plural(a.count, 'карточку', 'карточки', 'карточек')}`;
     return { button: t, title: t, sub: '' };
@@ -56,34 +63,49 @@ export function actionText(a) {
 
 /**
  * Один рекомендуемый шаг (главная кнопка) и не больше двух второстепенных под ней.
- * Правило главного шага, по порядку:
- *   1. повторение по сроку;
- *   2. продолжить начатую контрольную;
- *   3. продолжить начатый урок (открыт на середине или в его разделе уже есть пройденные);
- *   4. новые слова (или идиомы), пока не исчерпан дневной лимит;
- *   5. начать следующий урок основной программы (порядок слов, письма, грамматика, продвинутая грамматика);
- *   6. следующий текст из «Чтения»;
- *   7. урок «Общего английского»;
- *   8. контрольная, когда подошёл срок;
- *   если ничего из этого нет — быстрое занятие.
- * Второстепенные — следующий по этому же правилу и быстрое занятие (если есть что тренировать); главный шаг они не повторяют.
- * ctx: { due, lesson | null, deck | null, newLeft, quick (сколько карточек) | 0, reading | null, checkpoint: 'due' | 'continue' | null }
+ * Пока занятие дня не закончено, главный шаг — оно (coach), под ним начатый урок или контрольная и история.
+ * Закончено (coach.done) — главный шаг по порядку:
+ *   1. продолжить начатую контрольную;
+ *   2. продолжить начатый урок (открыт на середине или в его разделе уже есть пройденные);
+ *   3. начать следующий урок основной программы (порядок слов, письма, грамматика, продвинутая грамматика);
+ *   4. следующий текст из «Чтения»;
+ *   5. урок «Общего английского»;
+ *   6. контрольная, когда подошёл срок;
+ *   если ничего из этого нет — «Ещё 10 заданий», оно же первое из второстепенных.
+ * Без занятия (coach = null: тренировать нечего) перед уроками идут повторение и новые слова, а в конце — быстрое занятие.
+ * ctx: { due, lesson | null, deck | null, newLeft, quick (сколько карточек) | 0, reading | null, checkpoint: 'due' | 'continue' | null,
+ *        coach: { done, started, minutes, count, parts, why, preview } | null, story: { href, title, sub } | null }
  */
-export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, quick = 0, reading = null, checkpoint = null }) {
+export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, quick = 0, reading = null, checkpoint = null, coach = null, story = null }) {
   const list = [];
   const general = lesson?.module === 'general';
-  if (due > 0) list.push({ id: 'review', href: '#/review', count: Math.min(due, S.SESSION_MAX) });
-  if (checkpoint === 'continue') list.push({ id: 'checkpoint', href: '#/checkpoint', module: 'progress', resume: true });
+  const cp = (resume) => ({ id: 'checkpoint', href: '#/checkpoint', module: 'progress', ...(resume ? { resume } : {}) });
+  if (due > 0 && !coach) list.push({ id: 'review', href: '#/review', count: Math.min(due, S.SESSION_MAX) });
+  if (checkpoint === 'continue') list.push(cp(true));
   if (lesson?.started) list.push({ id: 'lesson', ...lesson });
-  if (deck && newLeft > 0) list.push({ id: 'deck', ...deck });
+  if (deck && newLeft > 0 && !coach) list.push({ id: 'deck', ...deck });
   if (lesson && !lesson.started && !general) list.push({ id: 'lesson', ...lesson });
   if (reading) list.push({ id: 'reading', ...reading });
   if (lesson && !lesson.started && general) list.push({ id: 'lesson', ...lesson });
-  if (checkpoint === 'due') list.push({ id: 'checkpoint', href: '#/checkpoint', module: 'progress' });
-  const q = quick ? { id: 'quick', href: '#/quick', count: quick } : null;
-  const [main = q, ...rest] = list;
-  const items = (q && main !== q ? [rest[0], q] : rest).filter(Boolean).slice(0, 2);
-  return { main: main && { ...main, ...actionText(main) }, items: items.map((a) => ({ ...a, ...actionText(a) })) };
+  if (checkpoint === 'due') list.push(cp());
+  const q = quick && !coach ? { id: 'quick', href: '#/quick', count: quick } : null;
+  const tale = story ? { id: 'story', module: 'story', ...story } : null;
+  let main, items;
+  if (coach && !coach.done) {
+    const { done, ...rest } = coach;
+    main = { id: 'coach', href: '#/today', module: 'coach', ...rest };
+    items = [list.find((a) => a.id === 'checkpoint' || (a.id === 'lesson' && a.started)), tale];
+  } else if (coach) {
+    const more = { id: 'coach-more', href: coach.started ? '#/today' : '#/today/more', module: 'coach', started: coach.started };
+    main = list[0] ?? more;
+    items = [main === more ? null : more, tale];
+  } else {
+    const [first = q, ...rest] = list;
+    main = first;
+    items = [...(q && main !== q ? [rest[0], q] : rest).filter(Boolean).slice(0, 2), tale]; // без занятия сериал — сверх двух шагов
+  }
+  const texted = (a) => ({ ...a, ...actionText(a) });
+  return { main: main && texted(main), items: items.filter(Boolean).slice(0, coach ? 2 : 3).map(texted) };
 }
 
 /**
@@ -125,12 +147,37 @@ function nextDeck(state) {
   return i ? { href: `#/i/${i.id}`, module: 'idioms', kind: 'idioms', name: i.title, size: i.ids.length } : null;
 }
 
+/** Занятие дня для главного экрана: собранное сохраняется и открывается на #/today тем же самым. */
+function coachLine(progress, state, t) {
+  if (CS.doneToday(t)) {
+    const s = CS.read(t);
+    return { done: true, started: !!s && !s.done && s.i > 0 };
+  }
+  const s = CS.ensure(progress);
+  if (!s.items.length) return null;
+  const left = s.items.length - s.i;
+  return {
+    done: false, started: s.i > 0, count: left, parts: s.parts, why: s.why,
+    minutes: Math.max(1, Math.round((s.minutes * left) / s.items.length)),
+    preview: CS.previewFor(s, state.cards),
+  };
+}
+
+/** Перерыв от 5 дней: сколько дней прошло с последнего занятия. */
+function awayDays(t) {
+  const days = Object.keys(getActivity().days).map(Number).filter((d) => d <= t);
+  const away = days.length ? t - Math.max(...days) : 0;
+  return away >= 5 ? { days: away } : null;
+}
+
 function note(state, t, main) {
   const st = S.stats(state, t);
+  if (main?.id === 'coach') return ''; // минуты и «почему» приходят с самим занятием
   if (main?.id === 'review') {
     const time = `Около ${Math.max(1, Math.round(main.count / 4))} мин.`;
     return st.dueToday > main.count ? `${time} Всего к повторению: ${st.dueToday}.` : time;
   }
+  if (st.dueToday) return '';
   if (!st.total) return main?.first ? 'Завтра эти слова вернутся на повторение.' : '';
   const day = S.nextDueDay(state, t);
   if (day === null) return 'Всё повторено.';
@@ -157,14 +204,14 @@ export function homePlan(progress) {
   const plan = buildPlan({
     due: S.dueCount(state, t), lesson, deck, newLeft: S.newLeft(state, t),
     quick: isBlank(state, done) ? 0 : quickSize(), reading: nextReading(), checkpoint: cp,
+    coach: coachLine(progress, state, t), story: storyLine(progress),
   });
   const general = MODULES.find((m) => m.id === 'general');
   const placement = !readHistory().length && !S.stats(state, t, 'w:').total; // тест не проходили и «Слова» не начаты
   const shown = [plan.main, ...plan.items].some((a) => a?.id === 'checkpoint');
-  const story = storyLine(progress);
   return {
     ...plan,
-    items: story ? [...plan.items, story] : plan.items,
+    back: awayDays(t),
     note: note(state, t, plan.main),
     // одна строка-предложение под кнопками «Сегодня», по приоритету: контрольная (если её нет среди шагов), затем тест слов
     offer: !shown && cp ? { id: 'checkpoint', kind: cp } : placement ? { id: 'placement' } : null,

@@ -16,6 +16,7 @@ export default function run({ check }) {
   const fresh = buildPlan({ lesson: lesson(false), deck, newLeft: 40 });
   check(fresh.main.button === 'Изучить первые 20 слов' && fresh.main.href === '#/w/verbs-1', 'новый ученик: первые 20 слов ведут в колоду 1 глаголов');
   check(ids(fresh) === 'deck,lesson' && fresh.items[0].title === 'Начать: Порядок слов', 'неначатый урок — «Начать: раздел», без «Продолжить»');
+  const reading = { href: '#/r/x', module: 'reading', name: 'Memo', n: 1, total: 24, level: 'B2+', started: false };
   const next = { ...deck, n: 2, href: '#/w/verbs-2', first: false };
   const mid = buildPlan({ due: 12, lesson: lesson(true), deck: next, newLeft: 40, quick: 20 });
   check(mid.main.button === 'Повторить 12 карточек' && mid.main.href === '#/review' && ids(mid) === 'review,lesson,quick', 'есть повторения: они главные, ниже продолжение урока и быстрое занятие');
@@ -39,12 +40,25 @@ export default function run({ check }) {
   }
   check(bad === 0, `главный шаг по порядку приоритета, второстепенные ему не противоречат (нарушений: ${bad})`);
 
+  // занятие дня
+  const coach = { done: false, started: false, count: 20, minutes: 7, parts: [], why: [], preview: null };
+  const story = { href: '#/s/1', title: 'История', sub: 'Серия 1: …' };
+  const day = buildPlan({ due: 12, lesson: lesson(true), deck: next, newLeft: 40, quick: 20, coach, story });
+  check(day.main.id === 'coach' && day.main.href === '#/today' && day.main.button === 'Начать занятие' && ids(day) === 'coach,lesson,story', 'занятие дня — главный шаг, под ним начатый урок и история');
+  check(buildPlan({ coach: { ...coach, started: true } }).main.button === 'Продолжить занятие', 'прерванное занятие — «Продолжить»');
+  check(ids(buildPlan({ coach, checkpoint: 'continue', lesson: lesson(true), story })) === 'coach,checkpoint,story' && ids(buildPlan({ coach, lesson: lesson(false), deck, newLeft: 40, reading })) === 'coach', 'вторым — только начатое: контрольная или урок');
+  const after = buildPlan({ due: 12, lesson: lesson(false), deck: next, newLeft: 40, quick: 20, coach: { done: true }, story });
+  check(ids(after) === 'lesson,coach-more,story' && after.items[0].button === 'Ещё 10 заданий' && after.items[0].href === '#/today/more', 'после занятия: урок главный, «Ещё 10 заданий» второстепенным; повторения и колоды не предлагаются');
+  check(ids(buildPlan({ coach: { done: true } })) === 'coach-more' && buildPlan({ coach: { done: true, started: true } }).main.button === 'Продолжить занятие', 'больше нечего — ещё занятие');
+
   const home = homePlan(P.fresh());
-  check(home.main.href === '#/w/verbs-1' && !home.items.some((i) => i.id === 'quick') && !('next' in home), 'homePlan нового ученика: колода, без быстрого занятия и метки «Дальше»');
+  check(home.main.id === 'coach' && home.main.button === 'Начать занятие' && home.main.count > 0 && home.main.why.length && home.main.parts.every((x) => x.kind && x.count && x.title) && home.back === null, 'новый ученик: первое занятие с объяснением');
+  const pv = home.main.preview;
+  check(pv && (pv.en ? /[a-z]/i.test(pv.en) : pv.ru) && (!pv.gap || pv.en.slice(...pv.gap) === '___'), `предложение первого задания: ${JSON.stringify(pv)}`);
   check(home.sections.words.text === '1500 слов' && home.sections.idioms.text === '190 выражений' && home.sections.general.text === '12 уроков · 120 фраз'
     && Object.values(home.sections).every((s) => !s.bar), 'неначатые разделы: объём без полоски');
   const inOrder = homePlan({ lessons: { [LESSONS[0].id]: { stars: 3, runs: 1, at: 1 } } });
-  check(inOrder.main.button === 'Продолжить: Порядок слов' && inOrder.main.sub.startsWith('Урок 2 из 8 · '), 'раздел в процессе — главный шаг продолжает его, а не уводит к словам');
+  check(inOrder.items[0].title === 'Продолжить: Порядок слов' && inOrder.items[0].sub.startsWith('Урок 2 из 8 · '), 'раздел в процессе — его продолжение сразу под занятием');
 
   const order = MODULES.find((m) => m.id === 'order');
   const one = lessonSection({ lessons: { [order.lessons[0].id]: { stars: 3 } } }, order, null);
@@ -68,7 +82,6 @@ export default function run({ check }) {
 
   // путь B2 → C1: основная программа, затем чтение, затем общий английский; контрольная — когда подошёл срок
   const gen = { ...lesson(false), module: 'general', section: 'Общий английский' };
-  const reading = { href: '#/r/x', module: 'reading', name: 'Memo', n: 1, total: 24, level: 'B2+', started: false };
   const rp = buildPlan({ lesson: lesson(false), reading, quick: 10 });
   check(ids(rp) === 'lesson,reading,quick' && rp.items[0].title === 'Читать: Memo' && rp.items[0].sub === 'Текст 1 из 24 · B2+', 'после уроков основной программы — следующий текст «Чтения»');
   check(ids(buildPlan({ lesson: gen, reading })) === 'reading,lesson', 'чтение раньше уроков «Общего английского»');

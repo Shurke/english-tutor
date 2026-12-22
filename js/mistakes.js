@@ -189,10 +189,13 @@ export function cardKind(id, level = 1) {
 // ---------- где тренировать ----------
 /** Виды, по которым упражнений в уроках нет: их тренируют карточки с таким префиксом. */
 export const CARD_KINDS = { meaning: 'w:', spelling: 'w:', idioms: 'i:', collocation: 'd:c:', 'word-form': 'd:f:' };
+// виды упражнения без ответа ученика не меняются: считаем один раз, а не заново для каждого вида
+const known = new WeakMap();
+const ownKinds = (step, lessonId) => known.get(step) ?? known.set(step, kindsOf(step, lessonId)).get(step);
 /** Упражнения вида: «x:урок:шаг» из уроков и «e:сценарий:sШаг» из переданных сценариев (js/everyday.js, SCENARIOS). */
 export function poolOf(id, scenarios = []) {
   const out = [];
-  const scan = (list, lessonId, name) => list.forEach((step, k) => { if (isExercise(step) && kindsOf(step, lessonId).includes(id)) out.push(name(k)); });
+  const scan = (list, lessonId, name) => list.forEach((step, k) => { if (isExercise(step) && ownKinds(step, lessonId).includes(id)) out.push(name(k)); });
   for (const l of LESSONS) scan(l.steps, l.id, (k) => `x:${l.id}:${k}`);
   for (const sc of scenarios) scan(sc.steps, sc.id, (k) => `e:${sc.id}:s${k}`);
   return out;

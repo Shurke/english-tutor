@@ -50,6 +50,7 @@ const firstUi = () => import('./first-ui.js');
 const readingUi = () => import('./reading-ui.js');
 const everydayUi = () => import('./everyday-ui.js');
 const storyUi = () => import('./story-ui.js');
+const coachUi = () => import('./coach-ui.js');
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -333,6 +334,7 @@ function route() {
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
   if (kind === 'checkpoint') return lazyScreen(checkpointUi, (m, host) => m.renderCheckpoint(host));
   if (kind === 'placement') return lazyScreen(placementUi, (m, host) => m.renderPlacement(host));
+  if (kind === 'today') return lazyScreen(coachUi, (m, host, mode) => m.renderCoach(host, mode));
   if (kind === 'quick') return lazyScreen(quickUi, (m, host) => m.startQuick(host));
   if (kind === 'review') return lazyScreen(reviewUi, (m, host) => m.startReview(host));
   if (kind === 'w') return lazyScreen(wordsUi, (m, host, deck) => m.startDeck(host, deck));
