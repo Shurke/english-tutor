@@ -77,7 +77,7 @@ export function renderToday(host, plan, preview) {
 export function renderOffer(host, offer) {
   host.replaceChildren(...(offer ? [h('p', { class: 'today-cp', id: 'today-cp' }, offer.id === 'checkpoint'
     ? h('a', { id: 'today-checkpoint', href: '#/checkpoint' }, offer.kind === 'continue' ? 'Продолжить контрольную' : 'Пора контрольную: 15–20 минут')
-    : h('a', { id: 'placement-offer', href: '#/placement' }, 'Знаете часть слов? Тест на 5–7 минут уберёт их из новых колод.'))] : []));
+    : h('a', { id: 'placement-offer', href: '#/placement' }, 'Знаете часть слов? Тест на 5–10 минут уберёт их из новых колод.'))] : []));
 }
 
 /** Чёрточки по числу уроков; пройденные — зелёные. */
