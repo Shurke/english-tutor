@@ -209,7 +209,7 @@ ${ex('Please send the report by Friday.', '*I was just wondering whether it migh
     transform('This result proves that the strategy works.', 'suggests', 'This', 'the strategy works.',
       ['result suggests that', 'result suggests'],
       'Prove — слишком сильно для одного результата. Suggest that — «указывает на то, что».',
-      { accept: ['result [strongly|clearly|] suggests [that|]'],
+      { accept: ['[strongly|clearly|] suggests [that|]', 'result [strongly|clearly|] suggests [that|]'],
         traps: [{ answers: ['result suggest [that|]'], say: 'This result — это it: нужна -s.' }] }),
     wordform('Your proposal is, ___, the strongest of the three.', 'ARGUE', ['arguably'],
       'Arguably — «можно утверждать, что»: мнение, которое можно обосновать.',

@@ -20,7 +20,7 @@ export default {
   'gr-present': [
     T('We are in the middle of testing the new release.', 'currently', 'We', 'the new release.', ['are currently testing'],
       'Currently стоит между вспомогательным глаголом и смысловым: are currently testing.',
-      { accept: ['are currently busy testing', 'are currently in the process of testing'],
+      { accept: ['are currently [in the middle of|in the midst of] testing', 'are currently busy testing', 'are currently in the process of testing'],
         near: [{ answers: ['currently are testing', 'are testing currently'], say: 'Понять можно, но обычное место currently — между am/is/are и глаголом.' }] }),
     C('The meeting ___ at 10 a.m. every Monday.', ['starts', 'begins'],
       'Регулярное событие по расписанию — Present Simple, в 3-м лице с -s.',

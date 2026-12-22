@@ -16,7 +16,7 @@ export default {
   objects: [
     T('I sent him the invoice.', 'to', 'I sent', '.', ['the invoice to him'],
       'Если «кому» стоит после «что», нужен предлог to: sent the invoice to him.',
-      { accept: ['that invoice to him'],
+      { accept: ['[the|that] invoice over to him', 'that invoice to him'],
         near: [{ answers: ['it to him'], say: 'Так сказать можно, но сохраните в ответе, что именно отправили.' }],
         traps: [{ answers: ['to him the invoice'], say: 'Обычный порядок: сначала что отправили, потом to + кому.' }] }),
     C('Please explain the delay ___ the client.', ['to'],

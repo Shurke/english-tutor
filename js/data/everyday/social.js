@@ -162,11 +162,11 @@ export default (s) => ({
         s.translate('Я с вами!',
           ['Count me in!', 'I’m in!', 'You can count me in!'],
           'Count me in — «рассчитывайте на меня».',
-      { accept: ['I am [coming|going] with you', 'I am so in', '[count me in|I am in|you can count me in|I am coming|I will join you|I am down|I will come with you]'] }),
+      { accept: ['I am [coming|going] with you', 'I am so in', '[count me in|I am in|you can count me in|I am coming|I will join you|I am down|I will come with you]'], near: [{ answers: ['I am with you'], say: 'Так чаще говорят «я согласен» или «я понимаю». Присоединяясь к планам, говорят с in или count me.' }] }),
         s.translate('Спасибо, что не забываешь обо мне, но я не смогу прийти.',
           ['Thanks for thinking of me, but I can’t make it.', 'Thanks for thinking of me, but I won’t be able to make it.', 'Thank you for thinking of me, but I can’t make it.'],
           'Thanks for thinking of me — тёплое начало отказа. Can’t make it — не смогу прийти.',
-      { accept: ['[thanks|thank you] for the [invite|invitation][,] but I [cannot make it|will not be able to make it|cannot come|cannot go]', '[thanks|thank you] for [thinking of|inviting] me[,] but I [cannot go|will not be able to go]', '[thanks|thank you] [so much|] for [thinking of|thinking about|remembering|including|inviting] me[,] but I [cannot make it|will not be able to make it|will not make it|cannot come|will not be able to come|cannot attend|will not be able to attend|am unable to make it]'] }),
+      { accept: ['[thanks|thank you] for keeping me in mind[,] but I [cannot make it|will not be able to make it|cannot come|will not be able to come]', '[thanks|thank you] for the [invite|invitation][,] but I [cannot make it|will not be able to make it|cannot come|cannot go]', '[thanks|thank you] for [thinking of|inviting] me[,] but I [cannot go|will not be able to go]', '[thanks|thank you] [so much|] for [thinking of|thinking about|remembering|including|inviting] me[,] but I [cannot make it|will not be able to make it|will not make it|cannot come|will not be able to come|cannot attend|will not be able to attend|am unable to make it]'] }),
       ],
     },
 
