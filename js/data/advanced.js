@@ -115,7 +115,9 @@ ${ex('*Having signed the agreement, the project can now begin. (проект н�
       { traps: [{ answers: ['having'], say: 'Клиенту не сообщили: нужен пассив.' }] }),
     wordform('The article, ___ in a hurry, contained several errors.', 'WRITE', ['written'],
       'Пассивный смысл («его написали»): причастие III written.',
-      { traps: [{ answers: ['wrote', 'writing'], say: 'Статью писали: нужна третья форма.' }] }),
+      { sentenceRu: 'Статья, написанная в спешке, содержала несколько ошибок.',
+        near: [{ answers: ['rewritten'], say: 'Это «переписанная», а на экране «написанная»: без приставки.' }],
+        traps: [{ answers: ['wrote', 'writing'], say: 'Статью писали: нужна третья форма.' }] }),
   ]);
 
   // ---------- 3. Модальные глаголы о прошлом ----------
@@ -213,7 +215,9 @@ ${ex('Please send the report by Friday.', '*I was just wondering whether it migh
         traps: [{ answers: ['result suggest [that|]'], say: 'This result — это it: нужна -s.' }] }),
     wordform('Your proposal is, ___, the strongest of the three.', 'ARGUE', ['arguably'],
       'Arguably — «можно утверждать, что»: мнение, которое можно обосновать.',
-      { traps: [{ answers: ['arguable'], say: 'Здесь нужно наречие.' }] }),
+      { sentenceRu: 'Ваше предложение, пожалуй, самое сильное из трёх.',
+        near: [{ answers: ['unarguably', 'inarguably'], say: 'Это «бесспорно», а на экране «пожалуй».' }],
+        traps: [{ answers: ['arguable'], say: 'Здесь нужно наречие.' }] }),
     pre(choose('Вы пишете коллеге замечание к черновику: текст слишком длинный. Какой вариант уместнее?', 'The draft seems a bit long; we might shorten the second section.',
       ['The draft is too long. Cut it.', 'The draft would perhaps seem possibly a bit long to some people, maybe.'],
       'Критику стоит смягчить одной-двумя пометками (seems, might) и предложить действие. Грубый вариант отталкивает, нагромождение звучит неуверенно.')),

@@ -89,7 +89,8 @@ export default {
         traps: [{ answers: ['must'], say: 'Must значит «наверняка да», а машины на месте нет.' }, { answers: ['mustn’t'], say: 'Mustn’t — это запрет, а не вывод.' }] }),
     W('It is ___ that the deadline will be extended.', 'LIKE', ['likely'],
       'Like → likely: прилагательное «вероятный» (It is likely that…).',
-      { accept: ['unlikely'] }),
+      { sentenceRu: 'Вполне вероятно, что срок продлят.',
+        near: [{ answers: ['unlikely'], say: 'По-английски возможно, но это обратный смысл: на экране «вероятно».' }] }),
   ],
   'gr-conditionals': [
     T('If you don’t sign today, we can’t keep the price.', 'unless', 'We cannot keep the price', 'today.', ['unless you sign'],
