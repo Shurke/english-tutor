@@ -108,6 +108,21 @@ const asking = (w, i) => i === 0 || WH.has(w[i - 1]) || (i <= 2 && FRONT.has(w[i
 /** Подлежащее — местоимение в начале части или после союза, где это точно не дополнение. */
 const subjectAt = (w, i) => i === 0 || /^(and|but|because|although|why|when|so)$/.test(w[i - 1]);
 
+const BE = set('am is are was were');
+const QUESTION_WORD = set('who whom where when why what how');
+
+/** Прямой вопрос без порядка вопроса: «Why you are leaving?», «Why she not called?». w — всё предложение, оно с «?» и без запятых. */
+function question(w, hit) {
+  if (!QUESTION_WORD.has(w[0])) return;
+  const s = w[0] === 'how' && w[1] === 'long' ? 2 : 1;
+  const v = w[s + 1];
+  if (!SUBJ.has(w[s]) || !/^(am|is|are|have|has|do|does|did|can|will|not)$/.test(v)) return;
+  // «How you did it?» — разговорное, не судим; «What you have is enough?» — вопрос с придаточным-подлежащим
+  if ((v === 'did' || v === 'do') && /^(how|what)$/.test(w[0])) return;
+  if (w.slice(s + 2).some((x) => /^(is|are|was|were|does|do|can|will|would|has|matters|means)$/.test(x))) return;
+  hit([s, s + 1], 'order', `В прямом вопросе глагол стоит перед подлежащим: ${w.slice(0, s).join(' ')} ${v === 'not' ? 'didn’t' : v} ${w[s] === 'i' ? 'I' : w[s]} …?`);
+}
+
 /** Ошибки одной части: [{ at: номера слов, kind, say }]. */
 function scan(w, all) {
   const out = [];
@@ -242,6 +257,59 @@ function scan(w, all) {
       hit([i, nothing(b) ? i + 1 : i + 2], 'form', `Два отрицания: с not говорят ${bad === 'nothing' ? 'anything' : 'anybody'}, а не ${bad}.`);
     }
 
+    // ---- all what we need ----
+    // «I told them all what I knew», «above all what matters» — верно: судим только в начале и после is / and / but
+    if (a === 'all' && b === 'what' && SUBJ.has(c) && (i === 0 || /^(is|was|and|but|because|that's|it's|not)$/.test(w[i - 1]))) {
+      hit([i, i + 1], 'extra', 'После all не ставят what: all we need или all that we need.');
+    }
+
+    // ---- despite he was tired ----
+    const spite = a === 'despite' ? i + 1 : a === 'in' && b === 'spite' && c === 'of' ? i + 3 : 0;
+    if (spite) {
+      const s = w[spite], v = w[spite + 1];
+      if (/^(it's|he's|she's)$/.test(s) || (SUBJ.has(s) && (BE.has(v) || /^(have|has|had|do|does|did|can|could|will|would)$/.test(v) || (PAST.has(v) && !BASE.has(v) && !NOUNY.has(v))))) {
+        hit([i, spite], 'form', 'После despite и in spite of не ставят подлежащее с глаголом: although he was… или despite being….');
+      }
+    }
+
+    // ---- did + второй вспомогательный или уже личная форма ----
+    if (DO.has(a)) {
+      // how many guests did have come
+      if (b === 'have' && /^(been|come|gone|arrived)$/.test(c) && (w[i + 3] === undefined || PREP.has(w[i + 3]))) {
+        hit([i, i + 1, i + 2], 'form', `${a} и have вместе с третьей формой не ставят: have ${c} или ${a} …, без have.`);
+      }
+      // he did paid the bill, she does is — только подлежащее-местоимение в самом начале: «all she does is» верно
+      if (i === 1 && SUBJ.has(w[0])) {
+        if (/^(is|are|was|were|has)$/.test(b)) hit([i, i + 1], 'form', `После ${a} не ставят ${b}: нужен глагол в начальной форме или только ${b}.`);
+        else if (PAST.has(b) && !BASE.has(b) && (DET.has(c) || OBJ.has(c))) hit([i, i + 1], 'form', `После ${a} — начальная форма: ${PAST.get(b)}, а не ${b}.`);
+      }
+    }
+
+    // ---- how does work this printer ----
+    if ((a === 'how' || a === 'what') && DO.has(b) && /^(look|work|cost)$/.test(c) && /^(the|your|my|our|this)$/.test(w[i + 3])
+      && w.length - i <= 6 && w.length > i + 4 && !w.slice(i + 4).some((x) => BASE.has(x))) {
+      hit([i + 2, i + 3], 'order', `Сначала подлежащее, потом глагол: ${a} ${b} ${w.slice(i + 3).join(' ')} ${c}?`);
+    }
+
+    // ---- hardly ever don't ----
+    // «saying never does not help» — never здесь не отрицает этот глагол: судим в начале части и после местоимения
+    if ((a === 'hardly' || a === 'never' || a === 'nobody') && (i === 0 || SUBJ.has(w[i - 1]))) {
+      const k = b === 'ever' ? i + 2 : i + 1;
+      // «nobody doesn't like it» говорят
+      if (DO.has(w[k]) && w[k + 1] === 'not' && !(a === 'nobody' && /^(like|love|want)$/.test(w[k + 2]))) {
+        hit([i, k + 1], 'extra', `${a === 'hardly' ? 'Hardly' : a === 'never' ? 'Never' : 'Nobody'} уже отрицает: ${w[k]} not не нужно.`);
+      }
+    }
+
+    // ---- I am really want ----
+    if (SUBJ.has(a) && /^(am|is|are)$/.test(b) && /^(really|very)$/.test(c)) {
+      const v = w[i + 3];
+      // «he is very like his father» верно: like судим только перед to
+      if (/^(want|need|know)$/.test(v) || (v === 'like' && w[i + 4] === 'to')) {
+        hit([i + 1, i + 3], 'extra', `${v} — глагол, ${b} перед ним не нужен: ${a === 'i' ? 'I' : a} really ${a === 'he' || a === 'she' || a === 'it' ? third(v) : v}.`);
+      }
+    }
+
     // ---- прочее, что неверно всегда ----
     if (a === 'more' && MORE_ER.has(b) && (c === undefined || /^(than|so|that|please|and)$/.test(c))) {
       hit([i, i + 1], 'extra', `${b} — уже сравнительная степень: more не нужно.`);
@@ -267,8 +335,11 @@ export function slips(core, pre = '', post = '') {
   const parts = clauses(tokens);
   const all = parts.flat().map((x) => x.w);
   const out = [];
+  const direct = parts.length === 1 && /\?["”»']*$/.test(tokens.at(-1) ?? '');
   for (const part of parts) {
-    for (const f of scan(part.map((x) => x.w), all)) {
+    const w = part.map((x) => x.w), found = scan(w, all);
+    if (direct) question(w, (at, kind, say) => found.push({ at, kind, say }));
+    for (const f of found) {
       if (f.at.some((k) => own(part[k].i)) && !out.some((o) => o.say === f.say)) out.push({ kind: f.kind, say: f.say, words: f.at.map((k) => part[k].w) });
     }
   }

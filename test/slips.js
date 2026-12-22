@@ -60,6 +60,26 @@ export default async function testSlips({ check }) {
     'From May to June', 'Those who did it knew the risks', 'What did the damage was the flood', 'Those who never did it went home',
     'Does the report John wrote include it', 'Doing what we can helps', 'My wife and I were there', 'We discussed about ten candidates',
     'I know how much emails stress him', 'How much people earn varies', 'We have rose bushes', 'At ten interview with HR', 'There is a lot of news', 'Let it go', 'Can he and she come', 'It is not nothing', 'I need more faster computers'];
+  // новые правила: ошибки и по десятку коварных верных предложений на каждое
+  const wrong2 = ['All what we need is time', 'Despite he was tired, he stayed', 'In spite of it is late we go', 'How many people did have come', 'He did paid the bill', 'She does is a teacher',
+    'Why you are leaving?', 'How long you have lived here?', 'Why she not called?', 'How does work this lamp?', 'What does cost your ticket?', 'I hardly ever don’t sleep', 'Nobody didn’t come', 'I am really want a break', 'They are very need help', 'I’m really like to swim'];
+  const missed2 = wrong2.filter((s) => !slips(s).length);
+  check(!missed2.length, `ещё классы ошибок названы${missed2.length ? `, кроме: ${missed2.join(' | ')}` : ''}`);
+  fine.push(
+    // all what
+    'Above all what we need is rest', 'After all what we did, he left', 'I told them all what I knew', 'First of all what we want is clarity', 'I showed you all what we had', 'Tell us all what you saw', 'He gave them all what they asked for', 'In all what I enjoyed most was the food', 'That is all we know', 'After all, what you say is true',
+    // despite
+    'Despite it being late we stayed', 'Despite what he said, we left', 'Despite the work he did, it failed', 'Despite his being tired he stayed', 'Despite it all he smiled', 'In spite of what they were told they came', 'Despite that, he was happy', 'Despite me, they won', 'Despite everything she did not quit', 'She left in spite of herself',
+    // do + форма
+    'I did have a problem', 'What he does is art', 'The work she did helped us', 'All she does is sleep', 'We did have come-and-go access', 'They did have reserved seats', 'She did paid work abroad', 'The favour Ann did made a difference', 'What I did was wrong', 'He did his best', 'She does have gone-off milk in the fridge',
+    // вопросы
+    'How you did it?', 'What you have is enough?', 'What we do matters, right?', 'Who do you think you are?', 'Why are you leaving?', 'How long have you lived here?', 'Who I am is my business', 'When I am gone, will you stay?', 'What she said is true?', 'Who can we ask?', 'Why not call her?', 'What you see is what you get?',
+    // how does look
+    'How does work affect your health?', 'How does look matter here?', 'How does this printer work?', 'How does work the next day feel after a party?', 'What does work mean to you?', 'What does cost the company money is turnover', 'How much does the ticket cost?', 'How does your new office look?', 'What work do you do?', 'How does the look of it strike you?',
+    // двойное отрицание
+    'I hardly ever eat out', 'Saying never does not help', 'How we do this?', 'I never do the dishes', 'Nobody doesn’t like cake', 'If you never try, you don’t know', 'He hardly did a thing', 'Never have I seen it', 'I can hardly not notice it', 'Nobody does it better', 'She never did like him', 'Hardly anyone doesn’t know him',
+    // am really
+    'He is very like his father', 'I am really like my mother', 'She is really in need of help', 'I am very much in the know', 'They are really wanted here', 'I am really wanting a coffee', 'He is very knowledgeable', 'We are very like-minded', 'You are really needed', 'I am very like that');
   const claimed = fine.flatMap((s) => slips(s).map((f) => `${s} → ${f.say}`));
   check(!claimed.length, `верное не трогаем${claimed.length ? `: ${claimed.join(' | ')}` : ''}`);
 }
