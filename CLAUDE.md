@@ -63,5 +63,7 @@ ruby -run -e httpd . -p 8123
 
 - Репозиторий: https://github.com/Shurke/english-tutor, основная ветка `main`.
 - CI: `.github/workflows/test.yml` запускает тесты на каждый push и PR.
-- Публикация: GitHub Pages из `main` (https://shurke.github.io/english-tutor/).
+- Публикация: GitHub Pages из `main` (https://shurke.github.io/english-tutor/) тем же workflow (job `deploy`),
+  только после успешных `test` и `ui`, примерно через 8–10 минут после push. Если тесты упали,
+  на сайте остаётся прежняя версия. Запустить публикацию вручную: «Run workflow» на `main`.
 - Сообщения коммитов короткие, по-русски или по-английски, в одном стиле с chess-tutor.

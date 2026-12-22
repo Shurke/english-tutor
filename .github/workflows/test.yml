@@ -3,6 +3,10 @@ name: test
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -25,3 +29,65 @@ jobs:
       - run: npm i --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: node test/ui.js
+
+  # Сайт публикуется только после зелёных test и ui и только из main основного репозитория.
+  deploy:
+    needs: [test, ui]
+    if: >-
+      github.repository == 'Shurke/english-tutor' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      deployments: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Старый запуск не должен затереть новый. Смотрим не только последнее успешное развёртывание:
+      # пропущенный запуск GitHub тоже записывает как успешное, и оно оказалось бы «последним».
+      - name: Не опубликована ли уже версия новее
+        id: fresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          get() {
+            curl -fsS --retry 3 --max-time 20 -H "Authorization: Bearer $GH_TOKEN" \
+              -H 'Accept: application/vnd.github+json' "$1"
+          }
+          publish=true
+          if list=$(get "$api/deployments?environment=github-pages&per_page=100"); then
+            while read -r id sha; do
+              [ "$sha" != "$GITHUB_SHA" ] || continue
+              git merge-base --is-ancestor "$GITHUB_SHA" "$sha" 2>/dev/null || continue
+              statuses=$(get "$api/deployments/$id/statuses?per_page=100") || continue
+              if jq -e 'any(.[]; .state == "success")' <<<"$statuses" >/dev/null; then
+                echo "::notice::Публикация пропущена: уже опубликован более новый коммит $sha, а это $GITHUB_SHA."
+                publish=false
+                break
+              fi
+            done < <(jq -r '.[] | "\(.id) \(.sha)"' <<<"$list")
+          else
+            echo "Не удалось узнать прошлые развёртывания, публикуем."
+          fi
+          echo "publish=$publish" >>"$GITHUB_OUTPUT"
+      - uses: actions/configure-pages@v6
+        if: steps.fresh.outputs.publish == 'true'
+      # Публикуется корень репозитория. Файлы и папки с точки в начале (.git, .github, .worktrees)
+      # в артефакт не попадают; node_modules здесь не ставится.
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.fresh.outputs.publish == 'true'
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        if: steps.fresh.outputs.publish == 'true'
