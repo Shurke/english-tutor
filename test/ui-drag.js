@@ -268,6 +268,43 @@ export default async function ({ newPage, URL0, phone, check }) {
     await p.context().close();
   }
 
+  { // стык с переводом по нажатию (js/tap-words.js): плитки слово не переводят
+    const p = await open(WORDS);
+    const known = await p.evaluate(async (words) => {
+      const { lookup } = await import('./js/tap-words.js');
+      return words.map((w, i) => (lookup(w) ? i : -1)).filter((i) => i >= 0);
+    }, WORDS);
+    const marked = () => p.evaluate(() => document.querySelectorAll('#step :is(.bank, .answer, .markup) :is(.tw, [data-card]), #step .tok[data-card]').length);
+    const card = () => p.evaluate(() => !!document.querySelector('#card')?.open);
+    const i = known[0], rest = WORDS.map((_, k) => k).filter((k) => k !== i);
+    check(known.length > 0, `среди плиток есть словарные слова (${known.map((k) => WORDS[k])})`);
+    await p.click(bankTok(i));
+    await p.click(ansTok(i));
+    await mouseDrag(p, bankTok(i), await emptySpot(p));
+    await p.waitForTimeout(400);
+    await mouseDrag(p, ansTok(i), await bankSpot(p));
+    await p.waitForTimeout(400);
+    const t = await finger(p);
+    await t.drag(bankTok(i), await emptySpot(p), { hold: 200 });
+    await p.waitForTimeout(400);
+    const a = await rect(p, ansTok(i));
+    await t.send('touchStart', [[a.cx, a.cy]]);
+    await p.waitForTimeout(1100);
+    await t.send('touchEnd', []);
+    await p.waitForTimeout(600);
+    check(!(await card()) && (await marked()) === 0 && `${await order(p)}` === '', 'нажатие, перенос и долгое касание плитки не открывают перевод');
+    for (const k of [...Array(WORDS.length).keys()]) await p.click(bankTok(k));
+    await p.waitForTimeout(200);
+    await p.click('#btn-check');
+    await p.waitForSelector('#feedback');
+    await p.waitForTimeout(400);
+    check((await p.locator('#answer.markup').count()) === 1 && (await marked()) === 0, `после ответа слова собранного предложения не помечены, как и без переноса (${rest.length + 1} слов)`);
+    await p.click('#answer');
+    await p.waitForTimeout(300);
+    check(!(await card()) && !p.errors.length, `и нажатие по нему ничего не открывает ${p.errors.join(' | ')}`);
+    await p.context().close();
+  }
+
   { // без движения — плитка встаёт сразу
     const p = await open(WORDS, { reducedMotion: 'reduce' });
     await mouseDrag(p, bankTok(1), await emptySpot(p));
