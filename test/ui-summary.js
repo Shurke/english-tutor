@@ -130,7 +130,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, pla
     const again = await p.locator('#wscreen .sum-fixed li').count(); // показанное там в списке не повторяется
     check(!/We(’|')ve allocate /.test(await p.locator('#wscreen .sum-right').allTextContents().then((x) => x.join(' '))), 'в исправленном предложении слово в нужной форме');
     check(/^(\d из 3 верно|Без ошибок: 3 из 3)$/.test(f.title) && f.back + again === due, `повторение из трёх: ${f.title}, названы ровно те, чей срок завтра (${f.back + again} из ${due})`);
-    check(!/Следующие повторения/.test(f.text), 'есть «Вернутся завтра» — строки о следующих повторениях нет');
+    check(/Следующие повторения/.test(f.text) === (due === 0), 'строка о следующих повторениях — только когда нет «Вернутся завтра»');
     await shot(p, 'review');
     await p.context().close();
   }
