@@ -75,10 +75,6 @@ export default async function run({ newPage, URL0, phone, check }) {
   await type('#form-1', 'gone');
   await next();
   await got('формы глагола', false, 'goed, gone', 'went, gone');
-  await show('word', word({ type: 'recall', stem: 'выделять' }));
-  await p.click('#btn-show');
-  await p.click('#btn-knew');
-  await got('«Помню»: только expected', true, undefined, 'allocate');
 
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
 

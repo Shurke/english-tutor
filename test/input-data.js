@@ -173,8 +173,8 @@ export default function run({ check, fail }) {
   const ids = [...PHRASES.map((x) => G.phid(x.id)), ...IDIOMS.map((x) => I.iid(x.id))];
   const rng = Q.rngFrom(7);
   const typed = ids.filter((id) => S.sourceOf(id).exercise(id, { box: 5, rng }).step?.goal === 'translate');
-  const recalled = ids.filter((id) => S.sourceOf(id).exercise(id, { box: 5, rng }).type === 'recall');
-  check(recalled.length > 0 && recalled.some((x) => x.startsWith('i:')), `«Вспомните перевод» остаётся (${recalled.length}): задания чередуются`);
+  const loose = ids.filter((id) => { const e = S.sourceOf(id).exercise(id, { box: 5, rng }); return e.type !== 'step' && e.type !== 'type' && e.kind !== 'style'; });
+  check(!loose.length, `с коробки 3 всё набирают, кроме стиля: ${loose.slice(0, 3)}`);
   check(typed.length > 0 && typed.some((x) => x.startsWith('p:')) && typed.some((x) => x.startsWith('i:')), `с коробки 3 есть перевод набором и для фраз, и для идиом (${typed.length})`);
   const low = [...PHRASES.map((x) => G.phid(x.id))].filter((id) => S.sourceOf(id).exercise(id, { box: 2, rng }).step);
   check(low.length === 0, 'в коробках 1–2 перевода набором нет');

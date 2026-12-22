@@ -13,7 +13,7 @@ const OWN_MAX = 3;
 function entryOf(id, ex, step, info) {
   const label = S.sourceOf(id)?.label(id);
   const p = phrases(id, ex, step, info);
-  // выбор русского перевода и «Помню / Не помню»: своего ответа по-английски нет, показываем само слово
+  // выбор русского перевода: своего ответа по-английски нет, показываем само слово
   if (!p.right || RU.test(p.right)) return { wrong: null, right: label?.text ?? null, ru: label?.sub ?? '' };
   const wrong = p.wrong && !RU.test(p.wrong) && p.wrong.trim().toLowerCase() !== p.right.trim().toLowerCase() ? p.wrong : null;
   return { wrong, right: p.right, ru: p.ru };

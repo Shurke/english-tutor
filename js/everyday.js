@@ -21,7 +21,7 @@ import { cloze, translate, transform, wordform } from './data/input-kit.js';
 import { isExercise, correctText } from './check.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
 import { expandPhrase } from './answer-check.js';
-import { formsOf, shuffle, overlaps, sameRu, toRecall, toTyped } from './words.js';
+import { formsOf, shuffle, overlaps, sameRu, toTyped } from './words.js';
 
 /** Новый тип шага: реплика собеседника (line, по-английски, озвучивается) и три ответа, верный ровно один. */
 const reply = (line, right, wrong, explain) => ({ ...choose('Что ответить?', right, wrong, explain), goal: 'reply', line });
@@ -186,7 +186,7 @@ registerSource('e', {
     const it = getItem(id);
     if (it.kind === 'step') return { id, type: 'step', step: it.step };
     const kind = kindForBox(box, it.group, rng), ex = makeExercise(id, kind, rng);
-    return kind === 'cloze' ? ex : toTyped(toRecall(ex, box, it.en), box, it, rng);
+    return toTyped(ex, box, it);
   },
   label: (id) => {
     const it = getItem(id);

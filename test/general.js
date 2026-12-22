@@ -76,5 +76,5 @@ export default function run({ check, fail }) {
   const state = S.load(null), id = G.phid(PHRASES[0].id);
   S.introduce(state, id, 100);
   check(S.isLive(id) && S.sourceOf(id).label(id).text === PHRASES[0].en && describe(id).module === 'phrases', 'карточка «p:» живая и видна повторению и быстрому занятию');
-  check([1, 2, 3, 5].every((box) => S.sourceOf(id).exercise(id, { box, rng: () => 0.9 })) && S.sourceOf(id).exercise(id, { box: 4, rng: () => 0.9 }).type === 'recall', 'с ростом коробки выбор сменяется вспоминанием');
+  check([1, 2, 3, 5].every((box) => S.sourceOf(id).exercise(id, { box, rng: () => 0.9 })) && S.sourceOf(id).exercise(id, { box: 4, rng: () => 0.9 }).step?.goal === 'translate', 'с ростом коробки выбор сменяется вводом');
 }

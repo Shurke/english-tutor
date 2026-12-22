@@ -14,7 +14,7 @@ export function limitFor(ex) {
     if (g === 'transform' || g === 'translate') return LONG_LIMIT_MS;
     return g === 'cloze' || g === 'wordform' ? LIMIT_MS : null;
   }
-  return LIMIT_MS; // карточки: choice, recall, type, forms
+  return LIMIT_MS; // карточки: choice, type, forms
 }
 
 /** 'fast' | 'slow' | 'late' по затраченному времени. */

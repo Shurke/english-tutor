@@ -102,7 +102,7 @@ export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, 
   if (skip) { /* ни ошибки вида, ни перелома */ } else if (!right) {
     const p = phrases(id, ex, x?.step, info);
     if (p.wrong && p.right && p.wrong.trim().toLowerCase() !== p.right.trim().toLowerCase()) L.addMiss(learner, { id, ...p, day: t });
-  } else if (!weak && !other && (exercise || level >= 2) && ex?.type !== 'recall') L.closeMiss(learner, id, t);
+  } else if (!weak && !other && (exercise || level >= 2)) L.closeMiss(learner, id, t);
 
   const seconds = elapsed(sec);
   const log = [[t, id, right ? 1 : 0, before.t, weak || skip ? 0 : before.s, level, seconds, source]];

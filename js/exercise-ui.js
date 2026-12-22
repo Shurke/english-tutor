@@ -26,12 +26,9 @@ const STYLE_ICON = { email: 'letter', spoken: 'chat', formal: 'formal' };
 export const badgeEl = (badge) => h('p', { class: `style-badge ${badge.style}` }, icon(STYLE_ICON[badge.style]), badge.text);
 
 /** Карточка после ответа: слово или выражение, значение, (стиль,) пример, замена для письма, подвох. */
-function revealCard(r, big = false) {
+function revealCard(r) {
   const word = h('b', { lang: 'en' }, r.title), sound = speakButton(r.speak ?? r.title, 'Произнести');
-  // big — «Вспомните перевод»: слово и перевод и есть ответ, они крупнее и в две строки
-  const card = h('div', { class: `wordcard${big ? ' answer-card' : ''}` },
-    ...(big ? [h('p', { class: 'wc-line' }, word, sound), r.ru ? h('p', { class: 'wc-tr' }, r.ru) : null]
-      : [h('p', { class: 'wc-line' }, word, ...(r.ru ? [' — ', r.ru] : []), sound)]).filter(Boolean));
+  const card = h('div', { class: 'wordcard' }, h('p', { class: 'wc-line' }, word, ...(r.ru ? [' — ', r.ru] : []), sound));
   if (r.badge) card.append(badgeEl(r.badge));
   if (r.why) card.append(h('p', { class: 'wc-why' }, r.why));
   if (r.ex) card.append(exampleEl(r, 'wc-ex', r.parts ?? null));
@@ -45,7 +42,7 @@ function revealCard(r, big = false) {
  * Показать упражнение в host. onAnswer(ok, info) — когда результат окончательный (здесь сохраняют прогресс): сразу после ответа,
  * а после неверного ввода — по «Дальше» или «Мой ответ тоже верный». onNext() — по «Дальше».
  * ok=false и при верном вводе с подсказкой: подсказка — это не «вспомнил».
- * info: given, expected (js/answer-info.js; при «Помню / Не помню» given нет), hinted, synonym, typo: { got, want }, disputed, near, kind — при synonym, typo, disputed и near карточка остаётся на месте (hold).
+ * info: given, expected (js/answer-info.js), hinted, synonym, typo: { got, want }, disputed, near, kind — при synonym, typo, disputed и near карточка остаётся на месте (hold).
  */
 export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
   host.replaceChildren();
@@ -113,19 +110,6 @@ export function renderExercise(host, ex, { onAnswer, onNext, last = false }) {
     host.append(dock);
     show(fb, nextBtn);
   };
-
-  if (ex.type === 'recall') { // сначала вспомнить самому, потом сверить и оценить
-    const grade = (ok) => { onAnswer(ok, answerInfo(null, ex.reveal.title)); signal(ok); onNext(); };
-    dock.append(h('button', { type: 'button', class: 'btn primary', id: 'btn-show', onclick: () => {
-      card.append(revealCard(ex.reveal, true));
-      dock.classList.add('two');
-      dock.replaceChildren(
-        h('button', { type: 'button', class: 'btn', id: 'btn-forgot', onclick: () => grade(false) }, 'Не помню'),
-        h('button', { type: 'button', class: 'btn primary', id: 'btn-knew', onclick: () => grade(true) }, 'Помню'));
-    } }, 'Показать ответ'));
-    host.append(dock);
-    return;
-  }
 
   if (ex.type === 'choice') {
     const opts = h('div', { class: 'opts', role: 'group', 'aria-label': 'Варианты ответа' });

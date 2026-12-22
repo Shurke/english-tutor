@@ -148,7 +148,6 @@ export function makeExercise(id, kind, rng = Math.random) {
 export function kindForBox(box, rng = Math.random) {
   if (box <= 1) return rng() < 0.5 ? 'en-ru' : 'cloze';
   if (box === 2) return rng() < 0.5 ? 'ru-en' : 'cloze';
-  if (box === 3) return rng() < 0.5 ? 'cloze' : 'type';
   return 'type';
 }
 
@@ -158,18 +157,17 @@ const canonical = (s) => variants(s)[0].join(' ');
 /** Верно: само слово, в том числе в другом написании (prioritise, programme) или с дефисом. */
 export const isTypedCorrect = (ex, input) => { const s = normalizeTyped(input); return s === ex.answer || (!!s && canonical(s) === canonical(ex.answer)); };
 
-/** С этой коробки узнавание по вариантам заменяется припоминанием: «Вспомните перевод» (Testing в STIC). */
-export const RECALL_BOX = 3;
-/** Выбор из вариантов → припоминание; ввод с клавиатуры и прочие упражнения остаются как есть. */
+/** С этой коробки выбора из вариантов мало: перевод набирают с клавиатуры. */
+export const TYPED_FROM = 3;
+/** Длиннее этого набирать дословно нельзя: верных переводов слишком много, остаётся выбор из вариантов. */
+export const TYPABLE_WORDS = 8;
+export const typable = (it) => !!it?.ru && expandPhrase(it.en)[0].split(/\s+/).length <= TYPABLE_WORDS;
 /**
- * Перевод набором вместо «Вспомните перевод»: русское значение → английская фраза с клавиатуры (карточки фраз и идиом с коробки 3).
- * Через раз (по rng), чтобы «Вспомните перевод» тоже оставалось. Возвращает упражнение-шаг, его рисует js/typed-ui.js.
+ * Перевод набором вместо выбора (карточки фраз и идиом с коробки 3): русское значение → английская фраза с клавиатуры.
+ * Упражнение на стиль остаётся как есть. Возвращает упражнение-шаг, его рисует js/typed-ui.js.
  */
-export const toTyped = (ex, box, it, rng = Math.random) => (box >= RECALL_BOX && it && ex?.type === 'recall' && rng() < 0.5
+export const toTyped = (ex, box, it) => (box >= TYPED_FROM && ex?.type === 'choice' && ex.kind !== 'style' && typable(it)
   ? { id: ex.id, type: 'step', kind: 'typed', item: it, step: { goal: 'translate', ru: it.ru, answers: expandPhrase(it.en), accept: it.accept, shown: it.en, note: it.note } }
-  : ex);
-export const toRecall = (ex, box, stem) => (box >= RECALL_BOX && ex?.type === 'choice' && ex.kind !== 'style'
-  ? { id: ex.id, kind: 'recall', type: 'recall', item: ex.item, prompt: 'Вспомните перевод', stem, stemLang: 'en', speak: stem, reveal: ex.reveal }
   : ex);
 
 /** Темы слов (поле topic) для группировки и сводки ошибок. */
@@ -237,7 +235,7 @@ registerSource('w', {
     if (lv === 2) return makeExercise(id, 'type', rng);
     if (lv === 3) return inSentence(id, avoid) ?? makeExercise(id, 'type', rng);
     const b = lv === 1 ? Math.min(box, 2) : box;
-    return toRecall(makeExercise(id, kindForBox(b, rng), rng), b, getWord(id)?.w);
+    return makeExercise(id, kindForBox(b, rng), rng);
   },
   label: (id) => { const it = getWord(id); return it ? { text: it.w, sub: it.ru } : null; },
 });
