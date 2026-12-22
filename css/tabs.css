@@ -1,14 +1,21 @@
-/* Нижнее меню: четыре корневых экрана. Плоская панель, активная вкладка — чернильная.
+/* Нижнее меню: четыре корневых экрана. Плавающая капсула; отметка текущей вкладки переезжает (--i задаёт :has).
    Отступ снизу учитывает safe-area (домашняя полоса iPhone). Скрыта на уроках и внутренних экранах (атрибут hidden). */
-#tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, minmax(0, 160px)); justify-content: center;
-  padding: 4px max(6px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
-  background: var(--bg); box-shadow: 0 -1px 0 var(--hair); }
-#tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 0; border-radius: var(--r-sm);
+#tabs { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr);
+  width: min(420px, calc(100% - 24px)); padding: 5px; transform: translateX(-50%); border-radius: 22px; background: var(--float); box-shadow: var(--e-float); }
+#tabs::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 17px;
+  background: var(--key); box-shadow: var(--e-key); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 160ms ease-out; }
+#tabs:has(a:nth-child(2)[aria-current="page"]) { --i: 1; }
+#tabs:has(a:nth-child(3)[aria-current="page"]) { --i: 2; }
+#tabs:has(a:nth-child(4)[aria-current="page"]) { --i: 3; }
+/* содержимое мягко гаснет под меню */
+body.has-tabs::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 39; height: calc(36px + env(safe-area-inset-bottom));
+  pointer-events: none; background: var(--bg); box-shadow: 0 -10px 22px 14px var(--bg); }
+#tabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 0; border-radius: 17px;
   font-size: 11px; font-weight: 600; color: var(--muted); }
 #tabs a[aria-current="page"] { color: var(--ink); }
 #tabs .i { width: 26px; height: 26px; }
 #tabs [data-icon] { display: grid; place-items: center; }
-body.has-tabs { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+body.has-tabs { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 
 /* значок «Настройки» в шапке «Сегодня» */
 .hero-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; color: var(--muted); border-radius: var(--r-sm); }
@@ -16,4 +23,4 @@ body.has-tabs { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 #practice .hero { padding-bottom: 14px; }
 
 /* плашки «Установить» и «Обновление» стоят над меню, а не под ним */
-body.has-tabs .banner { bottom: calc(68px + env(safe-area-inset-bottom)); }
+body.has-tabs .banner { bottom: calc(80px + env(safe-area-inset-bottom)); }

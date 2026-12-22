@@ -5,10 +5,9 @@
 .pl-ask { margin: 0 0 16px; text-align: center; color: var(--muted); }
 .pl-offer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hair-2); }
 .pl-offer .btn { margin-top: 12px; }
-.pl-offer .dock { position: static; padding: 12px 0 0; background: none; }
+.pl-offer .dock { position: static; padding: 12px 0 0; background: none; box-shadow: none; }
 .pl-line { margin: 0; }
 .pl-sum { margin: 0 0 14px; }
 .pl-sum .btn { margin-top: 10px; }
-#placement-link { margin: 12px 0; border-block: 1px solid var(--hair-2); }
-.wstats + #placement-link { margin-top: -12px; border-top: 0; } /* без кнопки между ними не должно быть двух линий подряд */
+#placement-link { margin: 12px 0; padding-inline: 16px; border-bottom: 0; }
 /* предложение теста на главном: одна строка под «Словами», не карточка */

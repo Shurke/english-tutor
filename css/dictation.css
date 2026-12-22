@@ -1,5 +1,5 @@
 /* Диктант: цвета и размеры — токены style.css. Подсветка слов — .diff в input.css. */
-.dict-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.dict-seg { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; padding: 3px; border-radius: var(--r-md); background: var(--well); box-shadow: var(--e-well); }
 .dict-seg .seg-btn { display: grid; align-content: center; min-height: 56px; font-size: 17px; line-height: 1.25; padding: 6px 8px; }
 .dict-seg small { font-size: 13px; font-weight: 400; }
 #d-step { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

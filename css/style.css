@@ -25,6 +25,7 @@
   --key: #ffffff; /* клавиша: варианты, плитки, вторые кнопки */
   --float: #ffffff; /* плавающее: меню, панель с кнопкой, всплывающее, окна */
   --well: #e8ebe8; /* углубление: поля, дорожки, переключатели */
+  --knob: #ffffff; /* ручка переключателя */
   --key-down: #f6f7f6; /* нажатая клавиша */
   --primary: var(--ink); /* заливка главной кнопки: брать через background, не background-color */
   --primary-ink: var(--bg); /* подпись главной кнопки */
@@ -150,7 +151,7 @@ h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.015em; }
 .back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; color: var(--accent); font-size: 17px; }
 .grow { flex: 1; }
 .count { color: var(--muted); font-size: 14px; min-width: 52px; text-align: right; }
-.meter { height: 8px; border-radius: var(--r-pill); background: var(--hair); overflow: hidden; margin: 6px 0; }
+.meter { height: 8px; border-radius: var(--r-pill); background: var(--well); box-shadow: var(--e-well); overflow: hidden; margin: 6px 0; }
 .meter i { display: block; height: 100%; width: 0; border-radius: var(--r-pill); background: var(--accent); transition: width .25s; }
 .stats { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 .phase { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
@@ -179,9 +180,8 @@ h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.015em; }
 .opts { display: grid; gap: 10px; }
 .opt {
   min-height: 60px; padding: 17px 18px; text-align: left; font-size: 19px; line-height: 1.35; border: 0; cursor: pointer;
-  background: var(--card); border-radius: var(--r-md); overflow-wrap: anywhere;
+  background: var(--key); box-shadow: var(--e-key); border-radius: var(--r-md); overflow-wrap: anywhere;
 }
-.opt:active:not(:disabled) { background: var(--card-2); }
 .opt:disabled { cursor: default; }
 .opt.right { background: var(--good-soft); }
 .opt.wrong { background: var(--bad-soft); }
@@ -191,15 +191,15 @@ h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.015em; }
   display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; min-height: 120px; padding: 12px;
   border-radius: var(--r-md); background: var(--card);
 }
-.answer .tok { background: var(--bg); }
+.answer .tok { background: var(--key); }
 .end-mark { align-self: center; font-size: 22px; font-weight: 600; color: var(--muted); }
 .answer.right { background: var(--good-soft); }
 .answer.wrong { background: var(--bad-soft); }
 .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; min-height: 56px; }
-.tok { min-height: 48px; padding: 8px 14px; border: 0; border-radius: var(--r-sm); cursor: pointer; background: var(--card); font-size: 19px; }
-.tok:active:not(:disabled) { background: var(--card-2); }
+.tok { min-height: 48px; padding: 8px 14px; border: 0; border-radius: var(--r-sm); cursor: pointer; background: var(--key); box-shadow: var(--e-key); font-size: 19px; }
 .tok:disabled { cursor: default; }
-.tok.ghost { visibility: hidden; }
+/* место слова, ушедшего в предложение: углубление того же размера */
+.tok.ghost { display: inline-block; color: transparent; background: var(--well); box-shadow: var(--e-well); cursor: default; user-select: none; }
 
 /* Пояснение после ответа */
 .feedback { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom)); margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--hair-2); }
@@ -217,6 +217,7 @@ h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.015em; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
   padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
   background: var(--bg);
+  box-shadow: 0 -6px 16px 2px var(--bg); /* содержимое уходит под панель мягко, а не обрезается по линии */
 }
 .dock .btn { max-width: 600px; margin: 0 auto; }
 /* проверка не уверена: у длинной подписи колонка шире, чтобы панель не росла на узком экране */
@@ -226,11 +227,18 @@ h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.015em; }
 .btn {
   display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 12px 20px;
   border: 0; border-radius: var(--r-md); font-size: 17px; font-weight: 600; cursor: pointer;
-  background: var(--card); text-align: center;
+  background: var(--key); box-shadow: var(--e-key); text-align: center;
 }
-.btn.primary { background: var(--primary); color: var(--primary-ink); }
-.btn.ghost { background: transparent; color: var(--accent); }
+.btn.primary { background: var(--primary); color: var(--primary-ink); box-shadow: var(--e-ink); }
+.btn.ghost { background: transparent; box-shadow: none; color: var(--accent); }
 .btn:disabled { opacity: .35; cursor: default; }
+.btn.primary:disabled { opacity: 1; background: var(--well); color: var(--muted); box-shadow: none; }
+
+/* Нажатая клавиша уходит на 1px вниз, тень внутрь. Без перехода: видно в том же кадре (.press ставит js/press.js по pointerdown). */
+:is(.opt, .tok:not(.ghost), .btn:not(.primary, .ghost), .seg-btn, .arr-item, .banner-btn:not(.primary)):is(:active, .press):not(:disabled) {
+  background: var(--key-down); box-shadow: var(--e-key-down); transform: translateY(1px); opacity: 1; transition: none; }
+:is(.btn.primary, .banner-btn.primary):is(:active, .press):not(:disabled) { box-shadow: inset 0 2px 4px rgb(var(--shade) / .5); transform: translateY(1px); opacity: 1; transition: none; }
+.btn.ghost:is(:active, .press):not(:disabled) { transform: translateY(1px); transition: none; }
 
 /* Итог */
 .result { text-align: center; margin-top: 24px; }
@@ -242,6 +250,7 @@ h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.015em; }
 
 @media (min-width: 700px) {
   main { padding-top: 32px; }
-  .row:hover:not(.soon), .opt:hover:not(:disabled), .tok:hover:not(:disabled) { background: var(--card-2); }
+  .row:hover:not(.soon) { background: var(--card); }
+  .opt:hover:not(:disabled, .press, :active), .tok:hover:not(:disabled, .ghost, .press, :active) { background: var(--key-down); }
 }
 @media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
