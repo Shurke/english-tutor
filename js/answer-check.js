@@ -7,6 +7,7 @@
 // Кроме answers у шага могут быть accept (шаблоны, засчитываются, не показываются сами по себе), near и traps: { answers, say, exact? };
 // формат шаблонов «[a|b c|]» — js/answer-graph.js.
 import { canon } from './normalize-en.js';
+import { slips } from './grammar-slips.js';
 import { compile, accepts, align } from './answer-graph.js';
 import { diagnose, typoOk, sameLemma, adverbOf, ELSEWHERE } from './answer-diag.js';
 
@@ -227,7 +228,7 @@ function trapSpot(input, traps, answers, say) {
         if (i >= 0) seq.forEach((_, j) => found.add(i + j));
         return i >= 0;
       });
-      if (all) return found;
+      if (all) return Object.assign(found, { words: new Set([...found].map((i) => u[i])) });
     }
   }
   return null;
@@ -246,16 +247,36 @@ const asTyped = (input) => (words) => {
   }
   return words.replace(/\bi\b/g, 'I');
 };
+const latin = (s) => s.toLowerCase().match(/[a-z’']+/g) ?? [];
+/** say не добавляет к пояснению ловушки ничего нового. */
+const repeats = (say, trap) => say === ELSEWHERE || (latin(say).length > 0 && latin(say).every((w) => latin(trap.say).includes(w)));
 /** Ловушка уже объясняет своё место: вторым пояснением идёт только ошибка из другого. */
 const withTrap = (diag, trap, rest) => {
   if (!trap) return diag;
   const { also, ...main } = diag;
   // ошибка названа ловушкой: «не совпало» и повтор того же другими словами рядом лишние
-  const latin = (s) => s.toLowerCase().match(/[a-z’']+/g) ?? [];
-  const again = (say) => say === ELSEWHERE || (latin(say).length > 0 && latin(say).every((w) => latin(trap.say).includes(w)));
-  if (main.say && again(main.say)) delete main.say;
-  return rest?.say && !again(rest.say) ? { ...main, also: { kind: rest.kind, say: rest.say, ...(rest.sure === false ? { sure: false } : {}) } } : main;
+  if (main.say && repeats(main.say, trap)) delete main.say;
+  return rest?.say && !repeats(rest.say, trap) ? { ...main, also: { kind: rest.kind, say: rest.say, ...(rest.sure === false ? { sure: false } : {}) } } : main;
 };
+
+// ---------- общие правила рядом с разбором по образцу ----------
+const shown = ({ words: _, ...d }) => d;
+/**
+ * Рядом с ловушкой — только вторым пояснением. Без неё правило заменяет разбор, кроме случая, когда разбор по образцу
+ * уверенно называет нужную форму того же слова (he arrive, а в образце arrived).
+ */
+function withSlips(diag, trap, wrong) {
+  if (!wrong.length) return diag;
+  const [first, second] = wrong.map(shown);
+  if (trap) {
+    const extra = wrong.map(shown).find((w) => !repeats(w.say, trap));
+    return extra ? { ...diag, also: extra } : diag;
+  }
+  if (diag.sure !== false && diag.kind === 'form' && diag.say?.startsWith('Нужна другая форма') && wrong[0].words.some((w) => diag.say.includes(`а не «${w}»`))) {
+    return second ? { ...diag, also: second } : diag;
+  }
+  return { ...first, ...(second ? { also: second } : {}) };
+}
 
 // ---------- проверка шага ----------
 /** Список допустимых ответов шага. */
@@ -299,7 +320,7 @@ export function stripSides(step, input) {
 /**
  * Проверить ответ на шаг (transform / cloze / wordform / translate или карточка-перевод).
  * Если ученик напечатал и готовое начало или конец, они срезаются: сначала сверяется ввод как есть, потом остаток.
- * Порядок: answers и accept → near → traps → опечатка → общий разбор.
+ * Порядок: answers и accept → near → ловушка дословно → ошибки, неверные всегда (js/grammar-slips.js) → ловушка по месту → опечатка → разбор.
  * → { ok, typo: { got, want } | null, best, diff, keyMissing, core, near: { say } | null, trap: { say } | null, diag: { kind, say?, sure?, also? } | null }; sure: false — причина не доказана, тренер её не записывает
  * ok — засчитано; typo — засчитано с опечаткой (только translate); best/diff — для неверного ответа; core — ввод без начала и конца.
  * near — верный английский, но тренируем другое (не ошибка: повторный ввод); diag — вид ошибки (js/answer-diag.js).
@@ -319,14 +340,18 @@ export function checkAnswer(step, input) {
   if (near) return { ...res, near: { say: near.say } };
   const base = sd.core || String(input ?? '');
   let trap = step.traps?.find((t) => find(t.answers)), inTrap = new Set();
+  // неверное в любом предложении называем, не сверяясь с образцом
+  const sides = sidesOf(step);
+  let wrong = trap ? [] : slips(base, sides.pre, sides.post);
   if (!trap) { // кроме типичной ошибки в ответе есть другая: узнаём ловушку по месту, где она расходится с верным ответом
     for (const t of step.traps ?? []) {
       if (t.exact) continue; // только дословно: по месту такая ловушка путает причину
       const at = trapSpot(base, t.answers, all, t.say);
-      if (at) { trap = t; inTrap = at; break; }
+      // общее правило о тех же словах точнее догадки по месту
+      if (at && !wrong.some((w) => w.words.some((x) => at.words.has(x)))) { trap = t; inTrap = at; break; }
     }
   }
-  if (!trap) {
+  if (!trap && !wrong.length) {
     const typo = step.goal === 'translate' || step.typo ? findTypo(base, all) : null;
     if (typo) return { ...res, ok: true, typo };
   }
@@ -335,7 +360,9 @@ export function checkAnswer(step, input) {
   const fits = (list) => all.some((a) => accepts(graphOf(a), list));
   const inARow = (list) => all.some((a) => follows(graphOf(a), list));
   const diag = (skip) => diagnose(step, n, keyMissing, skip, fits, asTyped(input), inARow);
-  return { ...res, best: n?.answer ?? answers[0] ?? '', diff: n?.diff ?? null, keyMissing, trap: trap ? { say: trap.say } : null, diag: withTrap(diag(), trap, inTrap.size ? diag(inTrap) : null) };
+  const main = withTrap(diag(), trap, inTrap.size ? diag(inTrap) : null);
+  return { ...res, best: n?.answer ?? answers[0] ?? '', diff: n?.diff ?? null, keyMissing, trap: trap ? { say: trap.say } : null,
+    diag: keyMissing ? main : withSlips(main, trap, wrong) };
 }
 
 // ---------- фразы и идиомы: «touch base (with sb)», «chase sb/sth up», «a / b» ----------

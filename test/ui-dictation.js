@@ -29,7 +29,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
 
   const p = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
   await p.addInitScript(MOCK);
-  const shot = async (name) => { await p.waitForTimeout(300); await p.screenshot({ path: join(SHOTS, `dictation-${name}.png`) }); };
+  const shot = async (name) => { await p.screenshot({ path: join(SHOTS, `dictation-${name}.png`), animations: 'disabled' }); };
   const spoken = () => p.evaluate(() => window.__spoken);
   await p.goto(URL0 + '#/practice');
   await p.click('[data-tool="dictation"]');
