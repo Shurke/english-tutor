@@ -2,8 +2,6 @@
 .typed-step { gap: 12px; }
 .tf-text { margin: 0; font-size: 26px; line-height: 1.4; overflow-wrap: anywhere; }
 .tf-ru { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; margin-bottom: 8px; }
-.tf-key { margin: 0; color: var(--muted); font-size: 15px; }
-.tf-key b { color: var(--ink); font-size: 17px; letter-spacing: .02em; padding: 2px 8px; border-radius: var(--r-sm); background: var(--accent-soft); }
 .tf-side { margin: 0; font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; }
 .tf-row { display: flex; align-items: baseline; gap: 4px; }
 .tf-row .typed { flex: 1; min-width: 0; }

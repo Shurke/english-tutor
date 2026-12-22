@@ -1,7 +1,7 @@
 // Задание, которое откроется первым: его инструкция и предложение для «Сегодня» — те же, что на экране задания. Без DOM.
 import * as S from './srs.js';
 import { rngFrom, arrange, describe } from './quick.js';
-import { TYPED_TASK, ORDER_TASK, REPLY_TASK, FIX_TASK } from './task-text.js';
+import { TYPED_TASK, givenWord, ORDER_TASK, REPLY_TASK, FIX_TASK } from './task-text.js';
 
 /** Один ключ — одно и то же упражнение: на «Сегодня» и на открывшемся экране. */
 export function seededRng(key) {
@@ -28,9 +28,9 @@ function fromStep(st) {
   if (goal === 'translate') return plain(st.task ?? TYPED_TASK.translate, st.ru);
   if (goal === 'cloze' || goal === 'wordform') {
     const [before, after] = st.text.split('___');
-    return gapped(st.task ?? TYPED_TASK[goal], before, after, st.sentenceRu);
+    return gapped(st.task ?? TYPED_TASK[goal].replace('{w}', givenWord(st)), before, after, st.sentenceRu);
   }
-  if (goal === 'transform') return plain(st.task ?? TYPED_TASK.transform, st.text);
+  if (goal === 'transform') return plain(st.task ?? TYPED_TASK.transform.replace('{w}', givenWord(st)), st.text);
   if (goal === 'reply') return plain(REPLY_TASK, st.line);
   if (goal === 'fix') return plain(FIX_TASK, st.bad);
   if (goal === 'upgrade') return plain(st.task, st.text);

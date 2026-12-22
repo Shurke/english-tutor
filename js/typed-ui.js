@@ -1,6 +1,7 @@
 // Шаги с вводом ответа с клавиатуры: transform, cloze, wordform, translate (и перевод карточек фраз и идиом).
 // Проверка — js/answer-check.js. Вызывается из step-ui.js; данные шагов описаны в начале js/lessons.js.
 import { h } from './dom.js';
+import { TYPED_TASK, givenWord } from './task-text.js';
 import { checkAnswer, answersOf } from './answer-check.js';
 import { reasonInfo } from './answer-attempt.js';
 import { correctText } from './check.js';
@@ -24,12 +25,11 @@ export function transformLines(step, input) {
     step.after && !punctOnly ? ' ' : null, step.after && !punctOnly ? side(step.after) : null)];
 }
 
-const TASK = {
-  transform: 'Перепишите предложение с тем же смыслом. Впишите только пропущенную часть, данное слово не меняйте.',
-  cloze: 'Вставьте одно слово',
-  wordform: 'Образуйте нужную форму слова из заглавных букв',
-  translate: 'Переведите на английский',
-};
+/** Инструкция шага; данное слово стоит прямо в ней и читается подряд. */
+export function taskLine(step) {
+  const [a, b] = TYPED_TASK[step.goal].split('{w}');
+  return h('p', { class: 'task' }, ...(b === undefined ? [a] : [a, h('b', { lang: 'en' }, givenWord(step)), b]));
+}
 
 const bare = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -48,17 +48,15 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
   const id = formId();
   const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check', form: id }, 'Проверить');
   const dock = h('div', { class: 'dock' }, check);
-  const body = [h('p', { class: 'task' }, step.task ?? TASK[goal])];
+  const body = [step.task ? h('p', { class: 'task' }, step.task) : taskLine(step)];
 
   if (goal === 'transform') {
     body.push(h('p', { class: 'tf-text', lang: 'en' }, step.text),
       step.ask ? h('p', { class: 'tf-hint' }, step.ask) : null,
-      h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.key.toUpperCase())),
       ...transformLines(step, input));
   } else if (goal === 'cloze' || goal === 'wordform') {
     const [a, b] = step.text.split('___');
     body.push(h('p', { class: 'tf-text cloze-line', lang: 'en' }, a, input, b),
-      goal === 'wordform' ? h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.base)) : null,
       step.hint ? h('p', { class: 'tf-hint' }, step.hint) : null,
       step.sentenceRu ? h('p', { class: 'tf-hint' }, step.sentenceRu) : null);
   } else {

@@ -6,17 +6,12 @@ import { sessionBar } from './session-bar.js';
 import { summary } from './summary-ui.js';
 import { mark } from './pen.js';
 import { correctText } from './check.js';
-import { transformLines } from './typed-ui.js';
+import { transformLines, taskLine } from './typed-ui.js';
 import BANK from './data/checkpoint.js';
 import * as C from './checkpoint.js';
 import { formatDay } from './placement.js';
 
 const BACK = '#/progress';
-const TASK = {
-  transform: 'Перепишите предложение с тем же смыслом. Впишите только пропущенную часть, данное слово не меняйте.',
-  cloze: 'Вставьте одно слово',
-  wordform: 'Образуйте нужную форму слова из заглавных букв',
-};
 const inputProps = (extra) => ({
   type: 'text', class: 'typed', lang: 'en', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false',
   enterkeyhint: 'next', ...extra,
@@ -59,7 +54,7 @@ function intro(host, hist, run) {
     return;
   }
   host.append(h('p', { class: 'sub' }, `Вариант ${variant}. ${items.length} заданий, 15–20 минут.`),
-    h('p', { class: 'pl-text' }, 'Тридцать коротких заданий: перефразирование, пропуск слова, словообразование. Затем текст и пять вопросов к нему.'),
+    h('p', { class: 'pl-text' }, 'Тридцать коротких заданий: сказать то же другими словами, вставить слово или нужную форму слова. Затем текст и пять вопросов к нему.'),
     h('p', { class: 'pl-text' }, 'Подсказок нет, верные ответы появятся только в конце. Задания из контрольной не попадают в повторение. Можно закрыть экран и вернуться: ответы сохраняются.'),
     h('div', { class: 'actions' },
       h('button', { type: 'button', class: 'btn primary', id: 'cp-start', onclick: () => {
@@ -90,14 +85,13 @@ function play(host, run, items) {
     const step = items[i].step, goal = step.goal;
     const gap = goal !== 'transform';
     const input = h('input', inputProps({ id: 'typed', 'aria-label': gap ? 'Пропущенное слово' : 'Ваш ответ по-английски', ...(gap ? { class: 'typed gap-input', size: 10 } : {}) }));
-    const kids = [h('p', { class: 'task' }, TASK[goal])];
+    const kids = [taskLine(step)];
     if (goal === 'transform') {
-      kids.push(h('p', { class: 'tf-text', lang: 'en' }, step.text), step.ask ? h('p', { class: 'tf-hint' }, step.ask) : null, h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.key.toUpperCase())),
+      kids.push(h('p', { class: 'tf-text', lang: 'en' }, step.text), step.ask ? h('p', { class: 'tf-hint' }, step.ask) : null,
         ...transformLines(step, input));
     } else {
       const [a, b] = step.text.split('___');
       kids.push(h('p', { class: 'tf-text cloze-line', lang: 'en' }, a, input, b),
-        goal === 'wordform' ? h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.base)) : null,
         step.hint ? h('p', { class: 'tf-hint' }, step.hint) : null,
         step.sentenceRu ? h('p', { class: 'tf-hint' }, step.sentenceRu) : null);
     }
