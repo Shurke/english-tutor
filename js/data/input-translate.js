@@ -12,7 +12,7 @@ export default {
         traps: [{ answers: ['[could|can|would|will] you [please|] send me the report until Friday'], say: 'Срок «не позднее пятницы» — это by. Until значит «всё время до».' }] }),
     R('Буду признателен, если вы подтвердите получение.',
       ['I would appreciate it if you could confirm receipt.', 'I would be grateful if you could confirm receipt.', 'I would appreciate your confirmation of receipt.'],
-      'I would appreciate it if you could… — вежливая просьба. После appreciate нужно it.',
+      'I would appreciate it if you could… — вежливая просьба. Если дальше идёт if, после appreciate нужно it.',
       { accept: ['I would [appreciate|greatly appreciate|really appreciate] [a|your|a quick|] confirmation of receipt', 'I would be [grateful|very grateful] for [a|your|] confirmation of receipt', 'I [would|will] [greatly|really|] appreciate it if you [could|would] [please|] [confirm|acknowledge] receipt [of this email|]', 'I would [greatly|really|] appreciate it if you [could|would] [please|] [confirm|acknowledge] that you [have|] received [it|this|this email|my email]', 'I [would|will] be [very|truly|] [grateful|thankful] if you [could|would|] [please|] [confirm|acknowledge] receipt [of this email|]', 'I would be [very|] [grateful|thankful] if you [could|would] [confirm|acknowledge] that you [have|] received [it|this|this email]', 'I would [really|] appreciate it if you confirmed receipt', 'I would be [very|] [grateful|thankful] if you confirmed receipt'],
         traps: [{ answers: ['I would appreciate if you [could|would|] confirm receipt'], say: 'После appreciate нужно дополнение it.' }] }),
   ],

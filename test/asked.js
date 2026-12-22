@@ -9,6 +9,7 @@ import PHRASES from '../js/data/phrases.js';
 import IDIOMS from '../js/data/idioms.js';
 import { rngFrom } from '../js/quick.js';
 import { formsOf } from '../js/word-forms.js';
+import { spoken } from '../js/speak.js';
 
 // своя, а не из js/depth.js: тест должен идти и на коде, где разбор ещё показывал первый вариант
 const straight = (s) => String(s).replace(/’/g, "'");
@@ -71,6 +72,7 @@ export default function run({ check }) {
     other(ex, ex.options[ex.answer]);
   }
 
+  check(spoken('chase sb/sth up') === 'chase somebody or something up' && spoken('touch base (with sb)') === 'touch base (with somebody)', 'голос не читает sb и sth по буквам');
   check(cards > 100, `сочетаний с несколькими верными словами: ${cards}`);
   check(!phrase.length, `показанная фраза содержит спрошенный ответ (${phrase.length}) ${phrase.slice(0, 4).join('; ')}`);
   check(!sound.length, `звук содержит спрошенный ответ (${sound.length}) ${sound.slice(0, 4).join('; ')}`);
