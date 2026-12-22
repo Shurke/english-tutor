@@ -29,6 +29,7 @@ const placementUi = () => import('./placement-ui.js');
 const myUi = () => import('./myphrases-ui.js');
 const dictUi = () => import('./dictation-ui.js');
 const checkpointUi = () => import('./checkpoint-ui.js');
+const cpReviewUi = () => import('./checkpoint-review-ui.js');
 const topicsUi = () => import('./topics-ui.js');
 const firstUi = () => import('./first-ui.js');
 const readingUi = () => import('./reading-ui.js');
@@ -287,6 +288,7 @@ function route() {
     return id === 'first' ? lazyScreen(firstUi, (m, host) => m.renderFirst(host)) : lazyScreen(topicsUi, (m, host) => m.renderSpheres(host));
   }
   if (kind === 'progress') return lazyScreen(progressUi, (m, host, id) => m.renderProgress(host, id));
+  if (kind === 'checkpoint' && (id === 'review' || id === 'work')) return lazyScreen(cpReviewUi, (m, host) => m.renderCheckpointReview(host));
   if (kind === 'checkpoint') return lazyScreen(checkpointUi, (m, host) => m.renderCheckpoint(host));
   if (kind === 'placement') return lazyScreen(placementUi, (m, host) => m.renderPlacement(host));
   if (kind === 'today') return lazyScreen(coachUi, (m, host, mode) => m.renderCoach(host, mode));
