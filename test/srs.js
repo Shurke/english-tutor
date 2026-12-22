@@ -64,7 +64,8 @@ export async function run() {
   const q = S.dueIds(st, T);
   check(q.length === 4 && q[0] === 't:a' && q[1] === 't:d' && new Set(q.slice(2)).size === 2 && q.slice(2).every((x) => x === 't:b' || x === 't:f'), `просроченные первыми, дальше сегодняшние: ${q.join(' ')}`);
   check(JSON.stringify(S.dueIds(st, T)) === JSON.stringify(q), 'порядок внутри дня стабилен');
-  check(S.dueIds(st, T, 2).join() === 't:f,t:d', `не помещаются: сначала те, что ещё можно спасти: ${S.dueIds(st, T, 2).join()}`);
+  check(S.dueIds(st, T, 2).join() === 't:b,t:a', `не помещаются: сначала те, где повторение даст больше всего: ${S.dueIds(st, T, 2).join()}`);
+  check(S.dueIds(st, T, 1).join() === 't:f', `завал больше трёх порций: сначала те, что ещё можно спасти: ${S.dueIds(st, T, 1).join()}`);
   check(S.dueCount(st, T) === 4, 'dueCount считает всех, без лимита');
   const s0 = S.stats(st, T);
   check(JSON.stringify(s0) === JSON.stringify({ total: 6, learned: 1, learning: 5, dueToday: 4, dueTomorrow: 1 }), `stats: ${JSON.stringify(s0)}`);
