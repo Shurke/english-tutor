@@ -37,7 +37,7 @@ export function showA2hsHint() {
   el.className = 'card hint'; el.id = 'a2hs-hint'; el.setAttribute('aria-label', 'Установка на экран «Домой»');
   const p = document.createElement('p');
   p.append('Добавьте на экран «Домой»: нажмите «Поделиться» в Safari и выберите ', Object.assign(document.createElement('b'), { textContent: '«На экран “Домой”»' }), '. Приложение откроется без адресной строки и будет работать офлайн.');
-  el.append(p, btn('Понятно', 'banner-btn primary', () => {
+  el.append(p, btn('Понятно', 'banner-btn', () => {
     try { localStorage.setItem(A2HS_KEY, '1'); } catch { /* ignore */ }
     el.remove();
   }));

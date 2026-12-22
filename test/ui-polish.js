@@ -187,6 +187,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     await p.goto(URL0);
     check(await visible(p, '#a2hs-hint'), 'iPhone, Safari, не установлено: подсказка на главном экране');
     check((await p.locator('#a2hs-hint button').count()) === 1, 'подсказка закрывается кнопкой');
+    check(await p.evaluate(() => getComputedStyle(document.querySelector('#a2hs-hint button')).backgroundColor === 'rgba(0, 0, 0, 0)'), 'кнопка подсказки текстовая, без заливки');
     await p.click('#a2hs-hint button');
     check(!(await p.locator('#a2hs-hint').count()) && (await p.evaluate(() => localStorage.getItem('english-tutor-a2hs'))) === '1', 'после закрытия подсказка исчезает и помнится');
     await p.reload();

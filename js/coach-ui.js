@@ -103,7 +103,7 @@ function result(host, s) {
   // идентификаторы заданий берём из хода занятия: он переживает перезагрузку
   const seen = new Set(s.results.map((r) => r.id));
   summary({
-    host, sub: 'Занятие', total: n, right: ok, ids: { title: 'coach-done' }, since: mem.startedAt,
+    host, total: n, right: ok, ids: { title: 'coach-done' }, since: mem.startedAt,
     own: mem.own(), fixed: mem.fixed(), turned: turnedToday(seen, mem.fixedIds()), back: mem.back(state, t, wrong),
     extra: [lesson ? h('p', { class: 'sum-note sum-lesson' }, h('a', { id: 'coach-lesson', href: `#/l/${lesson.id}` }, `Урок: ${lesson.title}`)) : null],
     next: more ? { label: CS.moreLabel(more), id: 'coach-more', onclick: () => renderCoach(host, 'more') } : nextStep(),
