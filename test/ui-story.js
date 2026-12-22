@@ -180,7 +180,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   await go(t, '#/s/8', '#st-input-w8');
   check((await t.locator('#st-input-w8').evaluate((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))) >= 4, 'поле письма не меньше 4 строк');
   await t.focus('#st-input-w8');
-  await t.waitForTimeout(900);
+  await t.waitForFunction(() => document.querySelector('#st-input-w8').getBoundingClientRect().bottom < 844 * 0.6, null, { timeout: 5000 }).catch(() => {}); // не поднялось — скажет проверка
   check((await t.locator('#st-input-w8').evaluate((e) => e.getBoundingClientRect().bottom)) < 844 * 0.6, 'при фокусе поле поднимается над клавиатурой');
   await t.fill('#st-input-w8', 'Vera Rusk had a daughter.\nHer name is Denise.');
   await t.click('#st-send-w8');

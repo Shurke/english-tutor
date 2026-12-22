@@ -1,6 +1,6 @@
 // Git-хуки из scripts/: во временном репозитории, где test/run.js и test/ui.js заменены заглушками.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,7 @@ export default ({ check }) => {
     cpSync(SCRIPTS, join(repo, 'scripts'), { recursive: true });
     // заглушки: падают, если в js/app.js есть соответствующее слово
     for (const [name, word] of [['run', 'BROKEN'], ['ui', 'UGLY']]) {
-      put(`test/${name}.js`, `if (require('fs').readFileSync('js/app.js', 'utf8').includes('${word}')) { console.log('✗ ${name}'); process.exit(1); }\n`);
+      put(`test/${name}.js`, `require('fs').appendFileSync(${JSON.stringify(join(base, `${name}.args`))}, process.argv.slice(2).join(' ') + '\\n');\nif (require('fs').readFileSync('js/app.js', 'utf8').includes('${word}')) { console.log('✗ ${name}'); process.exit(1); }\n`);
     }
     put('js/app.js', 'ok\n');
     put('node_modules/playwright/package.json', '{}');
@@ -67,6 +67,18 @@ export default ({ check }) => {
     check(!passes('push', '-q', 'origin', 'main'), 'pre-push: в main с падающим ui.js не уходит');
     put('js/app.js', 'fine\n');
     check(commit() && passes('push', '-q', 'origin', 'main'), 'pre-push: исправленный коммит уходит в main');
+    const uiArgs = () => readFileSync(join(base, 'ui.args'), 'utf8').trim().split('\n');
+    check(uiArgs().every((a) => a === '--jobs 4'), 'pre-push: ui.js запускается с --jobs 4; ui.js, не знающий аргумента, идёт целиком');
+    const tree = git('rev-parse', 'HEAD^{tree}').trim();
+    check(existsSync(join(repo, '.git/test-passed/ui', tree)), 'pre-push: прошедшее дерево запомнено');
+
+    // ui.js убит или вышел с ошибкой без слова «✗» — дерево не запоминается
+    put('test/ui.js', "process.kill(process.pid, 'SIGKILL');\n");
+    check(commit() && !passes('push', '-q', 'origin', 'main'), 'pre-push: убитый ui.js не пропускает');
+    check(!existsSync(join(repo, '.git/test-passed/ui', git('rev-parse', 'HEAD^{tree}').trim())), 'pre-push: непрошедшее дерево не запомнено');
+    put('test/ui.js', "console.log('Playwright не найден');\n");
+    check(commit() && !passes('push', '-q', 'origin', 'main'), 'pre-push: «Playwright не найден» не пропускает');
+    git('checkout', '-q', 'HEAD~2', '--', 'test/ui.js');
     put('js/app.js', 'more\n');
     check(commit() && !passes('push', '-q', 'origin', 'main'), 'pre-push: без подъёма VERSION в main не уходит');
     version(3);
