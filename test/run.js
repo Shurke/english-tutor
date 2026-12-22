@@ -239,6 +239,7 @@ for (const m of ['./memory.js', './mistakes.js', './learner.js', './coach.js', '
 
 await (await import('./shown.js')).default({ check }); // «Правильно:» — знаки и заглавные
 await (await import('./trust.js')).default({ check, fail }); // проверка ответов: шаблоны, разбор, спорные
+await (await import('./patterns.js')).default({ check, fail }); // шаблоны accept не порождают неверный английский
 
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);
