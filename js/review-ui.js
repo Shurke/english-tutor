@@ -5,6 +5,8 @@ import { getState, today } from './srs-store.js';
 import './words.js'; // регистрирует источник карточек «w:»
 import './idioms.js'; // и «i:»
 import './depth.js'; // и «d:» (глубина слов)
+import { homePlan, nextRepeat } from './plan.js';
+import * as P from './progress.js';
 import './irregular.js'; // и «g:» (неправильные глаголы)
 import './phrases.js'; // и «p:» (разговорные фразы)
 import './everyday.js'; // и «e:» (повседневный английский)
@@ -29,6 +31,8 @@ function nextText(state, t) {
   return k === 1 ? `завтра: ${n}` : `через ${k} ${plural(k, 'день', 'дня', 'дней')}: ${n}`;
 }
 
+const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+
 /** Сессия повторения. Неверные карточки возвращаются в конец сессии один раз (в расписание это не влияет). */
 export function startReview(host) {
   syncNow();
@@ -36,10 +40,14 @@ export function startReview(host) {
   const ids = S.dueIds(state, t);
   const bar = () => h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/practice', 'aria-label': 'Назад' }, icon('back'), 'Практика'));
   if (!ids.length) {
-    host.replaceChildren(bar(), h('div', { class: 'card result' },
-      h('h2', {}, 'Всё повторено'),
-      h('p', {}, 'Сейчас карточек к повторению нет.'),
-      h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/practice' }, 'К практике'))));
+    const started = Object.keys(state.cards).length > 0;
+    const step = started ? null : homePlan(P.load(read(P.KEY))).main; // новичку — главный шаг с «Сегодня»
+    host.replaceChildren(bar(), h('div', { class: 'card result empty', id: 'review-empty' },
+      h('h2', {}, started ? 'Всё повторено' : 'Повторение'),
+      h('p', {}, started ? nextRepeat(state, t) || 'Сейчас карточек к повторению нет.' : 'Появится, когда вы выучите первые слова.'),
+      h('div', { class: 'actions' }, step
+        ? h('a', { class: 'btn primary', id: 'review-start', href: step.href }, step.button)
+        : h('a', { class: 'btn primary', href: '#/practice' }, 'К практике'))));
     return;
   }
   // чередование: блоки и типы вперемешку, путаемые пары рядом

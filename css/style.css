@@ -192,6 +192,8 @@ h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.015em; }
 .result { text-align: center; margin-top: 24px; }
 .result .pen.tick { margin: 0 auto; }
 .result p { color: var(--muted); }
+.result.empty { margin-top: 0; text-align: left; } /* пустые экраны выровнены как остальные */
+.result.empty h2 { font-size: 28px; line-height: 1.15; letter-spacing: -.02em; }
 .actions { display: grid; gap: 10px; margin-top: 18px; }
 
 @media (min-width: 700px) {

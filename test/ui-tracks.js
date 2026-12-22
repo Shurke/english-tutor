@@ -15,7 +15,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
       && (await p.locator('#course-story').evaluate((e) => e.getBoundingClientRect().bottom < document.querySelector('#track-base').getBoundingClientRect().top)), 'сериал — отдельной строкой первым, над «Базой»');
     check((await p.locator('#tools [data-tool]').evaluateAll((e) => e.map((x) => x.dataset.tool))).join() === 'quick,review,dictation,my', 'в «Практике» нет того, что есть в направлениях');
     check((await p.locator('#course .card .card, #course .track .card').count()) === 0 && (await p.locator('.track').evaluateAll((e) => e.every((x) => getComputedStyle(x).borderTopWidth === '0px'))), 'направления разделены отступами, без рамок');
-    check((await p.locator('[data-module="general"] b').textContent()) === 'Повседневный английский' && (await p.getAttribute('[data-module="general"]', 'href')) === '#/m/general', 'строка «Повседневный английский» ведёт на модуль общего английского');
+    check((await p.locator('[data-module="general"] b').textContent()) === 'Повседневный английский' && (await p.getAttribute('[data-module="general"]', 'href')) === '#/m/general', 'строка «Повседневный английский» ведёт на модуль');
     check(await noOverflow(p), 'главный без горизонтальной прокрутки');
     check(!(await p.locator('[data-track-row="sphere"]').count()), '«Примеры к словам» нет в «Курсе»: это настройка');
     await p.goto(URL0 + '#/spheres');
@@ -74,7 +74,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     check((await p.locator('.pick-note').textContent()) === 'Можно выбрать несколько или ни одной.' && await p.getByRole('checkbox', { checked: true }).count() === 1
       && new Set(await p.locator('.tick-row').evaluateAll((e) => e.map((x) => Math.round(x.querySelector('.txt').getBoundingClientRect().height)))).size === 1, `${width}: строки одной высоты, это флажки`);
     await p.click('#first-next');
-    check((await p.textContent('.firstrun h1')) === 'С чего начнём?' && (await p.getAttribute('#first-placement', 'href')) === '#/placement'
+    check((await p.textContent('.firstrun h1')) === 'С чего начать?' && (await p.getAttribute('#first-placement', 'href')) === '#/placement'
       && (await p.locator('#first-placement').evaluate((e) => e.offsetHeight)) <= 60 && (await p.getAttribute('#first-words', 'href')) === '#/w/verbs-1' && (await p.locator('.firstrun .btn.primary').count()) === 1 && await skip(), 'третий экран: тест слов, первые слова, просмотр');
     await p.click('#first-look');
     await p.waitForSelector('#home[data-ready]');

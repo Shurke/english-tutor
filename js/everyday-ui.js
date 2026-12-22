@@ -55,7 +55,7 @@ export function renderEveryday(host, hash) {
 // ---------- блоки ----------
 function renderBlocks(host) {
   const prog = loadProg(), state = getState();
-  host.replaceChildren(bar('#/m/general', 'Общий английский'), h('h2', {}, 'Повседневный английский'),
+  host.replaceChildren(bar('#/m/general', 'Повседневный английский'), h('h2', {}, 'Сценарии'),
     h('p', { class: 'sub' }, 'Быт, поездки и общение: сценарии с диалогами, словами и практикой.'));
   const box = h('div', { class: 'list', 'data-list': 'blocks' });
   E.BLOCKS.forEach((b, i) => {
@@ -71,7 +71,7 @@ function renderBlocks(host) {
 // ---------- сценарии блока ----------
 function renderBlock(host, b) {
   const prog = loadProg(), state = getState(), lessonsProg = loadLessons();
-  host.replaceChildren(bar(ROOT, 'Повседневный английский'), h('h2', {}, b.title), h('p', { class: 'sub' }, b.summary));
+  host.replaceChildren(bar(ROOT, 'Сценарии'), h('h2', {}, b.title), h('p', { class: 'sub' }, b.summary));
   if (b.scenarios.length) {
     const box = h('div', { class: 'list', 'data-list': 'scenarios' });
     b.scenarios.forEach((sc, i) => {
@@ -286,7 +286,7 @@ function renderPractice(host, b, sc) {
     track.set(session.i, session.queue.length);
     window.scrollTo(0, 0);
     body.replaceChildren();
-    if (session.phase !== 'main') body.append(h('p', { class: 'phase' }, 'Повторяем упражнения, где были ошибки'));
+    if (session.phase !== 'main') body.append(h('p', { class: 'phase' }, 'Ещё раз упражнения, где были ошибки'));
     if (step.goal === 'read') {
       body.append(h('div', { class: 'theory', html: step.text }), h('div', { class: 'dock' }, h('button', { type: 'button', class: 'btn primary', id: 'btn-next', onclick: next }, 'Дальше')));
       return;
@@ -295,7 +295,7 @@ function renderPractice(host, b, sc) {
     body.append(inner);
     renderStepExercise(inner, step, {
       onNext: next,
-      wrongNote: session.phase === 'main' ? 'Это упражнение повторим в конце.' : null,
+      wrongNote: session.phase === 'main' ? 'Это упражнение повторится в конце.' : null,
       onAnswer: (ok, info = {}) => {
         track.mark(ok || isWeak(info));
         memory.note(E.sid(sc.id, currentIndex(session)), ok, info, { step });

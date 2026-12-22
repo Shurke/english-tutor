@@ -2,11 +2,11 @@
 // Ход колоды — js/deck-ui.js, упражнения — js/exercise-ui.js.
 import { h, plural } from './dom.js';
 import * as S from './srs.js';
+import { deckRow } from './deck-row.js';
 import { getState, today } from './srs-store.js';
 import { decks, deckById, deckProgress, totalPhrases, getPhrase, makeExercise, findPhrase } from './phrases.js';
 import { speakButton, exampleEl } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
-import { icon } from './icons.js';
 import { shuffle } from './words.js';
 
 const nPhrases = (n) => `${n} ${plural(n, 'фраза', 'фразы', 'фраз')}`;
@@ -14,17 +14,15 @@ const nPhrases = (n) => `${n} ${plural(n, 'фраза', 'фразы', 'фраз'
 export function renderPhrases(host) {
   const state = getState();
   const due = S.dueCount(state, today());
-  host.replaceChildren(bar('#/m/general', 'Общий английский'), h('h2', {}, 'Разговорные фразы'),
+  host.replaceChildren(bar('#/m/general', 'Повседневный английский'), h('h2', {}, 'Разговорные фразы'),
     h('p', { class: 'sub' }, `${nPhrases(totalPhrases())} по ситуациям. Изученные возвращаются в повторении на сегодня.`));
-  if (due > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review' }, `Повторить сегодня (${due})`));
+  if (S.stats(state, today(), 'p:').dueToday > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review' }, `Повторить сегодня (${due})`));
   const box = h('div', { class: 'list', 'data-list': 'situations' });
   for (const d of decks()) {
     const p = deckProgress(state, d);
     const done = p.introduced === p.total;
-    box.append(h('a', { class: `row${done ? ' done' : ''}`, href: `#/p/${d.id}`, 'data-deck': d.id },
-      done ? h('span', { class: 'ico' }, icon('check')) : null,
-      h('span', { class: 'txt' }, h('b', {}, d.title), h('small', {}, nPhrases(d.ids.length))),
-      h('span', { class: 'end' }, p.introduced === 0 ? null : `выучено ${p.learned} / ${p.total}`)));
+    box.append(deckRow({ attrs: { href: `#/p/${d.id}`, 'data-deck': d.id }, done, title: d.title, sub: nPhrases(d.ids.length),
+      end: p.introduced === 0 ? null : `выучено ${p.learned} / ${p.total}` }));
   }
   host.append(box);
 }

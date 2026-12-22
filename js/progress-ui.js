@@ -69,7 +69,7 @@ function wordsBlock(cards) {
   const noun = (n) => plural(n, 'слово или выражение', 'слова и выражения', 'слов и выражений');
   return [h('section', { class: 'pg', id: 'pg-wall' },
     h('p', { class: 'pg-lead', id: 'pg-lead' }, solid ? `${solid} ${noun(solid)} вы запомнили надолго` : `Вы учите ${total} ${noun(total)}`),
-    h('p', { class: 'sub pg-note' }, 'Чем темнее слово, тем крепче вы его помните. Нажмите на слово, чтобы открыть карточку.'),
+    h('p', { class: 'sub pg-note' }, 'Чем жирнее слово, тем крепче вы его помните. Нажмите на слово, чтобы открыть карточку.'),
     ...wallEl(cards))];
 }
 
@@ -240,7 +240,7 @@ function renderSections(host) {
   const state = getState();
   const progress = P.load(read(P.KEY));
   const words = W.LISTS.map((l) => ({ title: l.title, s: listStats(state, l.items.map((x) => W.wid(x.w))) }));
-  const depth = DP.KINDS.map((k) => ({ title: `Глубина: ${k.title.toLowerCase()}`, s: listStats(state, DP.idsOf(k)) }));
+  const depth = DP.KINDS.map((k) => ({ title: k.title, s: listStats(state, DP.idsOf(k)) }));
   const themes = I.decks().map((d) => ({ title: d.title, s: listStats(state, d.ids) }));
   const all = sumStats(themes.map((x) => x.s));
   const lessons = (id, mods) => section(`pg-lessons-${id}`, 'Уроки', h('ul', { class: 'pg-list' }, ...mods.map((m) => {
@@ -254,7 +254,7 @@ function renderSections(host) {
     track('base', 'База',
       sub(lessons('base', modulesOf('base').filter((m) => m.lessons.length))),
       sub(section('pg-words', 'Слова', placementEl(), legend(), h('ul', { class: 'pg-list' }, ...words.map((x) => statRow(x.title, x.s))))),
-      sub(section('pg-depth', 'Глубина слов', h('ul', { class: 'pg-list' }, ...depth.map((x) => statRow(x.title, x.s))))),
+      sub(section('pg-depth', 'Сочетания и формы слов', h('ul', { class: 'pg-list' }, ...depth.map((x) => statRow(x.title, x.s))))),
       sub(section('pg-verbs', 'Неправильные глаголы', h('ul', { class: 'pg-list' }, statRow('Все глаголы', listStats(state, V.decks().flatMap((d) => d.ids)))))),
       sub(section('pg-phrases', 'Разговорные фразы', h('ul', { class: 'pg-list' }, statRow('Все ситуации', listStats(state, G.decks().flatMap((d) => d.ids)))))),
       sub(topicsEl(state))),

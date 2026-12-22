@@ -2,28 +2,26 @@
 // Колоды и упражнения идут через js/deck-ui.js и js/exercise-ui.js. Маршруты в app.js: #/depth/<вид> и #/depth/<вид>/<номер колоды>.
 import { h, plural, mixed } from './dom.js';
 import * as S from './srs.js';
+import { deckRow } from './deck-row.js';
 import { getState, today } from './srs-store.js';
 import { KINDS, kindById, decks, deckById, progressOf, idsOf, getItem, makeExercise, filled, fill, formEntries, typedOk, TYPED_READY } from './depth.js';
 import { speakButton } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
 import { shuffle } from './words.js';
-import { icon } from './icons.js';
 
-export const BLOCK_TITLE = 'Глубина: коллокации, формы слова, похожие слова, официальный стиль';
+export const BLOCK_TITLE = 'Сочетания и формы слов';
 const unit = (k, n) => `${n} ${plural(n, ...k.unit)}`;
 
 /** Блок для экрана «Слова»: четыре вида с прогрессом. */
-export function depthBlock() {
+export function depthBlock({ heading = true } = {}) {
   const state = getState();
   const box = h('div', { class: 'list', id: 'depth-block', 'data-list': 'depth' });
   for (const k of KINDS) {
     const p = progressOf(state, idsOf(k));
-    box.append(h('a', { class: `row${p.introduced === p.total ? ' done' : ''}`, href: `#/depth/${k.id}`, 'data-depth': k.id },
-      p.introduced === p.total ? h('span', { class: 'ico' }, icon('check')) : null,
-      h('span', { class: 'txt' }, h('b', {}, k.title), h('small', {}, ...mixed(k.sub))),
-      h('span', { class: 'end' }, p.introduced === 0 ? unit(k, p.total) : `выучено ${p.learned} / ${p.total}`)));
+    box.append(deckRow({ attrs: { href: `#/depth/${k.id}`, 'data-depth': k.id }, done: p.introduced === p.total, title: k.title,
+      sub: mixed(k.sub), end: p.introduced === 0 ? unit(k, p.total) : `выучено ${p.learned} / ${p.total}` }));
   }
-  return h('section', { class: 'depth-section' }, h('h3', { class: 'depth-title' }, BLOCK_TITLE), box);
+  return h('section', { class: 'depth-section' }, heading ? h('h3', { class: 'depth-title' }, BLOCK_TITLE) : null, box);
 }
 
 /** Страница вида: колоды по 15 единиц. */
@@ -39,10 +37,8 @@ export function renderDepthKind(host, kindId) {
   const list = h('div', { class: 'list', 'data-list': k.id });
   for (const d of decks(k.id)) {
     const p = progressOf(state, d.ids), done = p.introduced === p.total;
-    list.append(h('a', { class: `row${done ? ' done' : ''}`, href: `#/depth/${k.id}/${d.n}`, 'data-deck': d.id },
-      done ? h('span', { class: 'ico' }, icon('check')) : null,
-      h('span', { class: 'txt' }, h('b', {}, `Колода ${d.n}`), h('small', { lang: 'en' }, preview(d))),
-      h('span', { class: 'end' }, p.introduced === 0 ? unit(k, d.ids.length) : `выучено ${p.learned} / ${p.total}`)));
+    list.append(deckRow({ attrs: { href: `#/depth/${k.id}/${d.n}`, 'data-deck': d.id }, done, title: `Колода ${d.n}`,
+      sub: preview(d), subProps: { lang: 'en' }, end: p.introduced === 0 ? unit(k, d.ids.length) : `выучено ${p.learned} / ${p.total}` }));
   }
   host.append(list);
 }
@@ -107,5 +103,5 @@ export function renderDepth(host, hash = location.hash) {
   const [, , kindId, n] = hash.split('/');
   if (n) return startDepthDeck(host, kindId, Number(n));
   if (kindById(kindId)) return renderDepthKind(host, kindId);
-  host.replaceChildren(bar('#/m/words', 'Слова'), h('h2', {}, 'Глубина слов'), depthBlock());
+  host.replaceChildren(bar('#/m/words', 'Слова'), h('h2', {}, BLOCK_TITLE), depthBlock({ heading: false }));
 }

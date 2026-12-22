@@ -23,7 +23,7 @@ export function runDeck(host, spec) {
   const state = getState(), t = today();
   const fresh = spec.ids.filter((id) => !state.cards[id]);
   if (fresh.length && S.newLeft(state, t) <= 0) {
-    host.replaceChildren(bar(spec.backHref), h('div', { class: 'card result' },
+    host.replaceChildren(bar(spec.backHref), h('div', { class: 'card result empty' },
       h('h2', {}, 'Лимит на сегодня'),
       h('p', {}, `За день можно начать не больше ${S.NEW_PER_DAY} новых карточек (слова, идиомы, фразы и глаголы вместе): так они лучше запоминаются. Повторите то, что подошло по сроку, а новую колоду откройте завтра.`),
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: spec.backHref }, 'К спискам'))));
@@ -56,7 +56,7 @@ export function runDeck(host, spec) {
     body.classList.remove('enter');
     const inner = h('div');
     body.replaceChildren(inner);
-    if (s.retry) body.prepend(h('p', { class: 'phase' }, 'Повторяем то, где были ошибки'));
+    if (s.retry) body.prepend(h('p', { class: 'phase' }, 'Ещё раз то, где были ошибки'));
     const ex = spec.make(s.id, s.kind);
     renderExercise(inner, ex, {
       onAnswer: (ok, info = {}) => {

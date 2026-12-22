@@ -180,11 +180,18 @@ function note(state, t, main) {
   }
   if (st.dueToday) return '';
   if (!st.total) return main?.first ? 'Завтра эти слова вернутся на повторение.' : '';
-  const day = S.nextDueDay(state, t);
-  if (day === null) return 'Всё повторено.';
-  const k = day - t, n = S.forecast(state, t, k + 1)[k];
-  return `Всё повторено. Следующие повторения — ${k === 1 ? 'завтра' : `через ${k} ${plural(k, 'день', 'дня', 'дней')}`}: ${n}.`;
+  return allDone(state, t);
 }
+
+/** Когда вернутся карточки: «Следующие повторения — завтра: 2.» или пусто, если ничего не запланировано. */
+export function nextRepeat(state, t) {
+  const day = S.nextDueDay(state, t);
+  if (day === null) return '';
+  const k = day - t, n = S.forecast(state, t, k + 1)[k];
+  return `Следующие повторения — ${k === 1 ? 'завтра' : `через ${k} ${plural(k, 'день', 'дня', 'дней')}`}: ${n}.`;
+}
+
+export const allDone = (state, t) => ['Всё повторено.', nextRepeat(state, t)].filter(Boolean).join(' ');
 
 /** Строка сериала на «Сегодня»: если есть что читать и серия начата или уже было хотя бы одно занятие. */
 function storyLine(progress) {

@@ -32,7 +32,7 @@ export default function run({ check }) {
   check(build(stateWith(12, T), served).items.every((x) => x.role !== 'weak' || !ids.includes(x.id)), 'предложение, показанное меньше 14 дней назад, не берётся');
 
   const pile = build(stateWith(60, T - 10, 30), weakArticles());
-  check(pile.parts.new === 0 && pile.why.includes('Новых слов сегодня нет: сначала разберём накопившиеся повторения.'), 'просрочено три занятия: нового нет, и это сказано');
+  check(pile.parts.new === 0 && pile.why.includes('Новых слов сегодня нет: сначала нужно разобрать накопившиеся повторения.'), 'просрочено три занятия: нового нет, и это сказано');
   check(/^Сегодня \d+ (слово и выражение|слова и выражения|слов и выражений) на повторение: выбран\S+ те?.*пора освежить\.$/.test(pile.why[0]) && !/60|забыли/.test(pile.why.join(' ')), `названо только сегодняшнее, без общего числа: ${pile.why[0]}`);
   const news = [20, 40, 60].map((n) => build(stateWith(n, T), weakArticles()).parts.new);
   check(news.join() === '3,2,0', `нового плавно меньше: при 20, 40 и 60 просроченных — ${news.join(', ')}`);

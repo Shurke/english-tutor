@@ -8,6 +8,7 @@ import { readHistory, summary } from './placement.js';
 import { speakButton, exampleEl } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
 import { icon } from './icons.js';
+import { deckRow } from './deck-row.js';
 import { depthBlock } from './depth-ui.js';
 import { orderForSpheres } from './topics.js';
 
@@ -20,12 +21,12 @@ export function renderWordsModule(host) {
   const st = S.stats(state, t, 'w:');
   host.replaceChildren(bar('#/course'), h('h2', {}, 'Слова'),
     h('p', { class: 'sub' }, 'Глаголы, существительные и прилагательные B2–C1 для рабочей переписки'));
-  host.append(h('div', { class: 'wstats card' },
+  if (st.total) host.append(h('div', { class: 'wstats card' },
     h('div', {}, h('b', {}, st.learned), h('small', {}, 'выучено')),
     h('div', {}, h('b', {}, st.learning), h('small', {}, 'в процессе')),
     h('div', {}, h('b', {}, st.dueToday), h('small', {}, 'на сегодня'))));
   const due = S.dueCount(state, t);
-  if (due > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review', id: 'words-review' }, `Повторить сегодня (${due})`));
+  if (st.dueToday > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review', id: 'words-review' }, `Повторить сегодня (${due})`));
   const left = S.newLeft(state, t);
   if (left < S.NEW_PER_DAY) host.append(h('p', { class: 'stats', id: 'new-left' }, left > 0 ? `Новых слов на сегодня можно ещё ${left}.` : 'Лимит новых слов на сегодня исчерпан — повторение важнее. Продолжайте завтра.'));
 
@@ -60,10 +61,8 @@ export function renderWordsModule(host) {
       const p = deckProgress(state, d);
       const first = getWord(d.ids[0]).w, lastW = getWord(d.ids[d.ids.length - 1]).w;
       const done = p.introduced === p.total;
-      box.append(h('a', { class: `row${done ? ' done' : ''}`, href: `#/w/${d.id}`, 'data-deck': d.id },
-        done ? h('span', { class: 'ico' }, icon('check')) : null,
-        h('span', { class: 'txt' }, h('b', {}, `Колода ${d.n}`), h('small', { lang: 'en' }, `${first} … ${lastW}`)),
-        h('span', { class: 'end' }, p.introduced === 0 ? nWords(d.ids.length) : `выучено ${p.learned} / ${p.total}`)));
+      box.append(deckRow({ attrs: { href: `#/w/${d.id}`, 'data-deck': d.id }, done, title: `Колода ${d.n}`,
+        sub: `${first} … ${lastW}`, subProps: { lang: 'en' }, end: p.introduced === 0 ? nWords(d.ids.length) : `выучено ${p.learned} / ${p.total}` }));
     }
     lists.append(box);
   }
@@ -75,7 +74,7 @@ export function wordCard(item, listPos) {
     h('p', { class: 'wc-meta' }, h('span', {}, listPos), h('span', { class: 'lvl' }, item.lvl)),
     h('div', { class: 'stem' }, h('span', { class: 'stem-text', lang: 'en' }, item.w), speakButton(item.w, 'Произнести слово')),
     h('p', { class: 'wc-ru' }, item.ru));
-  if (item.unc) card.append(h('p', { class: 'unc' }, 'Неисчисляемое: без a/an и без -s. Считаем так: a piece of ', item.w, '.'));
+  if (item.unc) card.append(h('p', { class: 'unc' }, 'Неисчисляемое: без a/an и без -s. Говорят так: a piece of ', item.w, '.'));
   card.append(
     h('div', { class: 'wc-exbox' }, exampleEl(item), speakButton(item.ex, 'Прослушать пример'), h('p', { class: 'wc-exru' }, item.exRu)),
     h('p', { class: 'wc-colhead' }, 'Словосочетания'),

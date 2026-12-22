@@ -1,7 +1,7 @@
 // Интерфейс неправильных глаголов: колоды по группам форм (#/irregular) и новая колода (#/g/<колода>).
 import { h, plural } from './dom.js';
-import { icon } from './icons.js';
 import * as S from './srs.js';
+import { deckRow } from './deck-row.js';
 import { getState, today } from './srs-store.js';
 import { GROUPS, decks, deckById, deckProgress, totalVerbs, getVerb, makeExercise, example, formsLine, groupOf } from './irregular.js';
 import { speakButton } from './exercise-ui.js';
@@ -14,19 +14,17 @@ export function renderIrregular(host) {
   const state = getState(), t = today();
   const st = S.stats(state, t, 'g:');
   host.replaceChildren(bar('#/course'), h('h2', {}, 'Неправильные глаголы'),
-    h('p', { class: 'sub' }, `${nVerbs(totalVerbs())} из рабочей переписки. Колоды собраны по тому, какие формы совпадают.`),
-    h('p', { class: 'stats', id: 'verbs-stats' }, `Выучено: ${st.learned} · в процессе: ${st.learning} · на сегодня: ${st.dueToday}`));
+    h('p', { class: 'sub' }, `${nVerbs(totalVerbs())} из рабочей переписки. Колоды собраны по тому, какие формы совпадают.`));
+  if (st.total) host.append(h('p', { class: 'stats', id: 'verbs-stats' }, `Выучено: ${st.learned} · в процессе: ${st.learning} · на сегодня: ${st.dueToday}`));
   const due = S.dueCount(state, t);
-  if (due > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review' }, `Повторить сегодня (${due})`));
+  if (st.dueToday > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review' }, `Повторить сегодня (${due})`));
   const all = decks();
   for (const g of GROUPS) {
     const box = h('div', { class: 'list', 'data-group': g.id });
     for (const d of all.filter((x) => x.group === g)) {
       const p = deckProgress(state, d);
-      box.append(h('a', { class: `row${p.introduced === p.total ? ' done' : ''}`, href: `#/g/${d.id}`, 'data-deck': d.id },
-        p.introduced === p.total ? h('span', { class: 'ico' }, icon('check')) : null,
-        h('span', { class: 'txt' }, h('b', {}, `Колода ${d.n}`), h('small', { lang: 'en' }, d.ids.map((id) => getVerb(id).base).join(', '))),
-        h('span', { class: 'end' }, p.introduced === 0 ? null : `выучено ${p.learned} / ${p.total}`)));
+      box.append(deckRow({ attrs: { href: `#/g/${d.id}`, 'data-deck': d.id }, done: p.introduced === p.total, title: `Колода ${d.n}`,
+        sub: d.ids.map((id) => getVerb(id).base).join(', '), subProps: { lang: 'en' }, end: p.introduced === 0 ? null : `выучено ${p.learned} / ${p.total}` }));
     }
     host.append(h('h3', { class: 'group-title' }, g.title), h('p', { class: 'sub group-sample', lang: 'en' }, g.sample), box);
   }

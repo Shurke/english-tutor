@@ -209,7 +209,11 @@ export default async function run({ browser, URL0, newPage, phone }) {
   {
     const p = await newPage(view);
     await p.goto(URL0 + '#/review');
-    check((await p.textContent('#wscreen')).includes('Всё повторено'), 'без карточек экран повторения сообщает, что всё повторено');
+    check((await p.textContent('#wscreen')).includes('Появится, когда вы выучите первые слова') && (await p.locator('#review-start').textContent()) === 'Изучить первые 20 слов', 'без карточек экран повторения зовёт выучить первые слова');
+    await p.goto(URL0 + '#/m/words');
+    await p.waitForSelector('[data-deck="verbs-1"]');
+    check((await p.locator('#wscreen .wstats, #words-review').count()) === 0 && (await p.locator('[data-deck="verbs-1"] .go').count()) === 1, 'новичку без счётчиков и кнопки повторения, у колоды стрелка');
+    await p.goto(URL0 + '#/review');
     const t = today();
     await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: { 'w:allocate': { box: 5, due: t, seen: 5, lapses: 0, last: t - 30, s: 35, d: 5, lv: 2 } }, newDay: 0, newCount: 0 })), t);
     await p.reload();

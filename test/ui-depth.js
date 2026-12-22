@@ -59,15 +59,15 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     const p = await newPage(view);
     await p.goto(URL0 + '#/m/words');
     await p.waitForSelector('#depth-block');
-    check((await p.textContent('.depth-title')) === 'Глубина: коллокации, формы слова, похожие слова, официальный стиль', 'на экране «Слова» блок «Глубина…»');
+    check((await p.textContent('.depth-title')) === 'Сочетания и формы слов', 'на экране «Слова» блок «Сочетания и формы слов»');
     check((await p.locator('#depth-block a[data-depth]').count()) === 4, 'в блоке четыре строки');
-    check((await p.textContent('#depth-block')).includes('200 коллокаций') && (await p.textContent('#depth-block')).includes('60 пар'), 'в строках видно число единиц');
+    check((await p.textContent('#depth-block')).includes('200 сочетаний') && (await p.textContent('#depth-block')).includes('60 пар'), 'в строках видно число единиц');
     check(await noOverflow(p), 'блок помещается в 390px');
     await p.screenshot({ path: join(SHOTS, 'depth-words.png') });
 
     await p.click('a[data-depth="colloc"]');
-    await p.waitForFunction(() => document.querySelector('#wscreen h2')?.textContent === 'Коллокации');
-    check((await p.locator('[data-deck]').count()) === 14 && (await p.textContent('#wscreen h2')) === 'Коллокации', 'вид «Коллокации»: 14 колод');
+    await p.waitForFunction(() => document.querySelector('#wscreen h2')?.textContent === 'Сочетания слов');
+    check((await p.locator('[data-deck]').count()) === 14 && (await p.textContent('#wscreen h2')) === 'Сочетания слов', 'вид «Сочетания слов»: 14 колод');
     await p.screenshot({ path: join(SHOTS, 'depth-colloc.png') });
     await p.click('[data-deck="colloc-1"]');
     await p.waitForSelector('#w-step');
@@ -94,7 +94,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     check(Object.keys(st.cards).length === 15 && Object.keys(st.cards).every((id) => id.startsWith('d:c:') && st.cards[id].box === 1), '15 коллокаций в повторениях, коробка 1');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.goto(URL0 + '#/depth/colloc');
-    await p.waitForFunction(() => document.querySelector('#wscreen h2')?.textContent === 'Коллокации');
+    await p.waitForFunction(() => document.querySelector('#wscreen h2')?.textContent === 'Сочетания слов');
     check((await p.textContent('[data-deck="colloc-1"] .end')).includes('0 / 15'), 'в списке колод виден прогресс «выучено 0 / 15»');
     await p.context().close();
   }
@@ -162,7 +162,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     check(done === 5, 'повторение: пять карточек d: отвечены верно');
     await p.goto(URL0 + '#/progress/sections');
     await p.waitForSelector('#pg-words');
-    check((await p.textContent('#pg-depth')).includes('Глубина: коллокации') && (await p.locator('#pg-depth .pg-row').count()) === 4, 'в «Прогрессе» четыре строки глубины, считаются как слова');
+    check((await p.textContent('#pg-depth')).includes('Сочетания слов') && (await p.locator('#pg-depth .pg-row').count()) === 4, 'в «Прогрессе» четыре строки сочетаний и форм, считаются как слова');
     check(await noOverflow(p), 'прогресс помещается в 390px');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();

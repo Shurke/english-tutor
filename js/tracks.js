@@ -2,7 +2,7 @@
 // Каждый модуль и инструмент стоит ровно в одном направлении; в «Инструментах» остаётся то, чего нет в направлениях.
 import { MODULES } from './lessons.js';
 
-/** Куда ведёт строка «Повседневный английский» в «Базе». Сейчас это модуль «Общий английский»; агент everyday меняет только эту функцию. */
+/** Куда ведёт строка «Повседневный английский» в «Базе». Это модуль с тем же названием; агент everyday меняет только эту функцию. */
 export const everydayHref = () => '#/m/general';
 
 /**
@@ -14,7 +14,7 @@ export const TRACKS = [
     { type: 'module', id: 'order' },
     { type: 'module', id: 'grammar' },
     { type: 'link', id: 'verbs', href: '#/irregular', title: 'Неправильные глаголы', sub: 'Три формы, карточки с повторением' },
-    { type: 'module', id: 'general', title: 'Повседневный английский', href: everydayHref },
+    { type: 'module', id: 'general', href: everydayHref },
     { type: 'module', id: 'words' },
   ] },
   { id: 'work', title: 'Профессия', rows: [

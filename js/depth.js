@@ -11,7 +11,7 @@ export const TYPED_READY = true;
 export const TYPED_BOX = 3;
 
 export const KINDS = [
-  { id: 'colloc', code: 'c', title: 'Коллокации', sub: 'с каким словом сочетается', unit: ['коллокация', 'коллокации', 'коллокаций'], items: D.colloc },
+  { id: 'colloc', code: 'c', title: 'Сочетания слов', sub: 'с чем сочетается слово: make a decision', unit: ['сочетание', 'сочетания', 'сочетаний'], items: D.colloc },
   { id: 'family', code: 'f', title: 'Формы слова', sub: 'decide, decision, decisive', unit: ['семейство', 'семейства', 'семейств'], items: D.family },
   { id: 'pair', code: 'p', title: 'Похожие слова', sub: 'affect и effect', unit: ['пара', 'пары', 'пар'], items: D.pair },
   { id: 'register', code: 'r', title: 'Официальный стиль', sub: 'get и obtain', unit: ['выражение', 'выражения', 'выражений'], items: D.register },

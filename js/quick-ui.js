@@ -24,7 +24,7 @@ export function startQuick(host, seed = Date.now(), now = () => Date.now()) {
   const done = new Set(Object.keys(P.load(read(P.KEY)).lessons).filter(lessonById));
   if (isBlank(state, done)) {
     const first = LESSONS[0];
-    host.replaceChildren(bar(), h('div', { class: 'card result', id: 'quick-empty' },
+    host.replaceChildren(bar(), h('div', { class: 'card result empty', id: 'quick-empty' },
       h('h2', {}, 'Пока нечего тренировать'),
       h('p', {}, `Быстрое занятие собирается из того, что вы уже проходили. Начните с урока «${first.title}».`),
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: `#/l/${first.id}` }, 'Пройти первый урок'),

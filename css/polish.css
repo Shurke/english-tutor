@@ -53,6 +53,7 @@
 
 /* ---------- строки ---------- */
 .row > .go { flex: none; display: grid; color: var(--muted); }
+.row > .mark { flex: none; display: grid; }
 
 /* «Курс»: название, объём и чёрточки по числу уроков (пройденные — ручкой) или сплошная линия */
 #course .track { margin-top: 28px; }

@@ -76,7 +76,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     const p = await newPage(view);
     await p.goto(URL0 + '#/practice');
     check((await p.locator('#practice .row b').allTextContents()).join() === 'Быстрое занятие,Повторение,Диктант,Мои фразы', '«Практика»: быстрое занятие, повторение, диктант, мои фразы');
-    check((await p.textContent('#review-summary')) === 'Всё повторено', 'повторение без очереди: «Всё повторено»');
+    check((await p.textContent('#review-summary')) === 'Появится, когда вы выучите первые слова', 'повторение у новичка: появится после первых слов');
     await p.goto(URL0 + '#/course');
     check((await p.locator('#course h2').allTextContents()).join() === 'База,Профессия,Продвинутый уровень' && (await p.locator('#course [data-tool="check"]').count()) === 1 && (await p.locator('#practice [data-tool="check"]').count()) === 0, '«Курс»: три раздела; «Проверить мой текст» только в «Профессии»');
     const dup = await p.evaluate(() => { const h = [...document.querySelectorAll('#course a.row, #practice a.row')].map((a) => a.getAttribute('href')); return h.length - new Set(h).size; });
@@ -117,9 +117,9 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     const p = await newPage(view);
     check((await open(p, '#/m/zzz')).on === 'home', 'неизвестный модуль ведёт на «Сегодня»');
     await p.goto(URL0 + '#/m/general');
-    check((await p.locator('#lessons [data-lesson]').count()) > 0 && (await p.locator('#everyday-link').count()) === 1, '#/m/general открывается, в нём вход в «Повседневный английский»');
+    check((await p.locator('#lessons [data-lesson]').count()) > 0 && (await p.locator('#everyday-link').count()) === 1, '#/m/general открывается, в нём вход в сценарии');
     await p.goto(URL0 + '#/everyday');
-    check((await p.locator('#wscreen h2, #wscreen h1').first().textContent()).includes('Повседневный') && !(await barState(p)).shown, '#/everyday открывается без меню');
+    check((await p.locator('#wscreen h2, #wscreen h1').first().textContent()).includes('Сценарии') && !(await barState(p)).shown, '#/everyday открывается без меню');
     await p.goto(URL0 + '#/course');
     check((await p.getAttribute('[data-module="general"]', 'href')) === '#/m/general', 'строка «Повседневный английский» ведёт по everydayHref()');
     await p.context().close();

@@ -2,11 +2,11 @@
 // Общий ход колоды — js/deck-ui.js, упражнения — js/exercise-ui.js. Маршруты в app.js: #/m/idioms и #/i/<тема>.
 import { h, plural } from './dom.js';
 import * as S from './srs.js';
+import { deckRow } from './deck-row.js';
 import { getState, today } from './srs-store.js';
 import { decks, deckById, deckProgress, totalIdioms, getIdiom, makeExercise, findSpan, particleOf, KIND_LABEL, STYLE, styleText } from './idioms.js';
 import { speakButton, exampleEl, badgeEl } from './exercise-ui.js';
 import { runDeck, bar } from './deck-ui.js';
-import { icon } from './icons.js';
 import { shuffle } from './words.js';
 
 const nUnits = (n) => `${n} ${plural(n, 'выражение', 'выражения', 'выражений')}`;
@@ -16,12 +16,12 @@ export function renderIdiomsModule(host) {
   const st = S.stats(state, t, 'i:');
   host.replaceChildren(bar('#/course'), h('h2', {}, 'Идиомы'),
     h('p', { class: 'sub' }, 'Идиомы, фразовые глаголы и устойчивые фразы деловой переписки. У каждой — пометка, уместна ли она в письме.'));
-  host.append(h('div', { class: 'wstats card' },
+  if (st.total) host.append(h('div', { class: 'wstats card' },
     h('div', {}, h('b', {}, st.learned), h('small', {}, 'выучено')),
     h('div', {}, h('b', {}, st.learning), h('small', {}, 'в процессе')),
     h('div', {}, h('b', {}, st.dueToday), h('small', {}, 'на сегодня'))));
   const due = S.dueCount(state, t);
-  if (due > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review', id: 'idioms-review' }, `Повторить сегодня (${due})`));
+  if (st.dueToday > 0) host.append(h('a', { class: 'btn primary wreview', href: '#/review', id: 'idioms-review' }, `Повторить сегодня (${due})`));
   const left = S.newLeft(state, t);
   if (left < S.NEW_PER_DAY) host.append(h('p', { class: 'stats', id: 'new-left' }, left > 0 ? `Новых карточек на сегодня можно ещё ${left}.` : 'Лимит новых карточек на сегодня исчерпан — повторение важнее. Продолжайте завтра.'));
   host.append(h('h3', { class: 'wlist-title' }, 'Темы', h('small', {}, ` · ${nUnits(totalIdioms())}`)));
@@ -29,10 +29,8 @@ export function renderIdiomsModule(host) {
   for (const d of decks()) {
     const p = deckProgress(state, d);
     const done = p.introduced === p.total;
-    box.append(h('a', { class: `row${done ? ' done' : ''}`, href: `#/i/${d.id}`, 'data-deck': d.id },
-      done ? h('span', { class: 'ico' }, icon('check')) : null,
-      h('span', { class: 'txt' }, h('b', {}, d.title), h('small', {}, nUnits(d.ids.length))),
-      h('span', { class: 'end' }, p.introduced === 0 ? null : `выучено ${p.learned} / ${p.total}`)));
+    box.append(deckRow({ attrs: { href: `#/i/${d.id}`, 'data-deck': d.id }, done, title: d.title, sub: nUnits(d.ids.length),
+      end: p.introduced === 0 ? null : `выучено ${p.learned} / ${p.total}` }));
   }
   host.append(box);
 }

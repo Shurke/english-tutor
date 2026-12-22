@@ -119,15 +119,18 @@ function renderRoot(tab = 'home') {
   fillHome(token, tab);
 }
 
+const NO_CARDS = 'Появится, когда вы выучите первые слова';
+
 /** Вторая фаза главного экрана: подгружаем данные слов и идиом, рисуем «На сегодня», план и подписи модулей. */
 async function fillHome(token, tab) {
   try {
-    const { homePlan } = await import('./plan.js');
+    const { homePlan, allDone } = await import('./plan.js');
     const My = await import('./myphrases.js');
     if (token !== homeToken) return;
     My.syncNow();
     const due = S.dueCount(getState(), today());
-    $('#review-summary').textContent = due ? 'Слова и фразы, которые пора вспомнить' : 'Всё повторено';
+    $('#review-summary').textContent = due ? 'Слова и фразы, которые пора вспомнить'
+      : Object.keys(getState().cards).length ? allDone(getState(), today()) : NO_CARDS;
     $('#review-count').textContent = due || '';
     $('#my-summary').textContent = My.getCards().length ? My.countText(My.counts(My.getCards(), getState(), today())) : 'Фразы из ваших писем';
     const plan = homePlan(progress);
@@ -169,7 +172,7 @@ function renderModule(m) {
     try { done = EP.doneCount(EP.load(localStorage.getItem(EP.KEY))); } catch { /* localStorage недоступен */ }
     box.prepend(h('a', { class: 'row', href: '#/everyday', id: 'everyday-link' },
       h('span', { class: 'ico', 'aria-hidden': 'true' }, icon('talk')),
-      h('span', { class: 'txt' }, h('b', {}, 'Повседневный английский'),
+      h('span', { class: 'txt' }, h('b', {}, 'Сценарии с диалогами'),
         h('small', {}, done ? `Пройдено сценариев: ${done}` : 'Быт, еда, поездки, здоровье, общение: сценарии по темам'))));
   }
   show('module');
@@ -190,7 +193,7 @@ function rememberAnswer(lesson, k, ok, info, source) {
   } });
 }
 
-const PHASE_RETRY = 'Повторяем упражнения, где были ошибки';
+const PHASE_RETRY = 'Ещё раз упражнения, где были ошибки';
 
 function startLesson(lesson) {
   const saved = Resume.restore(lesson, Resume.read()); // начатый урок продолжается с того же шага
@@ -265,7 +268,7 @@ function renderStep() {
   } else {
     renderStepExercise(host, { ...step, cardId: xid(s.lesson.id, currentIndex(s)) }, {
       onNext: next,
-      wrongNote: s.phase === 'main' ? 'Это упражнение повторим в конце урока.' : null,
+      wrongNote: s.phase === 'main' ? 'Это упражнение повторится в конце урока.' : null,
       onAnswer: (ok, info = {}) => {
         track.mark(ok || isWeak(info));
         memory.note(xid(s.lesson.id, currentIndex(s)), ok, info, { step });

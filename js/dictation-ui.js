@@ -51,7 +51,7 @@ export async function renderDictation(host) {
   const ok = await voiceReady();
   if (location.hash !== hash) return;
   if (!ok) {
-    host.replaceChildren(bar(), h('h2', {}, 'Диктант'), h('div', { class: 'card result', id: 'dict-novoice' },
+    host.replaceChildren(bar(), h('h2', {}, 'Диктант'), h('div', { class: 'card result empty', id: 'dict-novoice' },
       h('p', {}, 'На этом устройстве нет английского голоса, поэтому диктант недоступен.'),
       h('p', { class: 'sub' }, 'Голос добавляется в настройках iPhone: Универсальный доступ, Устный контент, Голоса.'),
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/practice' }, 'К практике'))));
@@ -68,7 +68,7 @@ function start(host) {
     group.replaceChildren(...Object.entries(D.LEVELS).map(([id, l]) => h('button', {
       type: 'button', class: `seg-btn${id === level ? ' on' : ''}`, role: 'radio', 'aria-checked': id === level ? 'true' : 'false', 'data-level': id,
       onclick: () => { level = id; try { localStorage.setItem(KEY, id); } catch { /* без сохранения */ } draw(); },
-    }, `${l.label}, ${l.min}–${l.max} слов`)));
+    }, l.label, h('small', {}, `${l.min}–${l.max} слов`))));
   };
   draw();
   host.replaceChildren(bar(), h('h2', {}, 'Диктант'),

@@ -45,7 +45,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.goto(URL0 + '#/course');
   await p.click('#modules a.row[data-module="general"]');
   await p.waitForSelector('#everyday-link');
-  check((await p.textContent('#everyday-link b')) === 'Повседневный английский', 'в «Общем английском» есть строка «Повседневный английский»');
+  check((await p.textContent('#everyday-link b')) === 'Сценарии с диалогами', 'в «Повседневном английском» есть строка «Сценарии с диалогами»');
   await p.click('#everyday-link');
   await p.waitForSelector('[data-block]');
   check((await p.locator('[data-block]').count()) === 8, 'восемь блоков в списке');
@@ -168,7 +168,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   check((await p.locator(`[data-scenario="${sc.id}"].done`).count()) === 1, 'в блоке сценарий отмечен пройденным');
   await p.goto(URL0 + '#/m/general');
   await p.waitForSelector('#everyday-link');
-  check((await p.textContent('#everyday-link small')) === 'Пройдено сценариев: 1', 'в «Общем английском» виден счётчик');
+  check((await p.textContent('#everyday-link small')) === 'Пройдено сценариев: 1', 'в «Повседневном английском» виден счётчик');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
 

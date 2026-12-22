@@ -150,7 +150,7 @@ function explain({ first, due, words, exDue, exercises, weakParts, learner, toda
   const one = words % 10 === 1 && words % 100 !== 11;
   if (due && words) out.push(`Сегодня ${nWords(words)} на повторение${due > words ? `: ${one ? 'выбрано то, что' : 'выбраны те, что'} пора освежить` : ''}.`);
   else if (exDue && exercises) out.push(`Сегодня ${exercises} ${plural(exercises, 'упражнение', 'упражнения', 'упражнений')} с прошлыми ошибками.`);
-  if (noFresh) out.push('Новых слов сегодня нет: сначала разберём накопившиеся повторения.');
+  if (noFresh) out.push('Новых слов сегодня нет: сначала нужно разобрать накопившиеся повторения.');
   for (const { kind, n, fresh } of weakParts.slice(0, 2)) {
     const { errors } = recent(learner.kinds[kind], today);
     const what = `${fresh ? `${n} ${plural(n, 'новое предложение', 'новых предложения', 'новых предложений')}` : `${n} ${plural(n, 'задание', 'задания', 'заданий')}`}`;
