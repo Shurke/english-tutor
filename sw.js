@@ -1,5 +1,6 @@
-// Офлайн и мгновенный запуск: отвечаем из кэша сразу, а свежую версию тихо докачиваем в фоне
-// (stale-while-revalidate). Обновление видно со следующего открытия; после изменения файлов меняйте VERSION.
+// Офлайн и мгновенный запуск: файлы версии неизменны, поэтому отдаются из кэша без перепроверки по сети.
+// Обновление приходит только через новый sw.js: после изменения любого файла приложения меняйте VERSION.
+// Страница, открытая до обновления, до перезагрузки читает кэш своей версии: модули двух версий не смешиваются.
 const VERSION = 'english-tutor-v87';
 const ASSETS = [
   'js/deck-row.js',
@@ -46,32 +47,67 @@ const ASSETS = [
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
+// Какая открытая страница на каком старом кэше. Лежит в кэше: браузер вправе остановить воркер в любой момент.
+const PINS = 'english-tutor-pins';
+const versionOf = (name) => Number(/^english-tutor-v(\d+)$/.exec(name)?.[1] ?? NaN);
+let pins = null;
+const readPins = () => (pins ??= caches.open(PINS).then((c) => c.match('pins')).then((r) => (r ? r.json() : {})).catch(() => ({})));
+const writePins = async (map) => (await caches.open(PINS)).put('pins', new Response(JSON.stringify(map)));
+const openPages = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).map((c) => c.id);
+
+/**
+ * Страницы, открытые на прежней версии, остаются на её кэше. Записывается ещё при установке: запрос может прийти
+ * новому воркеру раньше, чем тот обработает activate.
+ */
+async function pinOpenPages() {
+  const old = (await caches.keys()).filter((k) => k !== VERSION && versionOf(k) >= 0).sort((a, b) => versionOf(b) - versionOf(a));
+  const was = await caches.open(PINS).then((c) => c.match('pins')).then((r) => (r ? r.json() : {}));
+  const next = {};
+  for (const id of await openPages()) {
+    const name = old.includes(was[id]) ? was[id] : old[0]; // кто пережил два обновления, остаётся на самом первом
+    if (name) next[id] = name;
+  }
+  await writePins(next);
+}
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION)
+    .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
+    .then(pinOpenPages)
+    .then(() => self.skipWaiting()));
 });
 
+// Убрать кэши, которые больше никто не читает, и забрать открытые страницы.
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const open = new Set(await openPages()), was = await readPins();
+    const next = Object.fromEntries(Object.entries(was).filter(([id]) => open.has(id)));
+    await writePins(next);
+    const keep = new Set([VERSION, PINS, ...Object.values(next)]);
+    await Promise.all((await caches.keys()).filter((k) => !keep.has(k)).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
-  e.respondWith(caches.open(VERSION).then(async (cache) => {
+  const page = e.request.mode === 'navigate';
+  e.respondWith((async () => {
+    // переход на страницу всегда открывает свежую версию
+    const name = (!page && (await readPins())[e.clientId]) || VERSION;
+    const cache = await caches.open(name);
     const hit = await cache.match(e.request, { ignoreSearch: true });
-    // мимо HTTP-кэша браузера (no-cache = сверка по ETag), иначе можно надолго закэшировать смесь старых и новых модулей
-    const net = fetch(e.request, e.request.mode === 'navigate' ? undefined : { cache: 'no-cache' })
-      .then((res) => { if (res.ok && res.type === 'basic') cache.put(e.request, res.clone()); return res; })
-      .catch(() => hit);
-    if (hit) { e.waitUntil(net); return hit; }
-    // Нет в кэше и нет сети: страницу открываем из кэша главной (любой адрес приложения — это index.html),
-    // а для прочего отдаём честную ошибку 504, а не «сломанный» ответ.
-    const res = await net;
-    if (res) return res;
-    if (e.request.mode === 'navigate') return (await cache.match('index.html')) || Response.error();
-    return new Response('', { status: 504, statusText: 'Offline' });
-  }));
+    if (hit) return hit;
+    // Нет в кэше: берём из сети мимо HTTP-кэша браузера, чтобы не подмешать старый файл.
+    try {
+      const res = await fetch(e.request, page ? undefined : { cache: 'no-cache' });
+      if (res.ok && res.type === 'basic' && name === VERSION) e.waitUntil(cache.put(e.request, res.clone()));
+      return res;
+    } catch {
+      // Нет и сети: страницу открываем из кэша главной (любой адрес приложения — это index.html),
+      // а для прочего отдаём честную ошибку 504, а не «сломанный» ответ.
+      if (page) return (await cache.match('index.html')) || Response.error();
+      return new Response('', { status: 504, statusText: 'Offline' });
+    }
+  })());
 });

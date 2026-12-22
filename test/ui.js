@@ -230,6 +230,7 @@ const ctx = { browser, URL0, newPage, phone, check, visible, noOverflow, stored,
 const FILES = [
   { name: 'core', weight: 19, run: core },
   { name: 'ui-speed', weight: 6, run: async () => { await (await import('./ui-speed.js')).default(ctx); } },
+  { name: 'ui-sw', weight: 6, run: async () => { await (await import('./ui-sw.js')).default(ctx); } },
   { name: 'ui-polish', weight: 6, run: async () => { failures += await (await import('./ui-polish.js')).default(ctx); } },
   { name: 'ui-words', weight: 30, run: async () => { failures += await (await import('./ui-words.js')).default(ctx); } },
   { name: 'ui-synonyms', weight: 2, run: async () => { failures += await (await import('./ui-synonyms.js')).default(ctx); } },
