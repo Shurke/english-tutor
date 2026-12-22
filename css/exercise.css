@@ -111,9 +111,9 @@ html:not(.tabbing) .dock .btn:focus-visible { outline: none; }
 
 /* низкий экран (375×667): разбор с вариантами помещается без прокрутки */
 @media (max-height: 700px) {
-  .opts { gap: 8px; }
-  .opt { min-height: 48px; padding: 11px 16px; }
-  .feedback { margin-top: 12px; }
+  .opts { gap: 6px; }
+  .opt { min-height: 44px; padding: 9px 16px; }
+  .feedback { margin-top: 8px; }
   .wordcard { margin-top: 6px; padding-top: 8px; }
 }
 .wordcard .wc-line { margin-bottom: 4px; }

@@ -131,7 +131,14 @@ export default async function run({ newPage, URL0, phone, check, noOverflow }) {
     repeated: !!document.querySelector('#feedback .wc-ex'), height: document.documentElement.scrollHeight, y: window.scrollY,
   }));
   check(gap.text === 'allocated' && gap.under && !gap.repeated, `выбор слова: в пропуске верная форма, пример не повторён (${gap.text})`);
-  check(gap.y === 0 && gap.height <= 667, `на 375×667 разбор помещается без прокрутки (${gap.height})`);
+  // с Avenir Next — строго; без него (CI на Linux) запасной шрифт шире, допускаем одну лишнюю строку
+  const avenir = await s.evaluate(() => {
+    const c = document.createElement('canvas').getContext('2d');
+    const width = (font) => { c.font = font; return c.measureText('We have allocated more of this budget').width; };
+    return width('32px "Avenir Next", monospace') !== width('32px monospace');
+  });
+  const limit = 667 + (avenir ? 0 : 32);
+  check(gap.y === 0 && gap.height <= limit, `на 375×667 разбор помещается без прокрутки (${gap.height} из ${limit})`);
 
   await draw('word', 'en-ru');
   await s.click('#btn-show');
