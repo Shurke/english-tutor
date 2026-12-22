@@ -1,36 +1,104 @@
 #!/bin/sh
-# Защита живого сайта: перед пушем в main прогоняет тесты на именно отправляемом коммите.
-# Отменяет пуш, если тесты падают или файлы приложения изменились, а VERSION в sw.js не выше, чем в main на сервере.
-# Установка: cp scripts/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
+# english-tutor: проверки перед пушем. Всё проверяется на отправляемом коммите, а не на рабочей папке.
+# Любая ветка: node test/run.js. main: ещё свежесть main на сервере, VERSION в sw.js и node test/ui.js.
+# Удаление веток и теги не проверяются; удалить main нельзя.
+# Прошедшие деревья запоминаются в .git/test-passed/{run,ui}/ и повторно не проверяются.
+# Установка: sh scripts/install-hooks.sh
 
 zero=0000000000000000000000000000000000000000
+remote=$1
 stop() { echo "pre-push: $1. Пуш отменён." >&2; exit 1; }
 version() { git show "$1:sw.js" 2>/dev/null | sed -n "s/^const VERSION = 'english-tutor-v\([0-9][0-9]*\)'.*/\1/p"; }
 
-while read -r local_ref local_sha remote_ref remote_sha; do
-  [ "$remote_ref" = "refs/heads/main" ] || continue
-  [ "$local_sha" = "$zero" ] && stop "удаление main"
-  command -v node >/dev/null 2>&1 || stop "не найден node, тесты не запустить"
+common=$(cd "$(git rev-parse --git-common-dir)" && pwd -P) || stop "не найти .git"
+top=$(git rev-parse --show-toplevel) || stop "не найти рабочую папку"
+passed=$common/test-passed
+tmp=
+trap '[ -z "$tmp" ] || rm -rf "$tmp"' EXIT
+trap 'exit 130' HUP INT TERM
 
-  # версия: сравниваем с тем, что сейчас в main на сервере
-  base=$remote_sha
-  git cat-file -e "$base^{commit}" 2>/dev/null || base=$(git rev-parse -q --verify refs/remotes/origin/main)
-  if [ -n "$base" ]; then
-    if ! git diff --quiet "$base" "$local_sha" -- index.html manifest.webmanifest sw.js css js icons; then
-      old=$(version "$base"); new=$(version "$local_sha")
-      [ -n "$new" ] || stop "не читается VERSION в sw.js"
-      [ -z "$old" ] || [ "$new" -gt "$old" ] || stop "файлы приложения изменились, а VERSION в sw.js не поднят (v$new, в main v$old)"
+# распаковать коммит в новую временную папку (один раз на коммит)
+unpack() {
+  [ -z "$tmp" ] || return 0
+  command -v node >/dev/null 2>&1 || stop "не найден node, тесты не запустить"
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/pre-push.XXXXXX") || stop "не создать временную папку"
+  mkdir "$tmp/tree" && git archive "$1" | tar -x -C "$tmp/tree" || stop "не распаковать коммит"
+}
+
+# запустить тест в распакованном дереве; переменные git из окружения хука ему не нужны
+run_test() {
+  (
+    for v in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
+    # своя временная папка: скриншоты ui-тестов двух одновременных пушей не пересекаются
+    mkdir -p "$tmp/t" && export TMPDIR="$tmp/t"
+    cd "$tmp/tree" && node "$1" >"$tmp/test.log" 2>&1 </dev/null
+  )
+}
+
+report() {
+  if grep -qE '✗|Error' "$tmp/test.log"; then grep -E '✗|Error' "$tmp/test.log" | head -30 >&2; else tail -30 "$tmp/test.log" >&2; fi
+}
+
+remember() { mkdir -p "$passed/$1" && : >"$passed/$1/$2"; }
+
+# где лежит Playwright: в этой рабочей папке или в основной
+find_playwright() {
+  for d in "$top/node_modules" "${common%/*}/node_modules"; do
+    [ -f "$d/playwright/package.json" ] && { echo "$d"; return 0; }
+  done
+  return 1
+}
+
+install_hint() {
+  v=$(grep -oE 'playwright@[0-9.]+' "$tmp/tree/.github/workflows/test.yml" 2>/dev/null | head -1)
+  echo "cd \"${common%/*}\" && npm i --no-save ${v:-playwright} && npx playwright install chromium"
+}
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case $remote_ref in refs/heads/*) ;; *) continue ;; esac
+  case $local_ref in refs/tags/*) continue ;; esac
+  if [ "$local_sha" = "$zero" ]; then
+    [ "$remote_ref" != "refs/heads/main" ] || stop "удаление main"
+    continue
+  fi
+  [ -z "$tmp" ] || rm -rf "$tmp"
+  tmp=
+  tree=$(git rev-parse --verify -q "$local_sha^{tree}") || stop "не читается коммит $local_sha"
+
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    # до долгих тестов: не ушёл ли main на сервере вперёд
+    head=$(git ls-remote "$remote" refs/heads/main </dev/null) || stop "не узнать, где main на сервере"
+    base=${head%%[!0-9a-f]*}
+    if [ -n "$base" ]; then
+      git merge-base --is-ancestor "$base" "$local_sha" 2>/dev/null ||
+        stop "main на сервере ушёл вперёд, сначала rebase (git fetch && git rebase origin/main)"
+      if ! git diff --quiet "$base" "$local_sha" -- index.html manifest.webmanifest sw.js css js icons; then
+        old=$(version "$base"); new=$(version "$local_sha")
+        [ -n "$new" ] || stop "не читается VERSION в sw.js"
+        [ -z "$old" ] || [ "$new" -gt "$old" ] || stop "файлы приложения изменились, а VERSION в sw.js не поднят (v$new, в main v$old)"
+      fi
     fi
   fi
 
-  tmp=$(mktemp -d "${TMPDIR:-/tmp}/pre-push.XXXXXX") || stop "не создать временную папку"
-  trap 'rm -rf "$tmp"' EXIT INT TERM
-  git archive "$local_sha" | tar -x -C "$tmp" || stop "не распаковать коммит"
-  # переменные git из окружения хука тестам не нужны
-  if ! (cd "$tmp" && unset GIT_DIR GIT_WORK_TREE && node test/run.js >test.log 2>&1); then
-    grep -E '✗|Error' "$tmp/test.log" | head -30 >&2
-    stop "тесты не прошли на коммите $local_sha"
+  if [ ! -f "$passed/run/$tree" ]; then
+    unpack "$local_sha"
+    run_test test/run.js || { report; stop "тесты не прошли на коммите $local_sha"; }
+    remember run "$tree"
   fi
-  rm -rf "$tmp"
+
+  [ "$remote_ref" = "refs/heads/main" ] || continue
+  [ ! -f "$passed/ui/$tree" ] || continue
+  unpack "$local_sha"
+  # без Playwright test/ui.js молча пропускает проверки, поэтому здесь это отказ
+  modules=$(find_playwright) || stop "нет Playwright для node test/ui.js. Установить: $(install_hint)"
+  ln -s "$modules" "$tmp/tree/node_modules" || stop "не подключить Playwright"
+  echo "pre-push: node test/ui.js, это несколько минут…" >&2
+  if ! run_test test/ui.js; then
+    report
+    grep -q "Executable doesn't exist" "$tmp/test.log" && echo "Нет браузера. Установить: $(install_hint)" >&2
+    stop "node test/ui.js не прошёл на коммите $local_sha"
+  fi
+  ! grep -q 'Playwright не найден' "$tmp/test.log" || stop "test/ui.js не нашёл Playwright. Установить: $(install_hint)"
+  remember ui "$tree"
 done
 exit 0
