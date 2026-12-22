@@ -3,6 +3,7 @@
   "type": "module",
   "scripts": {
     "test": "node test/run.js",
-    "test:ui": "node test/ui.js"
+    "test:ui": "node test/ui.js",
+    "bench": "node scripts/bench.mjs"
   }
 }
