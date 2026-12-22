@@ -265,7 +265,7 @@ const FILES = [
 ];
 
 const [k, n] = partArg(process.argv);
-for (const f of process.env.ONLY === 'polish' ? FILES.filter((x) => x.name === 'ui-polish') : pick(FILES, k, n)) {
+for (const f of process.env.ONLY ? FILES.filter((x) => x.name === `ui-${process.env.ONLY}`) : pick(FILES, k, n)) {
   console.log(`— ${f.name}`);
   const t0 = Date.now();
   await f.run();

@@ -56,5 +56,28 @@ export default async function ({ newPage, URL0, phone, check }) {
     check(!flashed.length, `переходы без кадров с пустым экраном или «Загрузка…» ${flashed.join(', ')}`);
     await p.context().close();
   }
+  { // заранее: по касанию ссылки и в простое
+    const asked = (p) => { const seen = []; p.on('request', (r) => seen.push(new URL(r.url()).pathname.replace(/^\/js\//, ''))); return seen; };
+    const p = await newPage(view);
+    await p.addInitScript(() => { window.requestIdleCallback = () => 0; });
+    const seen = asked(p);
+    await p.goto(URL0 + '#/practice');
+    await p.waitForTimeout(300);
+    check(!seen.includes('dictation-ui.js'), 'без простоя чужие экраны не грузятся');
+    await p.dispatchEvent('a[href="#/dictation"]', 'pointerdown');
+    await p.waitForTimeout(300);
+    check(seen.includes('dictation-ui.js') && (await p.evaluate(() => location.hash)) === '#/practice', 'касание ссылки начинает грузить её экран ещё до перехода');
+    await p.context().close();
+
+    // Safari: requestIdleCallback нет — остальные экраны всё равно догружаются
+    const q = await newPage(view);
+    await q.addInitScript(() => { delete window.requestIdleCallback; window.requestIdleCallback = undefined; });
+    const got = asked(q);
+    await q.goto(URL0);
+    const all = ['story-ui.js', 'words-ui.js', 'progress-ui.js', 'coach-ui.js', 'dictation-ui.js', 'topics-ui.js'];
+    for (let i = 0; i < 80 && !all.every((f) => got.includes(f)); i++) await q.waitForTimeout(100);
+    check(all.every((f) => got.includes(f)), `в простое догружаются остальные экраны ${all.filter((f) => !got.includes(f)).join(' ')}`);
+    await q.context().close();
+  }
   return 0;
 }

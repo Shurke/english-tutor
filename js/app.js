@@ -53,6 +53,32 @@ const everydayUi = () => import('./everyday-ui.js');
 const storyUi = () => import('./story-ui.js');
 const coachUi = () => import('./coach-ui.js');
 
+// Заранее: по касанию ссылки грузится её экран, остальные — по одному в простое, когда первый уже готов.
+const SCREEN_UI = {
+  progress: progressUi, checkpoint: checkpointUi, placement: placementUi, today: coachUi, quick: quickUi, review: reviewUi, w: wordsUi,
+  irregular: verbsUi, g: verbsUi, dictation: dictUi, everyday: everydayUi, reading: readingUi, r: readingUi, story: storyUi, s: storyUi,
+  my: myUi, phrases: phrasesUi, p: phrasesUi, depth: depthUi, i: idiomsUi, spheres: topicsUi,
+};
+const MODULE_UI = { reading: readingUi, idioms: idiomsUi, words: wordsUi };
+function warm(hash) {
+  const [, kind, id] = hash.split('/');
+  const load = kind === 'm' ? MODULE_UI[id] : kind === 'spheres' && id === 'first' ? firstUi : SCREEN_UI[kind];
+  load?.().catch(() => {}); // не вышло — экран скажет об этом сам, когда его откроют
+}
+const idle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200)); // в Safari простоя нет
+let warmed = false;
+function warmRest() {
+  if (warmed) return;
+  warmed = true;
+  const queue = [...new Set(Object.values(SCREEN_UI))];
+  const next = () => { const load = queue.shift(); if (load) load().catch(() => {}).then(() => idle(next)); };
+  idle(next);
+}
+document.addEventListener('pointerdown', (e) => {
+  const a = e.target.closest?.('a[href^="#/"]');
+  if (a) warm(a.getAttribute('href'));
+}, { passive: true });
+
 const $ = (sel) => document.querySelector(sel);
 
 
@@ -144,6 +170,7 @@ async function fillHome(token, tab) {
   } catch (e) { console.error(e); $('#today').replaceChildren(); }
   if (token === homeToken && onTab === tab && kept[tab]) window.scrollTo(0, kept[tab]);
   if (token === homeToken) for (const id of ROOTS) $('#' + id).dataset.ready = '1';
+  warmRest();
 }
 
 function renderModule(m) {
@@ -338,6 +365,7 @@ async function lazyScreen(load, draw, tab = null) {
     focusHeading('wscreen');
   }
   pending(false);
+  warmRest();
 }
 
 function route() {
