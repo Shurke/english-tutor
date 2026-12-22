@@ -2,7 +2,7 @@
 
 /* Новый шаг: короткое появление. Панель с кнопкой не двигается — она закреплена внизу. */
 .enter > :not(.dock) { animation: step-in 160ms ease-out; }
-@keyframes step-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes step-in { from { opacity: .35; transform: translateY(8px); } } /* не с нуля: без пустого кадра между заданиями */
 .dock { bottom: var(--kb, 0px); }
 .btn.dock-btn { margin: 0 auto; }
 

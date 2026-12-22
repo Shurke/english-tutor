@@ -48,6 +48,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check(fs[0] === 19 && Math.abs(fs[1] - 1.6) < 0.01, 'шрифт 19px, строка 1.6');
   check((await p.evaluate(() => [...document.querySelectorAll('#st-body .w')].every((w) => getComputedStyle(w).textDecorationLine === 'none'))), 'подчёркиваний нет');
   check((await p.locator('.st-write').count()) === 1 && !(await p.locator('#st-end > *').count()) && !(await p.textContent('#st-body')).includes('four o’clock'), 'после письма серия скрыта');
+  await p.waitForFunction(() => !document.documentElement.dataset.nav); // переход кончился: иначе клик по движущемуся слову прокручивает
   const top0 = await p.locator('.st-p').nth(1).evaluate((e) => e.getBoundingClientRect().top);
   await p.locator('.w[data-gloss="used to be my job"]').first().click();
   check((await p.textContent('#st-pop-en')) === 'used to be my job' && (await p.textContent('#st-pop-ru')).includes('раньше было моей работой'), 'выражение целиком и перевод');

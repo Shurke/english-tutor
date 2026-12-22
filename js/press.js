@@ -9,3 +9,9 @@ document.addEventListener('pointerdown', (e) => {
   if (key && !key.disabled && !key.classList.contains('ghost')) { down = key; key.classList.add('press'); }
 }, { passive: true });
 for (const type of ['pointerup', 'pointercancel', 'dragstart']) document.addEventListener(type, release, { passive: true });
+
+// Выбранный вариант остаётся вдавленным, пока ручка отмечает ответ. Обработчик экрана уже отключил варианты.
+document.addEventListener('click', (e) => {
+  const opt = e.target.closest?.('.opt');
+  if (opt?.disabled) opt.classList.add('chosen');
+});

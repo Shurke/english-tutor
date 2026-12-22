@@ -1,0 +1,12 @@
+/* Переходы экранов (js/motion.js). Только transform и opacity, нажатия не задерживаются; reduced motion гасит всё в polish.css. */
+main { overflow-x: clip; } /* сдвиг не даёт горизонтальной прокрутки */
+/* панель и всплывающее закреплены у края окна: сдвиг родителя увёл бы их, поэтому такие блоки только проявляются */
+html[data-nav] .screen:not([hidden]) > :not(.dock, .rd-pop, .st-bottom) { animation: nav-fade 90ms ease-out; }
+html[data-nav=fwd] .screen:not([hidden]) > :not(.dock, .rd-pop, .st-bottom, :has(.dock, .rd-pop, .st-bottom)) { animation: nav-fwd 160ms ease-out; }
+html[data-nav=back] .screen:not([hidden]) > :not(.dock, .rd-pop, .st-bottom, :has(.dock, .rd-pop, .st-bottom)) { animation: nav-back 160ms ease-out; }
+@keyframes nav-fade { from { opacity: .3; } }
+@keyframes nav-fwd { from { opacity: .3; transform: translateX(24px); } }
+@keyframes nav-back { from { opacity: .3; transform: translateX(-24px); } }
+
+/* выбранный ответ остаётся вдавленным */
+.opt.chosen:disabled { box-shadow: var(--e-key-down); transform: translateY(1px); }
