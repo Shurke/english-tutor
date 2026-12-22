@@ -306,29 +306,52 @@ function showResult(lesson, data) {
 }
 
 // ---------- маршруты ----------
-/** Экраны слов и идиом: показать заглушку сразу, данные подгрузить, потом нарисовать (если ученик за это время не ушёл). */
-async function lazyScreen(load, draw) {
-  const hash = location.hash, host = $('#wscreen');
-  host.replaceChildren(h('p', { class: 'sub', role: 'status' }, 'Загрузка…'));
+// Прежний экран остаётся на месте, пока новый не готов. Признак загрузки появляется, только если ждать дольше BUSY_MS.
+const BUSY_MS = 150;
+let seq = 0; // номер перехода: опоздавшая загрузка ничего не рисует
+let busyTimer = 0;
+function pending(on) {
+  clearTimeout(busyTimer);
+  $('#busy').hidden = true;
+  $('#main').toggleAttribute('aria-busy', on);
+  if (on) busyTimer = setTimeout(() => { $('#busy').hidden = false; }, BUSY_MS);
+}
+
+/** Экраны слов и идиом: подгрузить модуль и нарисовать (если ученик за это время не ушёл). */
+async function lazyScreen(load, draw, tab = null) {
+  const n = ++seq, hash = location.hash, host = $('#wscreen');
+  pending(true);
+  let mod = null;
+  try { mod = await load(); } catch (e) { console.error(e); }
+  if (n !== seq) return;
+  setNav(tab);
+  host.replaceChildren();
   show('wscreen');
-  const mod = await load();
-  if (location.hash !== hash) return;
-  draw(mod, host, hash.split('/')[2]);
-  focusHeading('wscreen');
+  if (!mod) {
+    host.append(h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/' }, icon('back'), 'Назад')),
+      h('p', { class: 'sub', role: 'status' }, 'Не удалось открыть экран. Проверьте связь и попробуйте ещё раз.'));
+  } else {
+    const drawn = draw(mod, host, hash.split('/')[2]);
+    // асинхронный рисунок (серия, диктант) ещё пуст: ждём, пока появится содержимое
+    if (!host.firstChild) await drawn;
+    if (n !== seq) return;
+    focusHeading('wscreen');
+  }
+  pending(false);
 }
 
 function route() {
   const [, kind, id] = location.hash.split('/');
   keepScroll();
-  setNav(null);
-  if (kind === 'course' || kind === 'practice') return renderRoot(kind);
+  if (kind === 'course' || kind === 'practice') { seq++; pending(false); return renderRoot(kind); }
   if (kind === 'progress' && !id) {
-    setNav('progress');
     return lazyScreen(progressUi, async (m, host) => {
+      const n = seq;
       await m.renderProgress(host);
+      if (n !== seq) return;
       window.scrollTo(0, kept.progress || 0);
       onTab = 'progress';
-    });
+    }, 'progress');
   }
   if (kind === 'spheres') {
     return id === 'first' ? lazyScreen(firstUi, (m, host) => m.renderFirst(host)) : lazyScreen(topicsUi, (m, host) => m.renderSpheres(host));
@@ -356,6 +379,9 @@ function route() {
   if (kind === 'i') return lazyScreen(idiomsUi, (m, host, deck) => m.startIdiomDeck(host, deck));
   if (kind === 'm' && id === 'idioms') return lazyScreen(idiomsUi, (m, host) => m.renderIdiomsModule(host));
   if (kind === 'm' && id === 'words') return lazyScreen(wordsUi, (m, host) => m.renderWordsModule(host));
+  seq++; // дальше экраны, которые рисуются сразу: незаконченная загрузка больше не нужна
+  pending(false);
+  setNav(null);
   if (kind === 'm') {
     const m = moduleById(id);
     if (m && !m.soon) return renderModule(m);

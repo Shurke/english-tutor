@@ -61,7 +61,9 @@
   <link rel="stylesheet" href="css/summary.css">
 </head>
 <body>
-  <main id="main">
+  <main id="main" aria-busy="true">
+    <!-- Тихий признак загрузки: появляется, только если экран не готов за 150 мс -->
+    <div id="busy" role="progressbar" aria-label="Загрузка" hidden style="position:fixed;top:env(safe-area-inset-top);left:0;right:0;height:2px;background:var(--pen);z-index:30"></div>
     <!-- Корневые экраны с нижним меню: «Сегодня», «Курс», «Практика» (четвёртый, «Прогресс», рисует js/progress-ui.js в #wscreen) -->
     <section id="home" class="screen">
       <header class="hero">
