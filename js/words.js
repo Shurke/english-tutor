@@ -162,14 +162,6 @@ export const TYPED_FROM = 3;
 /** Длиннее этого набирать дословно нельзя: верных переводов слишком много, остаётся выбор из вариантов. */
 export const TYPABLE_WORDS = 8;
 export const typable = (it) => !!it?.ru && expandPhrase(it.en)[0].split(/\s+/).length <= TYPABLE_WORDS;
-/**
- * Перевод набором вместо выбора (карточки фраз и идиом с коробки 3): русское значение → английская фраза с клавиатуры.
- * Упражнение на стиль остаётся как есть. Возвращает упражнение-шаг, его рисует js/typed-ui.js.
- */
-export const toTyped = (ex, box, it) => (box >= TYPED_FROM && ex?.type === 'choice' && ex.kind !== 'style' && typable(it)
-  ? { id: ex.id, type: 'step', kind: 'typed', item: it, step: { goal: 'translate', ru: it.ru, answers: expandPhrase(it.en), accept: it.accept, shown: it.en, note: it.note } }
-  : ex);
-
 /** Темы слов (поле topic) для группировки и сводки ошибок. */
 export const TOPICS = { projects: 'Проекты', meetings: 'Встречи', finance: 'Финансы', sales: 'Продажи', people: 'Команда и HR',
   tech: 'Техника', legal: 'Право', strategy: 'Стратегия', communication: 'Общение', general: 'Общие слова' };

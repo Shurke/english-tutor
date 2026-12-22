@@ -259,6 +259,7 @@ const FILES = [
   { name: 'ui-quick', weight: 3, run: async () => { await (await import('./ui-quick.js')).default(ctx); } },
   { name: 'ui-upgrade', weight: 17, run: async () => { await (await import('./ui-upgrade.js')).default(ctx); } },
   { name: 'ui-dictation', weight: 5, run: async () => { await (await import('./ui-dictation.js')).default(ctx); } },
+  { name: 'ui-recall', weight: 3, run: async () => { await (await import('./ui-recall.js')).default(ctx); } },
   { name: 'ui-home', weight: 10, run: async () => { await (await import('./ui-home.js')).default(ctx); } },
   { name: 'ui-placement', weight: 11, run: async () => { await (await import('./ui-placement.js')).default(ctx); } },
   { name: 'ui-depth', weight: 26, run: async () => { await (await import('./ui-depth.js')).default(ctx); } },

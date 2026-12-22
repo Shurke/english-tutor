@@ -79,6 +79,6 @@ export default function run({ check }) {
   check([1, 2].every((box) => src.exercise('w:allocate', { box }).type === 'choice'), 'коробки 1–2: выбор');
   check([3, 4].every((box) => src.exercise('w:allocate', { box }).type === 'type'), 'с коробки 3 — ввод');
   const idiom = I.decks()[0].ids[0];
-  check(S.sourceOf('i:x').exercise(idiom, { box: 3, rng: () => 0.6 }).step?.goal === 'translate', 'идиомы с 3-й коробки набирают');
+  check(S.sourceOf('i:x').exercise(idiom, { box: 3, rng: () => 0.6 }).step?.answers.length > 0, 'идиомы с 3-й коробки набирают');
   check(topicLapses({ cards: { a: { lapses: 2 }, b: { lapses: 0 } } }, [{ title: 'x', ids: ['a'] }, { title: 'y', ids: ['b'] }]).map((r) => r.title).join() === 'x', 'ошибки по темам: только темы с ошибками');
 }

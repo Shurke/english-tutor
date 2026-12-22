@@ -121,7 +121,11 @@ export default function run({ check, fail }) {
   for (const id of ['i:btw', 'p:day-off']) {
     let step;
     const r = Q.rngFrom(3);
-    for (let k = 0; k < 200 && step?.goal !== 'translate'; k++) step = S.sourceOf(id).exercise(id, { box: 5, rng: r }).step;
+    for (let k = 0; k < 200 && !step; k++) step = S.sourceOf(id).exercise(id, { box: 5, rng: r }).step;
+    if (step?.goal === 'cloze') { // в пропуске принимаемый перевод — не ошибка, а вторая попытка
+      check(step.near?.length > 0, `${id}: в пропуске есть вторая попытка`);
+      continue;
+    }
     check(step?.goal === 'translate' && step.accept?.length > 0, `${id}: в шаге набора есть accept`);
     for (const x of step?.accept?.flatMap((p) => expandPattern(p)) ?? []) if (!A.checkAnswer(step, x).ok) oops(`${id}: «${x}» из accept не засчитан`);
   }
@@ -172,10 +176,10 @@ export default function run({ check, fail }) {
   check(phBad === 0, `все ${PHRASES.length} фраз и ${IDIOMS.length} идиом принимаются как ответ (скобки, /, sb/sth раскрыты)`);
   const ids = [...PHRASES.map((x) => G.phid(x.id)), ...IDIOMS.map((x) => I.iid(x.id))];
   const rng = Q.rngFrom(7);
-  const typed = ids.filter((id) => S.sourceOf(id).exercise(id, { box: 5, rng }).step?.goal === 'translate');
+  const typed = ids.filter((id) => S.sourceOf(id).exercise(id, { box: 5, rng }).step);
   const loose = ids.filter((id) => { const e = S.sourceOf(id).exercise(id, { box: 5, rng }); return e.type !== 'step' && e.type !== 'type' && e.kind !== 'style'; });
   check(!loose.length, `с коробки 3 всё набирают, кроме стиля: ${loose.slice(0, 3)}`);
-  check(typed.length > 0 && typed.some((x) => x.startsWith('p:')) && typed.some((x) => x.startsWith('i:')), `с коробки 3 есть перевод набором и для фраз, и для идиом (${typed.length})`);
+  check(typed.length > 0 && typed.some((x) => x.startsWith('p:')) && typed.some((x) => x.startsWith('i:')), `с коробки 3 есть набор и для фраз, и для идиом (${typed.length})`);
   const low = [...PHRASES.map((x) => G.phid(x.id))].filter((id) => S.sourceOf(id).exercise(id, { box: 2, rng }).step);
   check(low.length === 0, 'в коробках 1–2 перевода набором нет');
   const mixed = S.sourceOf('i:touch-base').exercise('i:touch-base', { box: 5, rng: () => 0.9 });

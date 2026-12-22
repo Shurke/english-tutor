@@ -2,7 +2,8 @@
 // Чистая логика без DOM (проверяет test/general.js). Данные — js/data/phrases.js.
 import PHRASES, { SITUATIONS } from './data/phrases.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
-import { shuffle, overlaps, sameRu, toTyped } from './words.js';
+import { shuffle, overlaps, sameRu } from './words.js';
+import { toTyped, registerPool } from './recall.js';
 
 export { SITUATIONS };
 export const phid = (id) => 'p:' + id;
@@ -64,6 +65,7 @@ export function kindForBox(box, rng = Math.random) {
   return rng() < 0.5 ? 'cloze' : 'en-ru';
 }
 
+registerPool(() => [...BY_ID.values()]);
 registerSource('p', {
   getItem: getPhrase,
   exercise: (id, { box = 1, rng = Math.random } = {}) => {

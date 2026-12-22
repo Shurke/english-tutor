@@ -79,7 +79,7 @@ export default function run({ check, fail }) {
   ok(ex3.type === 'choice' && ex3.options.length === 4 && ex3.options[ex3.answer] === long.en, 'длинное предложение: выбор из вариантов');
   M.remove(long.id);
   const ex4 = S.sourceOf(id).exercise(id, { box: 3 }), ex5 = S.sourceOf(plain.id).exercise(plain.id, { box: 5 });
-  ok(ex4.type === 'step' && ex4.step.goal === 'translate' && ex4.step.ru === prefill.ru && ex4.step.answers.includes('explain to me') && ex4.step.note === 'Вы писали: explain me', 'коробка 3: перевод набором, «Вы писали» в пояснении');
+  ok(ex4.type === 'step' && ex4.step.goal === 'cloze' && ex4.step.meaning === prefill.ru && ex4.step.text === 'Please ___ how it works.' && ex4.step.answers[0] === 'explain to me' && ex4.step.note === 'Вы писали: explain me', 'коробка 3: фраза в своём примере, «Вы писали» в пояснении');
   ok(ex5.type === 'step' && ex5.step.shown === 'Kind regards' && ex5.step.note == null && checkAnswer(ex5.step, 'kind regards.').ok && checkAnswer(ex5.step, 'Kind regrads').ok === false, 'ввод: регистр и точка прощаются');
   ok(checkAnswer({ goal: 'translate', answers: expandPhrase('Please find attached the document') }, 'Please find atached the document').typo !== null, 'опечатка в одну букву в слове от 6 букв прощается');
   ok(describe(id)?.module === 'my' && describe(id).text === 'explain to me', 'быстрое занятие видит карточку «u:»');

@@ -20,8 +20,8 @@ import { read, order, choose, fix, arrange } from './lessons.js';
 import { cloze, translate, transform, wordform } from './data/input-kit.js';
 import { isExercise, correctText } from './check.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
-import { expandPhrase } from './answer-check.js';
-import { formsOf, shuffle, overlaps, sameRu, toTyped } from './words.js';
+import { formsOf, shuffle, overlaps, sameRu } from './words.js';
+import { toTyped, registerPool, recallStep } from './recall.js';
 
 /** Новый тип шага: реплика собеседника (line, по-английски, озвучивается) и три ответа, верный ровно один. */
 const reply = (line, right, wrong, explain) => ({ ...choose('Что ответить?', right, wrong, explain), goal: 'reply', line });
@@ -169,7 +169,8 @@ export function makeExercise(id, kind, rng = Math.random) {
 /** Упражнение-перевод набором: русская фраза → английская (вводится с клавиатуры, проверка прощает регистр и сокращения). */
 export const typedExercise = (id) => {
   const it = getItem(id);
-  return { id, type: 'step', kind: 'typed', item: it, step: { goal: 'translate', ru: it.ru, answers: expandPhrase(it.en), accept: it.accept, shown: it.en, note: it.note ?? it.ru } };
+  // в практике ситуации — всегда перевод; пропуск в примере бывает только в повторении (toTyped)
+  return { id, type: 'step', kind: 'typed', item: it, step: recallStep(it, { withExample: false, note: it.note ?? it.ru }) };
 };
 
 /** Коробка 1 — значение, 2 — перевод или вставка, с 3-й — вставка или «вспомните перевод». У фраз вставки нет. */
@@ -180,6 +181,7 @@ export function kindForBox(box, group, rng = Math.random) {
   return rng() < 0.5 ? 'cloze' : 'en-ru';
 }
 
+registerPool(() => [...ITEMS.values()].filter((x) => x.kind !== 'step'));
 registerSource('e', {
   getItem,
   exercise: (id, { box = 1, rng = Math.random } = {}) => {

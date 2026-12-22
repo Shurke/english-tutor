@@ -10,8 +10,8 @@ import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import { findSpan } from './idioms.js';
 import { plural } from './dom.js';
-import { expandPhrase } from './answer-check.js';
-import { shuffle, typable } from './words.js';
+import { shuffle, typable, TYPED_FROM } from './words.js';
+import { recallStep, registerPool } from './recall.js';
 import PHRASES from './data/phrases.js';
 
 export const KEY = 'english-tutor-my';
@@ -180,11 +180,11 @@ export const clozeOf = (c) => (c.ex ? findSpan(c.ex, c.en) : null);
  * Задание из карточки: перевод набором по русскому (опечатка в одну букву прощается), «Вы писали: …» — в пояснении.
  * Длинное предложение дословно не набрать: выбор из вариантов (другие свои фразы и фразы из разговорника).
  */
-export function makeExercise(id, { rng = Math.random } = {}) {
+export function makeExercise(id, { box = 1, rng = Math.random } = {}) {
   const c = getCard(id);
   if (!c) return null;
   const note = c.wrong ? `Вы писали: ${c.wrong}` : null;
-  if (typable(c)) return { id, type: 'step', kind: 'typed', item: c, step: { goal: 'translate', ru: c.ru, answers: expandPhrase(c.en), shown: c.en, note } };
+  if (typable(c)) return { id, type: 'step', kind: 'typed', item: c, step: recallStep(c, { withExample: box >= TYPED_FROM, note }) };
   const mine = getCards().filter((x) => x.id !== id).map((x) => x.en);
   const wrong = [...shuffle(mine, rng), ...shuffle(PHRASES.map((x) => x.en), rng)].filter((x) => x.toLowerCase() !== c.en.toLowerCase()).slice(0, 3);
   const options = shuffle([c.en, ...wrong], rng);
@@ -192,9 +192,10 @@ export function makeExercise(id, { rng = Math.random } = {}) {
     options, answer: options.indexOf(c.en), optLang: 'en', reveal: { title: c.en, ru: c.ru, ex: c.ex, parts: clozeOf(c), exRu: '', speak: c.en } };
 }
 
+registerPool(() => getCards());
 S.registerSource('u', {
   getItem: getCard,
-  exercise: (id, { rng } = {}) => makeExercise(id, { rng }),
+  exercise: (id, { box, rng } = {}) => makeExercise(id, { box, rng }),
   label: (id) => { const c = getCard(id); return c ? { text: c.en, sub: c.ru } : null; },
 });
 

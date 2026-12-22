@@ -6,7 +6,7 @@ const ASSETS = [
   'js/deck-row.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
   'js/data/idioms.js',
-  'css/words.css', 'css/idioms.css', 'js/idioms.js', 'js/idioms-ui.js', 'js/deck-ui.js', 'js/srs.js', 'js/srs-store.js', 'js/words.js', 'js/speak.js', 'js/dom.js', 'js/exercise-ui.js', 'js/words-ui.js', 'js/review-ui.js',
+  'css/words.css', 'css/idioms.css', 'js/idioms.js', 'js/idioms-ui.js', 'js/deck-ui.js', 'js/srs.js', 'js/srs-store.js', 'js/words.js', 'js/recall.js', 'js/speak.js', 'js/dom.js', 'js/exercise-ui.js', 'js/words-ui.js', 'js/review-ui.js',
   'js/data/verbs.js', 'js/synonyms.js', 'js/data/synonyms.js', 'js/data/synonyms-nouns.js', 'js/data/synonyms-adjectives.js', 'js/topics.js', 'js/topics-ui.js', 'js/data/ex/hr-verbs.js', 'js/data/ex/hr-nouns.js', 'js/data/ex/hr-adjectives.js', 'js/data/ex/tech-verbs.js', 'js/data/ex/tech-nouns.js', 'js/data/ex/tech-adjectives.js', 'js/data/ex/life-verbs.js', 'js/data/ex/life-nouns.js', 'js/data/ex/life-adjectives.js', 'js/data/nouns.js', 'js/data/adjectives.js',
   'css/letters.css', 'js/letters-ui.js', 'js/writecheck.js', 'js/ai.js', 'js/store.js', 'js/data/letters.js',
   'css/polish.css', 'js/activity.js', 'js/activity-store.js', 'js/activity-ui.js', 'js/fx.js', 'js/pwa.js', 'js/plan.js',

@@ -2,7 +2,7 @@
 import * as A from '../js/answer-check.js';
 import { newSession, currentStep, advance, submit, isExercise, correctText, TYPED } from '../js/check.js';
 import { expandPhrase } from '../js/answer-check.js';
-import { toTyped } from '../js/words.js';
+import { toTyped } from '../js/recall.js';
 
 export default function run({ check }) {
   console.log('\nПроверка ответов с клавиатуры (test/answer-check.js)');
