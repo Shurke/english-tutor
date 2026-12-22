@@ -14,7 +14,7 @@ import * as My from './myphrases.js';
 import { LISTS, wid, getWord, findInExample } from './words.js';
 import { getIdiom, iid, findSpan } from './idioms.js';
 import IDIOMS from './data/idioms.js';
-import { canSpeak, speak, hasEnglishVoice } from './speak.js';
+import { canSpeak, speak, hasEnglishVoice, watchVoice } from './speak.js';
 import { logActivity } from './activity-store.js';
 
 const LEX = { words: WORDS, contractions: CONTRACTIONS };
@@ -525,6 +525,7 @@ export async function renderEpisode(host, id) {
     voicesReady();
     // speak.js обновляет свой список по тому же событию: проверяем после него
     listen(speechSynthesis, 'voiceschanged', () => setTimeout(voicesReady, 0));
+    watchVoice(listenBtn, (ok) => { if (ok) voicesReady(); });
     listenBtn.addEventListener('click', () => {
       closePop();
       const top = queue().findIndex((el) => el.getBoundingClientRect().bottom > 40);

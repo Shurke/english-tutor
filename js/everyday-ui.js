@@ -18,6 +18,7 @@ import { sessionMemory } from './session-memory.js';
 import { sessionBar } from './session-bar.js';
 import { exampleEl, speakButton } from './exercise-ui.js';
 import { hasDialogAudio, playDialog, stopAudio, RATES } from './everyday-audio.js';
+import { canSpeak, watchVoice } from './speak.js';
 import { shuffle } from './words.js';
 import { logActivity } from './activity-store.js';
 import { icon } from './icons.js';
@@ -196,7 +197,7 @@ function audioControls(lines, onLine) {
 }
 
 function renderDialog(host, b, sc) {
-  const d = sc.dialog, audio = hasDialogAudio();
+  const d = sc.dialog;
   const body = h('div', { id: 'dlg-body' });
   host.replaceChildren(bar(href(b.id, sc.id), 'Сценарий'), h('h2', {}, 'Диалог'), h('p', { class: 'sub', id: 'dlg-setting' }, d.setting), body);
   const dockLink = (to, label, id) => h('div', { class: 'dock' }, h('a', { class: 'btn primary', href: to, id }, label));
@@ -204,9 +205,22 @@ function renderDialog(host, b, sc) {
 
   function listen() {
     stopAudio();
+    const controls = audioControls(d.lines, () => {});
+    const without = h('div', {}); // без голоса: пояснение и текст под кнопками, выше ничего не сдвигается
     body.replaceChildren(h('p', { class: 'dlg-hint' }, 'Послушайте диалог без текста, потом ответьте на вопросы. Можно слушать сколько нужно.'),
-      audioControls(d.lines, () => {}), dockBtn('К вопросам', () => questions(), 'btn-questions'));
+      controls, without, dockBtn('К вопросам', () => questions(), 'btn-questions'));
     window.scrollTo(0, 0);
+    watchVoice(controls, (ok) => {
+      for (const b of controls.children) b.disabled = !ok;
+      without.replaceChildren(...(ok === false ? [h('p', { class: 'dlg-hint', id: 'dlg-novoice' },
+        'На этом устройстве нет английской озвучки, поэтому диалог можно прочитать. Потом ответьте на вопросы.'), plainText()] : []));
+    });
+  }
+
+  /** Текст диалога без перевода и без звука. */
+  function plainText() {
+    return h('ol', { class: 'dlg', id: 'dlg-text', 'aria-label': 'Текст диалога' },
+      ...d.lines.map(([who, en], i) => h('li', { class: `dlg-line who-${who.toLowerCase()}`, 'data-line': i }, h('div', { class: 'dlg-main' }, h('span', { class: 'dlg-text', lang: 'en' }, en)))));
   }
 
   function questions(i = 0) {
@@ -215,7 +229,7 @@ function renderDialog(host, b, sc) {
     if (i >= d.questions.length) return finishQuestions();
     const inner = h('div', { class: 'enter' });
     body.replaceChildren(h('p', { class: 'phase', id: 'dlg-q-count' }, `Вопрос ${i + 1} из ${d.questions.length}`),
-      audio ? audioControls(d.lines, () => {}) : null, inner);
+      hasDialogAudio() ? audioControls(d.lines, () => {}) : null, inner);
     renderStepExercise(inner, d.questions[i], { onAnswer: () => {}, onNext: () => questions(i + 1), last: i === d.questions.length - 1 });
   }
 
@@ -229,7 +243,7 @@ function renderDialog(host, b, sc) {
   }
 
   function text() {
-    const nxt = nextOf(b, sc, 'dialog');
+    const nxt = nextOf(b, sc, 'dialog'), audio = hasDialogAudio();
     const list = h('ol', { class: 'dlg', id: 'dlg-text', 'aria-label': 'Текст диалога' });
     const rows = d.lines.map(([who, en, ru], i) => {
       const tr = h('p', { class: 'dlg-ru', hidden: true }, ru);
@@ -249,14 +263,10 @@ function renderDialog(host, b, sc) {
     window.scrollTo(0, 0);
   }
 
-  if (audio) listen(); else text0();
+  if (canSpeak()) return listen();
   // без озвучки диалог сначала читается, потом идут вопросы
-  function text0() {
-    const list = h('ol', { class: 'dlg', id: 'dlg-text', 'aria-label': 'Текст диалога' },
-      ...d.lines.map(([who, en], i) => h('li', { class: `dlg-line who-${who.toLowerCase()}`, 'data-line': i }, h('div', { class: 'dlg-main' }, h('span', { class: 'dlg-text', lang: 'en' }, en)))));
-    body.replaceChildren(h('p', { class: 'dlg-hint' }, 'На этом устройстве нет английской озвучки, поэтому диалог можно прочитать. Потом ответьте на вопросы.'),
-      list, dockBtn('К вопросам', () => questions(), 'btn-questions'));
-  }
+  body.replaceChildren(h('p', { class: 'dlg-hint' }, 'На этом устройстве нет английской озвучки, поэтому диалог можно прочитать. Потом ответьте на вопросы.'),
+    plainText(), dockBtn('К вопросам', () => questions(), 'btn-questions'));
 }
 
 // ---------- практика ----------
