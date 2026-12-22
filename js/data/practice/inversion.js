@@ -190,7 +190,7 @@ export default {
     // --- under no circumstances, at no time, neither, so ---
     'under-no': T('You must not leave your passport at reception.', 'circumstances', 'Under no', 'your passport at reception.', ['circumstances must you leave', 'circumstances should you leave'],
       'Under no circumstances + must/should + подлежащее.',
-      { accept: ['circumstances may you leave',
+      { accept: ['circumstances may you leave', 'circumstances can you leave',
           'circumstances are you to leave',
           'circumstances are you allowed to leave',
           'circumstances must you ever leave'],

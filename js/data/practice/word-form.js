@@ -144,7 +144,7 @@ export default {
     unavailable: W('I’m afraid Mr. Chen is ___ this week: he’s on vacation.', 'AVAILABLE', ['unavailable'],
       'Он в отпуске, поэтому нужно отрицание: available → unavailable, «недоступен, его нет». Приставка un-.',
       { near: [near('available', 'Он в отпуске: нужен противоположный смысл.')], traps: [trap(['inavailable', 'disavailable', 'nonavailable'], 'С available берут приставку un-: unavailable.')] }),
-    unemployed: W('He has been ___ since the factory closed, but he’s still looking.', 'EMPLOY', ['unemployed'],
+    unemployed: W('He has been ___ since the factory closed, and he’s still looking for a job.', 'EMPLOY', ['unemployed'],
       'Фабрика закрылась, работы нет: employ → unemployed, «безработный». Приставка un- и окончание -ed.',
       { near: [near('employed', 'Фабрика закрылась и он ищет работу: нужно отрицание.')], traps: [trap(['unemploy', 'unemploying'], 'После has been нужно прилагательное с -ed: unemployed.'), trap('unemployment', 'Unemployment — это безработица. О человеке говорят unemployed.')] }),
     unexpected: W('We had an ___ visit from head office: nobody had warned us.', 'EXPECT', ['unexpected'],

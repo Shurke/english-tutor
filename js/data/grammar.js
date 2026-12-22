@@ -367,7 +367,7 @@ ${ex('I look forward to hearing from you.', '*I look forward to hear from you.')
   // ---------- 11. Предлоги ----------
   lesson('gr-prepositions', 'Зависимые предлоги и предлоги времени', 'depend on, responsible for, at, on, in, by', [
     read(`<p>Предлог часто «приклеен» к слову и не совпадает с русским.</p>
-${ex('depend on', 'responsible for', 'interested in', 'apply for a job, apply to a company', 'agree with a person, agree to a plan', 'the reason for, a solution to, an increase in', '*depend from, *discuss about')}`),
+${ex('depend on', 'responsible for', 'interested in', 'apply for a job, apply to a company', 'agree with a person, agree to a plan', 'the reason for, a solution to, an increase in', '*depend from, discuss about')}`),
     fix('The price depends from the number of users.', 'The price depends on the number of users.',
       ['The price depends of the number of users.', 'The price is depend on the number of users.'],
       'Depend on: «зависеть от» — предлог on, а не from.'),
@@ -402,7 +402,7 @@ ${ex('Please send it by Friday.', 'I am away until Friday.', '*Please send it un
   // ---------- 12. Количество ----------
   lesson('gr-quantity', 'Исчисляемые и неисчисляемые', 'much и many, few и a few, information и advice', [
     read(`<p>Неисчисляемые в английском: <b>information, advice, feedback, equipment, software, research, news, work, evidence</b>. У них нет множественного числа и артикля a/an, глагол в единственном.</p>
-${ex('The information is correct.', 'a piece of advice', '*informations, *an advice, *feedbacks')}`),
+${ex('The information is correct.', 'a piece of advice', '*informations, an advice, feedbacks')}`),
     fix('Thank you for your informations.', 'Thank you for your information.',
       ['Thank you for your informations about it all.', 'Thank you for an information.'],
       'Information не имеет множественного числа и a/an.'),

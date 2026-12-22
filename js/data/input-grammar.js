@@ -168,7 +168,7 @@ export default {
       { traps: [{ answers: ['depending'], say: 'После very нужно прилагательное, а не форма на -ing.' }] }),
   ],
   'gr-quantity': [
-    T('We have a small number of open positions.', 'few', 'We have', 'open positions.', ['only a few', 'just a few', 'a few'],
+    T('We have a small number of open positions.', 'few', 'We have', 'open positions.', ['a few', 'only a few', 'just a few'],
       'Few и a few — для исчисляемых. A few — «несколько», few без a — «почти нет».',
       { near: [{ answers: ['few', 'very few'], say: 'Без артикля получится «почти нет», а в исходной фразе просто «немного».' }],
         traps: [{ answers: ['quite a few'], say: 'Quite a few значит «довольно много».' }, { answers: ['only few'], say: 'После only перед few нужен артикль.' }] }),

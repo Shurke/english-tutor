@@ -193,7 +193,7 @@ export default {
   'compensation': ["Total compensation includes the base salary, a bonus, and stock options.", 'Общее вознаграждение включает оклад, бонус и опционы на акции.'],
   'satisfaction': ["Employee satisfaction rose after we introduced flexible hours.", 'Удовлетворённость сотрудников выросла после введения гибкого графика.'],
   'alliance': ["We formed an alliance with two universities to build a talent pipeline.", 'Мы заключили союз с двумя университетами, чтобы наладить приток талантов.'],
-  'supervisor': ["Her direct supervisor gave her a glowing reference last week.", 'Её непосредственный руководитель дал ей блестящую рекомендацию.'],
+  'supervisor': ["Her direct supervisor gave her a glowing reference last week.", 'На прошлой неделе её непосредственный руководитель дал ей блестящую рекомендацию.'],
   'intern': ["Our summer interns will start on June third, so please book their laptops.", 'Наши летние стажёры выходят третьего июня, так что забронируйте им ноутбуки.'],
   'initiative': ["She took the initiative to redesign our onboarding checklist.", 'Она сама взялась переработать наш чек-лист онбординга.'],
   'inspection': ["The workplace inspection is next week, so please update the safety training records.", 'Проверка рабочих мест на следующей неделе, так что обновите записи об обучении технике безопасности.'],

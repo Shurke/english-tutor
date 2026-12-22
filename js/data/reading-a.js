@@ -65,7 +65,7 @@ export default [
     ],
     gloss: [['agenda', 'повестка'], ['declined', 'отклонено'], ['action items', 'задачи по итогам встречи'], ['default', 'по умолчанию'], ['standing meeting', 'регулярная встреча'], ['sensitive', 'деликатный'], ['earn its place', 'заслужить своё место'], ['impractical', 'непрактичный'], ['quietly', 'тихо, незаметно'], ['adjust', 'подстроить, изменить']],
     questions: [
-      q('detail', 'Why did the writer send this memo?', 'Employees reported that many meetings were a waste of time.', ['The company wants to reduce its travel and office costs.', 'Managers asked for shorter weekly status reports from teams.', 'A new meeting room booking system was introduced.'], 'Опрос показал, что более половины сотрудников считают треть встреч бесполезной.'),
+      q('detail', 'Why did the writer send this memo?', 'Employees reported that many meetings were a waste of time.', ['The company wants to reduce its travel and office costs.', 'Managers asked for shorter weekly status reports from teams.', 'A new meeting room booking system was introduced.'], 'Опрос показал, что больше половины сотрудников считают бесполезной хотя бы треть встреч.'),
       q('detail', 'What should happen to a meeting that has no agenda?', 'People may decline the invitation without giving a reason.', ['It must be moved to the following day by its owner or host.', 'The owner must send out an agenda after the meeting.', 'It automatically becomes a 25-minute meeting.'], 'В тексте: «If there is no agenda, the invitation can be declined without an explanation.»'),
       q('infer', 'What is the writer’s attitude to meetings in general?', 'Not against them, as long as they are worth the time.', ['Convinced that most of them should be replaced by emails.', 'Worried that they are too short.', 'Unwilling to discuss the topic with team leads.'], 'Автор прямо пишет, что это не запрет, а каждая встреча должна «заслужить место».'),
       q('infer', 'What does the writer mean by “I would rather hear that something is impractical now”?', 'It is better to hear objections now than to find out later that people ignore the rules.', ['All four of the rules will definitely be changed soon.', 'Team leads are not allowed to complain after the survey.', 'Some of the rules were written without enough thought.'], 'Автор просит говорить о проблемах сейчас, а не молча игнорировать правила.'),
@@ -95,7 +95,7 @@ export default [
     ],
     summary: ['Tom’s coffee order was late and nobody called him back. Elena explained that a pallet was damaged, refunded the shipping, and offered a discount. Tom accepted, but asked to be told about problems immediately in the future.',
       'A café owner complained about a delayed order. The supplier apologized and compensated him, and he agreed to wait, while asking for better communication.'],
-    points: ['Tom’s order was more than a week late and nobody called him back', 'The cause was a damaged pallet and an inspection', 'The company refunded shipping and gave a 10 percent discount', 'Tom asks to be told about delays right away'],
+    points: ['Tom’s order was about a week late and nobody called him back', 'The cause was a damaged pallet and an inspection', 'The company refunded shipping and gave a 10 percent discount', 'Tom asks to be told about delays right away'],
   },
   {
     id: 'support-report', title: 'Квартальный отчёт службы поддержки', genre: 'Отчёт', level: 'b2',

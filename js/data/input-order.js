@@ -24,7 +24,7 @@ export default {
       { traps: [{ answers: ['for'], say: 'Кому объясняют — после explain с другим предлогом. For значило бы «ради клиента».' }] }),
     C('Please send it ___ to me by Friday.', ['back'],
       'Во фразовых глаголах (send back, send over) местоимение it встаёт между глаголом и частицей.',
-      { sentenceRu: 'Пожалуйста, отправьте это мне обратно до пятницы.', accept: ['over', 'on', 'across', 'along'],
+      { sentenceRu: 'Пожалуйста, отправьте это мне обратно до пятницы.', also: [{ answers: ['over', 'on', 'across', 'along'], say: 'Верно. «Обратно» точнее передаёт back.' }],
         near: [{ answers: ['directly', 'straight'], say: 'Верно по-английски, но потерялось «обратно». Нужна частица с этим значением.' }] }),
   ],
   adverbs: [
@@ -32,7 +32,7 @@ export default {
       'Never обычно ставят после первого вспомогательного глагола: have never seen.',
       { also: [{ answers: ['never have seen'], say: 'Верно. Так говорят с нажимом.' }, { answers: ['never saw'], say: 'Верно. Так говорят в американской речи. С before чаще Present Perfect: have never seen.' }],
         traps: [{ answers: ['have not never seen'], say: 'Два отрицания не нужны: never уже отрицает.' }] }),
-    C('I have ___ finished the report. Can I send it now?', ['just', 'already'],
+    C('I have ___ finished the report. Can I send it now?', ['already', 'just'],
       'Just и already стоят после have, перед причастием.',
       { sentenceRu: 'Я уже закончил отчёт. Можно отправить его сейчас?', accept: ['finally', 'now'],
         traps: [{ answers: ['yet'], say: 'Yet стоит в конце отрицания или вопроса, а не после have в утверждении.' }] }),

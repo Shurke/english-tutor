@@ -336,7 +336,7 @@ export function buildLetters({ read, order, choose, fix }) {
         'Explain me — калька (explain to me). В косвенном вопросе порядок прямой: what you mean, а не what do you mean.'),
       choose('Вы не знаете, изменился ли срок, и просите это уточнить. Какая фраза верна?', 'Please let me know whether the deadline has changed.',
         ['Please let me know that the deadline has changed.', 'Please let me know, the deadline changed or not?'],
-        'Whether (или if) вводит вопрос «да или нет». That вводит готовое утверждение («сообщите, что срок изменился»), а третий вариант нарушает порядок слов.'),
+        'Whether (или if) вводит вопрос «да или нет». That вводит готовое утверждение («сообщите, что срок изменился»), а в Please let me know, the deadline changed or not? нет слова, которое вводит вопрос.'),
       choose('Как сказать, что вы не поняли, и не обидеть автора?', 'Sorry, I’m not sure I follow. Could you give me a bit more detail on the budget?',
         ['I don’t understand you. Explain again.', 'Your email is unclear.'],
         'Не вина автора, а ваша неуверенность: I’m not sure I follow. Плюс конкретная просьба.'),

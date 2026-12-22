@@ -138,7 +138,7 @@ I had been composing | я сочиняла
 sign for them | расписаться за них
 I should hope so | надеюсь, что так; ещё бы
 put his name to it | поставить под этим подпись
-jaw | челюсть, скула
+jaw | челюсть
 went along it slowly | медленно прошёл вдоль неё
 You've seen my record | вы знаете мою историю (потерь)
 At the foot of the stairs | у подножия лестницы

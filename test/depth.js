@@ -41,8 +41,8 @@ export default async function run({ check, fail }) {
   const badF = D.family.filter((f) => formsOf(f).length < 2 || formsOf(f).some((w) => !w.toLowerCase().includes(f.base.slice(0, 3).toLowerCase()) && !ROOT_EXCEPT.has(`${f.base}:${w}`)));
   check(!badF.length, `формы семейства однокоренные (3 буквы или исключение) ${badF.map((f) => f.id).join(', ')}`);
   const badS = D.family.flatMap((f) => f.sentences.map((s) => ({ f, s }))).filter(({ f, s }) => GAPS(s.text) !== 1 || s.base !== f.base.toUpperCase()
-    || !s.answers.length || s.answers.some((a) => !formsOf(f).includes(a) || a === f.base));
-  check(!badS.length, `предложения семейств: один пропуск, base в верхнем регистре, ответ — форма семейства и не основа ${badS.map(({ f }) => f.id).join(', ')}`);
+    || !formsOf(f).includes(s.answers[0]) || s.answers.slice(1).some((a) => !a.toLowerCase().includes(f.base.slice(0, 3).toLowerCase())) || s.answers.includes(f.base));
+  check(!badS.length, `предложения семейств: один пропуск, base в верхнем регистре, показанный ответ — форма семейства, остальные однокоренные и не основа ${badS.map(({ f }) => f.id).join(', ')}`);
   check(D.family.every((f) => f.sentences.length >= 2 && f.sentences.length <= 3), 'у каждого семейства 2–3 предложения');
 
   // ---------- пары ----------

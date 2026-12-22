@@ -44,7 +44,7 @@ export default {
     // --- косвенные просьбы и вопросы ---
     'asked-to-send': T('“Please send me your references,” the recruiter said to me.', 'asked', 'The recruiter', 'my references.', ['asked me to send her', 'asked me to send him', 'asked me to send them'],
       'Просьба: ask somebody to do something.',
-      { accept: ['asked me to email her',
+      { accept: ['asked me for', 'asked me to email her',
           'asked me to email him',
           'asked me to email them',
           'asked me to email',
@@ -192,7 +192,7 @@ export default {
     'so-that': Q('Говорите медленнее, чтобы все могли понять.',
       ['Speak more slowly so that everyone can understand.', 'Please speak more slowly so everyone can follow.'],
       'Цель с другим подлежащим: so (that) + can.',
-      { accept: ['[please|] [speak|talk] [more slowly|slower] so [that|] [everyone|everybody] can [understand|follow]',
+      { accept: ['[please|] speak more slowly so everyone can understand you', '[please|] [speak|talk] [more slowly|slower] so [that|] [everyone|everybody] can [understand|follow]',
           '[speak|talk] [more slowly|slower] so [that|] everyone can understand please',
           '[could|can] you [speak|talk] [more slowly|slower] so [that|] everyone can [understand|follow]',
           '[speak|talk] a bit [more slowly|slower] so that [everyone|everybody] can understand',
