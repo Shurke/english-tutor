@@ -259,7 +259,7 @@ export default (s) => ({
         s.translate('Мой диван промок из-за прорванной трубы.',
           ['My couch got soaked because of a burst pipe.', 'My couch got soaked by a burst pipe.', 'A burst pipe soaked my couch.'],
           'Got soaked — промок; because of + существительное.',
-      { accept: ['[my|the] [couch|sofa] was [soaked|wet] [because|when] a pipe burst', '[my|the] [couch|sofa] got [soaked|wet] [because a pipe burst|when a pipe burst]', '[my|the] [couch|sofa] got [soaked|wet] from a [leaking|leaky] pipe', '[my|the] [couch|sofa] [got|was] soaked [because of|by|due to|from] a [burst|broken] pipe',
+      { accept: ['[my|the] [couch|sofa] was [soaked|wet] because a pipe burst', '[my|the] [couch|sofa] was soaked when a pipe burst', '[my|the] [couch|sofa] got [soaked|wet] [because a pipe burst|when a pipe burst]', '[my|the] [couch|sofa] got [soaked|wet] from a [leaking|leaky] pipe', '[my|the] [couch|sofa] [got|was] soaked [because of|by|due to|from] a [burst|broken] pipe',
         '[my|the] [couch|sofa] [got|was] wet [because of|due to|from] a [burst|broken] pipe', 'a [burst|broken] pipe soaked [my|the] [couch|sofa]'],
         traps: [{ answers: ['[my|the] [couch|sofa] got [soaked|wet] because of [burst|broken] pipe'], say: 'Pipe — исчисляемое: нужен артикль.' }] }),
       ],
