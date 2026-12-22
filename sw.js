@@ -1,7 +1,7 @@
 // Офлайн и мгновенный запуск: файлы версии неизменны, поэтому отдаются из кэша без перепроверки по сети.
 // Обновление приходит только через новый sw.js: после изменения любого файла приложения меняйте VERSION.
 // Страница, открытая до обновления, до перезагрузки читает кэш своей версии: модули двух версий не смешиваются.
-const VERSION = 'english-tutor-v96';
+const VERSION = 'english-tutor-v97';
 const ASSETS = [
   'js/deck-row.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
@@ -39,7 +39,7 @@ const ASSETS = [
   'js/data/everyday/leisure.js',
   'js/data/story/ep01.js', 'js/data/story/ep02.js', 'js/data/story/ep03.js', 'js/data/story/ep04.js', 'js/data/story/ep05.js', 'js/data/story/ep06.js', 'js/data/story/ep07.js', 'js/data/story/ep08.js', // серии сериала (пишет test/story-import.js)
   'css/story.css', 'js/story.js', 'js/story-ui.js', 'js/story-audio.js', 'js/story-entry.js', 'js/data/story/index.js', 'js/data/story/lexicon.js',
-  'js/normalize-en.js', 'js/answer-graph.js', 'js/answer-diag.js', 'js/word-forms.js', 'js/disputes.js',
+  'js/normalize-en.js', 'js/answer-graph.js', 'js/answer-diag.js', 'js/grammar-slips.js', 'js/word-forms.js', 'js/disputes.js',
   'js/pen.js', 'js/long-text.js', 'js/theory.js', 'js/home-preview.js',
   'js/next-task.js', 'js/task-text.js', 'js/turnaround-ui.js',
   'js/word-wall.js',
