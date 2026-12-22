@@ -141,10 +141,48 @@ export default async function run({ newPage, URL0, phone, check }) {
     check(r.cls === 'feedback wrong' && r.hidden && r.text.includes('Неверно') && !r.two && await p.locator('#feedback #btn-mine').count() === 1, `${name}: прежний вид`);
   }
 
+  // одно правило: на всех шагах перевода и переделки уроков и банка нейтральный вид ⇔ info.unsure
+  await p.goto(URL0 + '#/');
+  await p.reload();
+  const same = await p.evaluate(async () => {
+    const { renderTyped } = await import('./js/typed-ui.js');
+    const L = await import('./js/lessons.js'), P = await import('./js/practice.js');
+    await import('./js/words.js');
+    const steps = [...L.LESSONS.flatMap((l) => l.steps), ...P.BANK.flatMap((b) => Object.values(b.items))].filter((s) => ['translate', 'transform'].includes(s.goal));
+    const box = document.body.appendChild(document.createElement('div'));
+    const out = { steps: steps.length, shown: 0, neutral: 0, differ: [] };
+    for (const step of steps) {
+      const w = step.answers[0].split(/\s+/);
+      for (const v of ['zzz', 'I do not know', w.slice(0, Math.ceil(w.length / 2)).join(' '), w.map((x, i) => (i === w.length >> 1 ? 'purple' : x)).join(' ')]) {
+        box.replaceChildren();
+        let got = null;
+        renderTyped(box, step, { onAnswer: (ok, info) => { got = info; }, onNext: () => {} });
+        box.querySelector('input').value = v;
+        box.querySelector('form').requestSubmit();
+        const fb = box.querySelector('#feedback');
+        if (!fb) continue;
+        const neutral = fb.classList.contains('unsure');
+        box.querySelector('#btn-next').click();
+        out.shown++;
+        if (neutral) out.neutral++;
+        if (neutral !== !!got.unsure) out.differ.push(`${v} ← ${step.answers[0]}`);
+      }
+    }
+    box.remove();
+    return out;
+  });
+  check(same.steps > 200 && same.shown > 700 && same.neutral > 50 && !same.differ.length, `вид и запись совпадают: шагов ${same.steps}, ответов ${same.shown}, нейтральных ${same.neutral}${same.differ.slice(0, 5).map((x) => ` | ${x}`).join('')}`);
+
   // перевод под пропуском
   const w = getWord('w:allocate');
   await p.goto(URL0 + '#/');
-  await review('w:allocate', 2, () => p.evaluate(() => { Math.random = () => 0.9; }));
+  // вид упражнения в повторении задан днём и числом показов: подбираем число, при котором это пропуск
+  await review('w:allocate', 2, async () => { await p.evaluate(async (day) => {
+    const { reviewExercise } = await import('./js/next-task.js');
+    const state = JSON.parse(localStorage.getItem('english-tutor-srs')), card = state.cards['w:allocate'];
+    while (card.seen < 200 && !reviewExercise('w:allocate', card, day).sentence) card.seen++;
+    localStorage.setItem('english-tutor-srs', JSON.stringify(state));
+  }, today()); await p.reload(); });
   check((await p.textContent('.xcard .stem-sub')) === w.exRu, 'под пропуском — перевод предложения');
   await p.click('.opt >> nth=0');
   check(await p.locator('#feedback .wc-exru').count() === 0, 'после ответа перевод второй раз не показан');

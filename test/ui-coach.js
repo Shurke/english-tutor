@@ -66,7 +66,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check((await text(p, '#today-go')) === 'Начать занятие' && /Это первое занятие/.test(await text(p, '#today-box')), 'новый ученик: «Начать занятие» и объяснение');
   const composed = await session(p);
   const preview = await p.evaluate(() => document.querySelector('#today-preview')?.textContent ?? '');
-  check(composed.i === 0 && preview.length > 0, `занятие собрано и сохранено, над кнопкой предложение: ${preview}`);
+  check(composed.i === 0, `занятие собрано и сохранено, над кнопкой: ${preview || 'только кнопка'}`);
   await shots(p, 'home');
   await p.click('#today-go');
   await p.waitForSelector('#c-step');
@@ -179,7 +179,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   await u.goto(URL0);
   await u.evaluate((day) => {
     const item = (id) => ({ id, role: 'review', module: 'writing', type: 'translate' });
-    localStorage.setItem('english-tutor-session', JSON.stringify({ day, n: 1, key: '', items: [item('x:request:13'), item('x:request:12')], i: 1, results: [{ id: 'x:request:13', ok: 1 }] }));
+    localStorage.setItem('english-tutor-session', JSON.stringify({ day, n: 1, key: '', items: [item('x:request:13'), item('x:request:12')], i: 1, results: [{ id: 'x:request:13', ok: 0, unsure: 1 }] }));
   }, t);
   await u.goto(URL0 + '#/today');
   await u.reload();
@@ -195,7 +195,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check((await u.getAttribute('#c-step', 'data-role')) === 'retry', 'в этом же занятии спросят ещё раз');
   await answer(u);
   await u.waitForSelector('#coach-done');
-  check((await text(u, '#coach-done')) === 'Без ошибок: 1 из 1', 'в счёт «верно с первого раза» не идёт: ответов два, в знаменателе один');
+  check((await text(u, '#coach-done')) === 'Занятие окончено' && !/0 из 0/.test(await text(u, '#wscreen')), 'все ответы неуверенные: в счёт не идут, строки «0 из 0» нет');
   check(u.errors.length === 0, `нет ошибок в консоли ${u.errors.join('; ')}`);
   await u.context().close();
 
@@ -215,7 +215,11 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   await home(r);
   check((await text(r, '#today-back')).startsWith('Вы не занимались 6 дней'), 'перерыв назван');
   check(/Сегодня \d+ (слов|слова)[а-я ]* на повторение: выбраны те, что пора освежить/.test(await text(r, '#today-box')) && !/40 слов/.test(await text(r, '#today-box')) && (await text(r, '#today-go')) === 'Начать занятие', 'с прогрессом: названо сегодняшнее, без общего числа');
-  check((await r.locator('#today-preview .gap').count()) === 1, 'предложение с пропуском');
+  const shown = await r.locator('#today-preview').count() ? (await r.locator('#today-preview').textContent()) : null;
+  await r.click('#today-go');
+  await r.waitForSelector('#c-step');
+  check(!shown || shown.startsWith((await r.textContent('#c-step .task')).slice(0, 10)), `на «Сегодня» только первое задание: ${shown ?? 'только кнопка'}`);
+  await home(r);
   check((await r.locator('#plan [data-plan="lesson"]').count()) === 1 && (await r.locator('#plan [data-plan="story"]').count()) === 1, 'ниже — начатый урок и история');
   await shots(r, 'home-progress');
   check(r.errors.length === 0, `нет ошибок в консоли ${r.errors.join('; ')}`);

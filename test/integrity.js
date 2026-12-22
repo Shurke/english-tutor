@@ -100,6 +100,7 @@ export async function progressIds() {
   for (const t of (await load('js/data/reading.js')).default) {
     ids.push(`text:${t.id}`, ...t.questions.map((_, i) => R.rid(t.id, i)));
   }
+  ids.push(...(await load('js/practice.js')).BANK.flatMap((b) => Object.keys(b.items).map((key) => `b:${b.kind}:${key}`)));
   return { ids, steps };
 }
 

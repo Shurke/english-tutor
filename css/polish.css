@@ -9,14 +9,19 @@
 /* ---------- «Сегодня» ---------- */
 .back-line { margin: 26px 0 0; }
 .preview { display: block; margin-top: 30px; }
-.preview + .btn { margin-top: 24px; }
 .preview span { display: block; }
+.preview .pv-task { margin-bottom: 8px; color: var(--muted); font-size: 16px; line-height: 1.4; }
+.preview .pv-task span { display: inline; }
+.today-head { margin-top: 30px; }
+.today .today-head h2 { margin: 0; font-size: 29px; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.today-head p { margin: 8px 0 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
+.back-line + .preview, .back-line + .today-head { margin-top: 20px; }
 .preview .pv-en { font-size: 29px; line-height: 1.28; overflow-wrap: anywhere; }
 .preview .pv-ru { margin-top: 12px; color: var(--muted); }
 .preview .pv-only { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
 .preview .gap { display: inline-block; min-width: 3.6em; height: .95em; vertical-align: -.08em; border-bottom: 2.5px solid var(--ink); }
 .today > .btn { margin-top: 26px; }
-.today > .preview + .btn { margin-top: 24px; }
+.today > .preview + .btn, .today > .today-head + .btn { margin-top: 24px; }
 .today-facts { margin: 14px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .today-facts li + li { margin-top: 6px; }
 .skeleton { min-height: 220px; }

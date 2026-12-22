@@ -250,7 +250,7 @@ export default (s) => ({
         s.translate('Я понимаю твою точку зрения, но не согласна.',
           ['I see where you’re coming from, but I disagree.', 'I see where you are coming from, but I disagree.', 'I see your point, but I disagree.'],
           'Сначала признаём позицию, потом возражаем: I see where you’re coming from, but…',
-      { accept: ['I [see what you mean|get what you are saying|see what you are saying|understand what you mean][,] but I [disagree|do not agree|do not see it that way]', 'I [see your point|hear you][,] but I do not see it that way', 'I [see|understand|get] [your point|your point of view|where you are coming from][,] but I [disagree|do not agree] [with you|]', 'I take your point[,] but I [disagree|do not agree]'] }),
+      { accept: ['I [see what you mean|get what you are saying|see what you are saying|understand what you mean][,] but I [disagree|do not agree|do not see it that way]', 'I [see your point|hear you][,] but I do not see it that way', 'I [see|understand|get] [your point|your point of view|where you are coming from][,] but I [disagree|do not agree] [with you|]', 'I understand your point[,] but I do not agree with it', 'I take your point[,] but I [disagree|do not agree]'] }),
       ],
     },
 

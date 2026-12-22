@@ -34,6 +34,14 @@ export function load(raw) {
 export const weekOf = (day) => Math.floor((day + 3) / 7); // день 0 (1970-01-01) — четверг, неделя с понедельника
 const newKind = () => ({ s: 0, d: 0, due: 0, last: 0, open: false, ok: 0, okDay: 0, errDay: 0, w: {} });
 
+/**
+ * Второй неуверенный ответ на то же задание (js/srs.js, markUnsure): ошибка, но только для вида, уже открытого настоящей
+ * ошибкой. Открывать вид такими ответами нельзя: верный ответ, которого нет в образцах, выглядит так же.
+ */
+export function repeatUnsure(L, { kinds, day }) {
+  record(L, { kinds: kinds.filter((k) => L.kinds[k]?.open), ok: false, day });
+}
+
 /** Точность за всё, что помнится, без забывания: { total, errors }. */
 function counts(k) {
   let total = 0, errors = 0;

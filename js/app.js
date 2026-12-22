@@ -1,6 +1,7 @@
 // Интерфейс и навигация: главный экран (модули), экран модуля (уроки), экран урока и итог.
 // Данные уроков — js/lessons.js, проверка ответов и ход урока — js/check.js, прогресс — js/progress.js.
 import './press.js';
+import './motion.js';
 import { MODULES, moduleById, lessonById } from './lessons.js';
 import { newSession, currentStep, currentIndex, submit, advance } from './check.js';
 import { renderStepExercise } from './step-ui.js';
@@ -288,7 +289,8 @@ function finishSession() {
   save();
   logActivity({ lessons: 1 });
   showResult(lesson, {
-    title: n === 0 ? 'Урок пройден без ошибок' : undefined, total, right: total - n,
+    // total 0 — все ответы неуверенные: счёта нет, строки «0 из 0» тоже
+    title: n === 0 && total ? 'Урок пройден без ошибок' : undefined, total, right: total - n,
     own: memory.own(), fixed: memory.fixed(), back: memory.back(getState(), today(), session.failed.map((k) => xid(lesson.id, k))),
   });
   if (n === 0) buzz([15, 30, 15]);

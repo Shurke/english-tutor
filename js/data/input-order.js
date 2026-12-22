@@ -68,7 +68,7 @@ export default {
   adjectives: [
     T('The budget is too small for this project.', 'enough', 'The budget is not', 'for this project.', ['big enough', 'large enough'],
       'Enough стоит после прилагательного: big enough, а не enough big.',
-      { accept: ['high enough', 'generous enough'],
+      { accept: ['high enough', 'big enough to be used', 'generous enough'],
         near: [{ answers: ['enough'], say: 'Так тоже говорят, но здесь тренируем «прилагательное + enough»: какого качества не хватает бюджету?' }, { answers: ['sufficient'], say: 'Хорошее слово, но используйте ключевое enough.' }],
         traps: [{ answers: ['enough big', 'enough large'], say: 'Enough ставят после прилагательного.' }] }),
     C('He is not experienced ___ for this role.', ['enough'],

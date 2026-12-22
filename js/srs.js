@@ -12,6 +12,7 @@
 //  • Новых карточек не больше NEW_PER_DAY в день, сессия повторения — не больше SESSION_MAX карточек.
 //  • Источники карточек (слова «w:», идиомы «i:») подключаются через registerSource: движок знает только id.
 import * as M from './memory.js';
+import { isExerciseId } from './card-id.js';
 
 export const KEY = 'english-tutor-srs';
 export const INTERVALS = [0, 1, 3, 7, 16, 35, 80, 180];
@@ -70,6 +71,7 @@ export function load(raw) {
     if ('s' in v || 'd' in v || 'lv' in v) Object.assign(card, { s: v.s, d: v.d, lv: v.lv });
     const ex = int(v.ex, 0, 99);
     if ('ex' in v && ex !== null) card.ex = ex;
+    if (Array.isArray(v.u) && v.u.length === 3 && int(v.u[0], 0, 1e6) !== null && int(v.u[1], 0, 99) !== null && typeof v.u[2] === 'string') card.u = v.u.slice();
     s.cards[id] = ensure(card);
   }
   const nd = int(d.newDay, 0, 1e6), nc = int(d.newCount, 0, 1e6);
@@ -101,7 +103,7 @@ export const isLive = (id) => !!sourceOf(id)?.getItem(id);
 // ---------- действия ----------
 const newCard = (today, g = 3) => ({ box: 1, due: today + 1, seen: 0, lapses: 0, last: today, s: round2(M.initStability(g)), d: round2(M.initDifficulty(g)), lv: 1 });
 /** Уровни есть только у карточек, которые можно спросить по-разному; у упражнений и вопросов задание одно. */
-const levelled = (id) => !/^(x:|r:|e:[^:]+:s\d)/.test(id);
+const levelled = (id) => !isExerciseId(id);
 
 /** Сколько новых карточек уже введено сегодня. */
 export const newUsed = (state, today) => (state.newDay === today ? state.newCount : 0);
@@ -175,6 +177,17 @@ export function defer(state, id, today) {
   if (c) c.due = today + 1;
   else state.cards[id] = newCard(today);
   return state.cards[id];
+}
+
+/**
+ * Отметить неуверенный ответ в карточке: u = [день, номер предложения, отпечаток ответа]. true — то же задание в другой день
+ * опять получило неуверенный ответ, и он другой: образец ученик уже видел. Тот же самый ответ ничего не доказывает.
+ */
+export function markUnsure(card, today, task, mark) {
+  const [day, was, first] = card.u ?? [];
+  if (day !== undefined && was === task && (day === today || first === mark)) return false;
+  card.u = [today, task, mark];
+  return day !== undefined && was === task;
 }
 
 /** Уровень, на котором задан вопрос: выбор из вариантов — 1, набрать или вспомнить — 2, в предложении — 3. */

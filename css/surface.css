@@ -9,3 +9,11 @@
 /* знакомство со словом — карточка картотеки */
 .wcard { padding: 16px; }
 p + .list:has(> .row) { margin-top: 14px; }
+/* прочие списки строк: тоже на листе (в «Настройках» и в тексте сериала они уже на нём) */
+.sphere-list:not(#settings *), .topic-words, .freq, .cp-skills, .cp-list, #st-end .st-terms ul, .checklist {
+  padding: 0 16px; border-radius: 18px; background: var(--pane); box-shadow: var(--e-pane); }
+.cp-skills li:first-child, .cp-item:first-child { border-top: 0; }
+.topic-words li:last-child, .freq li:last-child, .st-terms li:last-child { border-bottom: 0; }
+.checklist { padding-block: 4px; }
+.cp-list:empty, .freq:empty, .topic-words:empty { display: none; }
+.sphere-list:not(#settings *) { padding-inline: 12px; } /* на 375 подписи остаются в одну строку */

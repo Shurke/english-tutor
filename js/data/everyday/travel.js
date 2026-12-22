@@ -84,7 +84,7 @@ export default (s) => ({
         s.translate('Мы не успеем на пересадку, если рейс опоздает.',
           ['We won’t make our connection if the flight runs late.', 'We won’t make our connection if the flight is late.', 'We will miss our connection if the flight runs late.'],
           'После if будущее не ставят: if the flight runs late. Make a connection и miss a connection — оба варианта естественны.',
-      { accept: ['we [are not going to make|are not going to catch|are going to miss|will miss] [our|the] [connection|connecting flight] if [the|our] [flight|plane] [is running late|is late|is delayed|gets delayed]', 'we [will not make|will miss|will not catch|are going to miss|will not be able to make] [our|the] [connection|connecting flight] if [the|our] [flight|plane] [is late|runs late|is delayed|gets delayed|arrives late]', 'if [the|our] [flight|plane] [is late|runs late|is delayed|gets delayed|arrives late][,] we [will not make|will miss|will not catch] [our|the] [connection|connecting flight]'],
+      { accept: ['we [are not going to make|are not going to catch|are going to miss|will miss] [our|the] [connection|connecting flight] if [the|our] [flight|plane] [is running late|is late|is delayed|gets delayed]', 'we will not make the connecting flight if this flight is late', 'if this flight gets delayed[,] we will miss our connecting flight', 'we [will not make|will miss|will not catch|are going to miss|will not be able to make] [our|the] [connection|connecting flight] if [the|our] [flight|plane] [is late|runs late|is delayed|gets delayed|arrives late]', 'if [the|our] [flight|plane] [is late|runs late|is delayed|gets delayed|arrives late][,] we [will not make|will miss|will not catch] [our|the] [connection|connecting flight]'],
         traps: [{ answers: ['we [will not make|will miss] our connection if the flight will be late'], say: 'После if о будущем ставят настоящее время.' }] }),
       ],
     },
@@ -170,7 +170,7 @@ export default (s) => ({
         s.translate('Шум не давал мне спать всю ночь.',
           ['The noise kept me up all night.', 'The noise kept me awake all night.', 'The noise kept me up the whole night.'],
           'Keep me up — не давать спать. Kept — прошедшее от keep.',
-      { accept: ['the noise [did not|would not] let me sleep [all night|all night long|the whole night]', 'I did not get any sleep [all night|] because of the noise', 'the noise kept me from sleeping [all night|the whole night]', 'the noise kept me [up|awake] [all night|all night long|the whole night]', 'I [could not sleep|did not sleep] all night because of the noise'] }),
+      { accept: ['the noise [did not|would not] let me sleep [all night|all night long|the whole night]', 'I did not get any sleep [all night|] because of the noise', 'the noise kept me from sleeping [all night|the whole night]', 'the noise kept me [up|awake] [all night|all night long|the whole night]', 'the noise stopped me from sleeping all night', 'I was kept awake all night by the noise', 'I [could not sleep|did not sleep] all night because of the noise'] }),
       ],
     },
 
@@ -254,7 +254,7 @@ export default (s) => ({
         s.translate('Мне нужно заправиться перед тем, как сдать машину.',
           ['I need to fill up before I drop off the car.', 'I need to fill up before I drop the car off.', 'I have to fill up before I drop off the car.'],
           'Fill up — заправиться до конца. Drop off — сдать, можно разделить: drop the car off.',
-      { accept: ['[I need to|I have to|I must] [get some gas|fill up the tank|fill it up|gas up] before [I return|I drop off|returning|dropping off] [the car|the rental|the rental car]', '[I need to|I have to|I must] [fill up|get gas] before [I return|I drop off|returning|dropping off] [the rental|the rental car]', '[I need to|I have to|I must] [fill up|get gas] before [I return it|returning it|I drop it off|dropping it off]', '[I need to|I have to|I must] [fill up|get gas|fill the tank|gas up|refuel] before [I drop off the car|I drop the car off|I return the car|I give the car back|I turn in the car|returning the car|dropping off the car]'] }),
+      { accept: ['[I need to|I have to|I must] [get some gas|fill up the tank|fill it up|gas up] before [I return|I drop off|returning|dropping off] [the car|the rental|the rental car]', '[I need to|I have to|I must] [fill up|get gas] before [I return|I drop off|returning|dropping off] [the rental|the rental car]', '[I need to|I have to|I must] [fill up|get gas] before [I return it|returning it|I drop it off|dropping it off]', 'I need to fill the tank before I bring the car back', '[I need to|I have to|I must] [fill up|get gas|fill the tank|gas up|refuel] before [I drop off the car|I drop the car off|I return the car|I give the car back|I turn in the car|returning the car|dropping off the car]'] }),
       ],
     },
 
