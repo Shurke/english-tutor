@@ -30,7 +30,7 @@ export default {
   adverbs: [
     T('I have not seen this error before.', 'never', 'I', 'this error before.', ['have never seen'],
       'Never обычно ставят после первого вспомогательного глагола: have never seen.',
-      { also: [{ answers: ['never have seen'], say: 'Верно. Это с нажимом. Обычное место never — после have.' }, { answers: ['never saw'], say: 'Верно. Так говорят в американской речи. С before чаще Present Perfect: have never seen.' }],
+      { also: [{ answers: ['never have seen'], say: 'Верно. Так говорят с нажимом.' }, { answers: ['never saw'], say: 'Верно. Так говорят в американской речи. С before чаще Present Perfect: have never seen.' }],
         traps: [{ answers: ['have not never seen'], say: 'Два отрицания не нужны: never уже отрицает.' }] }),
     C('I have ___ finished the report. Can I send it now?', ['just', 'already'],
       'Just и already стоят после have, перед причастием.',
@@ -38,7 +38,7 @@ export default {
         traps: [{ answers: ['yet'], say: 'Yet стоит в конце отрицания или вопроса, а не после have в утверждении.' }] }),
     C('I have not received the file ___.', ['yet'],
       'Yet в отрицательных предложениях обычно стоит в конце.',
-      { also: [{ answers: ['today'], say: 'Верно. После отрицания «ещё не» обычно передают словом yet в конце.' }],
+      { also: [{ answers: ['today'], say: 'Верно. Но «ещё не получил» — не то же, что «не получил сегодня».' }],
         traps: [{ answers: ['still'], say: 'Still ставят перед haven’t: I still haven’t…, а не в конце.' }] }),
   ],
   questions: [
