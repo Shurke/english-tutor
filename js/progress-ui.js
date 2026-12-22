@@ -15,16 +15,9 @@ import * as V from './irregular.js';
 import * as G from './phrases.js';
 import * as DP from './depth.js';
 import * as RD from './reading.js';
-import * as E from './everyday.js'; // источник «e:»
-import './myphrases.js'; // источник «u:»
-import { depthCard } from './depth-ui.js';
-import { phraseCard } from './phrases-ui.js';
-import { verbCard } from './irregular-ui.js';
-import { wordCard } from './words-ui.js';
+import { cardFor } from './card-content.js'; // здесь же источники «e:» и «u:»
 import { placementEl } from './placement-ui.js';
 import { pathEl } from './path-ui.js';
-import { idiomCard } from './idioms-ui.js';
-import { speakButton } from './exercise-ui.js';
 import { homePlan } from './plan.js';
 import { mark } from './pen.js';
 import { dayWords } from './turnaround-ui.js';
@@ -213,27 +206,10 @@ function topicsEl(state) {
       : h('p', { class: 'sub' }, 'Появятся после ошибок в повторении слов.'));
 }
 
-/** Свои и повседневные фразы и упражнения без отдельной карточки: то, что знает источник повторений. */
-function renderOwn(host, id) {
-  const label = /^[ue]:/.test(id) ? S.sourceOf(id)?.label(id) : null;
-  if (!label) return false;
-  const it = S.sourceOf(id).getItem(id), everyday = id.startsWith('e:') ? E.getItem(id) : null;
-  host.replaceChildren(back('#/progress', 'Прогресс'), h('h2', { class: 'sr' }, label.text),
-    h('div', { class: 'xcard wcard' },
-      h('div', { class: 'stem' }, h('span', { class: 'stem-text phrase-text', lang: 'en' }, label.text), speakButton(label.text, 'Произнести')),
-      h('p', { class: 'wc-ru' }, label.sub),
-      it.ex ? h('p', { class: 'wc-ex', lang: 'en' }, it.ex) : null,
-      everyday?.exRu ? h('p', { class: 'wc-exru' }, everyday.exRu) : null));
-  return true;
-}
-
 function renderCard(host, id) {
-  const word = W.getWord(id), idiom = word ? null : I.getIdiom(id), verb = word || idiom ? null : V.getVerb(id);
-  const phrase = G.getPhrase(id), depth = DP.getItem(id);
-  if (depth) { host.replaceChildren(back('#/progress', 'Прогресс'), h('h2', { class: 'sr' }, DP.describeText(depth)), depthCard(depth)); return true; }
-  if (!word && !idiom && !verb && !phrase) return renderOwn(host, id);
-  const card = word ? wordCard(word, W.listById(word.list).pos) : idiom ? idiomCard(idiom) : phrase ? phraseCard(phrase) : verbCard(verb);
-  host.replaceChildren(back('#/progress', 'Прогресс'), h('h2', { class: 'sr' }, word?.w ?? idiom?.en ?? phrase?.en ?? verb.base), card);
+  const card = cardFor(id);
+  if (!card) return false;
+  host.replaceChildren(back('#/progress', 'Прогресс'), h('h2', { class: 'sr' }, card.title), card.el);
   return true;
 }
 

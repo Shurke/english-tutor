@@ -4,7 +4,7 @@
 // — часть навыка, там опечатки не прощаются.
 // Написание British / American, дефисы известных слов и числа — js/normalize-en.js.
 // В допустимых ответах sb / sth / sb’s — любые слова (от нуля до трёх) на их месте: так сверяются фразы и идиомы.
-// Кроме answers у шага могут быть accept (шаблоны, засчитываются, не показываются сами по себе), near и traps: { answers, say, exact? };
+// Кроме answers у шага могут быть accept (шаблоны, засчитываются, не показываются сами по себе), also (засчитываются с заметкой), near и traps: { answers, say, exact? };
 // формат шаблонов «[a|b c|]» — js/answer-graph.js.
 import { canon } from './normalize-en.js';
 import { slips } from './grammar-slips.js';
@@ -320,8 +320,8 @@ export function stripSides(step, input) {
 /**
  * Проверить ответ на шаг (transform / cloze / wordform / translate или карточка-перевод).
  * Если ученик напечатал и готовое начало или конец, они срезаются: сначала сверяется ввод как есть, потом остаток.
- * Порядок: answers и accept → near → ловушка дословно → ошибки, неверные всегда (js/grammar-slips.js) → ловушка по месту → опечатка → разбор.
- * → { ok, typo: { got, want } | null, best, diff, keyMissing, core, near: { say } | null, trap: { say } | null, diag: { kind, say?, sure?, also? } | null }; sure: false — причина не доказана, тренер её не записывает
+ * Порядок: answers и accept → also → near → ловушка дословно → ошибки, неверные всегда (js/grammar-slips.js) → ловушка по месту → опечатка → разбор.
+ * → { ok, typo: { got, want } | null, best, diff, keyMissing, core, near: { say } | null, also: { say } | null, trap: { say } | null, diag: { kind, say?, sure?, also? } | null }; sure: false — причина не доказана, тренер её не записывает
  * ok — засчитано; typo — засчитано с опечаткой (только translate); best/diff — для неверного ответа; core — ввод без начала и конца.
  * near — верный английский, но тренируем другое (не ошибка: повторный ввод); diag — вид ошибки (js/answer-diag.js).
  */
@@ -332,10 +332,13 @@ export function checkAnswer(step, input) {
   const cuts = sd.pre || sd.post
     ? [...new Set([input, sd.tokens.slice(sd.pre).join(' '), sd.tokens.slice(0, sd.tokens.length - sd.post).join(' '), sd.core])]
     : [input];
-  const res = { ok: false, typo: null, best: null, diff: null, keyMissing: false, core: sd.core, near: null, trap: null, diag: null };
+  const res = { ok: false, typo: null, best: null, diff: null, keyMissing: false, core: sd.core, near: null, also: null, trap: null, diag: null };
   const find = (list) => { for (const c of cuts) { const hit = matchAny(c, list); if (hit) return hit; } return null; };
   const hit = find(all);
   if (hit) return { ...res, ok: true, best: hit };
+  // верный английский с тем же смыслом: засчитан сразу, заметка говорит, чему учит задание; образец — основной ответ
+  const also = step.also?.find((n) => find(n.answers));
+  if (also) return { ...res, ok: true, best: answers[0] ?? '', also: { say: also.say } };
   const near = step.near?.find((n) => find(n.answers));
   if (near) return { ...res, near: { say: near.say } };
   const base = sd.core || String(input ?? '');

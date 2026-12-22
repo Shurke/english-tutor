@@ -36,8 +36,14 @@ export default async function ({ newPage, URL0, phone, check, noOverflow }) {
     check(await lit(p), 'после стрелки выбранная строка видна');
     const second = await p.getAttribute('.se-item[aria-selected=true]', 'data-href');
     await p.press('#search-input', 'Enter');
-    await p.waitForTimeout(400);
-    check(!(await open(p)) && (await hash(p)) === second, 'стрелка и Enter открывают выбранное');
+    await p.waitForSelector('#card[open]');
+    check(second.startsWith('#/progress/') && await open(p) && !(await hash(p)).startsWith('#/progress/'), 'стрелка и Enter открывают выбранное: слово — карточкой поверх поиска');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('#card[open]', { state: 'detached' });
+    await type(p, 'диктант');
+    await p.press('#search-input', 'Enter');
+    await p.waitForSelector('#wscreen:not([hidden])');
+    check(!(await open(p)) && (await hash(p)) === '#/dictation', 'Enter на разделе закрывает поиск и открывает экран');
 
     await p.evaluate(() => { location.hash = '#/l/basics'; });
     await p.waitForSelector('#step > *');
@@ -45,7 +51,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow }) {
     await p.waitForSelector('#course[data-ready]');
     await p.click('#course [data-search]');
     await p.waitForSelector('.se-item');
-    check((await p.textContent('.se-head')) === 'Недавнее' && (await titles(p))[0] === 'Порядок S–V–O и подлежащее' && (await titles(p)).length === 2, `лупа на «Курсе»: пустой поиск показывает недавние страницы (${await titles(p)})`);
+    check((await p.textContent('.se-head')) === 'Недавнее' && (await titles(p))[0] === 'Порядок S–V–O и подлежащее' && (await titles(p)).length === 3, `лупа на «Курсе»: пустой поиск показывает недавние страницы (${await titles(p)})`);
     await p.press('#search-input', 'Escape');
     check(!(await open(p)) && (await hash(p)) === '#/course', 'Esc закрывает, экран на месте');
     await p.click('#course [data-search]');

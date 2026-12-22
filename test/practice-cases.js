@@ -44,7 +44,6 @@ export const WRONG = [
   ["b:emphasis:the-thing", "The only thing that interests me is work experiences."],
   ["b:emphasis:only-when", "Only when you will work with him will you realise how reliable he is."],
   ["b:emphasis:only-when", "Only when you've worked with him you'll realise how reliable is he."],
-  ["b:emphasis:where-we", "It was in this hotel where we met."],
   ["b:emphasis:where-we", "Exactly in this hotel we met."],
   ["b:emphasis:its-the-people", "It's the people who makes this job interesting."],
   ["b:emphasis:whatever-says", "Whatever he says, don't agree on lower rate."],
@@ -417,6 +416,7 @@ export const RIGHT = [
 ];
 
 export const NEAR = [
+  ["b:emphasis:where-we", "It was in this hotel where we met."],
   ["b:statement:worth-asking", "It makes sense to ask the recruiter about the schedule before the interview."],
   ["b:objects:lent-it", "it to me"],
   ["b:objects:contact-us", "Contact us"],

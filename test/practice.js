@@ -123,7 +123,7 @@ export default function run({ check, fail }) {
   };
   run1(WRONG, (r) => !r.ok, 'неверные ответы не засчитываются');
   run1(RIGHT, (r) => r.ok && !r.near, 'верные ответы засчитываются');
-  run1(NEAR, (r) => !r.ok && !!r.near, 'ответы с оговоркой принимаются мягко');
+  run1(NEAR, (r) => (r.ok && !!r.also) || (!r.ok && !!r.near), 'ответы с оговоркой: засчитаны с заметкой или просят ещё раз');
 
   const all = BANK.flatMap((b) => practiceIds(b.kind));
   check(all.every((id) => isStepId(id) && isExerciseId(id) && S.isLive(id) && getPractice(id).step.kinds[0] === getPractice(id).kind), 'каждое задание — живая карточка-упражнение своего вида');

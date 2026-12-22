@@ -196,7 +196,7 @@ function checkExtra({ check, oops }) {
   const fail = (m) => { oops(m); bad++; };
   const keys = (s) => A.variants(s).map((w) => w.join(' '));
   for (const [w, s] of all) {
-    if (!s.accept && !s.near && !s.traps) continue;
+    if (!s.accept && !s.also && !s.near && !s.traps) continue;
     n++;
     const open = (p) => {
       try {
@@ -216,7 +216,19 @@ function checkExtra({ check, oops }) {
       }
     }
     const taken = new Map();
-    for (const kind of ['near', 'traps']) {
+    // also засчитывается с заметкой «Верно. …»; не пересекается с ошибками и «ещё раз»
+    for (const g of s.also ?? []) {
+      if (!g.say?.startsWith('Верно.')) fail(`${w}: заметка also начинается не с «Верно.»: ${g.say}`);
+      for (const p of g.answers) for (const x of open(p)) if (!A.checkAnswer(s, x).also) fail(`${w}: also «${x}» не засчитывается с заметкой`);
+    }
+    // в transform «ещё раз» — это ответ без данного слова; с ним — только когда смысл другой или часть потеряна
+    const lost = /потерял|потеряно|пропало|изменил|почти нет|что отменить|куда обращаться|не видно|«можем»|Нужно|нужно/;
+    if (s.goal === 'transform') {
+      for (const g of s.near ?? []) {
+        for (const p of g.answers) for (const x of open(p)) if (A.words(x).includes(s.key.toLowerCase()) && !lost.test(g.say) && !w.startsWith('контрольная')) fail(`${w}: near «${x}» со словом ${s.key} без объяснения, что не так`);
+      }
+    }
+    for (const kind of ['also', 'near', 'traps']) {
       for (const g of s[kind] ?? []) {
         if (!ru(g.say)) fail(`${w}: ${kind} без пояснения по-русски`);
         if (!g.answers?.length) fail(`${w}: ${kind} без answers`);
@@ -224,7 +236,7 @@ function checkExtra({ check, oops }) {
           for (const x of open(p)) {
             for (const k of keys(x)) {
               if (good.has(k)) fail(`${w}: ${kind} «${x}» уже есть среди верных`);
-              if (taken.has(k) && taken.get(k) !== g) fail(`${w}: «${x}» сразу в двух группах near/traps`);
+              if (taken.has(k) && taken.get(k) !== g) fail(`${w}: «${x}» сразу в двух группах also/near/traps`);
               taken.set(k, g);
             }
           }
@@ -232,5 +244,5 @@ function checkExtra({ check, oops }) {
       }
     }
   }
-  check(bad === 0, `accept, near и traps: ${n} заданий, шаблоны разбираются и не пересекаются`);
+  check(bad === 0, `accept, also, near и traps: ${n} заданий, шаблоны разбираются и не пересекаются`);
 }

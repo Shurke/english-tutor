@@ -90,7 +90,7 @@ export default {
       ['Could you give me feedback on my report?', 'Could you give me some feedback on my report?', 'Could you please provide feedback on my report?', 'Would you mind giving me feedback on my report?'],
       'Feedback неисчисляемое: без a и без -s. Предлог — on.',
       { accept: ['[could|can|may] I [get|have] [some|your|] feedback on [my|the] report [please|]', '[could|can|would|will] you [please|kindly|possibly|] [give|send] me [some|your|] feedback [on|about|regarding] [my|the] report', '[could|can|would|will] you [possibly|] [give|send] me [some|your|] feedback [on|about|regarding] [my|the] report [please|]', '[could|can|would|will] you [please|kindly|possibly|] [provide|share] [some|your|] feedback [on|about|regarding] [my|the] report', '[could|can|would|will] you [possibly|] [provide|share] [some|your|] feedback [on|about|regarding] [my|the] report [please|]', '[could|can|would|will] you [please|kindly|possibly|] provide me with [some|your|] feedback [on|about|regarding] [my|the] report', 'would you mind [giving me|providing] [some|your|] feedback [on|about] [my|the] report', 'would you be able to [give me|provide] [some|] feedback [on|about] [my|the] report'],
-        near: [{ answers: ['[could|can|would] you give me your [thoughts|comments|opinion] [on|about] my report'], say: 'Хорошая просьба, но здесь потренируйте слово для «обратной связи».' }],
+        also: [{ answers: ['[could|can|would] you give me your [thoughts|comments|opinion] [on|about] my report'], say: 'Верно. «Обратная связь» — feedback.' }],
         traps: [{ answers: ['[could|can|would] you [please|] give me [a feedback|feedbacks] [on|about] my report'], say: 'Feedback неисчисляемое: без a и без -s.' }] }),
   ],
   escalate: [
@@ -104,7 +104,7 @@ export default {
       'Look into — разобраться, изучить. Срочность: urgently или as soon as possible.',
       { accept: ['[I would ask|I am asking] you to [look into|investigate|address|deal with] [this|this issue|this situation|this matter|the issue] [urgently|as soon as possible]', 'I am asking you to urgently [look into|investigate|address] [this|this issue|this situation]', '[please|could you please|could you|can you please|can you|would you please] urgently [look into|investigate|address|sort out|deal with] [this|the] [issue|situation|matter]', '[please|could you please|could you|can you please|can you|would you please] [look into|investigate|address|sort out|deal with] [this|the] [issue|situation|matter] [urgently|as a matter of urgency|as soon as possible|immediately|right away]', '[please|could you please|could you|can you please|can you] [look into|investigate|address|deal with] this [urgently|as a matter of urgency|as soon as possible|immediately|right away]',
         'I [would like to|] [ask|urge] you to urgently [look into|investigate|address] [this|the] [issue|situation|matter]', 'I [would like to|] [ask|urge] you to [look into|investigate|address] [this|the] [issue|situation|matter] [urgently|as soon as possible|as a matter of urgency]'],
-        near: [{ answers: ['[please|could you please|can you please|would you please] [look into|investigate|address|sort out|deal with] [this|the] [issue|situation|matter]', '[could you|can you|would you|] [look into|investigate|address|sort out|deal with] [this|the] [issue|situation|matter] [please|]', 'I [would like to|] [ask|urge] you to [look into|investigate|address] [this|the] [issue|situation|matter]', '[please|could you|can you] [look into|investigate|deal with] this'], say: 'Верно, но потеряно «срочно»: добавьте urgently или as soon as possible.' }],
+        near: [{ answers: ['[please|could you please|can you please|would you please] [look into|investigate|address|sort out|deal with] [this|the] [issue|situation|matter]', '[could you|can you|would you|] [look into|investigate|address|sort out|deal with] [this|the] [issue|situation|matter] [please|]', 'I [would like to|] [ask|urge] you to [look into|investigate|address] [this|the] [issue|situation|matter]', '[please|could you|can you] [look into|investigate|deal with] this'], say: 'Верно по-английски, но потеряно «срочно». Добавьте его.' }],
         traps: [{ answers: ['please look in [this|the] [issue|situation] urgently'], say: '«Разобраться» — фразовый глагол с другой частицей.' }] }),
   ],
   clarify: [
@@ -128,7 +128,7 @@ export default {
       ['I would like to introduce you to my colleague Anna.', 'I would like you to meet my colleague Anna.', 'Let me introduce you to my colleague Anna.', 'I would like to introduce my colleague Anna.'],
       'Introduce somebody to somebody: представляют кого-то кому-то, предлог to.',
       { accept: ['[I would like to|I want to|let me|allow me to] introduce you to [my colleague Anna|Anna[,] my colleague]', '[I would like|I want] you to meet [my colleague Anna|Anna[,] my colleague]', '[I would like to|I want to|let me|allow me to] introduce [my colleague Anna|Anna[,] my colleague] to you', 'meet my colleague Anna'],
-        near: [{ answers: ['this is my colleague Anna'], say: 'Так тоже представляют, но здесь скажите фразу целиком: «хочу познакомить».' }],
+        near: [{ answers: ['this is my colleague Anna'], say: 'Так тоже представляют, но на экране «хочу познакомить»: передайте и это.' }],
         traps: [{ answers: ['[I would like to|I want to|let me] introduce you with my colleague Anna'], say: 'Знакомят с кем-то с помощью другого предлога, не with.' }] }),
   ],
   thanks: [
@@ -168,7 +168,8 @@ export default {
       ['Have you been here before?', 'Have you ever been here?', 'Have you ever been here before?'],
       'Опыт до настоящего момента — Present Perfect: Have you been.',
       { accept: ['have you [ever|] been here [before|]', 'have you [ever|] visited [here|this place] before'],
-        near: [{ answers: ['[is this|is it] your first time [here|]'], say: 'По смыслу верно, но здесь потренируйте вопрос об опыте в Present Perfect.' }, { answers: ['were you here before'], say: 'Так спрашивают про конкретный прошлый раз. Про опыт вообще нужен Present Perfect.' }] }),
+        also: [{ answers: ['were you here before'], say: 'Верно. Так говорят в разговоре. Про опыт вообще чаще Have you been…?' }],
+        near: [{ answers: ['[is this|is it] your first time [here|]'], say: 'Это вопрос «вы здесь впервые?». Спросите, бывали ли здесь раньше.' }] }),
   ],
   'g-smalltalk-keep': [
     R('А как насчёт вас?',
@@ -233,7 +234,7 @@ export default {
       ['How long does it take to get to the airport?', 'How long is the ride to the airport?', 'How long will it take to get to the airport?', 'How long is the drive to the airport?'],
       'How long does it take… — стандартный вопрос о времени в пути.',
       { accept: ['how long does it take to [get|drive|go] to the airport', 'how long will it take [us|me|] to [get|drive] to the airport', 'how long is the [ride|drive|trip|journey] to the airport', 'how long does the [ride|drive|trip|journey] to the airport take', 'how much time does it take to get to the airport'],
-        near: [{ answers: ['how far is [it to|] the airport'], say: 'Так спрашивают о расстоянии, а нужно о времени.' }],
+        near: [{ answers: ['how far is [it to|] the airport'], say: 'Это о расстоянии, а нужно «сколько ехать»: спросите о времени.' }],
         traps: [{ answers: ['how long does it take to get to airport'], say: 'Перед airport нужен артикль.' }] }),
   ],
   'g-dining': [
@@ -252,7 +253,7 @@ export default {
       ['I have had a headache for two days.', 'I have had a headache for the past two days.', 'My head has been hurting for two days.', 'I have had a headache for two days now.'],
       'Длится до сих пор — Present Perfect с for. Headache — одно слово.',
       { accept: ['I have [had|been having] [a|this] headache [for two days|for the past two days|for the last two days|for two days now|since yesterday]', 'my head has [been hurting|hurt|been aching|ached] [for two days|for the past two days|for two days now|since yesterday]', 'this is the second day I have [had|been having] a headache'],
-        near: [{ answers: ['I have [had|been having] [a|this] headache for the second day [now|in a row|running|]', 'my head has [been hurting|hurt|been aching] for the second day [now|in a row|running|]'], say: 'Понять можно, но «второй день» по-английски обычно передают длительностью: сколько дней это уже продолжается.' }],
+        also: [{ answers: ['I have [had|been having] [a|this] headache for the second day [now|in a row|running|]', 'my head has [been hurting|hurt|been aching] for the second day [now|in a row|running|]'], say: 'Верно. Проще назвать срок: for two days.' }],
         traps: [{ answers: ['I have [a|] headache [for two days|already two days|since two days]', 'my head [hurts|aches] for two days'], say: 'Боль длится до сих пор: нужен Present Perfect.' }, { answers: ['I have had [a|] headache since two days'], say: 'Since называет начальный момент, а не длительность.' }] }),
     R('Мне нужно что-нибудь от аллергии.',
       ['I need something for allergies.', 'I need something for my allergies.', 'I need something for an allergy.', 'I am looking for something for allergies.'],
@@ -269,7 +270,7 @@ export default {
       ['I am calling because I have a problem with my internet.', 'I am calling because I have a problem with the internet.', 'I am calling about a problem with my internet.', 'I am calling because I am having trouble with my internet.'],
       'Problem with + что: предлог with. Начинать звонок с причины: I’m calling because…',
       { accept: ['I am calling [because|since|as] I have got [a problem|an issue|trouble] with [my|our|the] internet [connection|]', 'I am calling [because|since|as] [[I have|I am having] [a problem|an issue|trouble|problems|issues]|there is [a problem|an issue|trouble]|there are [problems|issues]] with [my|our|the] internet [connection|]', 'I am calling [about|regarding] [a problem|an issue] with [my|our|the] internet [connection|]'],
-        near: [{ answers: ['I am calling because [my|our|the] internet [is not working|is down|does not work]'], say: 'Хорошая фраза, но скажите ближе к русской: «у меня проблема с…».' }],
+        also: [{ answers: ['I am calling because [my|our|the] internet [is not working|is down|does not work]'], say: 'Верно. Ближе к русскому: a problem with my internet.' }],
         traps: [{ answers: ['I am calling because I have [a trouble|a problem in] [my|the|] internet'], say: 'Trouble неисчисляемое, а после problem нужен предлог with.' }] }),
   ],
   'g-connectors': [
