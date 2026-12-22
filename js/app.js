@@ -64,8 +64,8 @@ let warmed = false;
 function warmRest() {
   if (warmed) return;
   warmed = true;
-  const queue = [...new Set(Object.values(SCREEN_UI))];
-  queue.push(turnaroundUi, tapWords, () => searchUi().then((m) => spheres().then(m.prepare))); // индекс поиска — последним, в простое
+  const queue = [tapWords, ...new Set(Object.values(SCREEN_UI))];
+  queue.push(turnaroundUi, () => searchUi().then((m) => spheres().then(m.prepare))); // индекс поиска — последним, в простое
   const next = () => { const load = queue.shift(); if (load) load().catch(() => {}).then(() => idle(next)); };
   setTimeout(() => idle(next), 1000); // сразу после первой отрисовки не мешаем: ученик ещё читает экран
 }
@@ -241,7 +241,6 @@ function pending(on) {
 async function lazy(load, paint, tab = null) {
   const n = ++seq;
   pending(true);
-  tapWords().catch(() => {}); // не ждём: без него экран тот же, только слова не нажимаются
   let mod = null;
   try { [mod] = await Promise.all([load(), spheres()]); } catch (e) { console.error(e); }
   if (n !== seq) return;
