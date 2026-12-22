@@ -160,7 +160,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
       if (r.verdict === 'Верно') done++;
     }
     check(done === 5, 'повторение: пять карточек d: отвечены верно');
-    await p.goto(URL0 + '#/progress');
+    await p.goto(URL0 + '#/progress/sections');
     await p.waitForSelector('#pg-words');
     check((await p.textContent('#pg-depth')).includes('Глубина: коллокации') && (await p.locator('#pg-depth .pg-row').count()) === 4, 'в «Прогрессе» четыре строки глубины, считаются как слова');
     check(await noOverflow(p), 'прогресс помещается в 390px');

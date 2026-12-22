@@ -41,7 +41,7 @@ export default async function ({ newPage, URL0, phone, check }) {
   const found = new Set();
   const look = async (where) => { for (const x of await p.evaluate((w) => window.__scan(w), where)) found.add(x); };
 
-  const routes = ['', '#/course', '#/practice', '#/progress', '#/settings', '#/check', '#/my', '#/dictation', '#/quick', '#/review',
+  const routes = ['', '#/course', '#/practice', '#/progress', '#/progress/sections', '#/settings', '#/check', '#/my', '#/dictation', '#/quick', '#/review',
     '#/reading', '#/everyday', '#/phrases', '#/irregular', '#/checkpoint', '#/placement', '#/spheres', '#/m/words', '#/m/idioms',
     ...['order', 'letters', 'grammar', 'advanced', 'general'].map((m) => `#/m/${m}`), '#/w/verbs-1', '#/depth/colloc', '#/depth/forms'];
   for (const hash of routes) {

@@ -102,7 +102,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   check(/выучено \d+ \/ 20/.test(deck1), `колода: «${deck1}»`);
 
   // «Прогресс»
-  await p.goto(URL0 + '#/progress');
+  await p.goto(URL0 + '#/progress/sections');
   await p.waitForSelector('#pg-vocab');
   const line = (await p.textContent('#pg-vocab')).trim();
   check(/^Словарь: B2 \d+ %, C1 \d+ %$/.test(line), `прогресс: «${line}»`);
@@ -122,7 +122,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
     h[0].day -= 31;
     localStorage.setItem('english-tutor-placement', JSON.stringify(h));
   });
-  await p.goto(URL0 + '#/progress');
+  await p.goto(URL0 + '#/progress/sections');
   await p.reload();
   await p.waitForSelector('#pg-placement-go');
   await p.click('#pg-placement-go');
@@ -135,7 +135,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   // сохранение могло дополниться полями s, d, lv — сравниваем прежние поля
   const old = (cards) => JSON.stringify(Object.entries(cards).map(([id, c]) => [id, c.box, c.due, c.seen, c.lapses, c.last]));
   check(old((await srs()).cards) === old(JSON.parse(cardsBefore)), 'повторный тест, где ничего не знаю, не меняет карточки');
-  await p.goto(URL0 + '#/progress');
+  await p.goto(URL0 + '#/progress/sections');
   await p.waitForSelector('#pg-vocab-note');
   check(/с прошлого замера: B2 −\d+, C1 −\d+/.test(await p.textContent('#pg-vocab-note')), 'в «Прогрессе» видно изменение с прошлого замера');
 

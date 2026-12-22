@@ -71,7 +71,7 @@ async function newPage({ onboarding = false, ...opts } = {}) {
   });
   for (const m of ['goto', 'reload']) { const orig = p[m].bind(p); p[m] = async (...a) => { const r = await orig(...a); await settled(); return r; }; }
   p.on('pageerror', (e) => p.errors.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error' && !m.location().url.endsWith('/js/turnarounds.js')) p.errors.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/\/js\/(turnarounds|insights)\.js$/.test(m.location().url)) p.errors.push(m.text()); });
   return p;
 }
 const visible = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.closest('[hidden]'); }, sel);

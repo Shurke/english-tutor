@@ -76,9 +76,10 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.click('#btn-next');
   check((await stored(p, 'english-tutor-srs')).cards[deck.ids[0]].box === 1, 'ошибка возвращает глагол в коробку 1');
   // экран «Прогресс»: раздел глаголов и карточка из трудных
-  await p.goto(URL0 + '#/progress');
+  await p.goto(URL0 + '#/progress/sections');
   await p.reload();
   await p.waitForSelector('#pg-verbs');
+  await p.goto(URL0 + '#/progress');
   await p.click(`[data-weak="${deck.ids[0]}"]`);
   await p.waitForSelector('.verb-forms');
   check((await p.textContent('.verb-forms')).startsWith(getVerb(deck.ids[0]).base), 'трудный глагол открывается из «Прогресса»');

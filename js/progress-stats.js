@@ -40,3 +40,32 @@ export const topicLapses = (state, groups) => groups
   .map((g) => ({ title: g.title, lapses: g.ids.reduce((n, id) => n + (state.cards[id]?.lapses ?? 0), 0) }))
   .filter((g) => g.lapses > 0)
   .sort((a, b) => b.lapses - a.lapses);
+
+// ---------- стена слов ----------
+/** Слова и выражения: слова, идиомы, фразы, свои фразы и повседневные (без упражнений «e:сценарий:sN»). */
+const WORDY = /^(w|i|p|u):|^e:(?![^:]+:s\d)/;
+
+/** Отмечено входным тестом и с тех пор не спрашивалось: ученик этого слова здесь не учил. */
+export const isTested = (c) => c.seen === 0 && c.box >= S.LEARNED_BOX;
+
+/** Начатые учеником слова и выражения, по дате последнего ответа: свежие первыми. */
+export const wallCards = (state, live = S.isLive) => Object.entries(state.cards)
+  .filter(([id, c]) => WORDY.test(id) && !isTested(c) && live(id))
+  .sort((a, b) => b[1].last - a[1].last)
+  .map(([id, c]) => ({ id, box: c.box, lapses: c.lapses }));
+
+/** Насыщенность на стене: 1 — коробки 1–2, 2 — третья, 3 — четвёртая, 4 — от LEARNED_BOX. */
+export const shade = (box) => (box >= S.LEARNED_BOX ? 4 : box >= 4 ? 3 : box >= 3 ? 2 : 1);
+
+/** Подпись для озвучки. Забытое после ошибки слово не «только начали». */
+export const strengthText = ({ box, lapses }) => (box >= S.LEARNED_BOX ? 'помните крепко' : box >= 3 || lapses > 0 ? 'учите' : 'только начали');
+
+/** { solid, total }: solid — коробка ≥ LEARNED_BOX, то есть расчётная память не короче INTERVALS[LEARNED_BOX] (35 дней). */
+export const wallCount = (cards) => ({ solid: cards.filter((c) => c.box >= S.LEARNED_BOX).length, total: cards.length });
+
+/** Плотность клетки календаря ниже дневной цели: 1..3; цель выполнена — 4 (зелёная). Урок считается как 10 заданий. */
+export function density(entry, goal) {
+  if (!entry) return 0;
+  const k = (entry.c + entry.l * 10) / goal;
+  return k >= 1 ? 4 : k >= 2 / 3 ? 3 : k >= 1 / 3 ? 2 : 1;
+}

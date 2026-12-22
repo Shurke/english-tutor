@@ -40,9 +40,9 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     check(await p.locator('#settings h3').evaluateAll((e) => e.every((x) => x.offsetHeight < 40)), 'заголовки групп без лишних отступов');
     check((await p.locator('#data-group #backup-save').count()) === 1 && (await p.locator('#data-group #btn-clear').count()) === 1, 'копия и очистка — в «Ваших данных»');
     check((await p.locator('#settings #spheres input').count()) === 3 && (await p.locator('#settings h3', { hasText: 'Примеры к словам' }).count()) === 1 && await p.isChecked('#sphere-tech'), '«Настройки»: тот же выбор сфер');
-    await p.goto(URL0 + '#/progress');
+    await p.goto(URL0 + '#/progress/sections');
     check((await texts(p, '.pg-track-title')).join() === 'База,Профессия,Продвинутый уровень', '«Прогресс» сгруппирован по трём направлениям');
-    check((await p.locator('#pg-track-base #pg-words').count()) === 1 && (await p.locator('#pg-track-work #pg-idioms').count()) === 1 && (await p.locator('#pg-track-adv #pg-path').count()) === 1, 'слова в «Базе», идиомы в «Профессии», путь к C1 в «Продвинутом»');
+    check((await p.locator('#pg-track-base #pg-words').count()) === 1 && (await p.locator('#pg-track-work #pg-idioms').count()) === 1 && (await p.locator('#pg-track-adv #pg-lessons-adv').count()) === 1, 'слова в «Базе», идиомы в «Профессии», уроки в «Продвинутом»');
     check(await noOverflow(p) && p.errors.length === 0, `без прокрутки и ошибок консоли ${p.errors.join('; ')}`);
     await p.context().close();
   }

@@ -84,7 +84,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   const act = await stored(p, 'english-tutor-activity');
   check(Object.values(act.days).some((d) => d.c >= 10), 'занятие засчитано в цель дня и серию');
 
-  await p.goto(URL0 + '#/progress');
+  await p.goto(URL0 + '#/progress/sections');
   await p.waitForSelector('#pg-topics');
   check((await p.locator('#pg-quick').count()) === 0, 'в «Прогрессе» нет дубля кнопки занятия');
   await p.goto(URL0 + '#/m/words');

@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as S from '../js/srs.js';
-import { listStats, sumStats, lessonStats, load7, weakCards } from '../js/progress-stats.js';
+import { listStats, sumStats, lessonStats, load7, weakCards, wallCards, wallCount, shade, strengthText, isTested, density } from '../js/progress-stats.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -31,6 +31,18 @@ export function run() {
   check(weakCards(state).map((w) => w.id).join() === 'p:b,p:c,p:a', 'слабые места: по числу ошибок, затем из меньшей коробки; без карточек без ошибок');
   check(weakCards(state, 2).length === 2 && weakCards(S.fresh()).length === 0, 'не больше лимита; пустое состояние');
 
+  const at = (box, last, seen = 1, lapses = 0) => ({ box, due: T + 1, seen, lapses, last });
+  const wall = wallCards({ ...S.fresh(), cards: {
+    'w:old': at(6, T - 9), 'w:new': at(1, T), 'u:own': at(2, T - 1, 0), 'e:cafe:latte': at(3, T - 2), 'e:cafe:s1': at(5, T),
+    'x:order-1:0': at(5, T), 'w:tested': at(5, T, 0), 'w:checked': at(5, T - 20, 1),
+  } }, () => true);
+  check(wall.map((c) => c.id).join() === 'w:new,u:own,e:cafe:latte,w:old,w:checked', 'стена: слова и выражения, свежие первыми; без упражнений и слов, отмеченных тестом');
+  check(isTested({ seen: 0, box: 5 }) && !isTested({ seen: 1, box: 5 }) && !isTested({ seen: 0, box: 1 }), 'отмеченное тестом: ни разу не спрошено и сразу выучено');
+  check(wallCount(wall).solid === 2 && wallCount(wall).total === 5 && S.INTERVALS[S.LEARNED_BOX] > 31, '«дольше месяца» — только коробки, где срок больше месяца');
+  check([1, 2, 3, 4, 5, 7].map(shade).join() === '1,1,2,3,4,4', 'насыщенность по коробкам');
+  check(strengthText({ box: 6, lapses: 2 }) === 'помните крепко' && strengthText({ box: 1, lapses: 0 }) === 'только начали' && strengthText({ box: 1, lapses: 1 }) === 'учите', 'подписи крепости: забытое не «только начали»');
+  check([undefined, { c: 1, l: 0 }, { c: 8, l: 0 }, { c: 15, l: 0 }, { c: 20, l: 0 }, { c: 0, l: 2 }].map((e) => density(e, 20)).join() === '0,1,2,3,4,4', 'плотность клетки календаря; цель — зелёная');
+
   console.log('Правила интерфейса');
   const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2604}\u{2699}\u{270E}\u{2709}\u{2B50}]/u;
   const ui = [['index.html'], ...readdirSync(join(ROOT, 'js')).filter((f) => f.endsWith('.js') && f !== 'lessons.js').map((f) => ['js', f])];
@@ -40,7 +52,7 @@ export function run() {
   check(!/text-transform:\s*uppercase/.test(css), 'нет капслок-меток');
   check(!/linear-gradient\((?!45deg|135deg)/.test(css), 'нет декоративных градиентов');
   const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
-  for (const f of ['js/icons.js', 'js/progress-stats.js', 'js/progress-ui.js', 'css/progress.css']) check(sw.includes(`'${f}'`), `${f} есть в ASSETS`);
+  for (const f of ['js/icons.js', 'js/progress-stats.js', 'js/progress-ui.js', 'js/word-wall.js', 'css/progress.css']) check(sw.includes(`'${f}'`), `${f} есть в ASSETS`);
   return failures;
 }
 
