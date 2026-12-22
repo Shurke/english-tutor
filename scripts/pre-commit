@@ -1,0 +1,38 @@
+#!/bin/sh
+# english-tutor: проверки перед коммитом и перед коммитом слияния (pre-merge-commit).
+# Проверяется то, что попадёт в коммит (индекс), а не рабочая папка.
+# Установка: sh scripts/install-hooks.sh
+
+stop() { echo "pre-commit: $1. Коммит отменён." >&2; exit 1; }
+
+# что меняется в этом коммите (GIT_INDEX_FILE, если git его задал, указывает на нужный индекс)
+if git rev-parse -q --verify HEAD >/dev/null; then base=HEAD; else base=$(git hash-object -t tree /dev/null); fi
+
+# маркеры конфликта в добавляемых и изменённых файлах
+marks=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMRT "$base" |
+  while IFS= read -r f; do
+    git --literal-pathspecs grep --cached -I -nE '^(<<<<<<<|>>>>>>>|\|\|\|\|\|\|\|)( |$)' -- "$f"
+  done)
+if [ -n "$marks" ]; then
+  printf '%s\n' "$marks" | head -30 >&2
+  stop "в индексе остались маркеры конфликта"
+fi
+
+git diff --cached --quiet "$base" -- index.html 'sw.js' 'manifest*' css js icons test scripts package.json .github && exit 0
+
+command -v node >/dev/null 2>&1 || stop "не найден node, тесты не запустить"
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/pre-commit.XXXXXX") || stop "не создать временную папку"
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 130' HUP INT TERM
+git checkout-index -a --prefix="$tmp/tree/" || stop "не выгрузить индекс (есть неразрешённый конфликт?)"
+
+# переменные git из окружения хука тестам не нужны: иначе git внутри тестов работал бы с этим репозиторием
+if ! (
+  for v in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
+  mkdir "$tmp/t" && export TMPDIR="$tmp/t"
+  cd "$tmp/tree" && node test/run.js >"$tmp/run.log" 2>&1
+); then
+  if grep -qE '✗|Error' "$tmp/run.log"; then grep -E '✗|Error' "$tmp/run.log" | head -30 >&2; else tail -30 "$tmp/run.log" >&2; fi
+  stop "не прошёл node test/run.js"
+fi
+exit 0

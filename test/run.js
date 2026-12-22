@@ -241,6 +241,7 @@ await (await import('./shown.js')).default({ check }); // «Правильно:�
 await (await import('./diag-honest.js')).default({ check }); // пояснение не утверждает неверного
 await (await import('./trust.js')).default({ check, fail }); // проверка ответов: шаблоны, разбор, спорные
 await (await import('./patterns.js')).default({ check, fail }); // шаблоны accept не порождают неверный английский
+(await import('./hooks.js')).default({ check }); // git-хуки из scripts/
 
 console.log(failures ? `\n${failures} ошибок` : '\nВсё в порядке');
 process.exit(failures ? 1 : 0);
