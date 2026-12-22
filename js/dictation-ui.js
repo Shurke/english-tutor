@@ -1,7 +1,7 @@
 // Экран «Диктант» (#/dictation): слушаем предложение, набираем, сверяем пословно. Логика — js/dictation.js, озвучка — js/speak.js.
 import { h, plural } from './dom.js';
 import { icon } from './icons.js';
-import { canSpeak, hasEnglishVoice, speak } from './speak.js';
+import { canSpeak, speak, watchVoice } from './speak.js';
 import { getState } from './srs-store.js';
 import * as P from './progress.js';
 import * as D from './dictation.js';
@@ -40,24 +40,14 @@ export function loadPool() {
   return D.buildPool({ cards, lessons: LESSONS.map((l) => ({ id: l.id, steps: l.steps, seen: !!done[l.id] })) });
 }
 
-/** Подождать, пока система отдаст голоса (на iPhone они приходят не сразу). */
-async function voiceReady() {
-  for (let i = 0; i < 15; i++) { if (hasEnglishVoice()) return true; if (!canSpeak()) return false; await new Promise((r) => setTimeout(r, 100)); }
-  return hasEnglishVoice();
-}
+const noVoice = () => h('div', { class: 'card result empty', id: 'dict-novoice' },
+  h('p', {}, 'На этом устройстве нет английского голоса, поэтому диктант недоступен.'),
+  h('p', { class: 'sub' }, 'Голос добавляется в настройках iPhone: Универсальный доступ, Устный контент, Голоса.'));
 
-export async function renderDictation(host) {
-  const hash = location.hash;
-  const ok = await voiceReady();
-  if (location.hash !== hash) return;
-  if (!ok) {
-    host.replaceChildren(bar(), h('h2', {}, 'Диктант'), h('div', { class: 'card result empty', id: 'dict-novoice' },
-      h('p', {}, 'На этом устройстве нет английского голоса, поэтому диктант недоступен.'),
-      h('p', { class: 'sub' }, 'Голос добавляется в настройках iPhone: Универсальный доступ, Устный контент, Голоса.'),
-      h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/practice' }, 'К практике'))));
-    return;
-  }
-  start(host);
+export function renderDictation(host) {
+  if (canSpeak()) return start(host);
+  host.replaceChildren(bar(), h('h2', {}, 'Диктант'), noVoice(),
+    h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/practice' }, 'К практике')));
 }
 
 function start(host) {
@@ -71,14 +61,20 @@ function start(host) {
     }, l.label, h('small', {}, `${l.min}–${l.max} слов`))));
   };
   draw();
+  const go = h('button', { type: 'button', class: 'btn primary', id: 'dict-start', onclick: () => {
+    const items = D.pick(loadPool(), { level, count: D.SESSION, rng: Math.random });
+    if (items.length < 3) { note.textContent = 'Подходящих предложений пока мало: пройдите несколько уроков или колод слов.'; return; }
+    run(host, items);
+  } }, 'Начать');
+  const voice = h('div', {}); // сообщение об отсутствии голоса: ниже всего остального, поэтому ничего не сдвигает
   host.replaceChildren(bar(), h('h2', {}, 'Диктант'),
     h('p', {}, `Прослушайте предложение и наберите его. В сессии ${D.SESSION} предложений.`),
     group, note,
-    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn primary', id: 'dict-start', onclick: () => {
-      const items = D.pick(loadPool(), { level, count: D.SESSION, rng: Math.random });
-      if (items.length < 3) { note.textContent = 'Подходящих предложений пока мало: пройдите несколько уроков или колод слов.'; return; }
-      run(host, items);
-    } }, 'Начать')));
+    h('div', { class: 'actions' }, go), voice);
+  watchVoice(go, (ok) => {
+    go.disabled = !ok;
+    voice.replaceChildren(...(ok === false ? [noVoice()] : []));
+  });
 }
 
 function run(host, items) {

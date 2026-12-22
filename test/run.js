@@ -242,6 +242,7 @@ await (await import('./shown.js')).default({ check }); // «Правильно:�
 await (await import('./diag-honest.js')).default({ check }); // пояснение не утверждает неверного
 await (await import('./trust.js')).default({ check, fail }); // проверка ответов: шаблоны, разбор, спорные
 await (await import('./patterns.js')).default({ check, fail }); // шаблоны accept не порождают неверный английский
+await (await import('./slips.js')).default({ check }); // общие правила об ошибках
 (await import('./hooks.js')).default({ check }); // git-хуки из scripts/
 await (await import('./speed-data.js')).default({ check }); // скорость: modulepreload и первая отрисовка
 await (await import('./search.js')).default({ check }); // поиск по всему

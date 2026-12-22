@@ -51,23 +51,29 @@ self.addEventListener('fetch', (e) => e.respondWith(caches.open(VERSION).then(as
     await p.waitForSelector('#home[data-ready]');
     return p;
   };
-  const cached = (p, n) => p.waitForFunction(async (v) => (await (await caches.open(v)).keys()).length > 50 && !!navigator.serviceWorker.controller, `english-tutor-v${n}`);
+  // версия n стоит и работает: её кэш на месте, новых воркеров в очереди нет, страница под управлением
+  const cached = (p, n) => p.waitForFunction(async (v) => {
+    const r = await navigator.serviceWorker.getRegistration();
+    return !!r && !r.installing && !r.waiting && r.active?.state === 'activated' && !!navigator.serviceWorker.controller && (await caches.has(v));
+  }, `english-tutor-v${n}`);
   const buildOf = (p, file) => p.evaluate(async (f) => Number(/сборка (\d+)\s*$/.exec(await (await fetch(f)).text())?.[1]), file);
-  const update = (p) => p.evaluate(() => new Promise((done) => {
-    navigator.serviceWorker.addEventListener('controllerchange', () => done(), { once: true });
-    navigator.serviceWorker.getRegistration().then((r) => r.update());
-  }));
+  // Прежний воркер перезаписывает свой кэш свежим на каждый запрос: «выкладываем» новую версию, когда страница
+  // догрузила всё своё (экраны в простое), иначе в старом кэше окажется новый файл — он уже в памяти страницы.
+  const quiet = async (p) => { for (let n = -1; n !== hits.length;) { n = hits.length; await p.waitForTimeout(1500); } };
+  const update = (p) => p.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
   const progress = (p) => p.evaluate(() => localStorage.getItem('english-tutor-progress'));
 
   const old = await openPage();
+  // Переход с v87 идёт на странице самого первого визита: она открылась без воркера, он забрал её потом
+  // (плашка обязана появиться и там); следующее обновление — на странице, открытой уже под воркером.
   await cached(old, 87);
-  await old.reload(); // открыта уже под прежним воркером, как у ученика
-  await old.waitForSelector('#home[data-ready]');
   for (const [from, to] of [[87, 88], [88, 89]]) {
     const page = from === 87 ? old : await openPage();
+    await quiet(page);
     build = to;
     await update(page);
     await cached(page, to);
+    await page.locator('#update-banner').waitFor({ timeout: 5000 }).catch(() => {});
     const name = from === 87 ? 'переход с v87' : 'следующее обновление';
     check((await page.locator('#update-banner').count()) === 1, `${name}: открытой странице предлагают обновиться`);
     check((await buildOf(page, 'js/story-ui.js')) === from, `${name}: открытая страница до перезагрузки получает модули своей версии`);

@@ -39,7 +39,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
 
   const p = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
   await p.addInitScript(FAKE_VOICES);
-  const shot = async (name) => { await p.waitForTimeout(300); await p.screenshot({ path: join(SHOTS, `everyday-${name}.png`) }); };
+  const shot = async (name) => { await p.screenshot({ path: join(SHOTS, `everyday-${name}.png`), animations: 'disabled' }); };
 
   // ---------- блоки ----------
   await p.goto(URL0 + '#/course');
@@ -204,8 +204,8 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     const q = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
     await q.addInitScript(NO_VOICES);
     await q.goto(URL0 + `#/everyday/home/${sc.id}/dialog`);
-    await q.waitForSelector('#dlg-text');
-    check((await q.locator('#dlg-play').count()) === 0 && (await q.locator('.dlg-line').count()) === sc.dialog.lines.length, 'без озвучки диалог показан текстом, кнопок «Слушать» нет');
+    await q.waitForSelector('#dlg-novoice');
+    check((await q.locator('#dlg-play').isDisabled()) && (await q.locator('.dlg-line').count()) === sc.dialog.lines.length, 'без голоса диалог показан текстом, кнопка «Слушать» выключена');
     await q.click('#btn-questions');
     await q.waitForSelector('#dlg-q-count');
     for (const qq of sc.dialog.questions) { await q.click(`.opt[data-i="${qq.answer}"]`); await q.waitForSelector('#feedback.right'); await q.click('#btn-next'); }

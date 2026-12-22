@@ -18,8 +18,13 @@ jobs:
           node-version: 22
       - run: node test/run.js
 
+  # части идут параллельно; что вместе это весь список, проверяет test/parts.js
   ui:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,8 +32,9 @@ jobs:
           node-version: 22
       # Playwright ставится только здесь, в репозиторий зависимости не попадают
       - run: npm i --no-save playwright@1.63.0
-      - run: npx playwright install --with-deps chromium
-      - run: node test/ui.js
+      # --with-deps ставит системные шрифты и библиотеки: без них вёрстка на GitHub могла бы измениться
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: node test/ui.js --part ${{ matrix.part }}/4
 
   # Сайт публикуется только после зелёных test и ui и только из main основного репозитория.
   deploy:
