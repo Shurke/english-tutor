@@ -153,6 +153,7 @@ function wordForms({ check, fail }) {
   for (const [key, step] of items) {
     const w = `b:word-form:${key}`, note = step.note.toLowerCase();
     if (!note.includes(step.base.toLowerCase()) || !note.includes(step.answers[0])) oops(`${w}: в пояснении нет основы или ответа`);
+    if (step.text.startsWith('___')) oops(`${w}: предложение начинается с пропуска`);
     if (!step.traps?.length || step.traps.length > 2) oops(`${w}: ловушек ${step.traps?.length ?? 0}, нужна одна или две`);
     for (const c of control) {
       if (c.base === step.base) oops(`${w}: основное слово ${step.base} уже есть в контрольной`);
