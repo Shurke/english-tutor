@@ -11,8 +11,9 @@ import inversion from './data/practice/inversion.js';
 import adjOrder from './data/practice/adj-order.js';
 import clauses from './data/practice/clauses.js';
 import emphasis from './data/practice/emphasis.js';
+import wordForm from './data/practice/word-form.js';
 
-export const BANK = [statement, objects, adverbs, questions, inversion, adjOrder, clauses, emphasis];
+export const BANK = [statement, objects, adverbs, questions, inversion, adjOrder, clauses, emphasis, wordForm];
 
 const ITEMS = new Map(), BY_KIND = new Map();
 for (const { kind, title, items } of BANK) {
