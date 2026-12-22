@@ -13,5 +13,6 @@
 .first-note p { margin: 0 0 12px; font-size: 17px; }
 .first-note p.sub { font-size: 16px; }
 .firstrun .sphere-sample { margin-top: 20px; }
+.first-ways .btn { padding-inline: 8px; }
 .first-ways { display: grid; gap: 10px; margin-top: 28px; }
 .first-ways .sub { margin: -2px 0 12px; text-align: center; font-size: 14px; }

@@ -45,6 +45,17 @@ export function renderFirst(host) {
     show(h('h1', { class: 'first-task' }, 'Одно слово здесь лишнее. Нажмите на него.'),
       h('p', { class: 'first-sentence', lang: 'en' }, ...words.flatMap((el, i) => (i ? [' ', el] : [el]))),
       note);
+    fit();
+    document.fonts?.ready.then(fit);
+  }
+
+  // Без Avenir запасной шрифт шире: кегль уменьшается, пока предложение не встанет в одну строку.
+  function fit() {
+    const el = host.querySelector('.first-sentence');
+    if (!el?.firstElementChild) return;
+    el.style.fontSize = '';
+    const wrapped = () => el.lastElementChild.offsetTop - el.firstElementChild.offsetTop > 20;
+    for (let size = parseFloat(getComputedStyle(el).fontSize); wrapped() && size > 24; ) el.style.fontSize = `${--size}px`;
   }
 
   function sphere() {

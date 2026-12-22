@@ -55,6 +55,12 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     const boxes = await p.locator('.first-word').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height, r.top]; }));
     check(boxes.length === 5 && boxes.every(([w, h]) => w >= 44 && h >= 44) && new Set(boxes.map((b) => b[2])).size === 1, `${width}: пять слов в одну строку, цели не меньше 44px`);
     check(await noOverflow(p) && !(await p.locator('#first-next').count()), `${width}: без прокрутки, «Дальше» появится после верного нажатия`);
+    // как на устройстве без Avenir (и в CI): широкий запасной шрифт
+    await p.addStyleTag({ content: 'html *, html [lang="en"] { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+    await p.evaluate(() => { location.hash = '#/'; location.hash = '#/spheres/first'; });
+    await p.waitForSelector('.first-sentence');
+    await p.waitForTimeout(100);
+    check(new Set(await p.locator('.first-word').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top))).size === 1 && await noOverflow(p), `${width}: с широким шрифтом тоже одна строка`);
     await p.click('.first-word >> text=agree');
     check((await p.textContent('#first-note')) === 'Это слово на месте. Посмотрите, где два глагола подряд.', 'другое слово: подсказка');
     await p.click('.first-word >> text=am');
