@@ -40,7 +40,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const [key, step] of Object.entries(items)) {
       const list = expandStep(step);
       if (!list.length) continue;
-      lines.push(`## ${key} (${list.length})${step.ru ? ` ${step.ru}` : ` ${step.before} ___ ${step.after ?? ''}`}`);
+      lines.push(`## ${key} (${list.length}) ${step.ru ?? step.text ?? `${step.before} ___ ${step.after}`}`);
       for (const [name, v] of list) {
         const bad = lint(v);
         if (bad.length) flagged++;
