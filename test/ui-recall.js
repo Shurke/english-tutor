@@ -23,11 +23,23 @@ export default async function run({ newPage, URL0, phone, check, noOverflow }) {
     await review(id);
     const gap = await p.locator('.cloze-line').count(), meaning = await p.locator('.tf-ru').count();
     const ru = { 'p:hows-it-going': 'Как дела', 'i:touch-base': 'связаться', 'u:1': 'объяснить мне' }[id];
-    check(gap === 1 && meaning === 1 && (await p.textContent('.tf-ru')).includes(ru) && await p.locator('#btn-hint').count() === 0, `${what}: значение сверху и пропуск в примере`);
+    check(gap === 1 && meaning === 1 && (await p.textContent('.tf-ru')).includes(ru) && await p.locator('#btn-hint').count() === 1, `${what}: значение сверху, пропуск в примере и «Подсказка»`);
     check(await noOverflow(p), `${what}: без горизонтальной прокрутки`);
   }
 
-  // «How’s it going?» стоит в примере целиком; без пропуска — разорванная фраза
+  // в пропуске подходят и schedule, и arrange: это не ошибка, а просьба вспомнить другую фразу
+  await review('i:set-up');
+  await type('arrange');
+  await p.waitForSelector('#alt-note:not([hidden])');
+  check((await p.textContent('#alt-note')).includes('другая фраза') && await p.locator('#feedback').count() === 0, 'arrange вместо set up: вторая попытка, не ошибка');
+  await p.click('#btn-hint');
+  check((await p.textContent('#hint')) === 's… u…', 'в пропуске подсказка — первые буквы');
+  await noOverflow(p);
+  await type('set up');
+  await p.waitForSelector('#feedback.right');
+  check((await stored('english-tutor-srs')).cards['i:set-up'].box === 3, 'после подсказки и второй попытки карточка не продвигается');
+
+  // без пропуска — разорванная фраза
   await review('i:narrow-down');
   check(await p.locator('.cloze-line').count() === 0 && await p.locator('#btn-hint').count() === 1, 'разорванная фраза: перевод и кнопка «Подсказка»');
   await p.click('#btn-hint');

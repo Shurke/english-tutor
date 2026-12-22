@@ -1,6 +1,9 @@
 // Повторение фраз, идиом, фразовых глаголов и своих фраз набором. Один русский перевод подходит многим английским фразам,
 // поэтому, где в примере стоит сама фраза, спрашиваем её в пропуске; где нет — перевод с подсказкой по первым буквам.
-import { sameRu, typable, TYPED_FROM } from './words.js';
+import { LISTS, typable, TYPED_FROM } from './words.js';
+import { synonymsOf } from './synonyms.js';
+import SYNONYMS from './data/synonyms.js';
+import DEPTH from './data/depth.js';
 import { expandPhrase } from './answer-check.js';
 import { formsOf, IRREGULAR } from './word-forms.js';
 
@@ -38,27 +41,45 @@ function otherForms(variant, hit) {
   return [...formsFor(head.toLowerCase())].map((f) => [f, ...rest].join(' ')).filter((x) => x.toLowerCase() !== hit.toLowerCase());
 }
 
-// все фразы приложения: чтобы другую фразу с тем же переводом не считать ошибкой
-const POOLS = [];
+// все фразы приложения: чтобы другое слово или фразу с похожим переводом не считать ошибкой
+const POOLS = [() => LISTS.flatMap((l) => l.items.map((x) => ({ en: x.w, ru: x.ru })))];
 export const registerPool = (items) => POOLS.push(items);
-function samePhrases(it, own) {
+
+// начала главных слов значений: «организовать, назначить» пересекается с «организовывать» и «назначить встречу»
+const ENDING = /(овывать|ировать|ывать|ивать|овать|аться|яться|иться|еться|ать|ять|ить|еть|уть|ти|чь|ся)$/;
+const EMPTY = new Set(['быть', 'стать', 'сделать', 'делать', 'дать', 'давать', 'очень', 'чтобы', 'пока', 'когда', 'кого', 'чего', 'свой', 'себя', 'кто-то', 'что-то']);
+const stems = (ru) => new Set(String(ru).replace(/\([^)]*\)/g, ' ').toLowerCase().replace(/ё/g, 'е').split(/[,;]/)
+  .map((m) => m.match(/[а-я-]+/g)?.find((w) => w.length > 3 && !EMPTY.has(w))).filter(Boolean)
+  .map((w) => w.replace(ENDING, '')).filter((w) => w.length > 3));
+
+/**
+ * Что ещё подошло бы на место этой карточки: фразы и слова с пересекающимся переводом, синонимы и слова, стоящие с ней
+ * в одном сочетании («___ a meeting»: schedule, set up, arrange).
+ */
+function alternatives(it, own) {
   const taken = new Set(own.map((x) => x.toLowerCase()));
-  return [...new Set(POOLS.flatMap((items) => items()).filter((x) => x.ru && sameRu(it.ru, x.ru)).flatMap((x) => expandPhrase(x.en)))]
-    .filter((x) => !taken.has(x.toLowerCase()));
+  const heads = own.map((x) => trimmed(x).toLowerCase()), mine = stems(it.ru);
+  const close = POOLS.flatMap((items) => items()).filter((x) => x.ru && [...stems(x.ru)].some((s) => mine.has(s))).flatMap((x) => expandPhrase(x.en));
+  // слова, у которых фраза в синонимах (arrange для set up); если и перевод пересекается, то и их соседи (organize)
+  const keys = Object.entries(SYNONYMS).filter(([, v]) => v.some((s) => heads.includes(s))).map(([k]) => k);
+  const kin = keys.filter((k) => LISTS.some((l) => l.items.some((x) => x.w === k && [...stems(x.ru)].some((s) => mine.has(s))))).flatMap((k) => SYNONYMS[k]);
+  const syns = [...heads.flatMap((h) => synonymsOf(h)), ...keys, ...kin];
+  const beside = DEPTH.colloc.filter((c) => c.answers.some((a) => heads.includes(a)) && [...stems(c.ru)].some((s) => mine.has(s))).flatMap((c) => c.answers);
+  return [...new Set([...close, ...syns, ...beside].map(trimmed))].filter((x) => !taken.has(x.toLowerCase()) && !heads.includes(x.toLowerCase()));
 }
 
 /** Первые буквы каждого слова: «p… d…»; sb и sth остаются как есть. */
 export const firstLetters = (answer) => String(answer).split(/\s+/).map((w) => (/^(sb|sth)$/i.test(w) ? w : `${w[0]}…`)).join(' ');
 
 /**
- * Шаг набора для карточки: пропуск в примере (withExample и фраза там целиком) или перевод с подсказкой.
+ * Шаг набора для карточки: пропуск в примере (withExample и фраза там целиком) или перевод; у обоих подсказка по буквам.
  * it = { en, ru, ex, exRu, accept, note }.
  */
 export function recallStep(it, { withExample = true, note = it.note } = {}) {
   const answers = expandPhrase(it.en);
   const gap = withExample ? exactSpan(it.ex, it.en) : null;
-  const others = samePhrases(it, [...answers, ...(gap ? [gap.hit] : [])]);
-  const near = others.length ? [{ answers: others, say: 'Это тоже так переводится, но здесь нужна другая фраза. Попробуйте ещё раз.' }] : [];
+  const others = alternatives(it, [...answers, ...(gap ? [gap.hit] : [])]);
+  const near = others.length ? [{ answers: others, say: 'Так тоже можно сказать, но здесь нужна другая фраза. Попробуйте ещё раз.' }] : [];
   if (!gap) {
     return { goal: 'translate', ru: it.ru, answers, accept: it.accept, shown: it.en, note, letters: firstLetters(answers[0]), ...(near.length ? { near } : {}) };
   }
@@ -68,7 +89,7 @@ export function recallStep(it, { withExample = true, note = it.note } = {}) {
   if (own.length) near.unshift({ answers: own, say: 'Так тоже говорят, но в этом предложении стоит другой вариант.' });
   if (forms.length) near.unshift({ answers: forms, say: 'Фраза та самая, но в этом предложении нужна другая форма.' });
   return { goal: 'cloze', task: 'Впишите фразу с этим значением', meaning: it.ru, text: `${gap.before}___${gap.after}`, sentenceRu: it.exRu || null,
-    answers: [gap.hit], typo: true, note, ...(near.length ? { near } : {}) };
+    answers: [gap.hit], letters: firstLetters(gap.hit), typo: true, note, ...(near.length ? { near } : {}) };
 }
 
 /**

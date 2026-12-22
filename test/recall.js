@@ -17,7 +17,7 @@ export default function testRecall({ check }) {
     const s = ex.step;
     if (s.goal === 'cloze') {
       gaps++;
-      if (s.text.replace('___', s.answers[0]) !== it.ex || s.meaning !== it.ru) bad.push(it.en);
+      if (s.text.replace('___', s.answers[0]) !== it.ex || s.meaning !== it.ru || s.letters !== firstLetters(s.answers[0])) bad.push(it.en);
       if (!checkAnswer(s, s.answers[0]).ok) lost.push(it.en);
     } else {
       hints++;
@@ -32,6 +32,14 @@ export default function testRecall({ check }) {
   check(s.text === 'We ___ a date for the launch.' && s.answers[0] === 'pinned down', 'пропуск в примере, ответ в форме примера');
   const near = checkAnswer(s, 'pin down');
   check(!near.ok && /форма/.test(near.near?.say ?? ''), 'та же фраза в другой форме — вторая попытка');
+  // «Could you ___ a call»: schedule и arrange тоже подходят по смыслу — просим вспомнить другую, а не ошибка
+  const set = toTyped({ id: 'x', type: 'choice' }, 3, IDIOMS.find((x) => x.id === 'set-up')).step;
+  check(set.goal === 'cloze' && set.letters === 's… u…' && checkAnswer(set, 'set up').ok, 'пропуск «set up»: подсказка «s… u…»');
+  for (const word of ['schedule', 'arrange', 'organize']) {
+    const res = checkAnswer(set, word);
+    check(!res.ok && /другая фраза/.test(res.near?.say ?? ''), `${word} вместо set up — вторая попытка, не ошибка`);
+  }
+  check(['zzz', 'cancel', 'attend'].every((w) => !checkAnswer(set, w).near), 'слова с другим смыслом — обычный неверный ответ');
   check(firstLetters('pin down') === 'p… d…' && firstLetters('pin sth down') === 'p… sth d…', 'первые буквы каждого слова');
   check(exactSpan('Let’s narrow the list down today.', 'narrow sth down') === null && exactSpan('We need to narrow down the list.', 'narrow sth down') === null, 'разорванная фраза — без пропуска');
   const two = toTyped({ id: 'x', type: 'choice' }, 3, { en: 'zzz qqq', ru: cards[0].ru }).step;
