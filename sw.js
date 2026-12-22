@@ -16,7 +16,7 @@ const ASSETS = [
   'js/features.js', 'js/theme.js',
   'js/answer-check.js', 'js/typed-ui.js',
   'css/exercise.css', 'css/summary.css', 'js/summary-ui.js', 'js/session-memory.js', 'js/answer-ui.js', 'js/answer-info.js', 'js/answer-attempt.js', 'js/markup.js', 'js/sound.js', 'js/session-bar.js', 'css/input.css', 'js/data/input-kit.js', 'js/data/input-grammar.js', 'js/data/input-order.js', 'js/data/input-translate.js',
-  'js/card-id.js', 'js/practice.js', 'js/data/practice/kit.js', 'js/data/practice/statement.js', 'js/data/practice/objects.js', 'js/data/practice/adverbs.js', 'js/data/practice/questions.js', 'js/data/practice/inversion.js', 'js/data/practice/adj-order.js', 'js/data/practice/clauses.js', 'js/data/practice/emphasis.js', 'js/data/practice/word-form.js',
+  'js/card-id.js', 'js/practice.js', 'js/data/practice/kit.js', 'js/data/practice/statement.js', 'js/data/practice/objects.js', 'js/data/practice/adverbs.js', 'js/data/practice/questions.js', 'js/data/practice/inversion.js', 'js/data/practice/adj-order.js', 'js/data/practice/clauses.js', 'js/data/practice/emphasis.js', 'js/data/practice/word-form.js', 'js/data/practice/collocation.js', 'js/data/practice/idioms.js',
   'css/surface.css', 'js/press.js', 'css/motion.css', 'js/motion.js', 'js/viewport.js',
   'js/icons.js', 'css/tabs.css', 'js/tabs.js', 'js/progress-stats.js', 'js/progress-ui.js', 'css/progress.css',
   'js/data/advanced.js', 'js/data/advanced2.js', 'js/arrange-ui.js', 'js/precheck.js', 'js/precheck-ui.js', 'css/advanced.css',

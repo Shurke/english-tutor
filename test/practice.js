@@ -14,6 +14,7 @@ import { lint, expandStep, LIMIT } from './practice-expand.mjs';
 import { WRONG, RIGHT, NEAR } from './practice-cases.js';
 
 const ru = (s) => /[а-яё]/i.test(s ?? '');
+const VOCAB = ['word-form', 'collocation', 'idioms']; // виды без урока: у них свои проверки ниже
 const ms = (list) => [...list].sort().join('\u0000');
 
 export default function run({ check, fail }) {
@@ -22,7 +23,7 @@ export default function run({ check, fail }) {
   const oops = (m) => { fail(m); bad++; };
 
   const structure = KINDS.filter((k) => k.group === 'structure');
-  check(BANK.map((b) => b.kind).join() === [...structure.map((k) => k.id), 'word-form'].join() && BANK.every((b) => b.title === kindById(b.kind).title), 'виды банка — строение предложения и форма слова, названия те же');
+  check(BANK.map((b) => b.kind).join() === [...structure.map((k) => k.id), ...VOCAB].join() && BANK.every((b) => b.title === kindById(b.kind).title), 'виды банка — строение предложения, форма слова, сочетания и идиомы, названия те же');
   const lessonTexts = new Set(LESSONS.flatMap((l) => l.steps.filter((s) => s.goal !== 'read').flatMap((s) => [correctText(s), s.text, s.ru])).filter(Boolean).map(normalize));
   const seen = new Set();
   let variantsChecked = 0;
@@ -31,7 +32,7 @@ export default function run({ check, fail }) {
     const list = Object.entries(items);
     if (list.length < 24) oops(`${kind}: заданий ${list.length}, нужно не меньше 24 (повтор ключа теряет задание)`);
     const typed = list.filter(([, s]) => s.goal === 'translate' || s.goal === 'transform').length;
-    if (kind !== 'word-form' && typed / list.length < 14 / 24) oops(`${kind}: с набором ответа ${typed} из ${list.length}, нужно не меньше 14 из 24`);
+    if (!VOCAB.includes(kind) && typed / list.length < 14 / 24) oops(`${kind}: с набором ответа ${typed} из ${list.length}, нужно не меньше 14 из 24`);
     for (const [key, step] of list) {
       const w = `b:${kind}:${key}`;
       if (!/^[a-z][a-z-]*$/.test(key)) oops(`${w}: ключ — слова латиницей через дефис, без номеров`);
@@ -131,11 +132,12 @@ export default function run({ check, fail }) {
   run1(NEAR, (r) => (r.ok && !!r.also) || (!r.ok && !!r.near), 'ответы с оговоркой: засчитаны с заметкой или просят ещё раз');
 
   wordForms({ check, fail });
+  phraseBanks({ check, fail });
 
   const all = BANK.flatMap((b) => practiceIds(b.kind));
   check(all.every((id) => isStepId(id) && isExerciseId(id) && S.isLive(id) && getPractice(id).step.kinds[0] === getPractice(id).kind), 'каждое задание — живая карточка-упражнение своего вида');
   check(BANK.every((b) => practiceIds(b.kind).every((id) => poolOf(b.kind).includes(id))), 'poolOf вида включает банк');
-  check(all.every((id) => { const d = describe(id); return d && d.text && (id.startsWith('b:word-form:') ? d.module === 'vocab' : d.module === 'order' && d.lessonId); }), 'у каждого задания есть описание и урок по теме');
+  check(all.every((id) => { const d = describe(id); return d && d.text && (VOCAB.includes(id.split(':')[1]) ? d.module === 'vocab' : d.module === 'order' && d.lessonId); }), 'у каждого задания есть описание и урок по теме');
   const ex = S.sourceOf(all[0]).exercise(all[0], { box: 2, lv: 2 });
   check(ex.type === 'step' && ex.step === getPractice(all[0]).step, 'повторение возвращает то же задание');
   check(TYPED.every((g) => g !== 'order') && S.sourceOf('b:statement:нет') && !S.isLive('b:statement:нет'), 'убранное из банка задание не считается живым');
@@ -162,4 +164,45 @@ function wordForms({ check, fail }) {
     for (const a of step.answers) if (/iz(e|es|ed)$/.test(a) && !checkAnswer(step, a.replace(/iz(e|es|ed)$/, 'is$1')).ok) oops(`${w}: британское написание ${a} не принимается`);
   }
   check(bad === 0, 'форма слова: пояснения о своём слове, ловушки, британское написание, контрольная не повторяется');
+}
+
+// ---------- сочетания слов и идиомы ----------
+/** Английская фраза, с которой начинается пояснение: «Take out a loan — …». */
+const headOf = (note) => note.match(/^[^а-яё—:«»]+/i)?.[0].trim() ?? '';
+const HEAD_STOP = new Set([...STOP, 'somebody', 'something', 'your', 'doing', 'good', 'somebody’s', "somebody's"]);
+const stem = (w) => w.slice(0, 4);
+/** Слова фразы идут в предложении по порядку, между соседними не больше двух чужих: take … off в «take a few days off» — другая фраза. */
+const hasPhrase = (list, phrase) => list.some((w, i) => w === phrase[0] && phrase.slice(1).reduce((at, x) => {
+  const k = at < 0 ? -1 : list.indexOf(x, at + 1);
+  return k > 0 && k - at <= 3 ? k : -1;
+}, i) >= 0);
+function phraseBanks({ check, fail }) {
+  const control = Object.values(VARIANTS).flatMap((v) => [...v.transform, ...v.cloze, ...v.wordform]);
+  const full = control.map((c) => [c.text, ...c.answers.map((a) => (c.goal === 'transform' ? `${c.before} ${a} ${c.after}` : c.text.replace('___', a)))].map((t) => words(t)));
+  for (const kind of ['collocation', 'idioms']) {
+    let bad = 0;
+    const oops = (m) => { fail(m); bad++; };
+    const items = Object.entries(BANK.find((b) => b.kind === kind).items);
+    const by = (g) => items.filter(([, s]) => s.goal === g).length;
+    if (items.length !== 60 || ['cloze', 'transform', 'translate'].some((g) => by(g) !== 20)) oops(`${kind}: заданий ${items.length}, нужно по 20 каждого типа`);
+    for (const [key, step] of items) {
+      const w = `b:${kind}:${key}`, head = headOf(step.note), text = step.text ?? '';
+      const right = words(correctText(step)).map(stem);
+      const main = words(head).filter((x) => !HEAD_STOP.has(x));
+      // пояснение начинается с фразы, которую спросили: её слова есть в верном предложении (формы неправильных глаголов — в пояснении)
+      if (!main.length || !main.some((x) => right.includes(stem(x)))) oops(`${w}: пояснение начинается не с фразы задания: «${head}»`);
+      if (step.goal === 'cloze' && !words(step.note).includes(step.answers[0])) oops(`${w}: в пояснении нет ответа ${step.answers[0]}`);
+      if (step.goal === 'cloze' && text.startsWith('___')) oops(`${w}: предложение начинается с пропуска`);
+      if (step.goal === 'cloze' && 1 + (step.accept?.length ?? 0) > 3) oops(`${w}: верных слов больше трёх, нужна другая фраза`);
+      if (!step.traps?.length) oops(`${w}: нет ловушки`);
+      if (step.traps?.some((t) => !t.exact)) oops(`${w}: ловушки только дословные`);
+      const a = content(correctText(step));
+      control.forEach((c, i) => {
+        if (full[i].some((f) => main.length > 1 && hasPhrase(f, main))) oops(`${w}: фраза «${head}» есть в контрольной: ${c.text}`);
+        const b = new Set(full[i].flat().filter((x) => !STOP.has(x))), same = [...a].filter((x) => b.has(x)).length;
+        if (same / new Set([...a, ...b]).size > 0.4) oops(`${w}: похоже на предложение контрольной «${c.text}»`);
+      });
+    }
+    check(bad === 0 && poolOf(kind).filter((id) => id.startsWith('b:')).length === 60, `${kindById(kind).title}: 60 предложений, пояснение о своей фразе, ловушки, контрольная не повторяется`);
+  }
 }

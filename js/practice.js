@@ -12,8 +12,10 @@ import adjOrder from './data/practice/adj-order.js';
 import clauses from './data/practice/clauses.js';
 import emphasis from './data/practice/emphasis.js';
 import wordForm from './data/practice/word-form.js';
+import collocation from './data/practice/collocation.js';
+import idioms from './data/practice/idioms.js';
 
-export const BANK = [statement, objects, adverbs, questions, inversion, adjOrder, clauses, emphasis, wordForm];
+export const BANK = [statement, objects, adverbs, questions, inversion, adjOrder, clauses, emphasis, wordForm, collocation, idioms];
 
 const ITEMS = new Map(), BY_KIND = new Map();
 for (const { kind, title, items } of BANK) {
