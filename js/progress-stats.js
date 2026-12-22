@@ -63,9 +63,9 @@ export const strengthText = ({ box, lapses }) => (box >= S.LEARNED_BOX ? 'пом
 /** { solid, total }: solid — коробка ≥ LEARNED_BOX, то есть расчётная память не короче INTERVALS[LEARNED_BOX] (35 дней). */
 export const wallCount = (cards) => ({ solid: cards.filter((c) => c.box >= S.LEARNED_BOX).length, total: cards.length });
 
-/** Плотность клетки календаря ниже дневной цели: 1..3; цель выполнена — 4 (зелёная). Урок считается как 10 заданий. */
+/** Клетка календаря: 1 и 2 — занимался, но меньше половины и не меньше половины цели; 3 — цель выполнена. Урок считается как 10 заданий. */
 export function density(entry, goal) {
   if (!entry) return 0;
   const k = (entry.c + entry.l * 10) / goal;
-  return k >= 1 ? 4 : k >= 2 / 3 ? 3 : k >= 1 / 3 ? 2 : 1;
+  return k >= 1 ? 3 : k >= 1 / 2 ? 2 : 1;
 }

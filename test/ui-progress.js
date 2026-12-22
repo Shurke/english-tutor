@@ -36,7 +36,7 @@ export default async function run({ newPage, URL0, phone }) {
     await full(p);
     await p.goto(URL0 + '#/progress');
     const before = await p.evaluate(() => localStorage.getItem('english-tutor-srs'));
-    check((await p.textContent('#pg-lead')) === '1 слово или выражение вы помните дольше месяца', 'главная фраза: только выученное самим, без отмеченного тестом');
+    check((await p.textContent('#pg-lead')) === '1 слово или выражение вы запомнили надолго', 'главная фраза: только выученное самим, без отмеченного тестом');
     check((await p.locator('#wall a').evaluateAll((a) => a.map((x) => x.dataset.id).sort())).join() === 'i:touch-base,w:allocate,w:clarify', 'на стене начатые слова и выражения');
     check((await p.textContent('#wall [data-id="w:clarify"]')) === 'clarify, помните крепко', 'у слова есть подпись для озвучки');
     const weight = (id) => p.locator(`#wall [data-id="${id}"] [lang="en"]`).evaluate((e) => Number(getComputedStyle(e).fontWeight));
@@ -44,10 +44,10 @@ export default async function run({ newPage, URL0, phone }) {
     check((await p.locator('#pg-turns .pg-turn').count()) === 5 && (await p.locator('#pg-turns .pen').count()) >= 10, 'пять исправленных ошибок, отмечены пером');
     await p.click('#turns-more');
     check((await p.locator('#pg-turns .pg-turn').count()) === 6, '«Показать все» открывает остальные');
-    check((await p.locator('#pg-activity .cal-cell').count()) === 16 * 7 && (await p.locator('#pg-activity .d4').count()) === 1, 'календарь за 16 недель, выполненная цель зелёная');
-    check((await p.textContent('#pg-days')) === '4 дня с занятиями за 16 недель' && (await p.textContent('#pg-streak')).includes('3 дня'), 'дни с занятиями и серия от трёх дней');
+    check([4 * 7, 5 * 7].includes(await p.locator('#pg-activity .cal-cell').count()) && (await p.locator('#pg-activity .d3').count()) === 1, 'короткая история — четыре недели, выполненная цель зелёная');
+    check((await p.textContent('#pg-days')) === '4 дня с занятиями' && (await p.textContent('#pg-streak')).includes('3 дня'), 'дни с занятиями и серия от трёх дней');
     const weak = await p.locator('#pg-weak [data-weak]').evaluateAll((a) => a.map((x) => x.dataset.weak));
-    check(weak.join() === 'i:touch-base,w:allocate,w:clarify', 'что не получается — по числу ошибок');
+    check(weak.join() === 'i:touch-base,w:allocate', 'что не получается — только от двух ошибок, по их числу');
     check((await p.locator('#pg-load .pg-chart li').count()) === 7 && (await p.locator('#pg-path').count()) === 1, 'повторения на 7 дней и путь к C1');
     check((await p.locator('#pg-improved, #pg-memory').count()) === 0, 'без модуля тренера его разделов нет');
     check(await noOverflow(p), 'нет горизонтальной прокрутки');
@@ -86,6 +86,15 @@ export default async function run({ newPage, URL0, phone }) {
     check((await p.textContent('#pg-improved')).includes('Что стало лучше') && (await p.getAttribute('[data-work="b"]', 'href')) === '#/l/order-1', 'с модулем тренера: что стало лучше и над чем работать');
     check((await p.locator('#pg-weak [data-weak]').count()) === 0 && /87 %.*120.*90 %/.test(await p.textContent('#pg-memory')), 'слабые виды вместо карточек, память одной фразой');
     check(await noOverflow(p) && p.errors.length === 0, 'помещается, без ошибок');
+    await p.context().close();
+  }
+  {
+    const p = await newPage(view);
+    await seed(p, 'english-tutor-srs', { newDay: 0, newCount: 0, cards: { 'w:allocate': card(1, t + 1, 1) } });
+    await seed(p, 'english-tutor-activity', { goal: 20, celebrated: 0, days: { [t]: { c: 3, l: 0 }, [t - 200]: { c: 3, l: 0 } } });
+    await p.goto(URL0 + '#/progress');
+    check((await p.locator('#pg-weak').count()) === 0, 'одна ошибка — раздела трудного нет');
+    check((await p.locator('#pg-activity .cal-cell').count()) === 16 * 7 && (await p.textContent('#pg-days')).endsWith('за 16 недель'), 'длинная история — 16 недель и подпись об этом');
     await p.context().close();
   }
   for (const n of [400, 1500]) {

@@ -9,9 +9,6 @@ h1 + .pg { margin-top: 16px; }
 .pg .sub { margin-top: 10px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pg-facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 12px; }
-.pg .cal { display: flex; gap: 4px; }
-.pg .cal-col { flex: 1; gap: 4px; max-width: 22px; }
-.pg .cal-cell { width: 100%; height: auto; aspect-ratio: 1; }
 
 .pg-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; margin: 0; padding: 0; list-style: none; text-align: center; }
 .pg-chart li { display: grid; gap: 4px; justify-items: center; }
@@ -65,11 +62,14 @@ h1 + .pg { margin-top: 16px; }
 .pg-turn p.pg-when { margin-top: 10px; color: var(--muted); font-size: 15px; }
 .pg-better { padding: 6px 0; }
 
-/* занятия: чернильные клетки трёх плотностей, цель выполнена — зелёная */
-.pg .cal-cell.d1 { background: color-mix(in srgb, var(--ink) 28%, var(--bg)); }
-.pg .cal-cell.d2 { background: color-mix(in srgb, var(--ink) 55%, var(--bg)); }
-.pg .cal-cell.d3 { background: var(--ink); }
-.pg .cal-cell.d4 { background: var(--good); }
+/* занятия: без выполненной цели — две плотности серого, цель выполнена — зелёная.
+   Колонок всегда 16: при короткой истории клетки того же размера и стоят слева. */
+.pg .cal { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
+.pg .cal-col { gap: 4px; }
+.pg .cal-cell { width: 100%; height: auto; aspect-ratio: 1; }
+.pg .cal-cell.d1 { background: color-mix(in srgb, var(--muted) 35%, var(--bg)); }
+.pg .cal-cell.d2 { background: color-mix(in srgb, var(--muted) 65%, var(--bg)); }
+.pg .cal-cell.d3 { background: var(--good); }
 .pr .pg .pg-count { margin: 12px 0 0; }
 .pr .pg .pg-count + .sub { margin-top: 2px; }
 .pr .pg .pg-count ~ .sub + .sub { margin-top: 2px; }

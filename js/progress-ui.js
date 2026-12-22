@@ -68,7 +68,7 @@ function wordsBlock(cards) {
   const { solid, total } = wallCount(cards);
   const noun = (n) => plural(n, 'слово или выражение', 'слова и выражения', 'слов и выражений');
   return [h('section', { class: 'pg', id: 'pg-wall' },
-    h('p', { class: 'pg-lead', id: 'pg-lead' }, solid ? `${solid} ${noun(solid)} вы помните дольше месяца` : `Вы учите ${total} ${noun(total)}`),
+    h('p', { class: 'pg-lead', id: 'pg-lead' }, solid ? `${solid} ${noun(solid)} вы запомнили надолго` : `Вы учите ${total} ${noun(total)}`),
     h('p', { class: 'sub pg-note' }, 'Чем темнее слово, тем крепче вы его помните. Нажмите на слово, чтобы открыть карточку.'),
     ...wallEl(cards))];
 }
@@ -103,16 +103,19 @@ function turnsBlock() {
 
 function habitBlock() {
   const a = getActivity(), t = today();
+  // с недели первого занятия, не меньше четырёх и не больше шестнадцати
+  const first = Math.min(t, ...Object.keys(a.days).map(Number));
+  const weeks = Math.min(16, Math.max(4, (t - A.weekdayOf(t) - (first - A.weekdayOf(first))) / 7 + 1));
   const n = A.activeDaysIn(a, t, 112), { current } = A.streak(a, t);
-  const cal = calendarEl(a, t, 16);
+  const cal = calendarEl(a, t, weeks);
   for (const cell of cal.querySelectorAll('.cal-cell')) {
     const k = density(a.days[cell.dataset.day], a.goal);
     cell.classList.remove('l1', 'l2', 'l3');
     if (k) cell.classList.add(`d${k}`);
   }
   return block('pg-activity', 'Занятия', cal,
-    h('p', { class: 'pg-count', id: 'pg-days' }, `${days(n)} с занятиями за 16 недель`),
-    h('p', { class: 'sub small' }, 'Зелёные дни — выполнена дневная цель.'),
+    h('p', { class: 'pg-count', id: 'pg-days' }, `${days(n)} с занятиями${weeks === 16 ? ' за 16 недель' : ''}`),
+    h('p', { class: 'sub small' }, 'Зелёные дни: дневная цель выполнена.'),
     current >= 3 ? h('p', { class: 'sub small', id: 'pg-streak' }, `Сейчас ${days(current)} подряд.`) : null);
 }
 
@@ -121,7 +124,7 @@ function weakBlock(state, info) {
   const rows = info?.enough
     ? info.work.map((w) => h('li', {}, h('a', { class: 'row', href: w.href, 'data-work': w.id },
       h('span', { class: 'txt' }, w.text), icon('chevron'))))
-    : weakCards(state).map((w) => {
+    : weakCards(state).filter((w) => w.lapses >= 2).map((w) => { // одна ошибка ещё ничего не значит
       const l = S.sourceOf(w.id).label(w.id);
       const [kind, key] = w.id.split(':');
       const href = kind === 'x' ? `#/l/${key}` : kind === 'r' ? `#/r/${key}` : `#/progress/${encodeURIComponent(w.id)}`; // упражнение — ведём в урок

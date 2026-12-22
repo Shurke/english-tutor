@@ -38,10 +38,10 @@ export function run() {
   } }, () => true);
   check(wall.map((c) => c.id).join() === 'w:new,u:own,e:cafe:latte,w:old,w:checked', 'стена: слова и выражения, свежие первыми; без упражнений и слов, отмеченных тестом');
   check(isTested({ seen: 0, box: 5 }) && !isTested({ seen: 1, box: 5 }) && !isTested({ seen: 0, box: 1 }), 'отмеченное тестом: ни разу не спрошено и сразу выучено');
-  check(wallCount(wall).solid === 2 && wallCount(wall).total === 5 && S.INTERVALS[S.LEARNED_BOX] > 31, '«дольше месяца» — только коробки, где срок больше месяца');
+  check(wallCount(wall).solid === 2 && wallCount(wall).total === 5 && S.INTERVALS[S.LEARNED_BOX] > 31, '«надолго» — только коробки, где срок больше месяца');
   check([1, 2, 3, 4, 5, 7].map(shade).join() === '1,1,2,3,4,4', 'насыщенность по коробкам');
   check(strengthText({ box: 6, lapses: 2 }) === 'помните крепко' && strengthText({ box: 1, lapses: 0 }) === 'только начали' && strengthText({ box: 1, lapses: 1 }) === 'учите', 'подписи крепости: забытое не «только начали»');
-  check([undefined, { c: 1, l: 0 }, { c: 8, l: 0 }, { c: 15, l: 0 }, { c: 20, l: 0 }, { c: 0, l: 2 }].map((e) => density(e, 20)).join() === '0,1,2,3,4,4', 'плотность клетки календаря; цель — зелёная');
+  check([undefined, { c: 1, l: 0 }, { c: 8, l: 0 }, { c: 15, l: 0 }, { c: 20, l: 0 }, { c: 0, l: 2 }].map((e) => density(e, 20)).join() === '0,1,1,2,3,3', 'плотность клетки календаря; цель — зелёная');
 
   console.log('Правила интерфейса');
   const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2604}\u{2699}\u{270E}\u{2709}\u{2B50}]/u;

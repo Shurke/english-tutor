@@ -79,7 +79,10 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   await p.goto(URL0 + '#/progress/sections');
   await p.reload();
   await p.waitForSelector('#pg-verbs');
+  // в трудное попадают слова от двух ошибок
+  await p.evaluate((id) => { const s = JSON.parse(localStorage.getItem('english-tutor-srs')); s.cards[id].lapses = 2; localStorage.setItem('english-tutor-srs', JSON.stringify(s)); }, deck.ids[0]);
   await p.goto(URL0 + '#/progress');
+  await p.reload();
   await p.click(`[data-weak="${deck.ids[0]}"]`);
   await p.waitForSelector('.verb-forms');
   check((await p.textContent('.verb-forms')).startsWith(getVerb(deck.ids[0]).base), 'трудный глагол открывается из «Прогресса»');
