@@ -1,5 +1,6 @@
 // Интерфейс модуля «Письма»: шаг урока write, экран «Проверить мой текст» и экран «Настройки».
 // Логика — в writecheck.js (правила), ai.js (разбор с ИИ), store.js (черновики и история); здесь только DOM и localStorage.
+import { load, failText } from './reload.js';
 import { recordText } from './answer-log.js';
 import { analyze, segments, countByLevel, LEVELS } from './writecheck.js';
 import * as A from './ai.js';
@@ -37,7 +38,8 @@ const getSettings = () => A.loadSettings(ls.get(A.SETTINGS_KEY));
 function myButton(text, it) {
   const note = h('span', { class: 'my-note', role: 'status' });
   const btn = h('button', { type: 'button', class: 'btn', 'data-my': '', onclick: async () => {
-    const [M, UI] = await Promise.all([import('./myphrases.js'), import('./myphrases-ui.js')]);
+    let M, UI;
+    try { [M, UI] = await load(() => Promise.all([import('./myphrases.js'), import('./myphrases-ui.js')])); } catch { note.textContent = failText('Не удалось открыть «Мои фразы»'); return; }
     const f = M.fromIssue(text, it);
     if (f.en && M.hasDuplicate(M.getCards(), f.en)) { note.textContent = 'Уже в ваших фразах'; return; }
     UI.openAddForm(f);

@@ -16,6 +16,7 @@ import { initPwa } from './pwa.js';
 import { icon } from './icons.js';
 import { h } from './dom.js';
 import './search-entry.js';
+import { load, reloadOnce, failText } from './reload.js';
 // Данные слов и идиом (сотни карточек) нужны только на их экранах и в блоке «На сегодня»: грузим по требованию, после первой отрисовки.
 const wordsUi = () => import('./words-ui.js');
 const idiomsUi = () => import('./idioms-ui.js');
@@ -43,7 +44,8 @@ const searchUi = () => import('./search-ui.js');
 const homeDataUi = () => import('./home-data.js');
 // Примеры выбранных сфер: их ждут экраны с данными, но не первая отрисовка.
 let spheresReady = null;
-const spheres = () => (spheresReady ??= import('./topics.js').then((m) => m.loadSpheres()).catch(() => {}));
+// Не вышло — в следующий раз пробуем снова; перезагружать ли, решает тот, кто ждал (прогрев — никогда).
+const spheres = () => (spheresReady ??= import('./topics.js').then((m) => m.loadSpheres()).catch((e) => { spheresReady = null; throw e; }));
 /** Следующий кадр уже на экране: всё, что не нужно для первой отрисовки, грузим после него. */
 const afterPaint = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); setTimeout(done, 100); });
 
@@ -174,7 +176,7 @@ function renderRoot(tab = 'home') {
 async function fillHome(token, tab) {
   try {
     if (painted) await afterPaint();
-    const [{ homeData }] = await Promise.all([homeDataUi(), spheres()]);
+    const [{ homeData }] = await load(() => Promise.all([homeDataUi(), spheres()]), () => token === homeToken);
     if (token !== homeToken) return;
     const data = await homeData(progress);
     if (token !== homeToken) return;
@@ -187,7 +189,7 @@ async function fillHome(token, tab) {
     try { await (await turnaroundUi()).renderTurnaround($('#turnaround')); } catch (e) { console.error(e); }
     if (token !== homeToken) return;
     renderOffer($('#today-foot'), data.offer);
-  } catch (e) { console.error(e); $('#today').replaceChildren(); painted = ''; below(true); }
+  } catch (e) { console.error(e); if (token === homeToken) { $('#today').replaceChildren(...failed()); painted = ''; below(true); } }
   if (token === homeToken && onTab === tab && kept[tab]) window.scrollTo(0, kept[tab]);
   if (token === homeToken) for (const id of ROOTS) $('#' + id).dataset.ready = '1';
   warmRest();
@@ -238,22 +240,29 @@ function pending(on) {
 }
 
 /** Подгрузить модуль экрана и нарисовать, если ученик за это время не ушёл. paint сам показывает свой экран. */
-async function lazy(load, paint, tab = null) {
+async function lazy(importer, paint, tab = null) {
   const n = ++seq;
   pending(true);
   let mod = null;
-  try { [mod] = await Promise.all([load(), spheres()]); } catch (e) { console.error(e); }
+  try { [mod] = await Promise.all([importer(), spheres()]); } catch (e) { console.error(e); }
   if (n !== seq) return;
+  if (!mod && reloadOnce()) return; // прежний экран с чертой загрузки остаётся до перезагрузки
   setNav(tab);
   if (mod) await paint(mod, n);
   else {
     show('wscreen');
     $('#wscreen').replaceChildren(h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/' }, icon('back'), 'Назад')),
-      h('p', { class: 'sub', role: 'status' }, 'Не удалось открыть экран. Проверьте связь и попробуйте ещё раз.'));
+      ...failed());
   }
   if (n !== seq) return;
   pending(false);
   warmRest();
+}
+
+/** Сообщение на месте того, что не открылось. */
+function failed() {
+  return [h('p', { class: 'sub', role: 'status' }, failText('Не удалось открыть экран')),
+    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn primary', id: 'btn-reload', onclick: () => location.reload() }, 'Попробовать ещё раз'))];
 }
 
 /** Экраны в #wscreen: слова, идиомы, чтение и остальные разделы. */

@@ -1,6 +1,7 @@
 // Входы в окна поверх экрана: поиск (лупа, ⌘K / Ctrl+K, «/», недавние страницы) и карточка слова.
 // Это всё, что входит в первую загрузку. Окно поиска с полем появляется сразу (iOS открывает клавиатуру только
 // по самому касанию), остальное — js/search-ui.js. Карточка целиком — js/card-ui.js, окно показывается уже готовым.
+import { load, reloadOnce, failText } from './reload.js';
 import { h } from './dom.js';
 
 export const RECENT_KEY = 'et-recent'; // не english-tutor-: это не прогресс, в копию не идёт
@@ -46,7 +47,7 @@ export function openSearch() {
     fit();
   }
   dialog.querySelector('input').focus();
-  import('./search-ui.js').then((m) => m.show(dialog)).catch(() => { dialog.querySelector('#search-note').textContent = 'Поиск не открылся. Проверьте связь и попробуйте ещё раз.'; });
+  load(() => import('./search-ui.js'), () => dialog.open).then((m) => m.show(dialog)).catch(() => { dialog.querySelector('#search-note').textContent = failText('Поиск не открылся'); });
 }
 
 document.addEventListener('click', (e) => { if (e.target.closest?.('[data-search]')) openSearch(); });
@@ -69,7 +70,9 @@ export const loadCard = () => import('./card-ui.js');
 export function openCard(id, at, from, byKey) {
   const href = `#/progress/${encodeURIComponent(id)}`;
   visit(href);
-  loadCard().then((m) => m.open(id, at, from, byKey)).then((ok) => { if (!ok) location.hash = href; }).catch(() => { location.hash = href; });
+  // модуль не загрузился: переходим на страницу карточки и перезагружаем уже на ней
+  loadCard().then((m) => m.open(id, at, from, byKey).then((ok) => { if (!ok) location.hash = href; }).catch(() => { location.hash = href; }),
+    () => { location.hash = href; reloadOnce(); });
 }
 const cardLink = (e) => e.target.closest?.('[data-card], a[href^="#/progress/"]');
 document.addEventListener('pointerdown', (e) => { if (cardLink(e)) loadCard().catch(() => {}); }, { passive: true });
