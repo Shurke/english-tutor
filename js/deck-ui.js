@@ -8,6 +8,7 @@ import * as S from './srs.js';
 import { getState, saveState, today } from './srs-store.js';
 import { renderExercise } from './exercise-ui.js';
 import { logActivity } from './activity-store.js';
+import { recordAnswer } from './answer-log.js';
 import { icon } from './icons.js';
 
 const BACK_TO = { '#/': 'Сегодня', '#/course': 'Курс', '#/practice': 'Практика' };
@@ -53,8 +54,11 @@ export function runDeck(host, spec) {
     const inner = h('div');
     body.replaceChildren(inner);
     if (s.retry) body.prepend(h('p', { class: 'phase' }, 'Повторяем то, где были ошибки'));
-    renderExercise(inner, spec.make(s.id, s.kind), {
+    const ex = spec.make(s.id, s.kind);
+    renderExercise(inner, ex, {
       onAnswer: (ok, info = {}) => {
+        // в модель ученика и журнал; сроки карточки колода не трогает: она вводит их в конце
+        if (!s.retry) recordAnswer({ id: s.id, ex, ok, info, source: 'deck' });
         if (!ok && !info.synonym && !s.retry) {
           if (!missed.has(s.id)) mistakes++;
           missed.add(s.id);

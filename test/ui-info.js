@@ -81,5 +81,17 @@ export default async function run({ newPage, URL0, phone, check }) {
   await got('«Помню»: только expected', true, undefined, 'allocate');
 
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
+
+  // колода: первый ответ пишется в журнал модели ученика, сроки карточек не заводятся
+  await p.goto(URL0 + '#/w/verbs-1');
+  await p.reload();
+  await p.waitForSelector('#w-step #btn-next');
+  while (!(await p.locator('#w-step .opt').count())) await p.click('#w-step #btn-next');
+  await p.click('#w-step .opt >> nth=0');
+  const rec = await p.evaluate(async () => {
+    const { LOG_KEY } = await import('./js/learner.js');
+    return { log: JSON.parse(localStorage.getItem(LOG_KEY) || '[]'), cards: Object.keys(JSON.parse(localStorage.getItem('english-tutor-srs') || '{"cards":{}}').cards) };
+  });
+  check(rec.log.length === 1 && rec.log[0][1].startsWith('w:') && rec.log[0][7] === 'deck' && rec.cards.length === 0, `колода: ответ записан, срок не заведён ${JSON.stringify(rec)}`);
   await p.context().close();
 }
