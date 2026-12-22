@@ -3,6 +3,7 @@
 // d:c: коллокации, d:f: семейства слов, d:p: пары, d:r: регистр.
 import D from './data/depth.js';
 import { registerSource, LEARNED_BOX } from './srs.js';
+import { WRONG, WHY, FEELING } from './data/depth-extra.js';
 import { shuffle } from './words.js';
 import { formsOf } from './word-forms.js';
 
@@ -89,6 +90,13 @@ export function shownFormal(it) {
 // Упражнение — как у слов (js/words.js): choice с options/answer/correct и reveal для карточки после ответа.
 // Ввод — шаг со вводом (type: 'step'), его рисует js/typed-ui.js: { goal: 'cloze'|'wordform', text, answers, base?, hint?, note }.
 export const KIND_TYPES = ['choice', 'type'];
+const POS = { noun: 'существительное', adj: 'прилагательное', adv: 'наречие', neg: 'прилагательное с отрицанием' };
+/** Почему здесь нужна эта форма слова: часть речи и кусок предложения; у пар на -ing и -ed ещё разница между ними. */
+export function whyForm(it, i) {
+  const [pos, phrase] = WHY[it.id][i].split(': ');
+  const feeling = (pos === 'adj' || pos === 'neg') && /(ing|ed)$/.test(it.sentences[i].answers[0]) ? FEELING[it.id] : null;
+  return [`Нужно ${POS[pos]}: ${phrase}.`, feeling].filter(Boolean).join(' ');
+}
 const pickOpts = (right, wrong, rng) => { const o = shuffle([right, ...wrong], rng); return { options: o, answer: o.indexOf(right) }; };
 const one = (arr, rng) => arr[Math.floor(rng() * arr.length)];
 
@@ -108,12 +116,12 @@ function collocExercise(it, id, mode, rng) {
 }
 
 function familyExercise(it, id, mode, rng) {
-  const s = one(it.sentences, rng), right = s.answers[0];
+  const i = Math.floor(rng() * it.sentences.length), s = it.sentences[i], right = s.answers[0], why = whyForm(it, i);
   const reveal = { title: it.base, ru: formEntries(it).map((f) => `${f.word} (${f.label})`).join(', '), ex: fill(s.text, right).text,
-    parts: fill(s.text, right), note: null, speak: fill(s.text, right).text };
+    parts: fill(s.text, right), note: why, speak: fill(s.text, right).text };
   const base = { id, item: it, reveal };
   if (mode === 'type') {
-    return { ...base, kind: 'type', type: 'step', step: { goal: 'wordform', text: s.text, base: s.base, answers: s.answers, hint: `Первая буква: ${right[0]}` } };
+    return { ...base, kind: 'type', type: 'step', step: { goal: 'wordform', text: s.text, base: s.base, answers: s.answers, hint: `Первая буква: ${right[0]}`, note: why } };
   }
   const pool = [...new Set([...Object.values(it.forms), it.base])].filter((w) => !s.answers.includes(w));
   const { before, after } = split(s.text);
@@ -143,10 +151,9 @@ function registerExercise(it, id, mode, rng) {
   if (mode === 'type' && sp) {
     return { ...base, kind: 'type', type: 'step', step: { goal: 'cloze', task: 'Впишите официальный вариант', text: `${sp.before}___${sp.after}`, answers: it.formal, hint: `Официальнее, чем «${it.plain}»`, note: it.note } };
   }
-  const pool = BY_KIND.register.filter((x) => x.id !== it.id && !x.formal.some((f) => it.formal.includes(f)) && !(x.formal[0].split(' ')[0] === right.split(' ')[0]));
-  const wrong = [...new Set(shuffle(pool, rng).map((x) => x.formal[0]))].filter((w) => w !== right).slice(0, 2);
   return { ...base, kind: 'choice', type: 'choice', prompt: `Как сказать официальнее, вместо «${it.plain}»?`, stem: it.ex, stemLang: 'en',
-    ...pickOpts(right, wrong, rng), optLang: 'en', correct: it.formal.join(' / ') };
+    // неверные варианты подобраны к карточке: та же часть речи и форма, в предложение не подходят
+    ...pickOpts(right, WRONG[it.id].split('|'), rng), optLang: 'en', correct: it.formal.join(' / ') };
 }
 const BY_KIND = Object.fromEntries(KINDS.map((k) => [k.id, k.items.map((x) => ({ ...x, kind: k.id }))]));
 

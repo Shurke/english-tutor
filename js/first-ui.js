@@ -66,7 +66,7 @@ export function renderFirst(host) {
     show(h('h1', {}, 'С чего начать?'),
       h('div', { class: 'first-ways' },
         h('a', { class: 'btn primary', id: 'first-placement', href: '#/placement' }, 'Проверить, какие слова я знаю'),
-        h('p', { class: 'sub' }, 'Тест на 5–7 минут'),
+        h('p', { class: 'sub' }, 'Тест на 5–10 минут'),
         h('a', { class: 'btn', id: 'first-words', href: '#/w/verbs-1' }, 'Начать с первых слов'),
         h('a', { class: 'btn ghost', id: 'first-look', href: '#/' }, 'Просто посмотреть приложение')));
   }

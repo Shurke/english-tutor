@@ -2,7 +2,7 @@
 import * as A from '../js/answer-check.js';
 import { newSession, currentStep, advance, submit, isExercise, correctText, TYPED } from '../js/check.js';
 import { expandPhrase } from '../js/answer-check.js';
-import { toTyped } from '../js/words.js';
+import { toTyped } from '../js/recall.js';
 
 export default function run({ check }) {
   console.log('\nПроверка ответов с клавиатуры (test/answer-check.js)');
@@ -94,9 +94,9 @@ export default function run({ check }) {
 
   // карточки: перевод набором
   const it = { id: 'x', ru: 'Давно не виделись', en: 'Long time no see', note: 'n' };
-  const rec = { id: 'p:x', type: 'recall' };
-  check(toTyped(rec, 3, it, () => 0.1).step?.goal === 'translate' && toTyped(rec, 3, it, () => 0.1).type === 'step', 'коробка 3: вместо «Вспомните перевод» — перевод набором');
-  check(toTyped(rec, 3, it, () => 0.9) === rec, 'через раз: «Вспомните перевод» остаётся');
-  check(toTyped(rec, 2, it, () => 0.1) === rec, 'до коробки 3 перевода набором нет');
-  check(toTyped({ id: 'p:x', type: 'choice' }, 5, it, () => 0.1).type === 'choice', 'выбор из вариантов не заменяется');
+  const pick = { id: 'p:x', type: 'choice', kind: 'en-ru' };
+  check(toTyped(pick, 3, it).step?.goal === 'translate' && toTyped(pick, 3, it).type === 'step', 'с коробки 3 вместо выбора — перевод набором');
+  check(toTyped(pick, 2, it) === pick, 'до коробки 3 перевода набором нет');
+  check(toTyped({ ...pick, kind: 'style' }, 5, it).type === 'choice' && toTyped(pick, 5, { ...it, ru: '' }) .type === 'choice'
+    && toTyped(pick, 5, { ...it, en: 'I will get back to you as soon as I can today' }).type === 'choice', 'стиль, карточка без перевода и длинное предложение остаются выбором');
 }

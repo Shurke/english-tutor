@@ -13,7 +13,7 @@ const dup = (arr) => arr.filter((x, i) => arr.indexOf(x) !== i);
 // формы семейства однокоренные: общие первые 3 буквы основы встречаются в форме; явные исключения — здесь
 const ROOT_EXCEPT = new Set(['able:ability', 'proud:pride', 'use:usable']);
 
-export default function run({ check, fail }) {
+export default async function run({ check, fail }) {
   console.log('Глубина слов: данные и логика (test/depth.js)');
   const words = new Set([...verbs, ...nouns, ...adjectives].map((x) => x.w));
 
@@ -114,6 +114,15 @@ export default function run({ check, fail }) {
     if (c.options[c.answer] !== 'farther') continue;
     check(!c.options.includes('further') && checkAnswer(t, 'further').ok && checkAnswer(t, 'farther').ok && !checkAnswer(t, 'far').ok, `расстояние: ${t.text}`);
   }
+  // официальный стиль: три своих неверных варианта; формы слова: пояснение к каждому предложению
+  const E = await import('../js/data/depth-extra.js');
+  const badWrong = D.register.filter((r) => { const w = E.WRONG[r.id]?.split('|') ?? []; return w.length !== 3 || new Set(w).size !== 3 || w.some((x) => r.formal.includes(x)); });
+  check(!badWrong.length, `у официального стиля три неверных варианта${badWrong.length ? `, кроме: ${badWrong.map((r) => r.id).join(', ')}` : ''}`);
+  const badWhy = D.family.filter((f) => E.WHY[f.id]?.length !== f.sentences.length || E.WHY[f.id].some((w) => !/^(noun|adj|adv|neg): \S/.test(w)));
+  check(!badWhy.length, `формы слова: пояснение к каждому предложению${badWhy.length ? `, кроме: ${badWhy.map((f) => f.id).join(', ')}` : ''}`);
+  // в пояснении стоит то самое слово, что и в ответе
+  const offWhy = D.family.flatMap((f) => f.sentences.map((s, i) => [s.answers[0], E.WHY[f.id]?.[i] ?? ''])).filter(([a, w]) => !w.toLowerCase().includes(a.toLowerCase()));
+  check(!offWhy.length, `в пояснении есть сам ответ${offWhy.length ? `, кроме: ${offWhy.map((x) => x.join(' — ')).join('; ')}` : ''}`);
   const ps = X.makeExercise('d:p:its-it_s', 'type', rngFrom(1)).step;
   check(ps.answers.every((a) => checkAnswer(ps, a.replace("'", '’')).ok), 'пара its/it\'s: кривой апостроф принимается');
 
@@ -126,7 +135,7 @@ export default function run({ check, fail }) {
   const px = X.makeExercise('d:p:ensure-insure-assure', 'choice', rngFrom(3));
   check(px.options.length === 3 && px.options.every((o) => ['ensure', 'insure', 'assure'].includes(o)), 'тройка: три слова пары как варианты');
   const rx = X.makeExercise('d:r:get', 'choice', rngFrom(4));
-  check(rx.options.length === 3 && ['obtain', 'receive'].includes(rx.options[rx.answer]) && !rx.options.filter((_, i) => i !== rx.answer).some((o) => ['obtain', 'receive'].includes(o)), 'регистр: официальный вариант из трёх, без второго верного среди неверных');
+  check(rx.options.length === 4 && ['obtain', 'receive'].includes(rx.options[rx.answer]) && !rx.options.filter((_, i) => i !== rx.answer).some((o) => ['obtain', 'receive'].includes(o)), 'регистр: официальный вариант из четырёх, без второго верного среди неверных');
   check(rx.reveal.note.includes('obtain') && rx.reveal.ex.includes('obtain'), 'после ответа — пояснение и пример');
 
   // ввод: шаги со вводом готовятся, но подключаются после слияния с input (TYPED_READY)

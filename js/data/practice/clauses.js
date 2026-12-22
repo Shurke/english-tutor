@@ -158,7 +158,7 @@ export default {
           { answers: ['spike', 'case'], say: '«Несмотря на» — in spite of.', exact: true }] }),
     'because-of': T('The flight was cancelled because it was foggy.', 'because', 'The flight was cancelled', 'fog.', ['because of the'],
       'Because of + существительное; because + предложение.',
-      { accept: ['because of', 'because of heavy', 'because of thick'],
+      { ask: 'Вместо части с глаголом назовите причину существительным.', accept: ['because of', 'because of heavy', 'because of thick'],
         traps: [{ answers: ['because the'], say: 'Перед существительным нужен because of.' },
           { answers: ['because of it was', 'because of there was'], say: 'После because of — существительное, а не предложение.', exact: true },
           { answers: ['because', 'because from', 'due'], say: 'Перед существительным — because of.', exact: true }] }),

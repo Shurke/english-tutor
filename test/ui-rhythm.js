@@ -100,7 +100,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow }) {
       const W = await import('./js/words.js');
       const ex = W.makeExercise('w:allocate', d);
       window.__answer = ex.answer;
-      (await import('./js/exercise-ui.js')).renderExercise(host, d === 'en-ru' ? W.toRecall(ex, 5, 'allocate') : ex, hooks);
+      (await import('./js/exercise-ui.js')).renderExercise(host, ex, hooks);
     }
   }, [kind, data]);
   const oneLine = () => s.evaluate(() => {
@@ -139,10 +139,6 @@ export default async function run({ newPage, URL0, phone, check, noOverflow }) {
   });
   const limit = 667 + (avenir ? 0 : 32);
   check(gap.y === 0 && gap.height <= limit, `на 375×667 разбор помещается без прокрутки (${gap.height} из ${limit})`);
-
-  await draw('word', 'en-ru');
-  await s.click('#btn-show');
-  check((await s.evaluate(() => getComputedStyle(document.querySelector('.answer-card .wc-tr')).fontSize)) === '20px', '«Вспомните перевод»: перевод 20px');
 
   await draw('step', { goal: 'upgrade', task: 'x', text: 'Send it.', must: [], models: ['Could you send it?'], checklist: ['x'] });
   await s.fill('#upgrade-text', 'Please send it.');

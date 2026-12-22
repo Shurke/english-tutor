@@ -1,12 +1,12 @@
 // Офлайн и мгновенный запуск: файлы версии неизменны, поэтому отдаются из кэша без перепроверки по сети.
 // Обновление приходит только через новый sw.js: после изменения любого файла приложения меняйте VERSION.
 // Страница, открытая до обновления, до перезагрузки читает кэш своей версии: модули двух версий не смешиваются.
-const VERSION = 'english-tutor-v105';
+const VERSION = 'english-tutor-v106';
 const ASSETS = [
   'js/deck-row.js', 'js/reload.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
   'js/data/idioms.js',
-  'css/words.css', 'css/idioms.css', 'js/idioms.js', 'js/idioms-ui.js', 'js/deck-ui.js', 'js/srs.js', 'js/srs-store.js', 'js/words.js', 'js/speak.js', 'js/dom.js', 'js/exercise-ui.js', 'js/words-ui.js', 'js/review-ui.js',
+  'css/words.css', 'css/idioms.css', 'js/idioms.js', 'js/idioms-ui.js', 'js/deck-ui.js', 'js/srs.js', 'js/srs-store.js', 'js/words.js', 'js/recall.js', 'js/speak.js', 'js/dom.js', 'js/exercise-ui.js', 'js/words-ui.js', 'js/review-ui.js',
   'js/data/verbs.js', 'js/synonyms.js', 'js/data/synonyms.js', 'js/data/synonyms-nouns.js', 'js/data/synonyms-adjectives.js', 'js/topics.js', 'js/topics-ui.js', 'js/data/ex/hr-verbs.js', 'js/data/ex/hr-nouns.js', 'js/data/ex/hr-adjectives.js', 'js/data/ex/tech-verbs.js', 'js/data/ex/tech-nouns.js', 'js/data/ex/tech-adjectives.js', 'js/data/ex/life-verbs.js', 'js/data/ex/life-nouns.js', 'js/data/ex/life-adjectives.js', 'js/data/nouns.js', 'js/data/adjectives.js',
   'css/letters.css', 'js/letters-ui.js', 'js/writecheck.js', 'js/ai.js', 'js/store.js', 'js/data/letters.js',
   'css/polish.css', 'js/activity.js', 'js/activity-store.js', 'js/activity-ui.js', 'js/fx.js', 'js/pwa.js', 'js/plan.js',
@@ -25,9 +25,9 @@ const ASSETS = [
   'js/data/grammar.js', 'js/data/irregular.js', 'js/irregular.js', 'js/irregular-ui.js', 'js/forms-input.js', 'css/grammar.css',
   'js/quick.js', 'js/quick-ui.js', 'js/quick-settings.js', 'js/lesson-cards.js', 'js/step-ui.js', 'css/quick.css',
   'css/screens.css', 'js/data/general.js', 'js/data/phrases.js', 'js/phrases.js', 'js/phrases-ui.js',
-  'js/placement.js', 'js/placement-ui.js', 'js/data/pseudowords.js',
+  'js/placement.js', 'js/placement-ui.js',
   'js/myphrases.js', 'js/myphrases-ui.js', 'js/backup.js', 'js/backup-ui.js',
-  'css/depth.css', 'js/data/depth.js', 'js/depth.js', 'js/depth-ui.js',
+  'css/depth.css', 'js/data/depth.js', 'js/data/depth-extra.js', 'js/depth.js', 'js/depth-ui.js',
   'css/upgrade.css', 'js/upgrade.js', 'js/upgrade-ui.js', 'js/timed.js', 'js/data/upgrade.js',
   'js/dictation.js', 'js/dictation-ui.js',
   'css/reading.css', 'js/reading.js', 'js/reading-ui.js', 'js/data/reading.js', 'js/data/reading-kit.js', 'js/data/reading-a.js', 'js/data/reading-b.js', 'js/data/reading-c.js',
@@ -42,7 +42,7 @@ const ASSETS = [
   'css/story.css', 'js/story.js', 'js/story-ui.js', 'js/story-audio.js', 'js/story-entry.js', 'js/data/story/index.js', 'js/data/story/lexicon.js',
   'js/normalize-en.js', 'js/answer-graph.js', 'js/answer-diag.js', 'js/grammar-slips.js', 'js/word-forms.js', 'js/disputes.js',
   'js/pen.js', 'js/long-text.js', 'js/theory.js', 'js/home-preview.js',
-  'js/next-task.js', 'js/task-text.js', 'js/turnaround-ui.js',
+  'js/next-task.js', 'js/task-text.js', 'js/placement-migrate.js', 'js/turnaround-ui.js',
   'js/word-wall.js',
   'js/memory.js', 'js/mistakes.js', 'js/learner.js', 'js/learner-store.js', 'js/answer-log.js', 'js/turnarounds.js', 'js/coach-words.js', 'js/coach.js',
   'js/first-ui.js', 'css/firstrun.css', 'css/settings.css',

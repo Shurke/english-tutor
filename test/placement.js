@@ -1,106 +1,61 @@
 // Входной тест словаря: выборка, формула, ненадёжный результат, пометка карточек, повтор (js/placement.js, js/data/pseudowords.js).
 import * as PL from '../js/placement.js';
+import { migratePlacement, OLD_KEY } from '../js/placement-migrate.js';
 import * as S from '../js/srs.js';
 import * as W from '../js/words.js';
-import * as I from '../js/idioms.js';
-import * as G from '../js/phrases.js';
-import PSEUDO from '../js/data/pseudowords.js';
-import IDIOMS from '../js/data/idioms.js';
-import PHRASES from '../js/data/phrases.js';
-
-const lev = (a, b) => {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] !== b[j - 1]));
-  return d[a.length][b.length];
-};
-const tokens = (s) => (String(s).toLowerCase().match(/[a-z]+/g) ?? []);
 
 export default function run({ check }) {
   console.log('\nВходной тест словаря (test/placement.js)');
   const T = 20000;
 
-  // ---- данные ----
-  check(PSEUDO.length >= 60 && PSEUDO.length <= 80 && new Set(PSEUDO).size === PSEUDO.length, `ненастоящих слов: ${PSEUDO.length}, без повторов`);
-  check(PSEUDO.every((w) => /^[a-z]{6,12}$/.test(w)), 'ненастоящие слова: латиница, 6–12 букв');
-  const real = new Set(W.LISTS.flatMap((l) => l.items.map((x) => x.w)));
-  const text = [...IDIOMS.flatMap((x) => [x.en, x.ex]), ...PHRASES.flatMap((x) => [x.en, x.ex]), ...[...real].flatMap((w) => [w])].flatMap(tokens);
-  const inText = new Set(text);
-  check(PSEUDO.every((w) => !inText.has(w)), 'ни одно ненастоящее слово не входит в наши списки слов, идиом и фраз');
-  const near = PSEUDO.filter((w) => [...inText].some((x) => Math.abs(x.length - w.length) <= 1 && lev(x, w) <= 1));
-  check(!near.length, `ни одно не отличается от слова из наших текстов одной буквой${near.length ? ': ' + near : ''}`);
-
   // ---- выборка ----
   const items = PL.buildTest({ seed: T });
-  const reals = items.filter((x) => x.kind === 'real');
-  check(items.length === 80 && reals.length === 60 && items.length - reals.length === 20, 'тест: 60 настоящих и 20 ненастоящих слов');
+  const reals = items;
+  check(items.length === 60 && new Set(items.map((x) => x.id)).size === 60, 'тест: 60 настоящих слов без повторов');
   let even = true;
-  for (const l of W.LISTS) for (const lvl of PL.LEVELS) if (reals.filter((x) => x.pos === l.id && x.lvl === lvl).length !== 10) even = false;
-  check(even, 'настоящие слова: поровну по уровням B2/C1 и по частям речи');
-  check(reals.every((x) => W.getWord(x.id)?.lvl === x.lvl && W.getWord(x.id).list === x.pos) && new Set(reals.map((x) => x.id)).size === 60, 'уровень и часть речи в выборке совпадают с данными, без повторов');
+  for (const l of W.LISTS) for (const lvl of PL.LEVELS) if (items.filter((x) => x.pos === l.id && x.lvl === lvl).length !== 10) even = false;
+  check(even, 'поровну по уровням B2/C1 и по частям речи');
+  check(items.every((x) => W.getWord(x.id)?.lvl === x.lvl && W.getWord(x.id).list === x.pos), 'уровень и часть речи в выборке совпадают с данными');
   check(JSON.stringify(PL.buildTest({ seed: T })) === JSON.stringify(items), 'один seed — один и тот же тест');
-  const again = PL.buildTest({ seed: T + 30, exclude: reals.map((x) => x.id) });
-  check(again.filter((x) => x.kind === 'real').every((x) => !reals.some((r) => r.id === x.id)), 'повторный замер берёт другие слова');
-  check(JSON.stringify(PL.buildTest({ seed: T + 30 })) !== JSON.stringify(items), 'другой день — другая выборка');
+  const again = PL.buildTest({ seed: T + 30, exclude: items.map((x) => x.id) });
+  check(again.every((x) => !items.some((r) => r.id === x.id)), 'повторный замер берёт другие слова');
 
-  // ---- проверка переводом ----
-  const rng = PL.rngOf(1);
-  let choiceOk = true;
-  for (const it of reals.slice(0, 40)) {
-    const c = PL.makeChoice(it, rng);
-    const w = W.getWord(it.id), samePos = new Set(W.listById(it.pos).items.map((x) => x.ru));
-    if (c.options.length !== 4 || new Set(c.options).size !== 4 || c.options[c.answer] !== w.ru || !c.options.every((o) => samePos.has(o))) choiceOk = false;
-    if (c.options.some((o, i) => i !== c.answer && W.overlaps(o, w.ru))) choiceOk = false;
+  // ---- варианты: по всем словам списков ----
+  const rng = PL.rngOf(1), bad = [];
+  let same = 0, repeated = 0, total = 0;
+  for (const l of W.LISTS) for (const w of l.items) {
+    const item = { id: 'w:' + w.w, pos: l.id };
+    const a = PL.makeChoice(item, rng), b = PL.makeChoice(item, rng, { back: true, avoid: a.words });
+    for (const [c, back] of [[a, false], [b, true]]) {
+      const xs = c.words.map((x) => W.getWord('w:' + x));
+      if (c.options.length !== 5 || new Set(c.options).size !== 5 || c.options[c.answer] !== (back ? w.w : w.ru)) bad.push(w.w);
+      if (!xs.every((x) => x.list === l.id)) bad.push(w.w);
+      if (xs.some((x) => x.w !== w.w && (W.overlaps(x.ru, w.ru) || W.interchangeable(x, w)))) bad.push(w.w);
+      total += 4; same += xs.filter((x) => x.w !== w.w && x.lvl === w.lvl).length;
+    }
+    repeated += b.words.filter((x) => x !== w.w && a.words.includes(x)).length;
   }
-  check(choiceOk, 'проверка: 4 разных перевода слов той же части речи, верный один');
+  check(!bad.length, `5 разных вариантов той же части речи, по смыслу подходит только верный${bad.length ? ': ' + [...new Set(bad)].slice(0, 8) : ''}`);
+  check(same / total > 0.95 && repeated === 0, `отвлекающие того же уровня (${Math.round((same / total) * 100)}%), во втором круге другие`);
 
-  // ---- ход теста: проверка на каждое третье «знаю» по настоящему слову ----
-  const run1 = PL.newRun(items);
-  const checks = [];
-  while (!PL.isDone(run1)) {
-    const it = PL.current(run1);
-    PL.answerKnow(run1, true);
-    if (run1.check) { checks.push(it); PL.answerCheck(run1, true); }
-  }
-  const realYes = reals.length;
-  check(checks.length === Math.floor(realYes / 3) && checks.every((x) => x.kind === 'real'), `проверка переводом на каждое третье «знаю» по настоящему слову: ${checks.length} из ${realYes}`);
-  let fakeNoCheck = true;
-  const run2 = PL.newRun(items);
-  while (!PL.isDone(run2)) { const it = PL.current(run2); PL.answerKnow(run2, it.kind === 'fake'); if (run2.check) fakeNoCheck = false; }
-  check(fakeNoCheck, 'по ненастоящим словам и по «не знаю» проверки нет');
-
-  // ---- формула ----
-  const answersFor = (fn) => items.map((it, i) => fn(it, i));
-  const A = (know, verified = null) => ({ know, verified });
-  const lvlOf = (it) => it.lvl;
-  // знает все B2, ни одного C1, ничего не знает про выдуманные
-  let r = PL.score(items, answersFor((it) => A(it.kind === 'real' && lvlOf(it) === 'B2')));
-  check(r.reliable && r.f === 0 && r.levels.B2.pct === 100 && r.levels.C1.pct === 0, 'формула: h = 1 для B2, 0 для C1, f = 0 → 100 % и 0 %');
-  check(r.known.length === 30 && r.tested.length === 60, 'подтверждено 30 слов из 60 показанных');
-  // f = 0.2 (4 из 20): оценка уменьшается на 0.2
-  let k = 0;
-  r = PL.score(items, answersFor((it) => A(it.kind === 'real' ? lvlOf(it) === 'B2' : k++ < 4)));
-  check(r.reliable && Math.abs(r.f - 0.2) < 1e-9 && r.levels.B2.pct === 80 && r.levels.C1.pct === 0, 'формула: h − f, при f = 0,2 для B2 получается 80 %, для C1 не ниже 0');
-  // половина B2 знает, с поправкой
-  let b = 0;
-  r = PL.score(items, answersFor((it) => A(it.kind === 'real' && lvlOf(it) === 'B2' && b++ % 2 === 0)));
-  check(r.levels.B2.known === 15 && r.levels.B2.pct === 50, 'формула: знает 15 из 30 слов B2 → 50 %');
-  // неверный перевод = не знает
-  let v = 0;
-  r = PL.score(items, answersFor((it) => A(it.kind === 'real', it.kind === 'real' ? v++ % 5 !== 0 : null)));
-  check(r.levels.B2.known + r.levels.C1.known === 48 && r.known.length === 48, 'неверный выбор перевода = слово не знает (12 из 60 отброшены)');
-
-  // ---- ненадёжный результат ----
-  k = 0;
-  r = PL.score(items, answersFor((it) => A(true)));
-  check(!r.reliable && r.f === 1 && r.known.length === 0, 'f = 1: результат ненадёжный, знакомыми ничего не отмечаем');
-  k = 0;
-  r = PL.score(items, answersFor((it) => A(it.kind === 'real' || k++ < 5)));
-  check(r.reliable && r.f === 0.25, 'f = 0,25 ещё надёжно');
-  k = 0;
-  r = PL.score(items, answersFor((it) => A(it.kind === 'real' || k++ < 6)));
-  check(!r.reliable && r.known.length === 0, 'f > 0,25 (6 из 20): ненадёжно, список знакомых пуст');
-  check(PL.transferPlan(S.fresh(), r, items).length === 0, 'при ненадёжном результате перенос не предлагается');
+  // ---- ход теста ----
+  const play = (first, second) => {
+    const r = PL.newRun(items), order = [[], []];
+    while (!PL.isDone(r)) {
+      const k = r.queue[r.i];
+      order[r.round - 1].push(k);
+      PL.answer(r, (r.round === 1 ? first : second)(items[k], k), PL.choiceOf(r, rng).words, rng);
+    }
+    return { r, order, res: PL.score(items, r.answers) };
+  };
+  let g = play(() => true, () => true);
+  check(g.order[0].length === 60 && g.order[1].length === 60 && g.order[0].join() !== g.order[1].join(), 'два круга по 60, порядок во втором другой');
+  check(g.res.known.length === 60 && g.res.levels.B2.pct === 100 && g.res.levels.C1.pct === 100, 'всё верно дважды: 100 %');
+  g = play((it) => it.lvl === 'B2', (it, k) => k % 2 === 0);
+  check(g.order[1].length === 30 && g.order[1].every((k) => items[k].lvl === 'B2'), 'во второй круг идут только верные из первого');
+  check(g.res.levels.C1.pct === 0 && g.res.known.length === g.order[1].filter((k) => k % 2 === 0).length, 'известно только верное в обоих кругах');
+  g = play(() => false, () => true);
+  check(g.order[1].length === 0 && g.res.known.length === 0 && g.res.tested.length === 60, '«Не знаю» на всё: второго круга нет, ничего не отмечено');
 
   // ---- пометка карточек ----
   const st = S.fresh();
@@ -127,43 +82,39 @@ export default function run({ check }) {
   st2.cards[deck.ids[10]] = { box: 1, due: T + 1, seen: 0, lapses: 0, last: T };
   check(W.newIds(st2, deck).length === 12, 'слово из коробки 1 остаётся в колоде, как раньше');
 
-  // ---- перенос по оценке ----
-  const allB2 = answersFor((it) => A(it.kind === 'real' && lvlOf(it) === 'B2'));
-  const res = PL.score(items, allB2);
-  const stateT = S.fresh();
-  PL.markKnown(stateT, res.known, T);
-  const offers = PL.transferPlan(stateT, res, items);
-  const total = (lvl) => W.LISTS.reduce((s, l) => s + l.items.filter((x) => x.lvl === lvl).length, 0);
-  check(offers.length === 1 && offers[0].lvl === 'B2', 'перенос предлагается только по уровню с оценкой от 80 % (B2, а не C1)');
-  check(offers[0].ids.length === total('B2') - 30, `перенос: остальные слова B2 (${offers[0].ids.length} из ${total('B2')}) без показанных в тесте`);
-  check(offers[0].ids.every((id) => !stateT.cards[id] && !items.some((x) => x.id === id) && W.getWord(id).lvl === 'B2'), 'перенос не включает слова с карточками, показанные в тесте и другого уровня');
-  // не показанные в тесте части речи не переносятся
-  const onlyVerbs = items.filter((x) => x.kind === 'fake' || x.pos === 'verbs');
-  const resV = PL.score(onlyVerbs, onlyVerbs.map((it) => A(it.kind === 'real' && it.lvl === 'B2')));
-  const ov = PL.transferPlan(S.fresh(), resV, onlyVerbs);
-  check(ov.length === 1 && ov[0].ids.every((id) => W.getWord(id).list === 'verbs'), 'перенос только по тем частям речи, где пройден тест');
-  const mid = PL.score(items, answersFor((it, i) => A(it.kind === 'real' && lvlOf(it) === 'B2' && i % 4 !== 0)));
-  check(mid.levels.B2.est < 0.8 && PL.transferPlan(S.fresh(), mid, items).length === 0, 'ниже 80 % перенос не предлагается');
-  PL.markKnown(stateT, offers[0].ids, T);
-  check(Object.keys(stateT.cards).filter((id) => stateT.cards[id].box === S.LEARNED_BOX).length === total('B2'), 'после переноса все слова B2 отмечены, коробки прежних карточек те же');
-
   // ---- история и повтор ----
+  const res = play((it) => it.lvl === 'B2', () => true).res;
   const rec1 = PL.recordOf(T, res, items);
-  check(rec1.day === T && rec1.b2 === 100 && rec1.c1 === 0 && rec1.reliable && rec1.ids.length === 60, 'запись замера: день, B2, C1, f, показанные слова');
+  check(rec1.day === T && rec1.b2 === 100 && rec1.c1 === 0 && rec1.v === 2 && rec1.ids.length === 60, 'запись замера: день, B2, C1, v = 2, показанные слова');
   let hist = PL.addRecord([], rec1);
-  check(PL.daysUntilRepeat(hist, T) === 30 && PL.daysUntilRepeat(hist, T + 29) === 1 && PL.daysUntilRepeat(hist, T + 30) === 0, 'повторить можно через 30 дней, кнопка знает, сколько осталось');
+  check(PL.daysUntilRepeat(hist, T) === 30 && PL.daysUntilRepeat(hist, T + 29) === 1 && PL.daysUntilRepeat(hist, T + 30) === 0, 'повторить можно через 30 дней');
   check(JSON.stringify(PL.loadHistory(JSON.stringify(hist))) === JSON.stringify(hist), 'история переживает сохранение и загрузку');
   check(PL.loadHistory('мусор').length === 0 && PL.loadHistory('[{"day":"x"},null,{"day":5,"b2":300,"c1":-4}]')[0].b2 === 100, 'мусор в истории отбрасывается, проценты в пределах 0–100');
-  const next = PL.buildTest({ seed: T + 30, exclude: PL.usedIds(hist) });
-  const bad = PL.score(next, next.map(() => A(true)));
-  hist = PL.addRecord(hist, PL.recordOf(T + 31, bad, next));
-  check(PL.daysUntilRepeat(hist, T + 31) === 0 && !PL.summary(hist).d, 'ненадёжный замер можно повторить сразу и изменения с ним не считаются');
-  const good = PL.score(next, next.map((it) => A(it.kind === 'real' && it.lvl === 'B2' && true)));
-  hist = PL.addRecord(hist, PL.recordOf(T + 62, { ...good, levels: { B2: { ...good.levels.B2, pct: 90 }, C1: { ...good.levels.C1, pct: 10 } } }, next));
-  const sm = PL.summary(hist);
-  check(sm.last.day === T + 62 && sm.d.b2 === -10 && sm.d.c1 === 10, 'изменение считается с прошлого надёжного замера, а не с ненадёжного');
+  const old = PL.loadHistory(JSON.stringify([{ day: T - 1, b2: 90, c1: 80, f: 0.1, reliable: true, ids: [] }]));
+  check(old[0].v === 1 && PL.daysUntilRepeat(old, T) === 0 && !PL.summary(old).d, 'замер по старым правилам не мешает пройти тест и ни с чем не сравнивается');
+  hist = [...old, rec1, { ...rec1, day: T + 40, b2: 90, c1: 10 }];
+  check(PL.summary(hist).d.b2 === -10 && PL.summary(hist).d.c1 === 10 && !PL.summary(hist.slice(0, 2)).d, 'изменение считается только между замерами по новым правилам');
   check(PL.signed(5) === '+5' && PL.signed(-3) === '−3' && PL.signed(0) === '0', 'знак изменения');
   check(/^\d+ [а-я]+$/.test(PL.formatDay(T)), `дата по-русски: ${PL.formatDay(T)}`);
+
+  // ---- прежние отметки: миграция ----
+  const mem = (o) => ({ getItem: (k) => o[k] ?? null, setItem: (k, v) => { o[k] = String(v); }, o });
+  const wordIds = W.LISTS.flatMap((l) => l.items.map((x) => 'w:' + x.w));
+  const marks = Object.fromEntries(wordIds.slice(0, 300).map((id) => [id, { box: S.LEARNED_BOX, due: T + 40, seen: 0, lapses: 0, last: T }]));
+  const checked = Object.fromEntries(wordIds.slice(300, 305).map((id) => [id, { box: S.LEARNED_BOX, due: T + 40, seen: 2, lapses: 0, last: T }]));
+  const usual = Object.fromEntries([...wordIds.slice(305, 325).map((id, k) => [id, { box: 1 + (k % 4), due: T + 1, seen: k % 3, lapses: 0, last: T }]),
+    ...Array.from({ length: 20 }, (_, k) => [`u:${k}`, { box: S.LEARNED_BOX, due: T + 9, seen: 0, lapses: 0, last: T }])]);
+  const rest = { ...checked, ...usual };
+  const oldHist = JSON.stringify([{ day: T - 3, b2: 90, c1: 70, f: 0.1, reliable: true, ids: [] }]);
+  const store = mem({ 'english-tutor-srs': JSON.stringify({ cards: { ...marks, ...rest }, newDay: T, newCount: 3 }), 'english-tutor-placement': oldHist, 'english-tutor-learner': '{ "x": 1 }' });
+  check(migratePlacement(store) === 300, 'миграция: убраны 300 непроверенных отметок');
+  check(store.o['english-tutor-srs'] === JSON.stringify({ cards: rest, newDay: T, newCount: 3 }) && store.o['english-tutor-learner'] === '{ "x": 1 }', '5 проверенных, 40 обычных карточек и остальное не изменились');
+  check(JSON.stringify(JSON.parse(store.o[OLD_KEY])) === JSON.stringify(marks), 'убранное сохранено и его можно вернуть');
+  const after = JSON.stringify(store.o);
+  check(migratePlacement(store) === 0 && JSON.stringify(store.o) === after, 'повторный запуск ничего не делает');
+  check(PL.loadHistory(store.o['english-tutor-placement'])[0].v === 1, 'старый замер остаётся в истории как прежний');
+  const fresh2 = mem({ 'english-tutor-srs': JSON.stringify({ cards: marks }), 'english-tutor-placement': JSON.stringify([{ day: T, b2: 1, c1: 1, v: 2, ids: [] }]) });
+  check(migratePlacement(fresh2) === 0 && migratePlacement(mem({})) === 0 && migratePlacement(mem({ 'english-tutor-placement': 'мусор' })) === 0, 'отметки нового теста и пустое или испорченное хранилище не трогаются');
 
   // ---- повторный замер не меняет коробки ----
   const stR = S.fresh();
