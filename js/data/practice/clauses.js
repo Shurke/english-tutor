@@ -91,7 +91,7 @@ export default {
         near: [{ answers: ['the reason for [the|this] delay is because the bank [has not|hasn’t] confirmed [the|] payment [yet|]'], say: 'Так говорят, но в письменной речи после the reason … is ставят that.' }] }),
     'fact-that': T('She passed her probation. That surprised nobody.', 'fact', 'The', 'surprised nobody.', ['fact that she passed her probation'],
       'The fact that + предложение — подлежащее всего предложения.',
-      { accept: ['fact that she had passed her probation', 'fact that she passed [her|the] [probation|probationary] period', 'fact that she passed [the|] probation', 'fact that she passed it'],
+      { accept: ['fact that she had passed her probation', 'fact that she passed [her|the] [probation|probationary] period', 'fact that she passed [the|] probation', 'fact that she had passed [her|the|] probation [period|]', 'fact that she passed it'],
         traps: [{ answers: ['fact she passed her probation'], say: 'После fact нужно that.' }] }),
     'so-that': Q('Говорите медленнее, чтобы все могли понять.',
       ['Speak more slowly so that everyone can understand.', 'Please speak more slowly so everyone can follow.'],
