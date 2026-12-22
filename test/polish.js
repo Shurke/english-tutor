@@ -115,7 +115,7 @@ export function run() {
     const pairs = [
       ['ink на фоне', c('ink'), bg], ['ink на карточке', c('ink'), card], ['muted на фоне', c('muted'), bg], ['muted на карточке', c('muted'), card],
       ['muted на card-2', c('muted'), card2], ['accent на фоне', c('accent'), bg], ['accent на карточке', c('accent'), card],
-      ['текст кнопки на accent', c('accent-ink'), c('accent')], ['good на карточке', c('good'), card], ['bad на карточке', c('bad'), card],
+      ['текст кнопки на accent', c('accent-ink'), c('accent')], ['текст на главной кнопке', parseColor(v[v['primary-ink'].slice(6, -1)]), parseColor(v[v.primary.slice(6, -1)])], ['текст на нажатой клавише', c('ink'), c('key-down')], ['good на карточке', c('good'), card], ['bad на карточке', c('bad'), card],
       ['good на good-soft', c('good'), on('good-soft', card)], ['bad на bad-soft', c('bad'), on('bad-soft', card)],
       ['accent на accent-soft', c('accent'), on('accent-soft', card)], ['ink на good-soft', c('ink'), on('good-soft', card)],
       ['ink на bad-soft', c('ink'), on('bad-soft', card)], ['warn на warn-soft', c('warn'), on('warn-soft', card)],
@@ -123,6 +123,9 @@ export function run() {
     ];
     for (const [label, fg, bgc] of [['основной текст на фоне', c('ink'), bg], ['основной текст на карточке', c('ink'), card]]) {
       check(contrast(fg, bgc) >= 7, `${name}: ${label} (≥ 7:1) — ${contrast(fg, bgc).toFixed(2)}:1`);
+    }
+    for (const surface of ['bg', 'pane', 'well']) {
+      for (const k of ['ink', 'muted', 'accent', 'good', 'bad']) pairs.push([`${k} на --${surface}`, c(k), c(surface)]);
     }
     for (const [label, fg, bgc] of pairs) {
       const r = contrast(fg, bgc);

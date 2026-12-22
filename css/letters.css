@@ -20,13 +20,13 @@ textarea.text-input { min-height: 220px; resize: vertical; white-space: pre-wrap
 /* Подсветка найденного */
 .analysis { margin-top: 14px; }
 .a-sum { margin: 0 0 10px; font-weight: 600; }
-.hl-text { padding: 14px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--e1); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; }
+.hl-text { padding: 14px; border-radius: var(--r-md); background: var(--card); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; }
 mark.hl { color: inherit; border-radius: 4px; padding: 1px 0; cursor: pointer; }
 mark.hl-error { background: var(--bad-soft); box-shadow: 0 2px 0 var(--bad); }
 mark.hl-style { background: var(--warn-soft); box-shadow: 0 2px 0 var(--warn); }
 mark.hl-tip { background: var(--accent-soft); box-shadow: 0 2px 0 var(--muted); }
 .issues { display: grid; gap: 10px; margin-top: 12px; }
-.issue { padding: 12px 14px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--e1); }
+.issue { padding: 12px 14px; border-radius: var(--r-md); background: var(--card); }
 .issue.focus { background: var(--card-2); }
 .issue p { margin: 0 0 6px; overflow-wrap: anywhere; }
 .issue p:last-child { margin-bottom: 0; }
