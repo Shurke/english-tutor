@@ -63,7 +63,7 @@ export function actionText(a) {
 
 /**
  * Один рекомендуемый шаг (главная кнопка) и не больше двух второстепенных под ней.
- * Пока занятие дня не закончено, главный шаг — оно (coach), под ним начатый урок или контрольная и история.
+ * Пока занятие дня не закончено, главный шаг — оно (coach), под ним начатый урок или начатая контрольная и история.
  * Закончено (coach.done) — главный шаг по порядку:
  *   1. продолжить начатую контрольную;
  *   2. продолжить начатый урок (открыт на середине или в его разделе уже есть пройденные);
@@ -94,7 +94,7 @@ export function buildPlan({ due = 0, lesson = null, deck = null, newLeft = 0, qu
   if (coach && !coach.done) {
     const { done, ...rest } = coach;
     main = { id: 'coach', href: '#/today', module: 'coach', ...rest };
-    items = [list.find((a) => a.id === 'checkpoint' || (a.id === 'lesson' && a.started)), tale];
+    items = [list.find((a) => (a.id === 'checkpoint' && a.resume) || (a.id === 'lesson' && a.started)), tale];
   } else if (coach) {
     const more = { id: 'coach-more', href: coach.started ? '#/today' : '#/today/more', module: 'coach', started: coach.started };
     main = list[0] ?? more;

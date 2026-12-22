@@ -66,8 +66,9 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   }, [lesson.id, t]);
   await p.goto(URL0);
   await p.reload();
-  check((await p.locator('#plan a:not([data-plan="story"])').last().getAttribute('data-plan')) === 'quick', 'быстрое занятие — среди второстепенных');
-  await p.click('#plan a[data-plan="quick"]');
+  check((await p.locator('#plan a[data-plan="quick"]').count()) === 0, 'на главном быстрого занятия нет: оно в «Практике»');
+  await p.goto(URL0 + '#/practice');
+  await p.click('#tools [data-tool="quick"]');
   await p.waitForSelector('#q-step .task');
   check((await p.textContent('#q-count')).trim() === '1 / 10', 'в занятии 10 заданий');
   let overflow = 0;

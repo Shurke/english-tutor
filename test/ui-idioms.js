@@ -114,8 +114,8 @@ export default async function run({ newPage, URL0, phone }) {
     await p.evaluate(([cs]) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: cs, newDay: 0, newCount: 0 })), [cs]);
     await p.goto(URL0);
     await p.reload();
-    check((await p.textContent('#today-go')) === 'Повторить 5 карточек', 'на главном: 4 идиомы + 1 слово = 5 карточек');
-    await p.click('#today-go');
+    check(/5 слов и выражений пора повторить/.test(await p.textContent('#today-box')), 'на главном: 4 идиомы + 1 слово = 5 карточек');
+    await p.goto(URL0 + '#/review');
     await p.waitForSelector('#r-step');
     const { LISTS } = await import('../js/words.js');
     const words = LISTS.flatMap((l) => l.items);

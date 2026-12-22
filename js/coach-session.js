@@ -55,6 +55,7 @@ export function create({ day, n, size, key, state, learner, progress, spheres })
 /** Из чего собрано: пока занятие не начато, после других дел оно собирается заново. */
 const stateKey = (state, progress, size) => [
   Object.keys(state.cards).length, Object.values(state.cards).reduce((a, c) => a + c.seen, 0),
+  Object.values(state.cards).reduce((a, c) => a + c.due, 0),
   Object.keys(progress.lessons).length, size, selectedSpheres().join('+'),
 ].join(':');
 

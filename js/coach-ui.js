@@ -10,7 +10,7 @@ import { bar } from './deck-ui.js';
 import { recordAnswer, isWeak } from './answer-log.js';
 import { getLearner } from './learner-store.js';
 import { weakest } from './learner.js';
-import { kindById } from './mistakes.js';
+import { teachingLessons } from './mistakes.js';
 import { list as turnarounds } from './turnarounds.js';
 import { logActivity } from './activity-store.js';
 
@@ -99,7 +99,7 @@ function result(host, s) {
   }
   const weak = weakest(learner, t)[0];
   const done = progressNow();
-  const lesson = weak && kindById(weak.id).lessons.map(lessonById).find((l) => l && !P.isDone(done, l.id));
+  const lesson = weak && teachingLessons(weak.id).map(lessonById).find((l) => l && !P.isDone(done, l.id));
   if (lesson) res.append(h('p', {}, h('a', { id: 'coach-lesson', href: `#/l/${lesson.id}` }, `Урок: ${lesson.title}`)));
 
   res.append(h('div', { class: 'actions' },

@@ -43,7 +43,7 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const top = await p.evaluate(() => ({ hero: document.querySelector('#home .hero').getBoundingClientRect().bottom, go: document.querySelector('#today-go').getBoundingClientRect().bottom }));
     check(top.hero < 100, `шапка компактная (${Math.round(top.hero)}px)`);
     check(top.go < 600, `главная кнопка в первом экране (${Math.round(top.go)}px)`);
-    check(await visible(p, '#plan') && (await p.locator('#plan a:not([data-plan="story"])').count()) === 2 && (await p.locator('#plan [data-plan="quick"]').count()) === 0, 'под главной кнопкой — урок и чтение; тренировать пока нечего, быстрого занятия в списке нет');
+    check(await visible(p, '#plan') && (await p.locator('#plan a').count()) === 1 && (await p.locator('#plan [data-plan="story"]').count()) === 1, 'под занятием дня — только история: начатых уроков нет');
     check(await noOverflow(p), 'нет горизонтальной прокрутки');
     check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
     await p.context().close();
@@ -52,8 +52,8 @@ export default async function run({ newPage, URL0, phone, browser }) {
     const p = await newPage(view);
     await seed(p, 'english-tutor-srs', { cards: { 'w:allocate': { box: 1, due: t - 1, seen: 1, lapses: 0, last: t - 2 }, 'w:clarify': { box: 1, due: t, seen: 1, lapses: 0, last: t - 2 } }, newDay: 0, newCount: 0 });
     await p.goto(URL0);
-    check((await p.textContent('#today-go')) === 'Повторить 2 карточки', 'при повторениях: кнопка «Повторить 2 карточки»');
-    check((await p.locator('#plan a:not([data-plan="story"])').count()) === 2, 'повторение вверху, ниже два второстепенных');
+    check((await p.textContent('#today-go')) === 'Начать занятие' && /2 слова и выражения пора повторить/.test(await p.textContent('#today-box')), 'при повторениях: занятие дня, они названы в объяснении');
+    check((await p.locator('#plan a').count()) <= 2, 'ниже не больше двух второстепенных');
     check((await p.locator('.week .pen').count()) === 0, 'без занятий галочек нет');
     await p.context().close();
   }

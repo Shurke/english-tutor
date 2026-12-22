@@ -106,8 +106,8 @@ export default async function ({ newPage, URL0, phone, check, noOverflow, stored
     await p.goto(URL0 + '#/course');
     for (const tab of ['practice', 'progress', 'home']) await p.click(`#tabs [data-tab="${tab}"]`);
     await p.waitForSelector('#today-go');
-    check((await p.textContent('#today-go')).startsWith('Продолжить: '), 'после переходов на «Сегодня»: «Продолжить»');
-    await p.click('#today-go');
+    check((await p.textContent('#plan [data-plan="lesson"] b')).startsWith('Продолжить: '), 'после переходов на «Сегодня»: «Продолжить»');
+    await p.click('#plan [data-plan="lesson"]');
     await p.waitForSelector('#step');
     check((await p.textContent('#lesson-count')).trim() === count && !(await barState(p)).shown, `урок продолжается с того же шага (${count})`);
     await p.context().close();

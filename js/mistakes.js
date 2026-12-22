@@ -59,6 +59,9 @@ export const LESSON_KIND = {
 export const lessonKind = (lessonId) => LESSON_KIND[lessonId] ?? (LESSONS.find((l) => l.id === lessonId)?.module === 'letters' ? 'register' : 'word-choice');
 for (const l of LESSONS) kindById(lessonKind(l.id)).lessons.push(l.id);
 
+/** Уроки, где вид действительно разбирают (без писем и общих уроков, приписанных по умолчанию); register — это письма. */
+export const teachingLessons = (id) => kindById(id).lessons.filter((l) => id === 'register' || LESSON_KIND[l] === id);
+
 // ---------- сравнение ответа с верным ----------
 const set = (s) => new Set(s.split(' '));
 const ARTICLES = set('a an the');

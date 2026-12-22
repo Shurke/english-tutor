@@ -12,7 +12,7 @@ import './myphrases.js';
 import * as M from './memory.js';
 import { weekOf, weakest } from './learner.js';
 import { readLog } from './learner-store.js';
-import { kindById } from './mistakes.js';
+import { kindById, teachingLessons } from './mistakes.js';
 import { lessonById } from './lessons.js';
 import * as P from './progress.js';
 import { plural } from './dom.js';
@@ -78,7 +78,7 @@ function workList(learner, progress, today) {
     .map(({ id }) => {
       const [, [n, e]] = periods(learner, learner.kinds[id], today);
       if (e < 2) return null;
-      const lesson = kindById(id).lessons.map(lessonById).find((l) => l && !P.isDone(progress, l.id));
+      const lesson = teachingLessons(id).map(lessonById).find((l) => l && !P.isDone(progress, l.id));
       return {
         id, title: kindById(id).title, href: lesson ? `#/l/${lesson.id}` : '#/today',
         text: `${kindById(id).title}: за три недели ${e} ${plural(e, 'ошибка', 'ошибки', 'ошибок')} в ${n} ${plural(n, 'ответе', 'ответах', 'ответах')}.`,
