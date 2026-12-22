@@ -39,8 +39,8 @@ html:has(#search[open]) { overflow: hidden; }
 .se-item b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .se-item small { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* выбранную строку видно только тому, кто выбирает мышью или стрелками: на телефоне её никто не выбирал */
-#search-list.se-picking .se-item[aria-selected=true] { background: var(--card); }
-@media (hover: hover) and (pointer: fine) { .se-item[aria-selected=true] { background: var(--card); } }
+#search-list.se-picking .se-item[aria-selected=true] { background: var(--pick); }
+@media (hover: hover) and (pointer: fine) { .se-item[aria-selected=true] { background: var(--pick); } }
 /* лупа рядом с «Настройками» */
 .hero-btn { border: 0; padding: 0; background: transparent; cursor: pointer; }
 .hero-btn[data-search]:has(+ .hero-btn) { margin-right: -12px; }

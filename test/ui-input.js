@@ -56,7 +56,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   const SHOTS = join(tmpdir(), 'english-tutor-shots');
   mkdirSync(SHOTS, { recursive: true });
   const p = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
-  const shot = async (name) => { await p.waitForTimeout(300); await p.screenshot({ path: join(SHOTS, `input-${name}.png`) }); };
+  const shot = async (name) => { await p.screenshot({ path: join(SHOTS, `input-${name}.png`), animations: 'disabled' }); };
   const lesson = LESSONS.find((l) => l.id === 'gr-modals');
   const first = lesson.steps.findIndex(isTyped);
   const typed = lesson.steps.slice(first); // transform, cloze, cloze, wordform

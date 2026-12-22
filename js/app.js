@@ -2,6 +2,7 @@
 // Данные уроков — js/lessons.js, проверка ответов и ход урока — js/check.js, прогресс — js/progress.js.
 import './press.js';
 import { playNav } from './motion.js';
+import './viewport.js';
 import { MODULES, moduleById, lessonById } from './lessons.js';
 import * as P from './progress.js';
 import * as EP from './everyday-progress.js';
@@ -125,11 +126,14 @@ function setNav(tab) {
 }
 
 let painted = ''; // что сейчас нарисовано из расчёта: то же самое второй раз не рисуем
-let reserve = false; // первое открытие: под предложение оставлено место, чтобы кнопка не прыгала, когда оно появится
+// Самое первое открытие: «Сегодня» стоит сразу и целиком, но без предложения (за ним нужны все большие данные).
+// Пока блок тот же, предложение в него не вставляется: оно сдвинуло бы кнопку. Дальше — как у всех.
+let bare = false;
+let atBoot = true; // рисуется самый первый экран приложения
 
 function paint(data) {
   painted = JSON.stringify(data);
-  renderToday($('#today'), data.plan, data.preview, reserve);
+  renderToday($('#today'), data.plan, data.preview);
   $('#review-summary').textContent = data.review.text;
   $('#review-count').textContent = data.review.count;
   $('#my-summary').textContent = data.my;
@@ -151,10 +155,11 @@ function renderRoot(tab = 'home') {
   $('#today-date').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   renderProgram($('#modules'), MODULES, progress);
   if (!$('#today').firstChild) {
-    const start = C.first();
+    let start = C.first();
+    if (start?.blank && !atBoot) start = null; // пришли изнутри приложения: данные уже догружаются, блок будет с предложением
     // запомненное другой версией приложения могло не подойти по форме: тогда как без него
     let shown = false;
-    if (start) { try { reserve = start.blank; paint(start.data); shown = true; } catch (e) { console.error(e); reserve = false; painted = ''; } }
+    if (start) { try { bare = start.blank; paint(start.data); shown = true; } catch (e) { console.error(e); bare = false; painted = ''; } }
     if (!shown) { $('#today').replaceChildren(h('div', { class: 'card today skeleton', 'aria-hidden': 'true', style: 'margin-top:30px' })); below(false); }
   } else if (painted) fillProgram($('#modules'), JSON.parse(painted).sections ?? {});
   setNav(tab);
@@ -172,7 +177,9 @@ async function fillHome(token, tab) {
     if (token !== homeToken) return;
     const data = await homeData(progress);
     if (token !== homeToken) return;
-    if (JSON.stringify(data) !== painted) paint(data);
+    bare &&= data.plan.main?.why?.[0] === C.BLANK.plan.main.why[0];
+    const view = bare ? { ...data, preview: null } : data;
+    if (JSON.stringify(view) !== painted) paint(view);
     below(true);
     C.remember(data);
     // «раньше с ошибкой» стоит выше последней строки: сначала он, потом строка, чтобы ничего не сдвигалось
@@ -344,4 +351,5 @@ function start() {
 }
 initPwa(); // до start: подсказка про «Домой» должна быть на месте, когда решается, что пока не показывать
 start();
+atBoot = false;
 afterPaint().then(() => import('./long-text.js')).then((m) => m.watchLongText($('#main'))).catch(() => {});

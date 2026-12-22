@@ -70,7 +70,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.reload();
     check(/Сегодня 2 слова и выражения на повторение/.test(await p.textContent('#today-box')), 'две карточки к повторению названы в объяснении занятия');
     check(await noOverflow(p), 'блок помещается в 375px');
-    await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-home.png') });
+    await p.screenshot({ path: join(SHOTS, 'words-home.png'), animations: 'disabled' });
     // всё повторено
     await p.evaluate((t) => localStorage.setItem('english-tutor-srs', JSON.stringify({ cards: {
       'w:allocate': { box: 2, due: t + 3, seen: 1, lapses: 0, last: t }, 'w:clarify': { box: 4, due: t + 1, seen: 3, lapses: 0, last: t }, 'w:delegate': { box: 2, due: t + 1, seen: 1, lapses: 0, last: t } }, newDay: 0, newCount: 0 })), t);
@@ -109,7 +109,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
       const word = (await p.locator('.stem-text').textContent()).trim();
       if (word !== it.w) { check(false, `знакомство: ожидалось «${it.w}», показано «${word}»`); break; }
       if (it.unc && k < 6) check(await visible(p, '.unc'), `${it.w}: для неисчисляемого есть пометка`);
-      if (!shot) { shot = true; check((await p.locator('.wc-ex mark').textContent()).length > 0 && (await p.locator('.chips li').count()) >= 2, 'пример с выделенным словом и коллокации'); check(await noOverflow(p), 'знакомство помещается в 375px'); await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-intro.png') }); }
+      if (!shot) { shot = true; check((await p.locator('.wc-ex mark').textContent()).length > 0 && (await p.locator('.chips li').count()) >= 2, 'пример с выделенным словом и коллокации'); check(await noOverflow(p), 'знакомство помещается в 375px'); await p.screenshot({ path: join(SHOTS, 'words-intro.png'), animations: 'disabled' }); }
       await p.click('#btn-next');
     }
     check((await p.textContent('#w-count')).trim() === `21 / ${total * 4}`, `после знакомства счётчик «21 / ${total * 4}»`);
@@ -118,7 +118,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     let verdicts = [], first = true, typedSeen = 0, choiceSeen = 0, clozeSeen = 0;
     for (let k = 0; k < total * 3; k++) {
       if (await p.locator('#typed').count()) typedSeen++; else if (await p.locator('.cloze').count()) { clozeSeen++; choiceSeen++; } else choiceSeen++;
-      if (first) { check(!(await p.textContent('#w-step')).includes('null'), 'в упражнении нет лишнего текста «null»'); check(await noOverflow(p), 'упражнение помещается в 375px'); await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-ex.png') }); }
+      if (first) { check(!(await p.textContent('#w-step')).includes('null'), 'в упражнении нет лишнего текста «null»'); check(await noOverflow(p), 'упражнение помещается в 375px'); await p.screenshot({ path: join(SHOTS, 'words-ex.png'), animations: 'disabled' }); }
       verdicts.push(await answer(p, first));
       first = false;
     }
@@ -133,7 +133,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     const ids = Object.keys(st.cards);
     check(ids.length === total && ids.every((id) => st.cards[id].box === 1 && st.cards[id].due === t + 1), `все ${total} слов в повторениях: коробка 1, срок — завтра`);
     check(st.newCount === total && st.newDay === t, 'учтены новые слова за день');
-    await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-done.png') });
+    await p.screenshot({ path: join(SHOTS, 'words-done.png'), animations: 'disabled' });
     // лимит: вторая и третья колоды тоже вводятся, четвёртая — нет (40 в день)
     await p.goto(URL0 + '#/m/words');
     check((await p.locator('[data-deck="nouns-1"].done').count()) === 1, 'колода отмечена пройденной');
@@ -195,7 +195,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     check(st.cards['z:touch-base'].due === t - 9, 'карточка неизвестного источника не тронута');
     const nxt = await p.textContent('#wscreen .sum');
     check(/завтра/i.test(nxt) && !(await p.locator('#review-next').count()), 'про завтрашние повторения сказано один раз, разделом');
-    await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-review-done.png') });
+    await p.screenshot({ path: join(SHOTS, 'words-review-done.png'), animations: 'disabled' });
     await p.click('#wscreen a:has-text("К практике")');
     await p.waitForSelector('#practice[data-ready]:not([hidden])');
     await p.click('#tabs [data-tab="home"]');
@@ -247,7 +247,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
     await p.waitForSelector('.wcard');
     check(await p.evaluate(() => getComputedStyle(document.querySelector('.enter')).animationName === 'none'), 'при reduce-motion анимации карточек отключены');
     check(await noOverflow(p), 'тёмная тема: без горизонтальной прокрутки');
-    await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, 'words-dark.png') });
+    await p.screenshot({ path: join(SHOTS, 'words-dark.png'), animations: 'disabled' });
     await p.context().close();
   }
 

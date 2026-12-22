@@ -50,7 +50,9 @@ export function run() {
   check(dirty.length === 0, `нет эмодзи и разнородных значков в разметке и интерфейсе${dirty.length ? ': ' + dirty.join(', ') : ''}`);
   const css = readdirSync(join(ROOT, 'css')).map((f) => readFileSync(join(ROOT, 'css', f), 'utf8')).join('\n');
   check(!/text-transform:\s*uppercase/.test(css), 'нет капслок-меток');
-  check(!/linear-gradient\((?!45deg|135deg)/.test(css), 'нет декоративных градиентов');
+  // Единственное исключение — верхний свет главной кнопки в тёмной теме: объявление --primary.
+  const flat = css.replace(/--primary:\s*linear-gradient\([^;]*\);/g, '');
+  check(!/linear-gradient\((?!45deg|135deg)/.test(flat), 'нет декоративных градиентов');
   const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
   for (const f of ['js/icons.js', 'js/progress-stats.js', 'js/progress-ui.js', 'js/word-wall.js', 'css/progress.css']) check(sw.includes(`'${f}'`), `${f} есть в ASSETS`);
   return failures;

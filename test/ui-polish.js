@@ -148,10 +148,10 @@ export default async function run({ newPage, URL0, phone, browser }) {
   {
     const p = await newPage({ ...view, colorScheme: 'dark' });
     await p.goto(URL0);
-    check((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(14, 17, 15)', 'тёмный фон');
+    check((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(12, 14, 13)', 'тёмный фон');
     check((await p.evaluate(() => getComputedStyle(document.querySelector('.btn.primary, .plan-ico')).color)) !== '', 'акценты читаются');
     const metas = await p.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => [m.media, m.content]));
-    check(metas.length === 2 && metas.some(([m, c]) => /dark/.test(m) && c === '#0e110f') && metas.some(([m, c]) => /light/.test(m) && c === '#eff1ef'), 'theme-color для светлой и тёмной темы');
+    check(metas.length === 2 && metas.some(([m, c]) => /dark/.test(m) && c === '#0c0e0d') && metas.some(([m, c]) => /light/.test(m) && c === '#eff1ef'), 'theme-color для светлой и тёмной темы');
     check(await noOverflow(p), 'тёмная тема: нет горизонтальной прокрутки');
     await p.context().close();
   }
