@@ -17,8 +17,8 @@ import { icon } from './icons.js';
  * onNext() — по кнопке «Дальше».
  * wrongNote — фраза под разбором неверного ответа, last — подписать кнопку «Готово».
  */
-export function renderStepExercise(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
-  if (TYPED.includes(step.goal)) return renderTyped(host, step, { onAnswer, onNext, wrongNote, last }); // ответ набирают с клавиатуры
+export function renderStepExercise(host, step, { onAnswer, onNext, wrongNote = null, last = false, giveUp = false }) {
+  if (TYPED.includes(step.goal)) return renderTyped(host, step, { onAnswer, onNext, wrongNote, last, giveUp }); // ответ набирают с клавиатуры
   if (step.goal === 'upgrade') return renderUpgrade(host, step, { onAnswer, onNext, wrongNote, last }); // своё предложение и самопроверка
   host.classList.add('enter');
   function answered(ok, info) {

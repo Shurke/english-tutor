@@ -9,6 +9,7 @@ import { summary } from './summary-ui.js';
 import { mark } from './pen.js';
 import { renderTyped } from './typed-ui.js';
 import { renderExercise } from './exercise-ui.js';
+import { renderStepExercise } from './step-ui.js';
 import './lesson-cards.js'; // источники карточек «x:», «b:», «e:»
 import './practice.js';
 import * as E from './everyday.js';
@@ -58,7 +59,7 @@ function list(host, rec, entry) {
       const of = rows.filter((x) => x.it.skill === s.id);
       if (!of.length) return null;
       const first = items.findIndex((x) => x.skill === s.id);
-      return h('section', { class: 'cp-review' }, h('h4', {}, `${s.title}: ${rec[s.id]}%`),
+      return h('section', { class: 'cp-review' }, h('h4', {}, entry.replay ? s.title : `${s.title}: ${rec[s.id]}%`), // процент контрольной не про ответы повторного прохода
         h('ol', { class: 'cp-list' }, ...of.map((x) => reviewItem(x.it, entry.a[x.i], x.status, x.i - first + 1))));
     }).filter(Boolean));
   requestAnimationFrame(() => { for (const el of host.querySelectorAll('[data-pen]')) mark(el, el.dataset.pen, { animate: false }); });
@@ -102,7 +103,7 @@ function replay(host, rec, entry, order) {
     if (i === undefined) return replayDone(host, rec, entry, order);
     const it = items[i];
     renderTyped(screen(skillTitle(it.skill)), { ...it.step, cardId: `cp:${rec.variant}:${i}` }, {
-      last: at() === order.length - 1,
+      last: at() === order.length - 1, giveUp: true,
       onAnswer: (ok, info = {}) => {
         entry.a[i] = info.given ?? '';
         if ((ok || isWeak(info)) && W.statusOf(it, entry.a[i]) !== 'ok') entry.mine.push(i); // засчитано учеником
@@ -157,7 +158,7 @@ function work(host, entry) {
     if (x.i !== undefined) {
       const it = items[x.i];
       return renderTyped(screen('Задание из контрольной'), { ...it.step, cardId: `cp:${entry.variant}:${x.i}` }, {
-        last, onNext: render,
+        last, onNext: render, giveUp: true,
         onAnswer: (ok, info = {}) => {
           if ((ok || isWeak(info)) && !entry.fixed.includes(x.i)) entry.fixed.push(x.i);
           done(ok, info); // задание контрольной карточку не заводит
@@ -166,8 +167,10 @@ function work(host, entry) {
     }
     const ex = S.isLive(x.id) ? S.sourceOf(x.id).exercise(x.id, {}) : null;
     if (!ex) { w.pos++; return render(); }
-    renderExercise(screen(`То же правило: ${kindById(x.kind).title.toLowerCase()}`), ex, {
-      last, onNext: render,
+    // упражнение урока рисуем сразу шагом: так есть «Не знаю» у заданий с вводом
+    const [draw, what] = ex.type === 'step' ? [renderStepExercise, { ...ex.step, cardId: ex.id }] : [renderExercise, ex];
+    draw(screen(`То же правило: ${kindById(x.kind).title.toLowerCase()}`), what, {
+      last, onNext: render, giveUp: true,
       onAnswer: (ok, info = {}) => {
         const t = today();
         recordAnswer({

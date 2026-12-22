@@ -36,9 +36,10 @@ const bare = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').tri
 /**
  * Нарисовать шаг с вводом в конец host. onAnswer(ok, info) — когда результат окончательный: после неверного ответа он зависит
  * от кнопки «Мой ответ тоже верный», поэтому вызывается при её нажатии или при «Дальше» (ушёл с экрана — не вызывается).
+ * giveUp — кнопка «Не знаю»: сразу верный ответ и пояснение, без оценки; info: given '', noKind, gaveUp.
  * info: given, expected (js/answer-info.js; для шагов с пропуском — только вписанная часть), kind — вид ошибки (js/answer-diag.js), unsure и noKind — js/answer-attempt.js, near — до ответа был near, disputed — ученик настоял на своём ответе.
  */
-export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, last = false }) {
+export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, last = false, giveUp = false }) {
   const goal = step.goal;
   if (goal === 'translate') import('./words.js').catch(() => {}); // словарь: настоящее слово не считается опечаткой
   const input = h('input', inputProps({
@@ -47,7 +48,8 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
   }));
   const id = formId();
   const check = h('button', { type: 'submit', class: 'btn primary', id: 'btn-check', form: id }, 'Проверить');
-  const dock = h('div', { class: 'dock' }, check);
+  const skip = giveUp ? h('button', { type: 'button', class: 'btn ghost', id: 'btn-skip', onclick: () => reveal0() }, 'Не знаю') : null;
+  const dock = h('div', { class: skip ? 'dock two' : 'dock' }, skip, check);
   const body = [step.task ? h('p', { class: 'task' }, step.task) : taskLine(step)];
 
   if (goal === 'transform') {
@@ -107,6 +109,29 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     return markupEl(mine, res.best);
   }
 
+  /** «Не знаю»: верный ответ на месте поля и пояснение; ни «Неверно», ни зачёркивания. */
+  function reveal0() {
+    if (locked) return;
+    locked = true;
+    input.disabled = true;
+    input.hidden = true;
+    altNote.hidden = true;
+    host.classList.remove('typing');
+    const expected = answersOf(step)[0];
+    input.after(goal === 'translate' ? underlined(step.shown ?? expected) : filled(expected, '', true));
+    const fb = feedbackEl({ ok: false, right: correctText(step) });
+    fb.classList.replace('wrong', 'unsure');
+    fb.querySelector('.verdict').textContent = 'Без ответа.';
+    const note = step.note ?? step.explain;
+    if (note) fb.append(h('p', { class: 'note-text' }, note));
+    const nextBtn = nextButton({ last, onclick: onNext });
+    dock.classList.remove('two');
+    dock.replaceChildren(nextBtn);
+    onAnswer(false, { given: '', expected, noKind: true, gaveUp: true });
+    form.after(fb);
+    reveal(fb, nextBtn);
+  }
+
   function show(value, res) {
     const reason = reasonInfo(step, value, res);
     const unsure = !!reason.unsure; // такого варианта нет в ответах, но ошибка не доказана: без красного и без «Неверно»
@@ -122,6 +147,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     // засчитанный по шаблону ответ показывать нечем: берём образец
     const expected = res.best && !/[[\]|]/.test(res.best) ? res.best : answersOf(step)[0];
     const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...reason };
+    dock.classList.remove('two');
     const nextBtn = nextButton({ last, onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } });
     dock.replaceChildren(nextBtn);
     if (!unsure) signal(res.ok);

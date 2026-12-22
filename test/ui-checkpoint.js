@@ -160,29 +160,42 @@ export default async function run({ newPage, URL0, check, noOverflow, playStep }
   await p.click('#btn-next');
   await answer(items[1].step.answers[0]);
   await p.waitForSelector('#typed');
+  // «Не знаю»: сразу верный ответ и пояснение, без оценки; в модель вид не пишется
+  const kindsNow = () => p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('english-tutor-learner') || '{}').kinds ?? {}));
+  const before = await kindsNow();
+  await p.click('#btn-skip');
+  await p.waitForSelector('.feedback');
+  check((await p.locator('.feedback.wrong, .mk-cut').count()) === 0 && (await p.locator('.filled .mk-ok').isVisible()), '«Не знаю»: верный ответ на месте поля, без «Неверно» и зачёркивания');
+  check((await p.locator('.feedback .note-text').count()) === 1 && (await p.locator('#btn-skip').count()) === 0, '«Не знаю»: пояснение, осталась одна кнопка');
+  check((await kindsNow()) === before, '«Не знаю»: модель ученика не меняется');
+  await shot('skip');
+  await p.click('#btn-next');
+  await p.waitForSelector('#typed:not([disabled])');
   await open('#/checkpoint/review', '#cp-replay');
-  check(/Осталось 28 из 30/.test(await p.textContent('#cp-left')), 'вышел и вернулся: осталось 28 из 30');
+  check(/Осталось 27 из 30/.test(await p.textContent('#cp-left')), 'вышел и вернулся: осталось 27 из 30');
   await p.click('#cp-replay');
   await p.waitForSelector('#typed');
-  check(/3 из 30/.test(await p.textContent('#cp-phase')), 'продолжение с того же места');
+  check(/4 из 30/.test(await p.textContent('#cp-phase')), 'продолжение с того же места');
   // ещё две ошибки: перестановка в word-form и cloze
-  for (const [k, i] of order.entries()) if (k >= 2) await answer(i === 10 || i === 20 ? 'zzz' : items[i].step.answers[0]);
+  for (const [k, i] of order.entries()) if (k >= 3) await answer(i === 10 || i === 20 ? 'zzz' : items[i].step.answers[0]);
   await p.waitForSelector('#cp-replayed');
-  check(/27 из 30/.test(await p.textContent('#cp-replayed')) && /не меняются/.test(await p.textContent('#cp-same')), 'итог прохода: 27 из 30, проценты не меняются');
+  check(/26 из 30/.test(await p.textContent('#cp-replayed')) && /не меняются/.test(await p.textContent('#cp-same')), 'итог прохода: 26 из 30, проценты не меняются');
   check(JSON.stringify(await hist()) === JSON.stringify([old]), 'история не изменилась');
   await shot('done');
   await p.click('#cp-list');
   await p.waitForSelector('.cp-item');
-  check((await p.locator('.cp-item').count()) === 3, 'разбор: три ошибки списком');
+  check((await p.locator('.cp-item').count()) === 4, 'разбор: четыре ошибки списком');
+  check(!/%/.test((await p.locator('.cp-review h4').allTextContents()).join()), 'после повторного прохода процентов контрольной у навыков нет');
   check(await noOverflow(p), 'разбор без горизонтальной прокрутки');
   await shot('errors');
 
   // проработка: задание, потом другое предложение на то же правило
   await p.click('#cp-work');
   await p.waitForSelector('#typed');
+  check((await p.locator('#btn-skip').count()) === 1, 'в проработке тоже есть «Не знаю»');
   check(/Задание из контрольной/.test(await p.textContent('#cp-phase')), 'проработка начинается с задания контрольной');
   const n = Number((await p.textContent('#cp-phase')).match(/из (\d+)/)[1]);
-  check(n >= 4 && n <= 6, `в проработке ошибки и другие предложения (${n})`);
+  check(n >= 5 && n <= 8, `в проработке ошибки и другие предложения (${n})`);
   const queue = await p.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-checkpoint-answers'))[0].work.q);
   const stepOf = (id) => (id.startsWith('x:') ? getStep(id) : id.startsWith('b:') ? getPractice(id) : getItem(id)).step;
   for (const [k, x] of queue.entries()) {
@@ -197,6 +210,6 @@ export default async function run({ newPage, URL0, check, noOverflow, playStep }
   await shot('worked');
   await p.click('#cp-back');
   await p.waitForSelector('.cp-item');
-  check((await p.locator('.cp-item').count()) === 3, 'после проработки разбор открывается снова');
+  check((await p.locator('.cp-item').count()) === 4, 'после проработки разбор открывается снова');
   await p.close();
 }
