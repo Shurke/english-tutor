@@ -260,6 +260,17 @@ feedback:13|Could you give me a feedback on my report?`);
   ].filter(Boolean);
   check(!claims.length, `без ложных причин на верных ответах${claims.length ? ': ' + claims.join(' | ') : ''}`);
 
+  // trust-7b: множественное без артикля, согласование с чужим подлежащим, обстоятельство времени, существительное после is / the
+  const more = [
+    one([], ['Do not agree to a lower rate.'], 'Do not agree to lower rates.'),
+    one([], ['Explain the policy to the new employee.'], 'Explain the policy to new employees.'),
+    one([], ["It's the people that make this job interesting."], "It's the team that makes this job interesting."),
+    one([], ['Yesterday I got an email from the bank.'], 'I got an email yesterday from the bank.'),
+    one([], ['All I want is to sleep.'], 'All I want is sleep.'),
+    one([], ['Who did the interview?'], 'Who did the interviewing?'),
+  ].filter(Boolean);
+  check(!more.length, `ещё без ложных причин${more.length ? ': ' + more.join(' | ') : ''}`);
+
   const unsure = right.find((x) => !x.r.ok && !x.r.near && !x.r.trap);
   check(coachInfo(unsure.r).unsure === true && !('kind' in coachInfo(unsure.r)) && !('unsure' in coachInfo(named.find((x) => !x.r.trap).r)), 'тренеру: unsure без kind; у доказанной причины флага нет');
 }
