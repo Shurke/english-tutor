@@ -124,6 +124,8 @@ export default async function run({ newPage, URL0, phone, browser }) {
     for (let k = 0; k < 3; k++) {
       await p?.context().close();
       p = await newPage(view);
+      // ученик с занятиями и без запомненного экрана: новичок видит кнопку сразу (test/ui-speed.js)
+      await p.addInitScript(() => { try { localStorage.setItem('english-tutor-activity', '{"goal":20,"days":{}}'); localStorage.removeItem('et-home-cache'); } catch { /* about:blank */ } });
       await p.route('**/js/data/{verbs,nouns,adjectives,idioms}.js', async (route) => { await new Promise((r) => setTimeout(r, 800)); route.continue(); });
       await p.goto('about:blank');
       const t0 = Date.now();

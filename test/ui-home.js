@@ -101,6 +101,7 @@ export default async function run({ newPage, URL0, check, noOverflow }) {
   // перерыв, «почему», перелом
   await p.route('**/js/turnarounds.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const list = () => [{ id: 'a', wrong: 'We need to discuss about the plan.', right: 'We need to discuss the plan.', ru: 'Нужно обсудить план.', wrongDay: ${t - 18}, rightDay: ${t - 1} }];` }));
   await home();
+  await p.locator('#turn').scrollIntoViewIfNeeded(); // перо проводит, когда блок на экране
   await p.waitForSelector('#turn .pen');
   check((await p.locator('#turn .pen.strike').count()) >= 1 && (await p.locator('#turn .pen.under').count()) >= 1 && (await text('.turn-when')).endsWith('верный ответ вчера'), '«Раньше с ошибкой, теперь верно»: зачёркнуто, подчёркнуто, даты словами');
   await p.setViewportSize({ width: 375, height: 844 });

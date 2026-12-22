@@ -40,14 +40,21 @@ export function underButton({ main, note }) {
   };
 }
 
+// Место под предложение при самом первом открытии: оно появляется следом за кнопкой и не должно её сдвигать.
+const RESERVE = 'display:flex;flex-direction:column;justify-content:flex-end;min-height:112px';
+
 /** Блок главного шага: перерыв, предложение, кнопка, пояснение и второстепенные шаги (plan — из plan.homePlan). */
-export function renderToday(host, plan, preview) {
+export function renderToday(host, plan, preview, reserve = false) {
   const { main, items, back } = plan;
   const box = h('section', { class: 'today', 'aria-label': 'Что делать сейчас', id: 'today-box' });
   const away = back?.days;
   if (away) box.append(h('p', { class: 'back-line', id: 'today-back' }, `Вы не занимались ${away} ${plural(away, 'день', 'дня', 'дней')}. Всё, что вы выучили, на месте.`));
   if (main) {
-    const pv = preview && previewEl(preview, main.href);
+    let pv = preview && previewEl(preview, main.href);
+    if (reserve) {
+      pv ??= h('div', { class: 'preview', 'aria-hidden': 'true' });
+      pv.setAttribute('style', RESERVE);
+    }
     if (pv) box.append(pv);
     box.append(h('a', { class: 'btn primary', id: 'today-go', href: main.href, 'data-action': main.id }, main.button));
   }

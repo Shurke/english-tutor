@@ -42,6 +42,7 @@ const ASSETS = [
   'js/memory.js', 'js/mistakes.js', 'js/learner.js', 'js/learner-store.js', 'js/answer-log.js', 'js/turnarounds.js', 'js/coach-words.js', 'js/coach.js',
   'js/first-ui.js', 'css/firstrun.css', 'css/settings.css',
   'js/coach-session.js', 'js/coach-ui.js', 'js/insights.js',
+  'js/lesson-ui.js', 'js/settings-ui.js', 'js/home-data.js', 'js/home-cache.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

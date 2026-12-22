@@ -79,5 +79,46 @@ export default async function ({ newPage, URL0, phone, check }) {
     check(all.every((f) => got.includes(f)), `в простое догружаются остальные экраны ${all.filter((f) => !got.includes(f)).join(' ')}`);
     await q.context().close();
   }
+  const shifts = (p) => p.addInitScript(() => {
+    window.__cls = 0;
+    // момент появления кнопки: считаем то, что запрошено до него
+    const seen = () => { if (document.querySelector('#today-go')) window.__ready = performance.now(); else requestAnimationFrame(seen); };
+    requestAnimationFrame(seen);
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+  });
+  for (const [w, h] of [[390, 844], [375, 667]]) { // первое открытие: кнопка сразу, без больших данных, ничего не прыгает
+    const p = await newPage({ ...phone, viewport: { width: w, height: h } });
+    await shifts(p);
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    await p.route('**/js/home-data.js', async (route) => { await gate; await route.continue(); });
+    const reqs = [];
+    p.on('request', (r) => reqs.push(r.url()));
+    await p.goto('about:blank');
+    await p.evaluate((u) => { location.href = u; }, URL0); // без обёртки goto, которая ждёт расчёта
+    await p.waitForSelector('#today-go');
+    const n = await p.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.startTime < window.__ready).length);
+    check(n <= 60, `${w}px: до кнопки «Начать занятие» не больше 60 запросов (${n})`);
+    check(!reqs.some((u) => /data\/(verbs|nouns|adjectives|idioms|everyday|depth)|answer-check/.test(u)), `${w}px: большие данные до кнопки не запрошены`);
+    const top = () => p.evaluate(() => Math.round(document.querySelector('#today-go').getBoundingClientRect().top));
+    const before = await top();
+    release();
+    await p.waitForSelector('#home[data-ready]');
+    check((await p.locator('#today-preview').count()) === 1 && (await top()) === before, `${w}px: предложение появилось, кнопка не сдвинулась`);
+    check((await p.evaluate(() => window.__cls)) < 0.001, `${w}px: «Сегодня» без сдвига вёрстки (${await p.evaluate(() => window.__cls.toFixed(3))})`);
+    // второй запуск в тот же день: экран из памяти, целиком и тоже без сдвига
+    await p.reload();
+    await p.waitForTimeout(300);
+    check((await p.locator('#today-preview').count()) === 1 && (await p.evaluate(() => window.__cls)) < 0.001, `${w}px: после перезапуска «Сегодня» сразу целиком`);
+    for (const [hash, sel] of [['#/course', '#course[data-ready]'], ['#/progress', '#wscreen h1, #wscreen h2'], ['#/l/basics', '#step > *']]) {
+      await p.goto(URL0 + hash);
+      await p.waitForSelector(sel);
+      await p.waitForTimeout(400);
+      const cls = await p.evaluate(() => window.__cls);
+      check(cls < 0.001, `${w}px: ${hash} без сдвига вёрстки (${cls.toFixed(3)})`);
+    }
+    check(!p.errors.length, `ошибок в консоли нет ${p.errors.join(' | ')}`);
+    await p.context().close();
+  }
   return 0;
 }
