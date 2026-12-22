@@ -8,7 +8,10 @@ import * as P from '../js/phrases.js';
 import PHRASES from '../js/data/phrases.js';
 import IDIOMS from '../js/data/idioms.js';
 import { rngFrom } from '../js/quick.js';
+import { checkAnswer } from '../js/answer-check.js';
+import { readdirSync } from 'node:fs';
 import { formsOf } from '../js/word-forms.js';
+import { spoken } from '../js/speak.js';
 
 // своя, а не из js/depth.js: тест должен идти и на коде, где разбор ещё показывал первый вариант
 const straight = (s) => String(s).replace(/’/g, "'");
@@ -18,7 +21,23 @@ const hasForm = (text, answer) => has(text, answer) || (answer.includes(' ') ? !
 /** Первый вызов rng выбирает i-й из n вариантов, дальше — обычный генератор. */
 const force = (i, n) => { const rest = rngFrom(i + 1); let first = true; return () => (first ? (first = false, (i + 0.5) / n) : rest()); };
 
-export default function run({ check }) {
+/** Все шаги со вводом: уроки, повседневные темы, контрольная, практика. */
+async function typedSteps() {
+  const dir = new URL('../js/data/practice/', import.meta.url);
+  const roots = [(await import('../js/lessons.js')).LESSONS, (await import('../js/everyday.js')).SCENARIOS, (await import('../js/data/checkpoint.js')).default,
+    ...await Promise.all(readdirSync(dir).filter((f) => f !== 'kit.js').map(async (f) => (await import(new URL(f, dir))).default))];
+  const out = new Set(), seen = new Set();
+  const walk = (o) => {
+    if (!o || typeof o !== 'object' || seen.has(o)) return;
+    seen.add(o);
+    if (['translate', 'transform', 'cloze', 'wordform'].includes(o.goal) && o.answers?.length) out.add(o);
+    for (const v of Object.values(o)) walk(v);
+  };
+  walk(roots);
+  return [...out];
+}
+
+export default async function run({ check }) {
   console.log('Разбор — про спрошенный ответ (test/asked.js)');
   const phrase = [], sound = [], note = [];
   const compares = (text, variants, asked) => !!text && !has(text, asked) && variants.some((v) => v !== asked && has(text, v));
@@ -70,6 +89,19 @@ export default function run({ check }) {
     const ex = P.makeExercise(P.phid(x.id), kind, rngFrom(3));
     other(ex, ex.options[ex.answer]);
   }
+
+  check(spoken('chase sb/sth up') === 'chase somebody or something up' && spoken('touch base (with sb)') === 'touch base (with somebody)', 'голос не читает sb и sth по буквам');
+  // заметка есть и называет либо все спрашиваемые слова, либо ни одного
+  const partial = D.colloc.filter((c) => c.ask.length > 1 && c.ask.some((a) => has(c.note, a)) && !c.ask.every((a) => has(c.note, a)));
+  check(!partial.length, `заметка не сравнивает только часть вариантов (${partial.length}) ${partial.slice(0, 6).map((c) => c.id).join(', ')}`);
+  const chance = X.makeExercise('d:c:take-a-chance', 'type', rngFrom(1)).step;
+  check(!chance.answers.includes('take') && chance.alts.some((a) => a.answers.includes('take') && a.ru === 'рискнуть'), 'take a chance при вводе: пояснение, а не «верно»');
+  check(X.filled(X.getItem('d:c:make-a-loss')) === 'take a loss', 'британский вариант не стоит в подписи карточки');
+
+  // ответ ни на что не похож — образцом идёт основной ответ, а не случайный «ближайший»: заметка написана про него
+  const steps = (await typedSteps()).filter((s) => !/[[\]|]/.test(s.answers[0]));
+  const far = steps.filter((s) => { const r = checkAnswer(s, 'zzz'); return !r.ok && !r.near && r.best !== s.answers[0]; });
+  check(steps.length > 500 && !far.length, `на бессмысленный ответ образец — основной (${steps.length} шагов, не он: ${far.length}) ${far.slice(0, 3).map((s) => `${s.answers[0]}`).join('; ')}`);
 
   check(cards > 100, `сочетаний с несколькими верными словами: ${cards}`);
   check(!phrase.length, `показанная фраза содержит спрошенный ответ (${phrase.length}) ${phrase.slice(0, 4).join('; ')}`);

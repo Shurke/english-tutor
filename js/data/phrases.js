@@ -124,7 +124,7 @@ const ROWS = {
     ['make-an-appointment', 'make an appointment', 'записаться на приём', 'I’d like to make an appointment.', 'Я хочу записаться на приём.'],
     ['walk-in', 'walk-in', 'пришедший в порядке живой очереди', 'Do you take walk-in patients?', 'Вы принимаете без записи?'],
     ['prescription', 'prescription', 'рецепт на лекарство', 'You need a prescription for this.', 'На это нужен рецепт.', 'Recipe — только кулинарный.'],
-    ['over-the-counter', 'over the counter', 'в свободной продаже', 'You can buy it over the counter.', 'Это есть в свободной продаже.'],
+    ['over-the-counter', 'over the counter', 'без рецепта', 'You can buy it over the counter.', 'Это можно купить без рецепта.'],
     ['side-effects', 'side effects', 'побочные эффекты', 'Are there any side effects?', 'Есть побочные эффекты?'],
     ['allergic-to', 'allergic to', 'аллергия на', 'I’m allergic to penicillin.', 'У меня аллергия на пенициллин.'],
     ['sick-day', 'sick day', 'день по болезни', 'I’m taking a sick day today.', 'Сегодня беру день по болезни.'],
