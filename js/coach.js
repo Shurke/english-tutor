@@ -16,7 +16,7 @@ import { TYPED } from './check.js';
 import { plural } from './dom.js';
 
 // временные переключатели на время проверки гипотез
-export const TUNE = { ramp: [0.6, 1.5], pile: true, again: 1, cardSlots: false, pileWeak: 0.15, pileReview: 0.77, pileAt: 1.5, turn: 'day', weakShare: 0.3 };
+export const TUNE = { ramp: [0.6, 1.5], pile: true, again: 1, cardSlots: false, pileWeak: 0.15, pileReview: 0.77, pileAt: 1.5, turn: 'day', weakShare: 0.3, fresh: 0.17 };
 export const SHARE = { review: 0.55, weak: 0.25, fresh: 0.17 };
 const PER_KIND = [2, 3], MAX_KINDS = 3, AGAIN_AFTER = [5, 8], RETRY_AFTER = 4, REUSE_DAYS = 14;
 const FORGOT = 0.8, EASY = 0.85, DEFAULT_SEC = 20;
@@ -209,7 +209,7 @@ export function compose({ state, learner, progress, today, size = 20, seed = 1, 
   const lowAccuracy = accuracy !== null && accuracy < 0.75;
 
   // новое
-  let newN = first ? FIRST.words : noFresh ? 0 : Math.round(size * SHARE.fresh);
+  let newN = first ? FIRST.words : noFresh ? 0 : Math.round(size * TUNE.fresh);
   if (!first && !dueAll.length) newN = Math.round(size * 0.2); // с повторением в том же занятии это 40 %
   if (ramp !== null && !first) newN = Math.round(newN * ramp);
   if (lowAccuracy) newN = Math.ceil(newN / 2);

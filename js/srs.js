@@ -23,7 +23,7 @@ export const SESSION_MAX = 30;
 // а при 0.9 повторений столько, что на новое не остаётся времени (test/sim.js)
 export const CARD_RETENTION = 0.85;
 const DAY_MS = 86400000;
-export const TUNE = { order: 'rdesc' };
+export const TUNE = { order: 'mix' };
 
 /** Номер локального дня: одинаковый для всех моментов между местными полуночами (переход на летнее время не мешает). */
 export function dayOf(date = new Date()) {
@@ -190,7 +190,8 @@ export function dueIds(state, today, limit = SESSION_MAX) {
   const score = {
     rdesc: (c) => retrievability(c, today), rasc: (c) => -retrievability(c, today), due: null,
     gain: (c) => M.gainOf({ s: c.s ?? INTERVALS[c.box], d: c.d ?? 5 }, today - c.last, factor(personal, levelOf(c))),
-  }[TUNE.order];
+    gain50: (c) => M.gainOf({ s: c.s ?? INTERVALS[c.box], d: c.d ?? 5 }, today - c.last, factor(personal, levelOf(c))) + (retrievability(c, today) >= 0.5 ? 1 : 0),
+  }[TUNE.order === 'mix' ? (due.length > 3 * limit ? 'rdesc' : 'gain') : TUNE.order];
   const r = score && due.length > limit ? new Map(due.map(([id, c]) => [id, score(c)])) : null;
   return due
     .sort((a, b) => (r ? r.get(b[0]) - r.get(a[0]) : 0) || a[1].due - b[1].due || hash(a[0] + today) - hash(b[0] + today) || (a[0] < b[0] ? -1 : 1))
