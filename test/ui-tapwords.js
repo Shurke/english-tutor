@@ -24,12 +24,18 @@ export default async function ({ newPage, URL0, phone, check, noOverflow }) {
     const all = 'be am is are was were been being have has had having do does did done doing can could may might will would shall should must';
     return {
       service: all.split(' ').filter((w) => lookup(w, own, {}) !== null),
-      wrong: ['check', 'clear', 'mistake', 'regards', 'going', 'forward', 'minutes', 'fine', 'let\u2019s'].filter((w) => lookup(w, new Map(), {}) !== null),
+      wrong: ['check', 'clear', 'mistake', 'regards', 'going', 'forward', 'minutes', 'fine', 'let\u2019s',
+        'get', 'gets', 'got', 'getting', 'gotten', 'due', 'finance', 'results', 'costs', 'meeting', 'left', 'anyway', 'address', 'addresses'].filter((w) => lookup(w, new Map(), {}) !== null),
       right: [lookup('check', own, {}), lookup('found', own, {}), lookup('declined', own, {}), lookup('let', own, {}), lookup('founded', own, {})],
     };
   });
   check(!skipped.service.length, `служебные и модальные глаголы не открываются (${skipped.service})`);
   check(!skipped.wrong.length, `слова с не тем значением не открываются (${skipped.wrong})`);
+  const verbs = await p.evaluate(async () => {
+    const { lookup } = await import('./js/tap-words.js');
+    return ['addressed', 'addressing'].map((w) => lookup(w, new Map(), {}));
+  });
+  check(verbs.join() === 'w:address,w:address', `addressed и addressing открываются (${verbs})`);
   check(skipped.right.join() === 'u:check,g:find,w:decline,g:let,w:found', `своя «check», found → find, declined → decline (${skipped.right})`);
 
   // черта — один раз на карточку, под первым появлением

@@ -21,7 +21,7 @@ const SERVICE = new Set('be am is are was were been being have has had having do
 const WRONG = {
   "let's": [], // «давайте», а не let «позволять»
   going: [], // чаще будущее «going to», а не «идти, ехать»
-  got: [], // «got it», «have got», «got to»: не «получать»
+  get: [], gets: [], got: [], getting: [], gotten: [], // «get back», «get to», «got it»: не «получать»
   forward: [], // «look forward to», а карточка — «переслать письмо»
   regards: [], regarding: [], // подпись «Regards» и «насчёт», а карточка — «считать»
   fine: [], // «хорошо, ладно», а карточка — «штраф»
@@ -38,6 +38,12 @@ const WRONG = {
   spot: [], // не «подстраховать в зале»
   season: [], // «сезон», а не «приправить»
   blast: [], snag: [], // не «врубить на полную» и не «урвать билеты»
+  // неверный перевод хуже, чем никакого
+  due: [], // «due to» — «из-за», а карточка — «подлежащий оплате»
+  finance: [], results: [], costs: [], meeting: [], // чаще существительные, а карточки — глаголы того же корня
+  left: [], // бывает «осталось», а не «уходить»
+  anyway: [], // бывает «всё равно», а не «ладно, вернёмся к делу»
+  address: [], addresses: [], // чаще «адрес»; addressed и addressing — глагол, они открываются
   // здесь есть верная карточка: ведём на неё
   found: ['g:find'], // прошедшее от find, а не found «основывать»
   declined: ['w:decline'], // не только «отклонённый платёж»
