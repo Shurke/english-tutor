@@ -63,7 +63,8 @@ export function sessionMemory() {
       return [...ids].filter((id) => state.cards[id]?.due === today + 1).map((id) => {
         const label = S.sourceOf(id)?.label(id), m = missed.get(id) ?? doubt.get(id);
         // у упражнений на предложения важнее само предложение, у слов и фраз — слово с переводом
-        if (isExerciseId(id) && m?.right) return { id, en: m.right, ru: m.ru };
+        // у сочетания слов — тоже: спросить могли не то слово, что стоит в подписи карточки
+        if ((isExerciseId(id) || id.startsWith('d:c:')) && m?.right) return { id, en: m.right, ru: m.ru };
         return label ? { id, en: label.text, ru: label.sub } : null;
       }).filter(Boolean);
     },

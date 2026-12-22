@@ -218,6 +218,7 @@ await (await import('./advanced.js')).default({ check, fail }); // «Продв�
 (await import('./input-data.js')).default({ check, fail }); // шаги с вводом: данные
 (await import('./checkfix.js')).default({ check, fail });
 (await import('./depth.js')).default({ check, fail }); // глубина слов
+(await import('./asked.js')).default({ check, fail }); // разбор — про спрошенный ответ
 
 (await import('./dictation.js')).default({ check, fail }); // диктант
 (await import('./upgrade.js')).default({ check, fail }); // «Перепиши точнее» и режим «на время»

@@ -84,7 +84,7 @@ export default function run({ check, fail }) {
         continue;
       }
       const fine = ex && ex.type === 'choice' && ex.options.length >= 2 && ex.options.length <= 4 && new Set(ex.options).size === ex.options.length
-        && ex.answer >= 0 && ex.options[ex.answer] && ex.reveal && (ex.reveal.note || ex.reveal.ex) && (ex.sentence || ex.stem);
+        && ex.answer >= 0 && ex.options[ex.answer] && ex.reveal && (ex.reveal.note || ex.reveal.ex || ex.reveal.also?.length) && (ex.sentence || ex.stem);
       if (!fine) bad.push(`${id}/${box}`); else shapes++;
     }
   }

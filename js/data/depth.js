@@ -4,9 +4,11 @@
 const slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 const list = (s) => s.split('|');
 // c(текст с пропуском, верные ответы, типичные кальки, перевод, слово из наших списков или null, подвох)
+// Звёздочка после ответа («make|take*»): при вводе он засчитывается, но вопрос его не спрашивает — редкий в американском
+// английском или перевод ему не подходит. Первый ответ без звёздочки: по нему строится id и подписывается карточка.
 const c = (text, answers, wrong, ru, word, note) => {
-  const a = list(answers);
-  return { id: slug(text.replace('___', a[0])), text, answers: a, wrong: list(wrong), ru, word, note };
+  const marked = list(answers), a = marked.map((x) => x.replace('*', ''));
+  return { id: slug(text.replace('___', a[0])), text, answers: a, ask: a.filter((_, i) => !marked[i].endsWith('*')), wrong: list(wrong), ru, word, note };
 };
 
 export const colloc = [
