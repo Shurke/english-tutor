@@ -20,7 +20,7 @@ export default async function ({ check }) {
   const got = [...read('index.html').matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((m) => m[1]).sort();
   const diff = [...want.filter((f) => !got.includes(f)).map((f) => `+${f}`), ...got.filter((f) => !want.includes(f)).map((f) => `-${f}`)];
   check(!diff.length, `modulepreload в index.html совпадает с импортами js/app.js (${want.length}) ${diff.join(' ')}`);
-  const heavy = want.filter((f) => /js\/data\/(verbs|nouns|adjectives|depth|idioms|irregular|reading|everyday)|answer-check|plan\.js/.test(f));
+  const heavy = want.filter((f) => /js\/data\/(verbs|nouns|adjectives|depth|idioms|irregular|reading|everyday)|answer-check|plan\.js|search-(data|ui)/.test(f));
   check(!heavy.length, `большие данные не входят в первую загрузку ${heavy.join(' ')}`);
 
   // Сам расчёт — в отдельном процессе: модули хранилища помнят состояние, а здесь нужен совсем новый ученик.

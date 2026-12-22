@@ -23,6 +23,7 @@ const PATHS = {
   dictation: 'M4 11v2M8 7v10M12 4v16M16 8v8M20 10v4',
   reading: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 15.500h7M9 19h4',
   home: 'M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z',
+  search: 'M10.5 4a6.5 6.5 0 110 13 6.5 6.5 0 010-13zM15.5 15.5L20 20',
   target: 'M4 20l1.2-4.5L16 4.7l3.3 3.3L8.5 18.8zM13.5 7.2l3.3 3.3',
   repeat: 'M4 11a7 7 0 0112-4l3 3M20 4v6h-6M20 13a7 7 0 01-12 4l-3-3M4 20v-6h6',
   bookmark: 'M6 4h12v16l-6-4-6 4zM9.500 8.500h5',

@@ -17,3 +17,35 @@ p + .list:has(> .row) { margin-top: 14px; }
 .checklist { padding-block: 4px; }
 .cp-list:empty, .freq:empty, .topic-words:empty { display: none; }
 .sphere-list:not(#settings *) { padding-inline: 12px; } /* на 375 подписи остаются в одну строку */
+
+/* Поиск по всему: окно поверх экрана, поле — углубление. На телефоне поле внизу, над клавиатурой. */
+#search { margin: 0; padding: 0; border: 0; max-width: none; max-height: none; background: var(--float); color: var(--ink); box-shadow: var(--e-window); }
+#search[open] { display: flex; flex-direction: column-reverse; position: fixed; inset: var(--vv-top, 0px) 0 auto 0; width: 100%; height: var(--vv-h, 100dvh);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+#search::backdrop { background: rgb(var(--shade) / .32); }
+html:has(#search[open]) { overflow: hidden; }
+.se-bar { display: flex; align-items: center; gap: 4px; flex: none; padding: 10px 8px max(10px, env(safe-area-inset-bottom)) 12px; border-top: 1px solid var(--hair); }
+#search-input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: var(--well); box-shadow: var(--e-well);
+  color: var(--ink); font: inherit; font-size: 17px; -webkit-appearance: none; appearance: none; }
+#search-input::-webkit-search-cancel-button { filter: grayscale(1); }
+#search-input::placeholder { color: var(--muted); }
+#search-input:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.se-close { flex: none; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: transparent; font-size: 16px; cursor: pointer; }
+#search-list { flex: 0 1 auto; overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 0 8px 8px; }
+#search-note { flex: none; margin: 0; padding: 16px 20px; color: var(--muted); font-size: 15px; }
+#search-note:empty { padding: 0; }
+.se-head { padding: 14px 12px 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.se-item { min-height: 48px; display: flex; flex-direction: column; justify-content: center; padding: 6px 12px; border-radius: var(--r-sm); cursor: pointer; }
+.se-item b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.se-item small { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* выбранную строку видно только тому, кто выбирает мышью или стрелками: на телефоне её никто не выбирал */
+#search-list.se-picking .se-item[aria-selected=true] { background: var(--card); }
+@media (hover: hover) and (pointer: fine) { .se-item[aria-selected=true] { background: var(--card); } }
+/* лупа рядом с «Настройками» */
+.hero-btn { border: 0; padding: 0; background: transparent; cursor: pointer; }
+.hero-btn[data-search]:has(+ .hero-btn) { margin-right: -12px; }
+
+@media (min-width: 700px) {
+  #search[open] { flex-direction: column; inset: 10vh 0 auto 0; margin: 0 auto; width: min(560px, calc(100% - 32px)); height: auto; max-height: 72vh; padding: 0; border-radius: 18px; overflow: hidden; }
+  .se-bar { padding: 10px 8px 10px 12px; border-top: 0; border-bottom: 1px solid var(--hair); }
+}
