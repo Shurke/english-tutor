@@ -9,6 +9,8 @@ import { describe } from '../js/quick.js';
 import * as S from '../js/srs.js';
 import { isStepId, isExerciseId } from '../js/card-id.js';
 import { expandPattern } from './input-data.js';
+import { lint, expandStep, LIMIT } from './practice-expand.mjs';
+import { WRONG, RIGHT, NEAR } from './practice-cases.js';
 
 const ru = (s) => /[а-яё]/i.test(s ?? '');
 const ms = (list) => [...list].sort().join('\u0000');
@@ -84,6 +86,43 @@ export default function run({ check, fail }) {
     }
   }
   check(bad === 0, `задания: ${BANK.reduce((n, b) => n + Object.keys(b.items).length, 0)}, шаблонов проверено вариантов ${variantsChecked}`);
+
+  // полный разворот accept и near: признаки неграмотной строки и предел на задание
+  let lines = 0, dirty = 0;
+  for (const { kind, items } of BANK) {
+    for (const [key, step] of Object.entries(items)) {
+      const list = expandStep(step);
+      lines += list.length;
+      if (list.length > LIMIT) { fail(`b:${kind}:${key}: развёрнутых ответов ${list.length}, предел ${LIMIT}`); dirty++; }
+      const hit = list.map(([, v]) => [v, lint(v)]).find(([, names]) => names.length);
+      if (hit) { fail(`b:${kind}:${key}: «${hit[0]}» — ${hit[1].join(', ')}`); dirty++; }
+    }
+  }
+  check(dirty === 0, `полный разворот: ${lines} строк, ни одной подозрительной`);
+  // каждое правило обязано ловить свой пример из слепой проверки
+  const samples = [
+    ['a + гласный звук', 'yesterday the bank sent me a email'],
+    ['an + согласный', 'an letter from my bank arrived yesterday'],
+    ['повтор слова', 'it was a dull dull meeting'],
+    ['повтор обстоятельства', 'the bank has not yet confirmed the payment yet'],
+    ['повтор обстоятельства', 'next week have a new HR manager starting next week'],
+    ['согласование', 'we normally needs around three weeks to receive your visa'],
+    ['a + множественное', 'we have only invited two candidates for an interviews'],
+    ['a + множественное', 'the job posting offers a flexible working hours'],
+    ['a + множественное', 'he drives a ten-years-old car'],
+    ['will + going to', 'we will probably not going to hire anybody until spring'],
+  ];
+  check(samples.every(([name, v]) => lint(v).includes(name)), 'каждое правило разворота срабатывает на своём примере');
+
+  // ответы слепой проверки
+  const run1 = (list, ok, name) => {
+    const wrong = list.filter(([id, a]) => !ok(checkAnswer(getPractice(id).step, a)));
+    for (const [id, a] of wrong) fail(`${id}: ${name}: «${a}»`);
+    check(wrong.length === 0, `${name}: ${list.length}`);
+  };
+  run1(WRONG, (r) => !r.ok, 'неверные ответы не засчитываются');
+  run1(RIGHT, (r) => r.ok && !r.near, 'верные ответы засчитываются');
+  run1(NEAR, (r) => !r.ok && !!r.near, 'ответы с оговоркой принимаются мягко');
 
   const all = BANK.flatMap((b) => practiceIds(b.kind));
   check(all.every((id) => isStepId(id) && isExerciseId(id) && S.isLive(id) && getPractice(id).step.kinds[0] === getPractice(id).kind), 'каждое задание — живая карточка-упражнение своего вида');
