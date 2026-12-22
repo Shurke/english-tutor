@@ -242,8 +242,9 @@ export function compose({ state, learner, progress, today, size = 20, seed = 1, 
   let room = Math.min(size - 2 * freshItems.length - probeN - review.length, review.length >= reviewQuota ? Math.max(weakWant, rest - review.length) : pile ? weakWant : MAX_KINDS * PER_KIND[1]);
   const kinds = Math.min(MAX_KINDS, weakList.length, Math.max(1, Math.floor(room / PER_KIND[0])));
   for (const { id: kind } of weakList) {
-    if (weakParts.length >= kinds || room <= 0) break;
-    const want = Math.min(PER_KIND[1], Math.max(PER_KIND[0], Math.ceil(room / (kinds - weakParts.length))), room);
+    // у вида могло не найтись столько предложений: свободные места достаются следующему
+    if (room <= 0 || weakParts.length >= MAX_KINDS || (weakParts.length >= kinds && room < PER_KIND[0])) break;
+    const want = Math.min(PER_KIND[1], Math.max(PER_KIND[0], Math.ceil(room / Math.max(1, kinds - weakParts.length))), room);
     const got = weakItems(kind, want, ctx);
     if (!got.length) continue;
     for (const it of got) used.add(it.id);
