@@ -84,6 +84,7 @@ export default async function ({ newPage, URL0, phone, check, noOverflow }) {
   await p.waitForSelector('#wscreen .wc-ex .tw, #wscreen .wc-ex');
   await p.waitForTimeout(300);
   check(!(await words('#wscreen .wcard .stem .tw')).length, 'заголовок карточки не помечен');
+  check((await words('#wscreen .wc-ex .tw')).length > 0 && !(await words('#wscreen .wcard .tw')).some((w) => /^amend/i.test(w)), 'в своём примере слово не ведёт на ту же карточку');
 
   // урок по ссылке: слова нажимаются сразу, без очереди простоя
   const q = await newPage({ ...phone, viewport: { width: 390, height: 844 } });

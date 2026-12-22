@@ -11,6 +11,7 @@ import { phid } from './phrases.js';
 import { BLOCKS } from './everyday.js';
 import { getCards } from './myphrases.js';
 import { getState } from './srs-store.js';
+import { cardId } from './search-entry.js';
 
 // ---------- чего не помечаем ----------
 // Служебные и модальные глаголы: в «Did you…?» или «has been» это грамматика, а не «делать» и «быть».
@@ -109,7 +110,8 @@ function mark(boxes, screens) {
   if (!boxes.size) return;
   const nodes = new Map(); // кусок текста → карточка, в которой он стоит: саму себя она не подчёркивает
   for (const box of boxes) {
-    const self = box.closest('#card')?.dataset.id;
+    // в окне карточка названа сама, на странице карточки — по адресу
+    const self = box.closest('#card')?.dataset.id ?? (box.closest('.wcard') ? cardId(location.hash) : null);
     const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) if (/[A-Za-z]/.test(n.data) && !n.parentElement.closest(SKIP)) nodes.set(n, self);
   }
