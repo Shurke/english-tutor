@@ -209,7 +209,7 @@ export default async function run({ browser, URL0, newPage, phone }) {
   {
     const p = await newPage(view);
     await p.goto(URL0 + '#/review');
-    check((await p.textContent('#wscreen')).includes('Появится, когда вы выучите первые слова') && (await p.locator('#review-start').textContent()) === 'Изучить первые 20 слов', 'без карточек экран повторения зовёт выучить первые слова');
+    check((await p.textContent('#wscreen')).includes('Появится, когда вы выучите первые слова') && (await p.locator('#review-start').textContent()) === 'Начать занятие' && (await p.getAttribute('#review-start', 'href')) === '#/today', 'без карточек экран повторения зовёт на главный шаг');
     await p.goto(URL0 + '#/m/words');
     await p.waitForSelector('[data-deck="verbs-1"]');
     check((await p.locator('#wscreen .wstats, #words-review').count()) === 0 && (await p.locator('[data-deck="verbs-1"] .go').count()) === 1, 'новичку без счётчиков и кнопки повторения, у колоды стрелка');

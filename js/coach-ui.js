@@ -76,7 +76,7 @@ export function renderCoach(host, mode) {
 }
 
 function empty(host) {
-  host.replaceChildren(bar('#/'), h('div', { class: 'card result', id: 'coach-empty' },
+  host.replaceChildren(bar('#/'), h('div', { class: 'card result empty', id: 'coach-empty' },
     h('h2', {}, 'Сейчас тренировать нечего'),
     h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: '#/' }, 'На главный экран'))));
 }
