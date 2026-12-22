@@ -1,4 +1,4 @@
-// UI шагов с вводом (transform, cloze, wordform, translate): верный ответ, неверный с подсветкой, «Мой вариант тоже верный»,
+// UI шагов с вводом (transform, cloze, wordform, translate): верный ответ, неверный с подсветкой, «Мой ответ тоже верный»,
 // клавиатура на iPhone (390×844), карточки фраз и идиом. Подключается из test/ui.js.
 import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -115,7 +115,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
   check((await stored(p)).lessons[lesson.id].stars === 3 - 1, 'одна ошибка с первого раза — две звезды');
   await p.context().close();
 
-  // translate: неверный → «Мой вариант тоже верный»; опечатка; потом «Дальше» без засчитывания
+  // translate: неверный → «Мой ответ тоже верный»; опечатка; потом «Дальше» без засчитывания
   {
     const q = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
     const les = LESSONS.find((l) => l.id === 'request');
@@ -128,13 +128,13 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await q.fill('#typed', 'Could you send me report by Friday');
     await q.press('#typed', 'Enter');
     await q.waitForSelector('#feedback.wrong');
-    check((await q.locator('#btn-mine').count()) === 1 && (await q.locator('.typed-step .mk-add, .typed-step .markup.two').count()) >= 1, 'translate: пропущенное слово подсвечено, есть «Мой вариант тоже верный»');
-    check((await q.textContent('#btn-mine')) === 'Мой вариант тоже верный', 'подпись кнопки');
+    check((await q.locator('#btn-mine').count()) === 1 && (await q.locator('.typed-step .mk-add, .typed-step .markup.two').count()) >= 1, 'translate: пропущенное слово подсвечено, есть «Мой ответ тоже верный»');
+    check((await q.textContent('#btn-mine')) === 'Мой ответ тоже верный', 'подпись кнопки');
     check((await q.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('english-tutor-srs') || '{"cards":{}}').cards).length)) === 0, 'пока ученик не решил, ошибка не записана');
     await q.screenshot({ path: join(SHOTS, 'input-translate-wrong.png') });
     check(await noOverflow(q), 'translate: без горизонтальной прокрутки');
     await q.click('#btn-mine');
-    check((await q.textContent('#feedback .verdict')) === 'Засчитано.' && (await q.locator('#btn-mine').count()) === 0 && (await q.locator('#feedback.right').count()) === 1, '«Мой вариант тоже верный»: ответ засчитан');
+    check((await q.textContent('#feedback .verdict')) === 'Засчитано.' && (await q.locator('#btn-mine').count()) === 0 && (await q.locator('#feedback.right').count()) === 1, '«Мой ответ тоже верный»: ответ засчитан');
     await q.click('#btn-next');
     const srs2 = await q.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-srs') || '{"cards":{}}'));
     check(Object.keys(srs2.cards).length === 0, 'засчитанный ответ не становится ошибкой');
@@ -152,7 +152,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await q.context().close();
   }
 
-  // неверный перевод без «Мой вариант»: «Дальше» записывает ошибку; повтор в конце
+  // неверный перевод без «Мой ответ»: «Дальше» записывает ошибку; повтор в конце
   {
     const q = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
     const les = LESSONS.find((l) => l.id === 'g-weekend');
@@ -167,7 +167,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     await q.context().close();
   }
 
-  // карточки фраз с коробки 3: в повторении есть перевод набором; «Мой вариант тоже верный» двигает коробку
+  // карточки фраз с коробки 3: в повторении есть перевод набором; «Мой ответ тоже верный» двигает коробку
   {
     const q = await newPage({ ...phone, viewport: { width: 390, height: 844 } });
     await q.goto(URL0);
@@ -183,7 +183,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
         const ruText = await q.textContent('.tf-ru');
         const it = PHRASES.find((x) => x.ru === ruText);
         typedSeen++;
-        if (typedSeen === 1) { // неверно, но «Мой вариант тоже верный»
+        if (typedSeen === 1) { // неверно, но «Мой ответ тоже верный»
           await q.fill('#typed', 'zzz qqq');
           await q.press('#typed', 'Enter');
           await q.waitForSelector('#feedback.wrong');
@@ -207,7 +207,7 @@ export default async function run({ newPage, URL0, phone, check, noOverflow, sto
     check(typedSeen >= 1, `в повторении карточек фраз с коробки 3 есть перевод набором (${typedSeen})`);
     if (mineId) {
       const srs = await q.evaluate(() => JSON.parse(localStorage.getItem('english-tutor-srs')));
-      check(srs.cards[mineId].box === 5 && srs.cards[mineId].lapses === 0, 'после «Мой вариант тоже верный» ошибки нет, карточка на месте');
+      check(srs.cards[mineId].box === 5 && srs.cards[mineId].lapses === 0, 'после «Мой ответ тоже верный» ошибки нет, карточка на месте');
     }
     await q.context().close();
   }

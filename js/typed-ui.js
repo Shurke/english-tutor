@@ -31,6 +31,20 @@ const TASK = {
   translate: 'Переведите на английский',
 };
 
+const asserts = (d) => !!d && d.sure !== false;
+const bare = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/**
+ * Проверка не уверена, что это ошибка: перевод или перефразирование без ловушки и без доказанной причины,
+ * и не меньше половины слов ученика есть в ближайшем образце (иначе это не ответ).
+ */
+export function notSure(step, res) {
+  if (res.ok || res.near || res.trap || res.keyMissing || !['translate', 'transform'].includes(step.goal)) return false;
+  if (asserts(res.diag) || asserts(res.diag?.also)) return false;
+  const words = res.diff?.user ?? [];
+  return words.length > 0 && words.filter((w) => w.ok).length * 2 >= words.length;
+}
+
 /**
  * Нарисовать шаг с вводом в конец host. onAnswer(ok, info) — когда результат окончательный: после неверного ответа он зависит
  * от кнопки «Мой ответ тоже верный», поэтому вызывается при её нажатии или при «Дальше» (ушёл с экрана — не вызывается).
@@ -107,11 +121,14 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
   }
 
   function show(value, res) {
-    input.classList.add(res.ok ? 'right' : 'wrong');
-    let shown = line(res);
+    const unsure = notSure(step, res); // такого варианта нет в ответах, но ошибка не доказана: без красного и без «Неверно»
+    if (!unsure) input.classList.add(res.ok ? 'right' : 'wrong');
+    let shown = unsure ? h('p', { class: 'markup', lang: 'en' }, res.core || value.trim()) : line(res);
     input.hidden = true;
     input.after(shown);
-    const fb = feedbackEl({ ok: res.ok, right: res.ok ? null : correctText(step), note: step.typo && res.typo ? 'Почти: опечатка.' : null });
+    const fb = unsure ? feedbackEl({ ok: false, note: 'Такого варианта нет в ответах. Сравните с образцом.' })
+      : feedbackEl({ ok: res.ok, right: res.ok ? null : correctText(step), note: step.typo && res.typo ? 'Почти: опечатка.' : null });
+    if (unsure) fb.classList.replace('wrong', 'unsure');
     let decided = res.ok;
     const weakTypo = step.typo ? res.typo : null; // слово в предложении: опечатка — результат слабый (у translate — обычный верный)
     // засчитанный по шаблону ответ показывать нечем: берём образец
@@ -119,20 +136,21 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...coachInfo(res) };
     const nextBtn = nextButton({ last, onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } });
     dock.replaceChildren(nextBtn);
-    signal(res.ok);
+    if (!unsure) signal(res.ok);
 
     if (res.ok) {
       onAnswer(true, info);
       if (res.typo) fb.append(h('p', { class: 'typo sr-only' }, h('span', { lang: 'en' }, `${res.typo.got} → ${res.typo.want}`)));
     } else {
+      if (unsure) fb.append(h('p', { class: 'sample' }, 'Образец: ', h('span', { lang: 'en' }, expected)));
       const why = res.trap?.say ?? res.diag?.say; // сначала причина
       if (why) fb.append(h('p', { class: 'why' }, why));
-      const also = res.diag?.also?.say; // вторая ошибка в том же ответе
+      const also = unsure ? null : res.diag?.also?.say; // вторая ошибка в том же ответе
       if (also) fb.append(h('p', { class: 'why' }, also));
       if (res.keyMissing && res.trap) fb.append(h('p', { class: 'why' }, 'Нужно использовать слово ', h('b', { lang: 'en' }, step.key), ' без изменений.'));
       // словарная запись фразы («touch base (with sb)») говорит больше, чем одно вписанное предложение
       if (step.shown && /[(/]|\bsb\b|\bsth\b/.test(step.shown)) fb.append(h('p', { class: 'full', lang: 'en' }, step.shown));
-      const more = answersOf(step).filter((a) => a !== res.best).slice(0, 2);
+      const more = answersOf(step).filter((a) => (unsure ? bare(a) !== bare(expected) : a !== res.best)).slice(0, 2);
       if (goal === 'translate' && more.length) fb.append(h('p', { class: 'sub' }, 'Ещё можно: ', h('span', { lang: 'en' }, more.join(' / '))));
     }
     const note = step.note ?? step.explain;
@@ -145,6 +163,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
         onAnswer(true, { ...info, disputed: true });
         signal(true);
         fb.className = 'feedback right';
+        dock.classList.remove('two');
         const verdict = fb.querySelector('.verdict');
         verdict.textContent = 'Засчитано.';
         verdict.classList.remove('sr-only');
@@ -153,10 +172,13 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
         shown.replaceWith(own);
         shown = own;
         mine.remove();
-        for (const el of fb.querySelectorAll('.wrong-note, .why, .correct')) el.remove();
+        for (const el of fb.querySelectorAll('.wrong-note, .why, .correct, .sample')) el.remove();
         nextBtn.focus({ preventScroll: true });
-      } }, goal === 'translate' ? 'Мой вариант тоже верный' : 'Мой ответ тоже верный');
-      fb.append(mine);
+      } }, 'Мой ответ тоже верный');
+      if (unsure) { // обе кнопки в нижней панели: видны без прокрутки
+        dock.classList.add('two');
+        dock.replaceChildren(mine, nextBtn);
+      } else fb.append(mine);
     }
     if (!res.ok && wrongNote) fb.append(h('p', { class: 'sub wrong-note' }, wrongNote));
     form.after(fb);

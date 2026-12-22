@@ -100,6 +100,47 @@ export default async function run({ newPage, URL0, phone, check }) {
   const unsure = await sent('Could you send me the report by Friday afternoon?'), sure = await sent('Could you send me report by Friday?');
   check(unsure?.unsure === true && !unsure.kind && sure?.kind === 'article' && !('unsure' in sure), 'неуверенная причина: info.unsure без info.kind; уверенная — kind без unsure');
 
+  // проверка не уверена: верный ответ не из списка — нейтральный вид, обе кнопки внизу; уверенная ошибка, ловушка и бессмыслица — как раньше
+  const OTHER = 'Could you please hand the report to me by Friday?';
+  const answer = async (v) => { await review('x:request:12', 4); await type(v); await p.waitForSelector('#feedback'); };
+  const look = () => p.evaluate(() => {
+    const inView = (el) => !!el && el.getBoundingClientRect().bottom <= window.innerHeight && el.getBoundingClientRect().top >= 0;
+    const fb = document.querySelector('#feedback');
+    return {
+      cls: fb.className, verdict: fb.querySelector('.verdict').textContent, hidden: fb.querySelector('.verdict').classList.contains('sr-only'),
+      text: fb.textContent, sample: fb.querySelector('.sample span')?.textContent ?? null,
+      red: document.querySelectorAll('.typed-step .mk-cut, .typed-step .mk-add, .typed.wrong').length,
+      two: !!document.querySelector('.dock.two #btn-mine') && inView(document.querySelector('#btn-mine')) && inView(document.querySelector('#btn-next')),
+      wide: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+  for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await p.setViewportSize(viewport);
+    await answer(OTHER);
+    const v = await look();
+    check(v.cls === 'feedback unsure' && !v.hidden && v.verdict.startsWith('Такого варианта нет в ответах') && !v.text.includes('Неверно') && !v.text.includes('Правильно:'), `${viewport.width}: верный ответ не из списка — нейтральный заголовок, не «Неверно»`);
+    check(v.red === 0 && (await p.textContent('.typed-step .markup')) === OTHER, `${viewport.width}: ответ показан как напечатан, без красного`);
+    check(!!v.sample && v.text.split(v.sample).length === 2 && v.two && !v.wide, `${viewport.width}: образец один раз, обе кнопки видны без прокрутки`);
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  c = await card('x:request:12');
+  check(c.seen === 3, 'нейтральный вид: до нажатия ничего не записано');
+  const before = (await stored('english-tutor-disputes'))?.length ?? 0;
+  await p.click('#btn-mine');
+  c = await card('x:request:12');
+  const after = await stored('english-tutor-disputes');
+  check(after.length === before + 1 && after.at(-1).answer === OTHER && c.lapses === 0 && (await lastLog())?.[2] === 1, '«Мой ответ тоже верный» в нейтральном виде: те же записи, без ошибки');
+  check((await p.textContent('#feedback .verdict')) === 'Засчитано.' && await p.locator('.dock .btn').count() === 1 && await p.locator('.dock.two, #feedback .sample').count() === 0, 'после нажатия — одна кнопка');
+  await answer(OTHER);
+  await p.click('#btn-next');
+  c = await card('x:request:12');
+  check(c.lapses === 1 && (await lastLog())?.[2] === 0, '«Дальше» в нейтральном виде: не засчитано');
+  for (const [name, v] of [['уверенная ошибка', 'Could you send me report by Friday?'], ['ловушка', 'Could you send me the report until Friday?'], ['бессмыслица', 'purple banana dances tomorrow']]) {
+    await answer(v);
+    const r = await look();
+    check(r.cls === 'feedback wrong' && r.hidden && r.text.includes('Неверно') && !r.two && await p.locator('#feedback #btn-mine').count() === 1, `${name}: прежний вид`);
+  }
+
   // перевод под пропуском
   const w = getWord('w:allocate');
   await p.goto(URL0 + '#/');
@@ -111,7 +152,7 @@ export default async function run({ newPage, URL0, phone, check }) {
   // настройки
   await p.goto(URL0 + '#/settings');
   await p.waitForSelector('#disputes-card');
-  check((await p.textContent('#disputes-card')).includes('Спорные ответы: 1') && await p.locator('#disputes-copy').count() === 1, 'в настройках — список спорных ответов');
+  check((await p.textContent('#disputes-card')).includes('Спорные ответы: 2') && await p.locator('#disputes-copy').count() === 1, 'в настройках — список спорных ответов');
   check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'нет горизонтальной прокрутки');
   check(p.errors.length === 0, `нет ошибок в консоли ${p.errors.join('; ')}`);
   await p.context().close();
