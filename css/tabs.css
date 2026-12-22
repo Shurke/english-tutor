@@ -10,6 +10,7 @@
 /* содержимое мягко гаснет под меню */
 body.has-tabs::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 39; height: calc(36px + env(safe-area-inset-bottom));
   pointer-events: none; background: var(--bg); box-shadow: 0 -10px 22px 14px var(--bg); }
+body.has-tabs.repin::after { position: absolute; } /* js/viewport.js: пересчёт закреплённых панелей */
 #tabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 0; border-radius: 17px;
   font-size: 11px; font-weight: 600; color: var(--muted); }
 #tabs a[aria-current="page"] { color: var(--ink); }
