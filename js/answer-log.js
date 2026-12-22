@@ -90,7 +90,9 @@ export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, 
   const own = x && !ex?.level;
   const kinds = own ? kindsOf(x.step, x.lessonId, right ? null : info.given, right ? {} : info)
     : !right && info.kind === 'spelling' ? ['spelling'] : [cardKind(id, level)];
-  if (!skip) L.record(learner, { kinds, ok: right, weak, day: t }); // не уложился во время или проверка не уверена: это не про знание вида
+  // info.also — засчитанный другой вариант: не против ученика, но и не доказательство, что конструкция освоена
+  const other = !!info.also && right;
+  if (!skip && !other) L.record(learner, { kinds, ok: right, weak, day: t }); // не уложился во время или проверка не уверена: это не про знание вида
   if (repeated) L.repeatUnsure(learner, { kinds, day: t });
   if (right && state.cards[id]?.u) { delete state.cards[id].u; saveState(); }
   L.serve(learner, id, t);
@@ -100,7 +102,7 @@ export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, 
   if (skip) { /* ни ошибки вида, ни перелома */ } else if (!right) {
     const p = phrases(id, ex, x?.step, info);
     if (p.wrong && p.right && p.wrong.trim().toLowerCase() !== p.right.trim().toLowerCase()) L.addMiss(learner, { id, ...p, day: t });
-  } else if (!weak && (exercise || level >= 2) && ex?.type !== 'recall') L.closeMiss(learner, id, t);
+  } else if (!weak && !other && (exercise || level >= 2) && ex?.type !== 'recall') L.closeMiss(learner, id, t);
 
   const seconds = elapsed(sec);
   const log = [[t, id, right ? 1 : 0, before.t, weak || skip ? 0 : before.s, level, seconds, source]];

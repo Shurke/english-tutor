@@ -121,13 +121,14 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
     const weakTypo = step.typo ? res.typo : null; // слово в предложении: опечатка — результат слабый (у translate — обычный верный)
     // засчитанный по шаблону ответ показывать нечем: берём образец
     const expected = res.best && !/[[\]|]/.test(res.best) ? res.best : answersOf(step)[0];
-    const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...reason };
+    const info = { ...answerInfo(res.core || value.trim(), expected), ...(viaNear && res.ok ? { near: true } : {}), ...(weakTypo ? { typo: weakTypo } : {}), ...(res.also ? { also: true } : {}), ...reason };
     const nextBtn = nextButton({ last, onclick: () => { if (!decided) { decided = true; onAnswer(false, info); } onNext(); } });
     dock.replaceChildren(nextBtn);
     if (!unsure) signal(res.ok);
 
     if (res.ok) {
       onAnswer(true, info);
+      if (res.also) fb.append(h('p', { class: 'why also' }, res.also.say), h('p', { class: 'sample' }, 'Образец: ', h('span', { lang: 'en' }, expected)));
       if (res.typo) fb.append(h('p', { class: 'typo sr-only' }, h('span', { lang: 'en' }, `${res.typo.got} → ${res.typo.want}`)));
     } else {
       if (unsure) fb.append(h('p', { class: 'sample' }, 'Образец: ', h('span', { lang: 'en' }, expected)));

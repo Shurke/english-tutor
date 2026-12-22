@@ -55,7 +55,7 @@ export function isRight(item, value) {
   if (item.step) {
     if (typeof value !== 'string' || !value.trim()) return false;
     const r = checkAnswer(item.step, value);
-    return r.ok || !!r.near; // в контрольной повторить ввод нельзя: верный английский засчитываем
+    return r.ok || !!r.near; // ok включает also; near засчитан тоже: повторить ввод в контрольной нельзя
   }
   return value === item.q.answer;
 }
