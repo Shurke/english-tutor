@@ -15,9 +15,11 @@ import { orderForSpheres, selectedSpheres } from './topics.js';
 import { TYPED } from './check.js';
 import { plural } from './dom.js';
 
-// временные переключатели на время проверки гипотез
-export const TUNE = { ramp: [0.6, 1.5], pile: true, again: 1, cardSlots: false, pileWeak: 0.15, pileReview: 0.77, pileAt: 1.5, turn: 'day', weakShare: 0.3, fresh: 0.17 };
-export const SHARE = { review: 0.55, weak: 0.25, fresh: 0.17 };
+export const SHARE = { review: 0.55, weak: 0.3, fresh: 0.17 };
+// Числа подобраны симуляцией (test/sim.js). Нового меньше постепенно: полная доля, пока просрочено не больше
+// RAMP[0] занятия, и ноль с RAMP[1]. С этого же порога — завал: почти всё занятие уходит на повторения.
+const RAMP = [0.6, 1.5];
+const PILE_SHARE = { review: 0.77, weak: 0.15 };
 const PER_KIND = [2, 3], MAX_KINDS = 3, AGAIN_AFTER = [5, 8], RETRY_AFTER = 4, REUSE_DAYS = 14;
 const FORGOT = 0.8, EASY = 0.85, DEFAULT_SEC = 20;
 // слабое место — когда ошибок и правда много: реже 15 % — это обычная забывчивость, ею занимаются повторения
@@ -45,7 +47,7 @@ const written = (state) => Object.entries(state.cards).filter(([id, c]) => id.st
 const mentions = (text, w) => !!W.findInExample(text, w);
 
 /** Незнакомые id по каждому роду нового, в порядке ввода. */
-function freshSources(state, spheres) {
+function freshSources(state, spheres, weakCards) {
   const unseen = (ids) => ids.filter((id) => !state.cards[id]);
   const words = () => {
     const all = W.LISTS.map((l) => l.items.filter((x) => !state.cards[W.wid(x.w)]));
@@ -56,23 +58,28 @@ function freshSources(state, spheres) {
   };
   const out = { words, extra: [() => unseen(I.decks().flatMap((d) => d.ids))] };
   const own = written(state);
+  let colloc = null;
   if (own.length) {
-    const colloc = DP.KINDS.find((k) => k.code === 'c');
-    out.extra.push(() => unseen(DP.idsOf(colloc)).filter((id) => { const t = DP.filled(DP.getItem(id)); return own.some((w) => mentions(t, w)); }));
+    const kind = DP.KINDS.find((k) => k.code === 'c');
+    colloc = () => unseen(DP.idsOf(kind)).filter((id) => { const t = DP.filled(DP.getItem(id)); return own.some((w) => mentions(t, w)); });
+    out.extra.push(colloc);
   }
   if (spheres.includes('life')) {
     out.extra.push(() => unseen(G.decks().flatMap((d) => d.ids)));
     out.extra.push(() => unseen(E.SCENARIOS.flatMap((s) => s.vocab.map((v) => v.key))));
   }
-  return out;
+  // слабое место, которое тренируют карточки, получает новое своего рода первым
+  const first = [weakCards.includes('idioms') && out.extra[0], weakCards.includes('collocation') && colloc].filter(Boolean);
+  return { words, extra: first.length ? first : out.extra, favoured: first.length > 0 };
 }
 
-function pickFresh(state, spheres, n, today) {
+function pickFresh(state, spheres, n, today, weakCards) {
   if (n <= 0) return [];
-  const src = freshSources(state, spheres);
+  const src = freshSources(state, spheres, weakCards);
   const extraN = n >= 2 ? Math.max(1, Math.round(n / 3)) : today % 2;
   let extra = [];
-  for (let k = 0; k < src.extra.length && !extra.length && extraN; k++) extra = src.extra[(today + k) % src.extra.length]().slice(0, extraN);
+  const start = src.favoured ? 0 : today;
+  for (let k = 0; k < src.extra.length && !extra.length && extraN; k++) extra = src.extra[(start + k) % src.extra.length]().slice(0, extraN);
   return [...src.words().slice(0, n - extra.length), ...extra];
 }
 
@@ -201,33 +208,33 @@ export function compose({ state, learner, progress, today, size = 20, seed = 1, 
   const dueAll = live.filter(([, c]) => c.due <= today);
   const dueWords = dueAll.filter(([id]) => !isStepId(id) && !id.startsWith('r:'));
   const forgot = dueWords.filter(([, c]) => S.retrievability(c, today, k) < FORGOT).length;
-  let noFresh = dueAll.length > 2 * size;
-  const ramp = TUNE.ramp ? Math.min(1, Math.max(0, (TUNE.ramp[1] * size - dueAll.length) / ((TUNE.ramp[1] - TUNE.ramp[0]) * size))) : null;
-  if (ramp !== null) noFresh = ramp === 0;
-  const pile = TUNE.pile && dueAll.length > TUNE.pileAt * size;
+  const room0to1 = Math.min(1, Math.max(0, (RAMP[1] * size - dueAll.length) / ((RAMP[1] - RAMP[0]) * size)));
+  const pile = dueAll.length >= RAMP[1] * size;
   const accuracy = recentAccuracy(learner, today);
   const lowAccuracy = accuracy !== null && accuracy < 0.75;
 
+  // слабые виды: с предложениями получают свои задания, карточные влияют на порядок повторений и выбор нового
+  const weakAll = first ? [] : weakest(learner, today).filter((x) => x.rate >= WEAK_RATE);
+  const weakCards = weakAll.filter((x) => CARD_KINDS[x.id]).map((x) => x.id);
+
   // новое
-  let newN = first ? FIRST.words : noFresh ? 0 : Math.round(size * TUNE.fresh);
+  let newN = first ? FIRST.words : Math.round(size * SHARE.fresh * room0to1);
   if (!first && !dueAll.length) newN = Math.round(size * 0.2); // с повторением в том же занятии это 40 %
-  if (ramp !== null && !first) newN = Math.round(newN * ramp);
   if (lowAccuracy) newN = Math.ceil(newN / 2);
-  const freshItems = pickFresh(state, spheres, Math.min(newN, S.newLeft(state, today)), today)
+  const freshItems = pickFresh(state, spheres, Math.min(newN, S.newLeft(state, today)), today, weakCards)
     .map((id) => make(id, 'new', { fresh: true })).filter(Boolean);
   for (const it of freshItems) used.add(it.id);
 
   // повторения: по сроку, при завале — сначала те, что ещё можно спасти
-  const weakAll = first ? [] : weakest(learner, today).filter((x) => x.rate >= WEAK_RATE);
-  let weakList = TUNE.cardSlots ? weakAll : weakAll.filter((x) => !CARD_KINDS[x.id]);
-  if (TUNE.turn === 'due') weakList = [...weakList.filter((x) => x.due <= today), ...weakList.filter((x) => x.due > today)];
-  if (TUNE.turn === 'day' && weakList.length) { const k = today % Math.min(4, weakList.length); weakList = [...weakList.slice(k), ...weakList.slice(0, k)]; }
+  // когда мест на все слабые виды не хватает, первым идёт каждый день другой (из четырёх самых слабых)
+  let weakList = weakAll.filter((x) => !CARD_KINDS[x.id]);
+  if (weakList.length) { const k = today % Math.min(4, weakList.length); weakList = [...weakList.slice(k), ...weakList.slice(0, k)]; }
   const probeKinds = unknownKinds(learner);
-  const probeN = first ? FIRST.probes : probeKinds.length && !pile ? 1 : 0;
+  const probeN = first ? FIRST.probes : probeKinds.length ? 1 : 0; // и при завале: иначе новые слабые места не находятся
   const rest = Math.max(0, size - 2 * freshItems.length - probeN);
-  const weakWant = weakList.length ? Math.round(size * (pile ? TUNE.pileWeak : TUNE.weakShare)) : 0;
-  const reviewQuota = first ? 0 : Math.max(Math.round(size * (pile ? TUNE.pileReview : SHARE.review)), rest - weakWant);
-  const review = S.dueIds(state, today, Math.min(rest, reviewQuota)).map((id) => make(id, 'review')).filter(Boolean);
+  const weakWant = weakList.length ? Math.round(size * (pile ? PILE_SHARE.weak : SHARE.weak)) : 0;
+  const reviewQuota = first ? 0 : Math.max(Math.round(size * (pile ? PILE_SHARE.review : SHARE.review)), rest - weakWant);
+  const review = S.dueIds(state, today, Math.min(rest, reviewQuota), weakCards.filter((x) => x === 'idioms' || x === 'collocation' || x === 'word-form').map((x) => CARD_KINDS[x])).map((id) => make(id, 'review')).filter(Boolean);
   for (const it of review) used.add(it.id);
 
   // слабые места: 1–3 вида по 2–3 разных предложения
@@ -263,10 +270,10 @@ export function compose({ state, learner, progress, today, size = 20, seed = 1, 
 
   const base = arrange(items, rng);
   easeEnds(base, (it) => (state.cards[it.id] ? S.retrievability(state.cards[it.id], today, k) : 0));
-  const ordered = TUNE.again ? withRepeats(base, rng) : base;
+  const ordered = withRepeats(base, rng);
 
   const count = (role) => ordered.filter((x) => x.role === role).length;
-  const why = explain({ first, due: dueWords.length, forgot, exDue: dueAll.length - dueWords.length, weakParts, learner, today, noFresh, lowAccuracy, newN: count('new') });
+  const why = explain({ first, due: dueWords.length, forgot, exDue: dueAll.length - dueWords.length, weakParts, learner, today, noFresh: room0to1 === 0 && !first, lowAccuracy, newN: count('new') });
   return {
     items: ordered,
     parts: { review: count('review'), weak: count('weak'), probe: count('probe'), new: count('new'), again: count('again'), kinds: weakParts },

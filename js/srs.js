@@ -23,7 +23,6 @@ export const SESSION_MAX = 30;
 // а при 0.9 повторений столько, что на новое не остаётся времени (test/sim.js)
 export const CARD_RETENTION = 0.85;
 const DAY_MS = 86400000;
-export const TUNE = { order: 'mix' };
 
 /** Номер локального дня: одинаковый для всех моментов между местными полуночами (переход на летнее время не мешает). */
 export function dayOf(date = new Date()) {
@@ -183,16 +182,15 @@ export const dueCount = (state, today) => liveEntries(state).filter(([, c]) => c
 
 /**
  * Карточки к повторению: просроченные первыми, дальше по дню; в одном дне — вперемешку (стабильно в течение дня).
- * Если их больше лимита (завал после перерыва), сначала те, что ещё можно спасти: по убыванию вероятности вспомнить.
+ * Если их больше лимита, сначала те, где повторение сегодня даст больше всего знания (M.gainOf). Если завал
+ * больше трёх порций, всё не разобрать: сначала те, что ещё можно спасти (по убыванию вероятности вспомнить).
+ * boost — префиксы карточек слабого вида: им в этой очереди приоритет.
  */
-export function dueIds(state, today, limit = SESSION_MAX) {
+export function dueIds(state, today, limit = SESSION_MAX, boost = []) {
   const due = liveEntries(state).filter(([, c]) => c.due <= today);
-  const score = {
-    rdesc: (c) => retrievability(c, today), rasc: (c) => -retrievability(c, today), due: null,
-    gain: (c) => M.gainOf({ s: c.s ?? INTERVALS[c.box], d: c.d ?? 5 }, today - c.last, factor(personal, levelOf(c))),
-    gain50: (c) => M.gainOf({ s: c.s ?? INTERVALS[c.box], d: c.d ?? 5 }, today - c.last, factor(personal, levelOf(c))) + (retrievability(c, today) >= 0.5 ? 1 : 0),
-  }[TUNE.order === 'mix' ? (due.length > 3 * limit ? 'rdesc' : 'gain') : TUNE.order];
-  const r = score && due.length > limit ? new Map(due.map(([id, c]) => [id, score(c)])) : null;
+  const score = (c) => (due.length > 3 * limit ? retrievability(c, today)
+    : M.gainOf({ s: c.s ?? INTERVALS[c.box], d: c.d ?? 5 }, today - c.last, factor(personal, levelOf(c))));
+  const r = due.length > limit ? new Map(due.map(([id, c]) => [id, score(c) * (boost.some((p) => id.startsWith(p)) ? 1.25 : 1)])) : null;
   return due
     .sort((a, b) => (r ? r.get(b[0]) - r.get(a[0]) : 0) || a[1].due - b[1].due || hash(a[0] + today) - hash(b[0] + today) || (a[0] < b[0] ? -1 : 1))
     .slice(0, limit)

@@ -78,19 +78,19 @@ function fit(rows, mean, sd) {
  * Подобрать множитель k к S по журналу: записи [день, id, ok, t, S до ответа, уровень, …]; берутся только с t ≥ 1.
  * Общий k с априорным ln k ~ N(0, 0.35²), затем по уровням вокруг общего с N(ln k, 0.25²). Мало данных — k ≈ 1.
  */
-export function calibrate(log, { skipNewLevel = true } = {}) {
-  // только карточки памяти: в упражнениях и вопросах успех зависит от знания правила, а не от того, помнится ли карточка
-  const rows = (Array.isArray(log) ? log : []).filter((r) => Array.isArray(r) && r[3] >= 1 && r[4] > 0 && !/^(x:|r:|e:[^:]+:s\d)/.test(r[1]));
+export function calibrate(log) {
+  // только карточки памяти: в упражнениях и вопросах успех зависит от знания правила, а не от того, помнится ли карточка.
+  // Первый ответ на новом уровне (написать, употребить) не берётся: ошибка в нём — это трудность, а не забывание.
   const seen = new Set();
-  const used = !skipNewLevel ? rows : (Array.isArray(log) ? log : []).filter((r) => {
+  const rows = (Array.isArray(log) ? log : []).filter((r) => {
     if (!Array.isArray(r)) return false;
-    const key = `${r[1]} ${r[5]}`, fresh = !seen.has(key);
+    const key = `${r[1]} ${r[5]}`, firstAtLevel = !seen.has(key) && r[5] >= 2;
     seen.add(key);
-    return !(fresh && r[5] >= 2);
-  }).filter((r) => rows.includes(r));
+    return !firstAtLevel && r[3] >= 1 && r[4] > 0 && !/^(x:|r:|e:[^:]+:s\d)/.test(r[1]);
+  });
   const data = (list) => list.map((r) => [!!r[2], r[3], r[4]]);
-  const all = fit(data(used), 0, 0.35);
+  const all = fit(data(rows), 0, 0.35);
   const out = { all: Math.exp(all) };
-  for (const lv of [1, 2, 3]) out[lv] = Math.exp(fit(data(used.filter((r) => r[5] === lv)), all, 0.25));
+  for (const lv of [1, 2, 3]) out[lv] = Math.exp(fit(data(rows.filter((r) => r[5] === lv)), all, 0.25));
   return out;
 }

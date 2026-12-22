@@ -19,7 +19,6 @@ import * as I from '../js/idioms.js';
 import * as DP from '../js/depth.js';
 
 const BUDGET = 25, DAY0 = 20000;
-export const OPTS = { calib: 'newlevel' };
 const DONE = ['basics', 'adverbs', 'questions', 'request', 'gr-perfect', 'gr-present'];
 const PREFIXES = ['w', 'i', 'p', 'd', 'g', 'e', 'x'];
 for (const p of PREFIXES) Old.registerSource(p, S.sourceOf(`${p}:x`));
@@ -212,11 +211,11 @@ export function simulate(name, policy, { days = 84, seed = 1, memory = 'usual' }
   const ctx = { state, learner: L.fresh(), log, rows: [], progress: { lessons: Object.fromEntries((spec.blank ? [] : DONE).map((l) => [l, {}])) } };
   if (coach && saved) L.seed(ctx.learner, { state, today: DAY0, stepOf: (id) => (id.startsWith('x:') && getStep(id) ? stepOf(id) : null), dayOf: S.dayOf });
   const found = new Map();
-  let backlog = 0, piled = 0, played = 0;
+  let backlog = 0, piled = 0, played = 0, fit = null;
   for (let i = 0; i < days; i++) {
     if (spec.plays && !spec.plays(i)) continue;
     const day = DAY0 + i;
-    if (coach && i % 7 === 6 && OPTS.calib !== 'none') S.setCalibration(calibrate(ctx.rows.slice(-3000), { skipNewLevel: OPTS.calib === 'newlevel' }));
+    if (coach && i % 7 === 6) S.setCalibration(fit = calibrate(ctx.rows.slice(-3000)));
     const dueNow = Object.values(state.cards).filter((c) => c.due <= day).length;
     backlog = Math.max(backlog, dueNow);
     if (i >= 28) { piled += dueNow; played++; }
@@ -228,7 +227,7 @@ export function simulate(name, policy, { days = 84, seed = 1, memory = 'usual' }
   const hit = [...st.weak].filter((k) => found.has(k));
   return {
     words: writable(st, end), later: writable(st, end + 30), weakError: weakError(st, end),
-    success: log.ok / log.total, tasks: log.total, backlog, pile: piled / played,
+    success: log.ok / log.total, tasks: log.total, backlog, pile: piled / played, k: fit?.all ?? null, k2: fit?.[2] ?? null,
     repeats: Math.max(0, ...[...st.sentences.values()].map((x) => x.n)),
     recall: coach && st.weak.size ? hit.length / st.weak.size : null,
     precision: coach && st.weak.size && log.weak ? (log.aimed ?? 0) / log.weak : null, // доля заданий «на слабое место», попавших в настоящее
