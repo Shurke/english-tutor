@@ -22,14 +22,22 @@ self.addEventListener('fetch', (e) => e.respondWith(caches.open(VERSION).then(as
   return net;
 })));`;
   let build = 87, hits = [];
+  let down = false; // «нет сети»: сервер рвёт соединение (офлайн браузера не всегда действует на запросы воркера)
+  // с какой сборки progress-ui просит у dom.js новый экспорт (как новый typed-ui.js у старого check.js) и с какой он есть
+  let asks = Infinity, gives = Infinity;
   const server = createServer(async (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     const file = path.endsWith('/') ? `${path}index.html` : path;
     hits.push(file);
+    if (down) { req.socket.destroy(); return; }
     try {
       let body = await readFile(join(ROOT, file));
       if (file === '/sw.js') body = (build === 87 ? legacy : sw).replace(/const VERSION = '[^']+'/, `const VERSION = 'english-tutor-v${build}'`);
-      else if (extname(file) === '.js') body = `${body}\n// сборка ${build}\n`;
+      else if (extname(file) === '.js') {
+        if (file === '/js/progress-ui.js' && build >= asks) body = `import { fresh as _fresh } from './dom.js';\n${body}`;
+        if (file === '/js/dom.js' && build >= gives) body = `${body}\nexport const fresh = 1;`;
+        body = `${body}\n// сборка ${build}\n`;
+      }
       res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
       res.end(body);
     } catch { res.writeHead(404); res.end(); }
@@ -105,6 +113,75 @@ self.addEventListener('fetch', (e) => e.respondWith(caches.open(VERSION).then(as
   check(names.includes('english-tutor-v89') && !names.includes('english-tutor-v87'), `кэш версии, которую никто не держит, удалён (${names.join(', ')})`);
   check(!errors.length, `ошибок на страницах нет ${errors.join(' | ')}`);
   await ctx.close();
+
+  // ---------- модуль экрана не загрузился ----------
+  // Страница без прогрева: экран «Прогресс» грузится только по переходу. Считаем перезагрузки.
+  const fresh = async (version) => {
+    build = version;
+    const c = await browser.newContext({ ...phone, serviceWorkers: 'allow' });
+    await c.addInitScript((value) => {
+      window.requestIdleCallback = () => 0;
+      if (localStorage.getItem('english-tutor-onboarded')) return;
+      localStorage.setItem('english-tutor-onboarded', '1');
+      localStorage.setItem('english-tutor-progress', value);
+    }, PROGRESS);
+    const p = await c.newPage();
+    await p.goto(url);
+    await p.waitForSelector('#home[data-ready]');
+    await cached(p, version);
+    await p.reload();
+    await p.waitForSelector('#home[data-ready]');
+    const count = { reloads: 0 };
+    p.on('load', () => { count.reloads++; });
+    return { c, p, count };
+  };
+  const openProgress = async (p) => {
+    await p.evaluate(() => { location.hash = '#/progress'; });
+    await p.waitForTimeout(3000);
+    return (await p.innerText('#wscreen')).replace(/\s+/g, ' ');
+  };
+
+  // обновление при открытой странице, а в списке закреплённых её нет
+  const stale = async (from, to) => {
+    const t = await fresh(from);
+    build = to;
+    await update(t.p);
+    await cached(t.p, to);
+    // Старая страница получает файлы новой версии. На iPhone так было, когда её не оказалось в списке закреплённых;
+    // здесь то же даёт удалённый старый кэш (список воркер держит и в памяти).
+    await t.p.evaluate(async (v) => { await caches.delete(`english-tutor-v${v}`); }, from);
+    check((await buildOf(t.p, 'js/dom.js')) === to, 'старой странице отдаются файлы новой версии');
+    return t;
+  };
+
+  asks = gives = 202;
+  let t = await stale(201, 202);
+  let text = await openProgress(t.p);
+  check(!text.includes('Не удалось') && (await t.p.locator('#wscreen h1').count()) === 1 && (await buildOf(t.p, 'js/dom.js')) === 202,
+    `старая страница после обновления: «Прогресс» открылся без сообщения об ошибке (${text.slice(0, 60)})`);
+  check(t.count.reloads === 1 && (await progress(t.p)) === PROGRESS, `перезагрузка ровно одна, прогресс цел (перезагрузок: ${t.count.reloads})`);
+  await t.c.close();
+
+  asks = 204; gives = Infinity; // сломано и в новой версии
+  t = await stale(203, 204);
+  text = await openProgress(t.p);
+  await t.p.waitForTimeout(2000);
+  check(t.count.reloads === 1 && text.includes('Не удалось открыть экран.') && !text.includes('связь') && (await t.p.locator('#btn-reload').count()) === 1,
+    `модуль сломан и в новой версии: одна перезагрузка, потом сообщение с кнопкой, цикла нет (перезагрузок: ${t.count.reloads})`);
+  check((await progress(t.p)) === PROGRESS, 'прогресс цел');
+  await t.c.close();
+
+  asks = gives = Infinity; // без сети и без этого файла в кэше
+  t = await fresh(205);
+  await t.p.evaluate(async () => { await (await caches.open('english-tutor-v205')).delete('js/progress-ui.js'); });
+  down = true;
+  await t.c.setOffline(true);
+  text = await openProgress(t.p);
+  check(t.count.reloads <= 1 && text.includes('Проверьте связь') && (await t.p.locator('#btn-reload').count()) === 1 && (await progress(t.p)) === PROGRESS,
+    `без сети и без файла в кэше: сообщение про связь, не больше одной перезагрузки (перезагрузок: ${t.count.reloads})`);
+  down = false;
+  await t.c.close();
+
   server.close();
   return 0;
 }

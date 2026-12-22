@@ -1,9 +1,9 @@
 // Офлайн и мгновенный запуск: файлы версии неизменны, поэтому отдаются из кэша без перепроверки по сети.
 // Обновление приходит только через новый sw.js: после изменения любого файла приложения меняйте VERSION.
 // Страница, открытая до обновления, до перезагрузки читает кэш своей версии: модули двух версий не смешиваются.
-const VERSION = 'english-tutor-v103';
+const VERSION = 'english-tutor-v104';
 const ASSETS = [
-  'js/deck-row.js',
+  'js/deck-row.js', 'js/reload.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
   'js/data/idioms.js',
   'css/words.css', 'css/idioms.css', 'js/idioms.js', 'js/idioms-ui.js', 'js/deck-ui.js', 'js/srs.js', 'js/srs-store.js', 'js/words.js', 'js/recall.js', 'js/speak.js', 'js/dom.js', 'js/exercise-ui.js', 'js/words-ui.js', 'js/review-ui.js',
@@ -16,7 +16,7 @@ const ASSETS = [
   'js/features.js', 'js/theme.js',
   'js/answer-check.js', 'js/typed-ui.js',
   'css/exercise.css', 'css/summary.css', 'js/summary-ui.js', 'js/session-memory.js', 'js/answer-ui.js', 'js/answer-info.js', 'js/answer-attempt.js', 'js/markup.js', 'js/sound.js', 'js/session-bar.js', 'css/input.css', 'js/data/input-kit.js', 'js/data/input-grammar.js', 'js/data/input-order.js', 'js/data/input-translate.js',
-  'js/card-id.js', 'js/practice.js', 'js/data/practice/kit.js', 'js/data/practice/statement.js', 'js/data/practice/objects.js', 'js/data/practice/adverbs.js', 'js/data/practice/questions.js', 'js/data/practice/inversion.js', 'js/data/practice/adj-order.js', 'js/data/practice/clauses.js', 'js/data/practice/emphasis.js',
+  'js/card-id.js', 'js/practice.js', 'js/data/practice/kit.js', 'js/data/practice/statement.js', 'js/data/practice/objects.js', 'js/data/practice/adverbs.js', 'js/data/practice/questions.js', 'js/data/practice/inversion.js', 'js/data/practice/adj-order.js', 'js/data/practice/clauses.js', 'js/data/practice/emphasis.js', 'js/data/practice/word-form.js', 'js/data/practice/collocation.js', 'js/data/practice/idioms.js',
   'css/surface.css', 'js/press.js', 'css/motion.css', 'js/motion.js', 'js/viewport.js',
   'js/icons.js', 'css/tabs.css', 'js/tabs.js', 'js/progress-stats.js', 'js/progress-ui.js', 'css/progress.css',
   'js/data/advanced.js', 'js/data/advanced2.js', 'js/arrange-ui.js', 'js/precheck.js', 'js/precheck-ui.js', 'css/advanced.css',

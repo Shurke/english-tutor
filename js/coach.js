@@ -10,7 +10,7 @@ import * as E from './everyday.js';
 import { LESSONS } from './lessons.js';
 import { KINDS, CARD_KINDS, kindById, poolOf } from './mistakes.js';
 import { getStep } from './lesson-cards.js';
-import { getPractice } from './practice.js';
+import { getPractice, practiceIds } from './practice.js';
 import { isStepId } from './card-id.js';
 import { weakest, weekOf } from './learner.js';
 import { orderForSpheres, selectedSpheres } from './topics.js';
@@ -232,7 +232,8 @@ export function compose({ state, learner, progress, today, size = 20, seed = 1, 
 
   // повторения: по сроку, при завале — сначала те, что ещё можно спасти
   // когда мест на все слабые виды не хватает, первым идёт каждый день другой (из четырёх самых слабых)
-  let weakList = weakAll.filter((x) => !CARD_KINDS[x.id]);
+  // карточный вид тоже получает предложения, если для него есть банк (форма слова)
+  let weakList = weakAll.filter((x) => !CARD_KINDS[x.id] || practiceIds(x.id).length);
   if (weakList.length) { const k = today % Math.min(4, weakList.length); weakList = [...weakList.slice(k), ...weakList.slice(0, k)]; }
   const probeKinds = unknownKinds(learner);
   const probeN = first ? FIRST.probes : probeKinds.length ? 1 : 0; // и при завале: иначе новые слабые места не находятся
