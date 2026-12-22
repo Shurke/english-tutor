@@ -2,7 +2,8 @@
 // Новые шаги добавляются В КОНЕЦ урока (js/lessons.js подклеивает их к steps): номер шага — часть id карточки ошибки «x:<урок>:<номер>».
 
 /** Перефразирование с ключевым словом: ученик вводит 2–6 слов между before и after, key входит в каждый ответ без изменений. */
-// extra — { accept, near, traps }: ещё допустимые ответы и объяснения; accept и answers в near/traps — шаблоны «[a|b c|]».
+// extra — { ask, accept, near, traps }: ask — что изменить, одной строкой по-русски под исходным предложением;
+// ещё допустимые ответы и объяснения; accept и answers в near/traps — шаблоны «[a|b c|]».
 export const transform = (text, key, before, after, answers, note, extra) => ({ goal: 'transform', text, key, before, after, answers, note, ...extra });
 /** Пропуск без вариантов, ровно одно слово (в text одно «___»). */
 export const cloze = (text, answers, note, extra) => ({ goal: 'cloze', text, answers, note, ...extra });

@@ -25,7 +25,7 @@ export function transformLines(step, input) {
 }
 
 const TASK = {
-  transform: 'Перефразируйте предложение, используя слово без изменений',
+  transform: 'Перепишите предложение с тем же смыслом. Впишите только пропущенную часть, данное слово не меняйте.',
   cloze: 'Вставьте одно слово',
   wordform: 'Образуйте нужную форму слова из заглавных букв',
   translate: 'Переведите на английский',
@@ -52,6 +52,7 @@ export function renderTyped(host, step, { onAnswer, onNext, wrongNote = null, la
 
   if (goal === 'transform') {
     body.push(h('p', { class: 'tf-text', lang: 'en' }, step.text),
+      step.ask ? h('p', { class: 'tf-hint' }, step.ask) : null,
       h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.key.toUpperCase())),
       ...transformLines(step, input));
   } else if (goal === 'cloze' || goal === 'wordform') {

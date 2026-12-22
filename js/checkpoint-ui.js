@@ -13,7 +13,7 @@ import { formatDay } from './placement.js';
 
 const BACK = '#/progress';
 const TASK = {
-  transform: 'Перефразируйте предложение, используя слово без изменений',
+  transform: 'Перепишите предложение с тем же смыслом. Впишите только пропущенную часть, данное слово не меняйте.',
   cloze: 'Вставьте одно слово',
   wordform: 'Образуйте нужную форму слова из заглавных букв',
 };
@@ -92,12 +92,14 @@ function play(host, run, items) {
     const input = h('input', inputProps({ id: 'typed', 'aria-label': gap ? 'Пропущенное слово' : 'Ваш ответ по-английски', ...(gap ? { class: 'typed gap-input', size: 10 } : {}) }));
     const kids = [h('p', { class: 'task' }, TASK[goal])];
     if (goal === 'transform') {
-      kids.push(h('p', { class: 'tf-text', lang: 'en' }, step.text), h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.key.toUpperCase())),
+      kids.push(h('p', { class: 'tf-text', lang: 'en' }, step.text), step.ask ? h('p', { class: 'tf-hint' }, step.ask) : null, h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.key.toUpperCase())),
         ...transformLines(step, input));
     } else {
       const [a, b] = step.text.split('___');
       kids.push(h('p', { class: 'tf-text cloze-line', lang: 'en' }, a, input, b),
-        goal === 'wordform' ? h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.base)) : null);
+        goal === 'wordform' ? h('p', { class: 'tf-key' }, 'Слово: ', h('b', { lang: 'en' }, step.base)) : null,
+        step.hint ? h('p', { class: 'tf-hint' }, step.hint) : null,
+        step.sentenceRu ? h('p', { class: 'tf-hint' }, step.sentenceRu) : null);
     }
     let locked = false;
     const next = (value) => { if (locked) return; locked = true; save(i, value); render(); };
