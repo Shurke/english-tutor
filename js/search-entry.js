@@ -66,10 +66,10 @@ export const cardId = (href) => {
 };
 export const loadCard = () => import('./card-ui.js');
 /** Вместо перехода на страницу карточки — окно; не вышло открыть — обычный переход. */
-export function openCard(id, at, from) {
+export function openCard(id, at, from, byKey) {
   const href = `#/progress/${encodeURIComponent(id)}`;
   visit(href);
-  loadCard().then((m) => m.open(id, at, from)).then((ok) => { if (!ok) location.hash = href; }).catch(() => { location.hash = href; });
+  loadCard().then((m) => m.open(id, at, from, byKey)).then((ok) => { if (!ok) location.hash = href; }).catch(() => { location.hash = href; });
 }
 const cardLink = (e) => e.target.closest?.('[data-card], a[href^="#/progress/"]');
 document.addEventListener('pointerdown', (e) => { if (cardLink(e)) loadCard().catch(() => {}); }, { passive: true });
@@ -78,6 +78,6 @@ document.addEventListener('click', (e) => {
   const el = cardLink(e), id = el && (el.dataset.card ?? cardId(el.getAttribute('href')));
   if (!id) return;
   e.preventDefault();
-  openCard(id, el.getBoundingClientRect(), el);
+  openCard(id, el.getBoundingClientRect(), el, e.detail === 0); // detail 0 — нажали с клавиатуры
 });
 visit();

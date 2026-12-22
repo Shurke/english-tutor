@@ -16,6 +16,21 @@ const styled = new Promise((done) => {
 const WIDE = window.matchMedia('(min-width: 700px)');
 const AWAY = 90; // px: дальше этого отпущенная карточка уходит
 let dialog = null, body, opener = null;
+
+/** Открыли касанием или мышью: вернувшийся фокус без рамки — до ухода с элемента или первой клавиши Tab. */
+function quiet(el) {
+  if (!el?.matches?.('a, button')) return;
+  el.setAttribute('data-quiet', '');
+  const done = () => {
+    el.removeAttribute('data-quiet');
+    el.removeEventListener('blur', blur);
+    document.removeEventListener('keydown', tab);
+  };
+  const blur = () => { if (!dialog?.open) done(); };
+  const tab = (e) => { if (e.key === 'Tab' && !dialog?.open) done(); };
+  el.addEventListener('blur', blur);
+  document.addEventListener('keydown', tab);
+}
 let popping = null; // ждём, пока «назад», сделанный нами, дойдёт
 
 if (history.state?.card) history.replaceState(null, ''); // перезагрузка с открытой карточкой
@@ -111,7 +126,7 @@ function place(at) {
 }
 
 /** Открыть карточку. at — прямоугольник нажатого. false — такой карточки нет. */
-export async function open(id, at, from) {
+export async function open(id, at, from, byKey = false) {
   await Promise.all([styled, loadSpheres().catch(() => {}), popping]);
   const card = cardFor(id);
   if (!card) return false;
@@ -121,6 +136,7 @@ export async function open(id, at, from) {
   dialog.setAttribute('aria-label', card.title);
   if (!dialog.open) {
     opener = from ?? document.activeElement;
+    if (!byKey) quiet(opener);
     dialog.style.cssText = '';
     dialog.showModal();
     if (!history.state?.card) history.pushState({ card: true }, '');

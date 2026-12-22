@@ -18,3 +18,5 @@ html:has(#card[open]) { overflow: hidden; }
   .cd-grab { display: none; }
   .cd-body { padding-bottom: 20px; }
 }
+/* фокус вернулся на то, что нажали пальцем или мышью: рамка там ни к чему */
+[data-quiet]:focus, [data-quiet]:focus-visible { outline: none; }
