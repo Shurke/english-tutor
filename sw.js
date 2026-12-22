@@ -1,7 +1,7 @@
 // Офлайн и мгновенный запуск: файлы версии неизменны, поэтому отдаются из кэша без перепроверки по сети.
 // Обновление приходит только через новый sw.js: после изменения любого файла приложения меняйте VERSION.
 // Страница, открытая до обновления, до перезагрузки читает кэш своей версии: модули двух версий не смешиваются.
-const VERSION = 'english-tutor-v101';
+const VERSION = 'english-tutor-v103';
 const ASSETS = [
   'js/deck-row.js',
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/lessons.js', 'js/check.js', 'js/progress.js',
@@ -21,6 +21,7 @@ const ASSETS = [
   'js/icons.js', 'css/tabs.css', 'js/tabs.js', 'js/progress-stats.js', 'js/progress-ui.js', 'css/progress.css',
   'js/data/advanced.js', 'js/data/advanced2.js', 'js/arrange-ui.js', 'js/precheck.js', 'js/precheck-ui.js', 'css/advanced.css',
   'css/checkpoint.css', 'js/checkpoint.js', 'js/checkpoint-ui.js', 'js/path-ui.js', 'js/data/checkpoint.js',
+  'js/checkpoint-work.js', 'js/checkpoint-review-ui.js', 'js/data/checkpoint-kinds.js',
   'js/data/grammar.js', 'js/data/irregular.js', 'js/irregular.js', 'js/irregular-ui.js', 'js/forms-input.js', 'css/grammar.css',
   'js/quick.js', 'js/quick-ui.js', 'js/quick-settings.js', 'js/lesson-cards.js', 'js/step-ui.js', 'css/quick.css',
   'css/screens.css', 'js/data/general.js', 'js/data/phrases.js', 'js/phrases.js', 'js/phrases-ui.js',
