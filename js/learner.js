@@ -14,7 +14,7 @@ const CONTROL_DAYS = 35;
 // больше стольких ошибок вид слабее не делает: забытых слов всегда в разы больше, чем ошибок в правиле
 const ENOUGH_ERRORS = 6;
 
-export const fresh = () => ({ v: 1, kinds: {}, served: {}, sess: [], sec: 0, seeded: 0, misses: [] });
+export const fresh = () => ({ v: 1, kinds: {}, served: {}, sess: [], sec: 0, seeded: 0, misses: [], doubts: {} });
 export function load(raw) {
   let d = null;
   try { d = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { d = null; }
@@ -23,6 +23,7 @@ export function load(raw) {
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   for (const [id, k] of Object.entries(obj(d.kinds))) if (kindById(id) && k && typeof k === 'object') L.kinds[id] = { ...newKind(), ...k, w: obj(k.w) };
   L.served = obj(d.served);
+  L.doubts = obj(d.doubts);
   L.sess = Array.isArray(d.sess) ? d.sess : [];
   L.misses = Array.isArray(d.misses) ? d.misses.filter((m) => m && typeof m.id === 'string' && typeof m.wrong === 'string' && typeof m.right === 'string') : [];
   L.sec = Number(d.sec) || 0;
@@ -33,6 +34,22 @@ export function load(raw) {
 
 export const weekOf = (day) => Math.floor((day + 3) / 7); // день 0 (1970-01-01) — четверг, неделя с понедельника
 const newKind = () => ({ s: 0, d: 0, due: 0, last: 0, open: false, ok: 0, okDay: 0, errDay: 0, w: {} });
+
+/**
+ * Второй неуверенный ответ на то же задание (js/srs.js, markUnsure). Открытому виду это ошибка; закрытый одни такие ответы
+ * открывают, только когда так вышло в двух разных заданиях.
+ */
+export function repeatUnsure(L, { kinds, id, day }) {
+  for (const kind of kinds) {
+    if (!L.kinds[kind]?.open && (L.doubts[kind] ?? id) === id) { L.doubts[kind] = id; continue; }
+    delete L.doubts[kind];
+    record(L, { kinds: [kind], ok: false, day });
+  }
+}
+/** Задание отвечено верно: его прежние неуверенные ответы больше ничего не значат. */
+export function clearUnsure(L, id) {
+  for (const [kind, x] of Object.entries(L.doubts)) if (x === id) delete L.doubts[kind];
+}
 
 /** Точность за всё, что помнится, без забывания: { total, errors }. */
 function counts(k) {

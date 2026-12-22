@@ -92,7 +92,9 @@ export default async function run({ check }) {
     getState().cards[id] = { ...strong };
     A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: false, info: { given: 'at', unsure: true }, source: 'lesson', apply: grade(false) });
     check(model() === before, 'неуверенная проверка: виды и переломы те же');
-    check(JSON.stringify(getState().cards[id]) === JSON.stringify({ ...strong, due: today() + 1 }), 'карточка с s = 40: всё прежнее, придёт завтра');
+    const { u: marked, ...kept } = getState().cards[id];
+    check(JSON.stringify(kept) === JSON.stringify({ ...strong, due: today() + 1 }) && marked[0] === today(), 'карточка с s = 40: всё прежнее, придёт завтра, первый неуверенный ответ отмечен');
+    check(S.load(JSON.stringify(getState())).cards[id].u.join() === marked.join(), 'отметка переживает перезагрузку');
     A.recordAnswer({ id: 'x:gr-prepositions:2', step, lessonId: 'gr-prepositions', ok: false, info: { unsure: true }, source: 'lesson', apply: grade(false) });
     const made = getState().cards['x:gr-prepositions:2'];
     check(made.lapses === 0 && made.due === today() + 1 && model() === before, 'карточки не было: заведена на завтра без ошибки');
@@ -100,6 +102,25 @@ export default async function run({ check }) {
     check(!getState().cards['w:none'], 'в колоде новую карточку заводит сама колода');
     const row = JSON.parse(mem.get(L.LOG_KEY)).findLast((r) => r[1] === id);
     check(row[2] === 0 && row[4] === 0 && L.load(mem.get(L.KEY)).served[id] === today(), 'в журнале — неверно без стабильности, задание отмечено показанным');
+    A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: true, source: 'review', apply: grade(true) });
+    check(!('u' in getState().cards[id]), 'верный ответ снимает отметку');
+
+    // то же задание в другой день снова «не уверена» и ответ другой: ученик видел образец
+    const { answerMark, reasonInfo: _r } = await import('../js/answer-attempt.js');
+    const card = {}, mark = answerMark('I will send the report');
+    check(!S.markUnsure(card, 10, 0, mark) && !S.markUnsure(card, 10, 0, answerMark('other words')) && !S.markUnsure(card, 11, 0, mark), 'первый раз, тот же день и тот же ответ — не доказательство');
+    check(answerMark('I’ll send report.') === mark, 'сокращения, артикли и точка не делают ответ другим');
+    check(!S.markUnsure(card, 12, 1, answerMark('new sentence')) && S.markUnsure(card, 13, 1, answerMark('once more')), 'другое предложение карточки — другое задание; повтор с другим ответом — да');
+    const m = L.fresh(), kinds = ['inversion'];
+    L.repeatUnsure(m, { kinds, id: 'b:a', day: 20 });
+    L.repeatUnsure(m, { kinds, id: 'b:a', day: 21 });
+    check(!m.kinds.inversion, 'одно задание одними неуверенными ответами вид не открывает');
+    L.repeatUnsure(m, { kinds, id: 'b:b', day: 22 });
+    check(m.kinds.inversion?.open && !m.doubts.inversion, 'два разных задания — открывает');
+    const n = Object.values(m.kinds.inversion.w).flat().join();
+    L.repeatUnsure(m, { kinds, id: 'b:c', day: 23 });
+    check(Object.values(m.kinds.inversion.w).flat().join() !== n, 'открытому виду хватает одного задания');
+
     const was = errs();
     A.recordAnswer({ id, step, lessonId: 'gr-prepositions', ok: false, info: { given: 'at', kind: 'prepositions' }, source: 'lesson', apply: grade(false) });
     check(errs() !== was && getState().cards[id].box === 1 && getState().cards[id].lapses === 2 && getState().cards[id].s < 40, 'обычная ошибка с видом по-прежнему пишется и отнимает крепость');
@@ -116,6 +137,7 @@ export default async function run({ check }) {
     check(told(tr, 'Could you send me the report by Friday afternoon?') === '{"unsure":true}', 'полный перевод, в котором проверка не уверена: unsure');
     const junk = ['zzz', 'zzz qqq', 'I do not know', 'Could', 'Could you send me'];
     check(junk.every((v) => !told(tr, v).includes('unsure')), `«не знаю», мусор, слово и половина образца не защищены: ${junk.map((v) => told(tr, v)).join(' ')}`);
+    check(['Could you give me', 'I do not know', 'no idea', 'Friday before report the me send you Could'].every((v) => !told(tr, v).includes('unsure')), 'обрывок, «I do not know», «no idea», переставленные слова — обычная ошибка');
     check(told({ goal: 'cloze', text: 'We met ___ Monday.', answers: ['on'] }, 'zzz') === '{}', 'в пропуске unsure не действует: обычная ошибка с видом урока');
     const { sessionMemory } = await import('../js/session-memory.js');
     const sm = sessionMemory(), info = { given: 'at', expected: 'on', unsure: true };

@@ -179,7 +179,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   await u.goto(URL0);
   await u.evaluate((day) => {
     const item = (id) => ({ id, role: 'review', module: 'writing', type: 'translate' });
-    localStorage.setItem('english-tutor-session', JSON.stringify({ day, n: 1, key: '', items: [item('x:request:13'), item('x:request:12')], i: 1, results: [{ id: 'x:request:13', ok: 1 }] }));
+    localStorage.setItem('english-tutor-session', JSON.stringify({ day, n: 1, key: '', items: [item('x:request:13'), item('x:request:12')], i: 1, results: [{ id: 'x:request:13', ok: 0, unsure: 1 }] }));
   }, t);
   await u.goto(URL0 + '#/today');
   await u.reload();
@@ -195,7 +195,7 @@ export default async function run({ newPage, URL0, check, noOverflow, stored }) 
   check((await u.getAttribute('#c-step', 'data-role')) === 'retry', 'в этом же занятии спросят ещё раз');
   await answer(u);
   await u.waitForSelector('#coach-done');
-  check((await text(u, '#coach-done')) === 'Без ошибок: 1 из 1', 'в счёт «верно с первого раза» не идёт: ответов два, в знаменателе один');
+  check((await text(u, '#coach-done')) === 'Занятие окончено' && !/0 из 0/.test(await text(u, '#wscreen')), 'все ответы неуверенные: в счёт не идут, строки «0 из 0» нет');
   check(u.errors.length === 0, `нет ошибок в консоли ${u.errors.join('; ')}`);
   await u.context().close();
 

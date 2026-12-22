@@ -141,6 +141,38 @@ export default async function run({ newPage, URL0, phone, check }) {
     check(r.cls === 'feedback wrong' && r.hidden && r.text.includes('Неверно') && !r.two && await p.locator('#feedback #btn-mine').count() === 1, `${name}: прежний вид`);
   }
 
+  // одно правило: на всех шагах перевода и переделки уроков и банка нейтральный вид ⇔ info.unsure
+  await p.goto(URL0 + '#/');
+  await p.reload();
+  const same = await p.evaluate(async () => {
+    const { renderTyped } = await import('./js/typed-ui.js');
+    const L = await import('./js/lessons.js'), P = await import('./js/practice.js');
+    await import('./js/words.js');
+    const steps = [...L.LESSONS.flatMap((l) => l.steps), ...P.BANK.flatMap((b) => Object.values(b.items))].filter((s) => ['translate', 'transform'].includes(s.goal));
+    const box = document.body.appendChild(document.createElement('div'));
+    const out = { steps: steps.length, shown: 0, neutral: 0, differ: [] };
+    for (const step of steps) {
+      const w = step.answers[0].split(/\s+/);
+      for (const v of ['zzz', 'I do not know', w.slice(0, Math.ceil(w.length / 2)).join(' '), w.map((x, i) => (i === w.length >> 1 ? 'purple' : x)).join(' ')]) {
+        box.replaceChildren();
+        let got = null;
+        renderTyped(box, step, { onAnswer: (ok, info) => { got = info; }, onNext: () => {} });
+        box.querySelector('input').value = v;
+        box.querySelector('form').requestSubmit();
+        const fb = box.querySelector('#feedback');
+        if (!fb) continue;
+        const neutral = fb.classList.contains('unsure');
+        box.querySelector('#btn-next').click();
+        out.shown++;
+        if (neutral) out.neutral++;
+        if (neutral !== !!got.unsure) out.differ.push(`${v} ← ${step.answers[0]}`);
+      }
+    }
+    box.remove();
+    return out;
+  });
+  check(same.steps > 200 && same.shown > 700 && same.neutral > 50 && !same.differ.length, `вид и запись совпадают: шагов ${same.steps}, ответов ${same.shown}, нейтральных ${same.neutral}${same.differ.slice(0, 5).map((x) => ` | ${x}`).join('')}`);
+
   // перевод под пропуском
   const w = getWord('w:allocate');
   await p.goto(URL0 + '#/');

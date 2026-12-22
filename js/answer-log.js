@@ -8,6 +8,7 @@ import { kindsOf, cardKind, fullAnswer, RULE_KIND } from './mistakes.js';
 import { getStep } from './lesson-cards.js';
 import { getPractice } from './practice.js';
 import { isExerciseId } from './card-id.js';
+import { answerMark } from './answer-attempt.js';
 import { HISTORY_KEY, loadHistory } from './store.js';
 
 const MAX_SEC = 180;
@@ -58,6 +59,7 @@ export function phrases(id, ex, step, info) {
  * late — верный ответ после лимита времени (ok = false): карточка ошибается, а вид ошибки и «перелом» не пишутся.
  * Неуверенная проверка (isUnsure) — модель так же не узнаёт ничего, а карточка только придёт завтра (S.defer, apply не зовётся);
  * в журнал — без стабильности, чтобы не калибровать по ней память.
+ * Но тот же вопрос в другой день снова с неуверенным и уже другим ответом — вид всё-таки пишется (L.repeatUnsure).
  * info.noKind (обрывок, «не знаю»: js/answer-attempt.js) — обычная ошибка карточки и счёта, но модель, как при late, не узнаёт ничего.
  */
 export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, info = {}, source = '', sec = null, apply = null, late = false }) {
@@ -71,8 +73,13 @@ export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, 
 
   const card = state.cards[id];
   const before = card ? { t: t - card.last, s: card.s ?? S.INTERVALS[card.box] } : { t: 0, s: 0 };
+  let repeated = false;
   if (unsure) { // в колоде без карточки её заведёт сама колода в конце
-    if (apply || card) { S.defer(state, id, t); saveState(); }
+    if (apply || card) {
+      const again = S.markUnsure(S.defer(state, id, t), t, ex?.exIndex ?? 0, answerMark(info.given ?? ''));
+      saveState();
+      repeated = again;
+    }
   } else if (apply) {
     apply(state, { ok: right, weak, typed: level >= 2, lvAsked: level });
     if (ex?.exIndex != null && state.cards[id]) state.cards[id].ex = ex.exIndex;
@@ -84,6 +91,11 @@ export function recordAnswer({ id, ex = null, step = null, lessonId = null, ok, 
   const kinds = own ? kindsOf(x.step, x.lessonId, right ? null : info.given, right ? {} : info)
     : !right && info.kind === 'spelling' ? ['spelling'] : [cardKind(id, level)];
   if (!skip) L.record(learner, { kinds, ok: right, weak, day: t }); // не уложился во время или проверка не уверена: это не про знание вида
+  if (repeated) L.repeatUnsure(learner, { kinds, id, day: t });
+  if (right) {
+    L.clearUnsure(learner, id);
+    if (state.cards[id]?.u) { delete state.cards[id].u; saveState(); }
+  }
   L.serve(learner, id, t);
 
   // перелом: у слов и фраз — только набранное с клавиатуры, в предложениях — любой верный ответ без подсказок
